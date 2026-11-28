@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="tr" class="h-full bg-sky-50">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Çalışan Kalp ve Kan Dolaşımı Laboratuvarı | Rotalı Fenci</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f0f9ff; color: #0f172a; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .lab-card { background: #ffffff; border: 2px solid #bae6fd; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06); }
+    .clickable-part { cursor: pointer; transition: filter 0.2s ease, transform 0.2s ease; transform-box: fill-box; transform-origin: center; }
+    .clickable-part:hover { filter: drop-shadow(0 0 8px rgba(220, 38, 38, 0.55)); }
+    .labels-hidden .svg-lbl { display: none; }
+    .arrows-hidden .flow-arrow { display: none; }
+    @keyframes heartPulse {
+      0%, 100% { transform: scale(1); }
+      18% { transform: scale(1.14); }
+      34% { transform: scale(0.96); }
+      48% { transform: scale(1.07); }
+      65% { transform: scale(1); }
+    }
+    .heart-beating { animation: heartPulse var(--beat-dur, 0.79s) ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .heart-single { animation: heartPulse 0.65s ease-in-out 1; transform-box: fill-box; transform-origin: center; }
+    @keyframes flowDash {
+      from { stroke-dashoffset: 36; }
+      to { stroke-dashoffset: 0; }
+    }
+    .vessel-flow { stroke-dasharray: 10 8; animation: flowDash var(--flow-dur, 1s) linear infinite; }
+    .vessel-paused { animation-play-state: paused !important; }
+    .paused-all .heart-beating, .paused-all .vessel-flow { animation-play-state: paused !important; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #e0f2fe; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb { background: #7dd3fc; border-radius: 8px; }
+  </style>
+</head>
+<body id="circ-body" class="min-h-screen bg-[#f0f9ff] text-slate-900 flex flex-col">
+
+  <!-- ÜST BAŞLIK -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-sky-200 px-3 py-2.5 sm:px-5 shadow-sm">
+    <div class="max-w-[1640px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-red-600 via-rose-500 to-sky-500 text-white flex items-center justify-center text-xl shadow-md shrink-0">
+          <i class="fa-solid fa-heart-pulse"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-2xl xl:text-[26px] font-black text-sky-950 tracking-tight leading-tight">
+              ÇALIŞAN KALP VE KAN DOLAŞIMI LABORATUVARI
+            </h1>
+            <span class="px-2.5 py-0.5 rounded-full bg-rose-100 border border-rose-300 text-xs font-black text-rose-800">
+              7. Sınıf • 3. Ünite • FB.7.3.3–7.3.5
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm font-semibold text-slate-600">
+            Etkileşimli Dolaşım Sistemi Sanal Laboratuvarı • <span class="text-amber-700 font-bold">Türkiye Yüzyılı Maarif Modeli</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" onclick="toggleHeartSound()" id="btn-sound" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-xs sm:text-sm font-bold text-rose-900 cursor-pointer" title="Kalp Sesini Aç/Kapat">
+          <i class="fa-solid fa-volume-xmark" id="sound-ico"></i> <span class="hidden sm:inline" id="sound-txt">Kalp Sesi: Kapalı</span>
+        </button>
+        <button type="button" onclick="toggleLabels()" class="px-2.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-300 text-xs sm:text-sm font-bold text-sky-900 cursor-pointer">
+          <i class="fa-solid fa-tags text-sky-600"></i> <span class="hidden sm:inline" id="lbl-txt">Etiketler</span>
+        </button>
+        <button type="button" onclick="toggleFlowArrows()" class="px-2.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-300 text-xs sm:text-sm font-bold text-teal-900 cursor-pointer">
+          <i class="fa-solid fa-arrows-spin text-teal-600"></i> <span class="hidden sm:inline" id="arr-txt">Akış Yönü</span>
+        </button>
+        <button type="button" onclick="toggleFullScreen()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs sm:text-sm shadow-sm cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-expand"></i> <span class="hidden sm:inline">Tam Ekran</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 11 ETKİLEŞİMLİ SEKME -->
+    <nav aria-label="Dolaşım Laboratuvarı Sekmeleri" class="max-w-[1640px] mx-auto mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-1">
+      <button type="button" onclick="switchTab('heart')" data-tab="heart" class="circ-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-black bg-red-600 text-white shadow-sm shrink-0 cursor-pointer">1. Çalışan Kalp</button>
+      <button type="button" onclick="switchTab('small')" data-tab="small" class="circ-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 text-slate-800 hover:bg-sky-100 border border-sky-200 shrink-0 cursor-pointer">2. Küçük Dolaşım</button>
+      <button type="button" onclick="switchTab('large')" data-tab="large" class="circ-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 text-slate-800 hover:bg-sky-100 border border-sky-200 shrink-0 cursor-pointer">3. Büyük &amp; Karşılaştır</button>
+      <button type="button" onclick="switchTab('vessels')" data-tab="vessels" class="circ-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 text-slate-800 hover:bg-sky-100 border border-sky-200 shrink-0 cursor-pointer">4. Damarlar</button>
+      <button type="button" onclick="switchTab('blood')" data-tab="blood" class="circ-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 text-slate-800 hover:bg-sky-100 border border-sky-200 shrink-0 cursor-pointer">5. Kan Mikroskobu</button>
+      <button type="button" onclick="switchTab('exercise')" data-tab="exercise" class="circ-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 text-slate-800 hover:bg-sky-100 border border-sky-200 shrink-0 cursor-pointer">6. Egzersiz &amp; Nabız</button>
+      <button type="button" onclick="switchTab('oxygen')" data-tab="oxygen" class="circ-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 text-slate-800 hover:bg-sky-100 border border-sky-200 shrink-0 cursor-pointer">7. O₂ Yolculuğu</button>
+      <button type="button" onclick="switchTab('pulse')" data-tab="pulse" class="circ-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 text-slate-800 hover:bg-sky-100 border border-sky-200 shrink-0 cursor-pointer">8. Sanal Nabız Ölç</button>
+      <button type="button" onclick="switchTab('health')" data-tab="health" class="circ-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-900 hover:bg-emerald-100 border border-emerald-300 shrink-0 cursor-pointer">🩸 Kan Bağışı &amp; Sağlık</button>
+      <button type="button" onclick="switchTab('notebook')" data-tab="notebook" class="circ-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-300 shrink-0 cursor-pointer">📓 Defter (<span id="nb-count-badge">0</span>)</button>
+      <button type="button" onclick="switchTab('missions')" data-tab="missions" class="circ-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-orange-50 text-orange-900 hover:bg-orange-100 border border-orange-300 shrink-0 cursor-pointer">🏆 Görevler &amp; Test</button>
+    </nav>
+  </header>
+
+  <!-- ORTAK DENEY KONTROL PANELİ -->
+  <section aria-label="Ortak Kontrol Paneli" class="bg-white border-b border-sky-200 px-3 py-2 sm:px-5">
+    <div class="max-w-[1640px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" onclick="playSim()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm cursor-pointer"><i class="fa-solid fa-play"></i> Başlat</button>
+        <button type="button" onclick="pauseSim()" id="btn-pause-sim" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs sm:text-sm cursor-pointer" title="Yalnızca öğretim animasyonunu duraklatır"><i class="fa-solid fa-pause"></i> <span id="pause-sim-txt">Duraklat</span></button>
+        <button type="button" onclick="triggerSingleBeat()" class="px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-900 font-extrabold text-xs sm:text-sm cursor-pointer"><i class="fa-solid fa-heart"></i> Tek Atış / Adım</button>
+        <button type="button" onclick="resetSim()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs sm:text-sm cursor-pointer"><i class="fa-solid fa-rotate-left"></i> Sıfırla</button>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex items-center gap-1 bg-sky-50 p-1 rounded-xl border border-sky-200">
+          <span class="text-xs font-extrabold text-sky-900 px-1.5">Hız:</span>
+          <button type="button" onclick="setSpeed(0.5)" data-spd="0.5" class="spd-btn px-2.5 py-1 rounded-lg text-xs font-black bg-white text-slate-700 border border-slate-200 cursor-pointer">0,5x</button>
+          <button type="button" onclick="setSpeed(1)" data-spd="1" class="spd-btn px-2.5 py-1 rounded-lg text-xs font-black bg-sky-600 text-white border border-sky-700 cursor-pointer">1x</button>
+          <button type="button" onclick="setSpeed(2)" data-spd="2" class="spd-btn px-2.5 py-1 rounded-lg text-xs font-black bg-white text-slate-700 border border-slate-200 cursor-pointer">2x</button>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" onclick="zoomModel(-0.15)" class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-300 font-black cursor-pointer">−</button>
+          <span id="zoom-txt" class="text-xs font-black mono px-1">100%</span>
+          <button type="button" onclick="zoomModel(0.15)" class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-300 font-black cursor-pointer">+</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANA ÇALIŞMA ALANI -->
+  <main class="flex-1 max-w-[1640px] w-full mx-auto p-3 sm:p-4 lg:p-5">
+
+    <!-- ==================== 1. DENEY: ÇALIŞAN KALP VE HAREKETLİ İNSAN VÜCUDU ==================== -->
+    <div id="pane-heart" class="circ-pane grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- SOL PANEL: NABIZ VE KALP KONTROLLERİ (3 KOLON) -->
+      <aside class="lg:col-span-3 space-y-4">
+        <div class="lab-card rounded-3xl p-4 space-y-3.5">
+          <h2 class="text-base sm:text-lg font-black text-sky-950 flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-red-600"></i> 1. Nabız ve Kalp Kontrolü
+          </h2>
+          <div>
+            <div class="flex items-center justify-between text-sm font-black mb-1">
+              <span class="text-slate-700">Nabız (atım/dk):</span>
+              <span id="ctrl-bpm-val" class="mono text-xl text-red-600">76</span>
+            </div>
+            <input id="bpm-slider" type="range" min="60" max="140" step="2" value="76" oninput="setBPM(this.value)" class="w-full accent-red-600 cursor-pointer h-2.5 bg-rose-100 rounded-lg" />
+            <div class="flex justify-between text-[11px] font-bold text-slate-500 mt-1">
+              <span>60 (Yavaş)</span><span>80 (Orta)</span><span>120</span><span>140 (Hızlı)</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="setBPM(60)" class="py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-black text-sky-900 cursor-pointer">60 atım</button>
+            <button type="button" onclick="setBPM(80)" class="py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-black text-amber-900 cursor-pointer">80 atım</button>
+            <button type="button" onclick="setBPM(120)" class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-black text-rose-900 cursor-pointer">120 atım</button>
+          </div>
+          <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-xs sm:text-sm font-bold text-slate-800 space-y-1">
+            <div>⏱️ 1 Kalp Atışı Süresi: <span id="beat-period-txt" class="mono text-sky-800 font-black">0.79 sn</span></div>
+            <div class="text-[11px] text-slate-600">Not: "Duraklat" yalnızca eğitim animasyonunu durdurur; kalp durması senaryosu değildir.</div>
+          </div>
+        </div>
+
+        <!-- Önemli Renk Uyarısı (Bilimsel Doğruluk) -->
+        <div class="lab-card rounded-3xl p-4 bg-amber-50/70 border-amber-300 space-y-1.5 text-xs sm:text-sm font-bold text-slate-800">
+          <div class="font-black text-amber-950">🎨 Şematik Renk Notu:</div>
+          <p><span class="inline-block w-3 h-3 rounded-full bg-red-600 mr-1"></span><strong>Kırmızı:</strong> Oksijence zengin kan</p>
+          <p><span class="inline-block w-3 h-3 rounded-full bg-blue-600 mr-1"></span><strong>Mavi:</strong> Oksijence fakir kan</p>
+          <p class="text-xs text-slate-700 pt-1">⚠️ Gerçek insan kanı <strong>asla mavi değildir</strong>; her zaman kırmızı tonlarındadır. Mavi renk yalnızca öğretim amaçlı şematik gösterimdir.</p>
+        </div>
+      </aside>
+
+      <!-- ORTA PANEL: BÜYÜK HAREKETLİ İNSAN VÜCUDU & KALP (5 KOLON) -->
+      <section class="lg:col-span-5 lab-card rounded-3xl p-3 sm:p-4 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <span class="px-3 py-1 rounded-full bg-red-600 text-white text-xs sm:text-sm font-black">❤️ Canlı Dolaşım Modeli</span>
+          <span id="heart-state-pill" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-black">Çalışıyor</span>
+        </div>
+        <div class="relative w-full min-h-[470px] sm:min-h-[550px] bg-gradient-to-b from-sky-50 via-white to-rose-50/40 rounded-2xl border-2 border-sky-100 flex items-center justify-center overflow-hidden">
+          <div id="circ-zoom-wrap" class="w-full h-full flex items-center justify-center transition-transform duration-300">
+            <svg id="main-circ-svg" viewBox="0 0 440 640" preserveAspectRatio="xMidYMid meet" class="w-full max-w-[460px] h-[460px] sm:h-[540px]">
+              <!-- Yarı Saydam İnsan Vücudu -->
+              <g fill="#e0f2fe" fill-opacity="0.55" stroke="#0284c7" stroke-width="3">
+                <ellipse cx="220" cy="66" rx="48" ry="52"/>
+                <path d="M 110,152 C 110,124 330,124 330,152 L 348,572 C 348,604 322,622 290,622 L 150,622 C 118,622 92,604 92,572 Z"/>
+              </g>
+
+              <!-- Akciğerler -->
+              <g class="clickable-part" onclick="inspectBodyPart('lungs')">
+                <ellipse cx="164" cy="212" rx="44" ry="62" fill="#bae6fd" stroke="#0284c7" stroke-width="3"/>
+                <ellipse cx="276" cy="212" rx="44" ry="62" fill="#bae6fd" stroke="#0284c7" stroke-width="3"/>
+                <text x="164" y="182" class="svg-lbl" fill="#0369a1" font-size="11" font-weight="900" text-anchor="middle">Akciğer</text>
+                <text x="276" y="182" class="svg-lbl" fill="#0369a1" font-size="11" font-weight="900" text-anchor="middle">Akciğer</text>
+              </g>
+
+              <!-- Küçük Dolaşım Damarları (Kalp <-> Akciğerler) -->
+              <path id="path-pulm-out" d="M 204,264 C 156,264 148,218 164,212" fill="none" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>
+              <path d="M 204,264 C 156,264 148,218 164,212" fill="none" stroke="#93c5fd" stroke-width="4" class="vessel-flow flow-arrow"/>
+              <path id="path-pulm-in" d="M 276,212 C 292,218 284,264 236,264" fill="none" stroke="#dc2626" stroke-width="10" stroke-linecap="round"/>
+              <path d="M 276,212 C 292,218 284,264 236,264" fill="none" stroke="#fecaca" stroke-width="4" class="vessel-flow flow-arrow"/>
+
+              <!-- Büyük Dolaşım Atardamarı (Kırmızı - Kalpten Vücuda) -->
+              <g class="clickable-part" onclick="inspectBodyPart('artery')">
+                <path id="path-sys-out" d="M 238,312 C 314,312 314,520 220,528" fill="none" stroke="#dc2626" stroke-width="12" stroke-linecap="round"/>
+                <path d="M 238,312 C 314,312 314,520 220,528" fill="none" stroke="#fecaca" stroke-width="4.5" class="vessel-flow flow-arrow"/>
+                <text x="334" y="420" class="svg-lbl" fill="#991b1b" font-size="12" font-weight="900">Atardamar</text>
+              </g>
+
+              <!-- Büyük Dolaşım Toplardamarı (Mavi - Vücuttan Kalbe) -->
+              <g class="clickable-part" onclick="inspectBodyPart('vein')">
+                <path id="path-sys-in" d="M 220,528 C 126,520 126,312 202,312" fill="none" stroke="#2563eb" stroke-width="12" stroke-linecap="round"/>
+                <path d="M 220,528 C 126,520 126,312 202,312" fill="none" stroke="#bfdbfe" stroke-width="4.5" class="vessel-flow flow-arrow"/>
+                <text x="106" y="420" class="svg-lbl" fill="#1e40af" font-size="12" font-weight="900" text-anchor="end">Toplardamar</text>
+              </g>
+
+              <!-- Baş / Beyin Kılcal Ağı -->
+              <g class="clickable-part" onclick="inspectBodyPart('capillary')">
+                <path d="M 236,256 C 254,140 250,82 220,76" fill="none" stroke="#dc2626" stroke-width="7"/>
+                <path d="M 220,76 C 190,82 186,140 204,256" fill="none" stroke="#2563eb" stroke-width="7"/>
+                <ellipse cx="220" cy="68" rx="28" ry="16" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+                <text x="220" y="72" class="svg-lbl" fill="#92400e" font-size="10" font-weight="900" text-anchor="middle">Beyin Kılcalı</text>
+              </g>
+
+              <!-- Alt Vücut Kılcal Damar Ağı -->
+              <g class="clickable-part" onclick="inspectBodyPart('capillary')">
+                <rect x="172" y="502" width="96" height="52" rx="18" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+                <text x="220" y="524" class="svg-lbl" fill="#92400e" font-size="11" font-weight="900" text-anchor="middle">Kılcal Damarlar</text>
+                <text x="220" y="541" fill="#0369a1" font-size="10" font-weight="800" text-anchor="middle">O₂ → Doku | CO₂ → Kan</text>
+              </g>
+
+              <!-- ÇALIŞAN KALP (Nabızla Senkronize Kasılıp Gevşer) -->
+              <g id="main-heart-el" class="clickable-part heart-beating" onclick="inspectBodyPart('heart')">
+                <path d="M 220,342 C 220,342 172,306 172,272 C 172,250 192,238 208,250 C 215,256 220,264 220,264 C 220,264 225,256 232,250 C 248,238 268,250 268,272 C 268,306 220,342 220,342 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="3.5"/>
+                <text x="220" y="295" fill="#ffffff" font-size="13" font-weight="900" text-anchor="middle">KALP</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- SAĞ PANEL: CANLI NABIZ GÖSTERGESİ, BİLGİ & GRAFİK (4 KOLON) -->
+      <aside class="lg:col-span-4 space-y-4">
+        <div class="lab-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base sm:text-lg font-black text-sky-950">💓 Canlı Nabız Göstergesi</h3>
+            <span id="hud-bpm-badge" class="px-3 py-1 rounded-xl bg-red-600 text-white mono font-black text-lg">76 atım/dk</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-sky-50 border-2 border-sky-200">
+            <svg id="live-bpm-chart" viewBox="0 0 320 110" class="w-full h-[105px] bg-white rounded-xl border border-sky-200"></svg>
+          </div>
+          <p class="text-xs font-semibold text-slate-600">Simülasyon nabzını değiştirdikçe kalp atış periyodu, kan akışı hızı ve grafik anlık olarak senkronize güncellenir.</p>
+        </div>
+
+        <div id="part-info-box" class="lab-card rounded-3xl p-4 space-y-2 text-sm sm:text-base">
+          <h3 id="part-info-title" class="text-lg font-black text-red-700">❤️ Kalp</h3>
+          <p id="part-info-body" class="font-semibold text-slate-700 leading-relaxed">Kaslı yapısıyla kanı damarlar boyunca akciğerlere ve tüm vücuda pompalayan organdır. Modelde kalp, akciğer, atardamar, toplardamar veya kılcal damarlara tıklayarak inceleyebilirsin.</p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ==================== 2. DENEY: KÜÇÜK KAN DOLAŞIMI ==================== -->
+    <div id="pane-small" class="circ-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-4 lab-card rounded-3xl p-5 space-y-4">
+        <h2 class="text-xl font-black text-sky-950">🫁 Deney 2: Küçük Kan Dolaşımı</h2>
+        <p class="text-sm font-bold text-sky-900 bg-sky-50 p-3 rounded-xl border border-sky-200">Yol: <strong>Kalp → Akciğerler → Kalp</strong></p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="startSmallCirc()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm cursor-pointer">▶ Küçük Dolaşımı Başlat</button>
+          <button type="button" onclick="stepSmallCirc()" class="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-sm cursor-pointer">⏭ Sonraki Aşama</button>
+        </div>
+        <div id="small-stage-card" class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-300 text-sm font-bold text-slate-800">
+          Başlamak için "Küçük Dolaşımı Başlat"a bas veya hareketli kan parçacığına tıkla!
+        </div>
+        <div class="p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-sm font-bold text-emerald-950">
+          💡 <strong>Bilimsel Sonuç:</strong> Küçük kan dolaşımında kan, akciğerlerde oksijen bakımından zenginleşir ve kalbe geri döner.
+        </div>
+        <!-- İbnü'n Nefîs Tarihsel Katkı Kartı -->
+        <div class="p-3.5 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-xs sm:text-sm font-semibold text-indigo-950">
+          📜 <strong>Bilim Tarihi – İbnü'n Nefîs (13. yy):</strong> Küçük kan dolaşımını (kanın kalpten akciğerlere gidip temizlenerek kalbe dönmesini) tarihte ilk kez doğru biçimde açıklayan İslam bilim insanıdır!
+        </div>
+      </div>
+      <div class="lg:col-span-8 lab-card rounded-3xl p-5 flex flex-col items-center justify-center">
+        <svg id="small-circ-svg" viewBox="0 0 560 360" class="w-full max-w-[580px] h-[330px] sm:h-[360px] bg-gradient-to-b from-sky-50 to-white rounded-2xl border-2 border-sky-200"></svg>
+      </div>
+    </div>
+
+    <!-- ==================== 3. DENEY: BÜYÜK KAN DOLAŞIMI + YAN YANA KARŞILAŞTIRMA ==================== -->
+    <div id="pane-large" class="circ-pane hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-4 lab-card rounded-3xl p-5 space-y-3.5">
+          <h2 class="text-xl font-black text-sky-950">🏃 Deney 3: Büyük Kan Dolaşımı</h2>
+          <p class="text-sm font-bold text-rose-900 bg-rose-50 p-3 rounded-xl border border-rose-200">Yol: <strong>Kalp → Vücut Dokuları → Kalp</strong></p>
+          <div>
+            <span class="text-sm font-black text-slate-800 block mb-1.5">Hedef Doku Seç (Kılcal Ağı Büyüt):</span>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="selectLargeRegion('brain')" data-reg="brain" class="reg-btn py-2 px-2.5 rounded-xl bg-sky-600 text-white font-black text-xs sm:text-sm cursor-pointer">🧠 Beyin</button>
+              <button type="button" onclick="selectLargeRegion('arm')" data-reg="arm" class="reg-btn py-2 px-2.5 rounded-xl bg-white border-2 border-slate-200 font-bold text-xs sm:text-sm cursor-pointer">💪 Kol Kasları</button>
+              <button type="button" onclick="selectLargeRegion('leg')" data-reg="leg" class="reg-btn py-2 px-2.5 rounded-xl bg-white border-2 border-slate-200 font-bold text-xs sm:text-sm cursor-pointer">🦵 Bacak Kasları</button>
+              <button type="button" onclick="selectLargeRegion('other')" data-reg="other" class="reg-btn py-2 px-2.5 rounded-xl bg-white border-2 border-slate-200 font-bold text-xs sm:text-sm cursor-pointer">🫀 Diğer Dokular</button>
+            </div>
+          </div>
+          <button type="button" onclick="stepLargeCirc()" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-sm cursor-pointer">🔍 Kanı Takip Et (Adım İlerle)</button>
+          <div id="large-stage-info" class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-sm font-bold text-slate-800"></div>
+        </div>
+        <div class="lg:col-span-8 lab-card rounded-3xl p-5 flex items-center justify-center">
+          <svg id="large-circ-svg" viewBox="0 0 580 340" class="w-full max-w-[600px] h-[310px] sm:h-[340px] bg-gradient-to-b from-rose-50/50 to-white rounded-2xl border-2 border-rose-200"></svg>
+        </div>
+      </div>
+
+      <!-- Küçük ve Büyük Dolaşım Yan Yana Karşılaştırma -->
+      <div class="lab-card rounded-3xl p-5 space-y-3">
+        <h3 class="text-lg font-black text-sky-950">⚖️ Küçük ve Büyük Kan Dolaşımı Karşılaştırması</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead>
+              <tr class="bg-sky-100 text-sky-950 font-black">
+                <th class="p-3 border border-sky-200">Küçük Kan Dolaşımı</th>
+                <th class="p-3 border border-sky-200">Büyük Kan Dolaşımı</th>
+              </tr>
+            </thead>
+            <tbody class="font-semibold text-slate-800">
+              <tr class="bg-white"><td class="p-3 border border-slate-200">Kalp → Akciğerler → Kalp</td><td class="p-3 border border-slate-200">Kalp → Vücut Dokuları → Kalp</td></tr>
+              <tr class="bg-sky-50/40"><td class="p-3 border border-slate-200">Kan akciğerlerde oksijen bakımından zenginleşir</td><td class="p-3 border border-slate-200">Kan vücut dokularına oksijen ve besin bırakır</td></tr>
+              <tr class="bg-white"><td class="p-3 border border-slate-200">Gaz alışverişi akciğerlerde gerçekleşir</td><td class="p-3 border border-slate-200">Madde ve gaz alışverişi vücut dokularında gerçekleşir</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. DENEY: DAMARLARI KEŞFET ==================== -->
+    <div id="pane-vessels" class="circ-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-5 lab-card rounded-3xl p-5 space-y-4">
+        <h2 class="text-xl font-black text-sky-950">🩸 Deney 4: Damarları Keşfet</h2>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="selectVessel('artery')" data-ves="artery" class="ves-btn py-2.5 rounded-xl bg-red-600 text-white font-black text-xs sm:text-sm cursor-pointer">Atardamar</button>
+          <button type="button" onclick="selectVessel('vein')" data-ves="vein" class="ves-btn py-2.5 rounded-xl bg-white border-2 border-slate-200 font-bold text-xs sm:text-sm cursor-pointer">Toplardamar</button>
+          <button type="button" onclick="selectVessel('capillary')" data-ves="capillary" class="ves-btn py-2.5 rounded-xl bg-white border-2 border-slate-200 font-bold text-xs sm:text-sm cursor-pointer">Kılcal Damar</button>
+        </div>
+        <div id="vessel-info-panel" class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 text-sm font-bold text-slate-800 space-y-2"></div>
+        <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-300 text-xs sm:text-sm font-bold text-amber-950">
+          ⚠️ <strong>Bilimsel Doğruluk:</strong> Atardamarlar her zaman oksijence zengin, toplardamarlar her zaman oksijence fakir kan taşımaz! <u>Akciğer atardamarı</u> oksijence fakir, <u>akciğer toplardamarı</u> oksijence zengin kan taşır.
+        </div>
+      </div>
+      <div class="lg:col-span-7 lab-card rounded-3xl p-5 space-y-4">
+        <svg id="vessel-svg" viewBox="0 0 540 220" class="w-full h-[210px] bg-white rounded-2xl border-2 border-sky-200"></svg>
+        <div class="p-4 rounded-2xl bg-teal-50/70 border-2 border-teal-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-black text-teal-950">🧩 Damar Görevi Eşleştirme</h3>
+            <span id="ves-match-score" class="text-xs font-black text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">0 / 3</span>
+          </div>
+          <div id="vessel-match-box" class="space-y-2 text-xs sm:text-sm"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 5. DENEY: KAN HÜCRELERİ MİKROSKOBU ==================== -->
+    <div id="pane-blood" class="circ-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-5 lab-card rounded-3xl p-5 space-y-4">
+        <h2 class="text-xl font-black text-sky-950">🔬 Deney 5: Kan Hücreleri Mikroskobu</h2>
+        <p class="text-sm font-semibold text-slate-600">Bileşenlere tıklayarak görevlerini keşfet ve mini görevi tamamla!</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="selectBloodComp('rbc')" data-bc="rbc" class="bc-btn py-2.5 px-3 rounded-xl bg-red-600 text-white font-black text-sm cursor-pointer">🔴 Alyuvarlar</button>
+          <button type="button" onclick="selectBloodComp('wbc')" data-bc="wbc" class="bc-btn py-2.5 px-3 rounded-xl bg-white border-2 border-slate-200 font-bold text-sm cursor-pointer">⚪ Akyuvarlar</button>
+          <button type="button" onclick="selectBloodComp('platelet')" data-bc="platelet" class="bc-btn py-2.5 px-3 rounded-xl bg-white border-2 border-slate-200 font-bold text-sm cursor-pointer">🟡 Kan Pulcukları</button>
+          <button type="button" onclick="selectBloodComp('plasma')" data-bc="plasma" class="bc-btn py-2.5 px-3 rounded-xl bg-white border-2 border-slate-200 font-bold text-sm cursor-pointer">💧 Kan Plazması</button>
+        </div>
+        <div id="blood-comp-info" class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 text-sm font-bold text-slate-800"></div>
+        <!-- Mini Görev -->
+        <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 space-y-2">
+          <div class="text-sm font-black text-amber-950">🎯 Mini Görev: Doğru Kan Bileşenini Seç!</div>
+          <p id="blood-mini-q" class="text-xs sm:text-sm font-bold text-slate-800"></p>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="answerBloodMini('rbc')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-black cursor-pointer">Alyuvar</button>
+            <button type="button" onclick="answerBloodMini('wbc')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-black cursor-pointer">Akyuvar</button>
+            <button type="button" onclick="answerBloodMini('platelet')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-black cursor-pointer">Kan Pulcuğu</button>
+            <button type="button" onclick="answerBloodMini('plasma')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-black cursor-pointer">Kan Plazması</button>
+          </div>
+          <div id="blood-mini-fb" class="hidden text-xs font-black p-2 rounded-lg"></div>
+        </div>
+      </div>
+      <div class="lg:col-span-7 lab-card rounded-3xl p-5 flex items-center justify-center">
+        <svg id="blood-microscope-svg" viewBox="0 0 540 360" class="w-full max-w-[560px] h-[330px] sm:h-[360px] bg-gradient-to-b from-amber-50 to-rose-50 rounded-full border-4 border-sky-400 shadow-inner"></svg>
+      </div>
+    </div>
+
+    <!-- ==================== 6. DENEY: EGZERSİZ VE NABIZ ==================== -->
+    <div id="pane-exercise" class="circ-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-5 lab-card rounded-3xl p-5 space-y-4">
+        <h2 class="text-xl font-black text-sky-950">🏃 Deney 6: Egzersiz ve Nabız</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" onclick="setExerciseActivity('rest')" data-act="rest" class="act-btn py-2.5 px-3 rounded-xl bg-sky-600 text-white font-black text-sm cursor-pointer">🪑 Dinlenme (76)</button>
+          <button type="button" onclick="setExerciseActivity('walk')" data-act="walk" class="act-btn py-2.5 px-3 rounded-xl bg-white border-2 border-slate-200 font-bold text-sm cursor-pointer">🚶 Yürüyüş (96)</button>
+          <button type="button" onclick="setExerciseActivity('jog')" data-act="jog" class="act-btn py-2.5 px-3 rounded-xl bg-white border-2 border-slate-200 font-bold text-sm cursor-pointer">🏃 Hafif Koşu (120)</button>
+          <button type="button" onclick="setExerciseActivity('sprint')" data-act="sprint" class="act-btn py-2.5 px-3 rounded-xl bg-white border-2 border-slate-200 font-bold text-sm cursor-pointer">⚡ Hızlı Koşu (140)</button>
+          <button type="button" onclick="setExerciseActivity('recovery')" data-act="recovery" class="act-btn sm:col-span-2 py-2.5 px-3 rounded-xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900 font-black text-sm cursor-pointer">🧘 Egzersiz Sonrası Dinlenme (Toparlanma)</button>
+        </div>
+        <div class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 space-y-2 text-sm font-bold">
+          <div class="flex justify-between"><span>Örnek Nabız:</span><span id="ex-bpm-txt" class="mono text-xl text-red-600 font-black">76 atım/dk</span></div>
+          <div class="flex justify-between"><span>Kasların O₂ İhtiyacı:</span><span id="ex-o2-txt" class="font-black text-sky-800">Normal</span></div>
+          <div class="text-xs text-slate-600 pt-1">ℹ️ Bu değerler yalnızca öğretim amaçlı örnek simülasyon verileridir; kişiden kişiye değişir.</div>
+        </div>
+        <button type="button" onclick="saveExerciseToNotebook()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm cursor-pointer">📓 Bu Ölçümü Deney Defterine Kaydet</button>
+      </div>
+      <div class="lg:col-span-7 lab-card rounded-3xl p-5 space-y-4">
+        <div id="ex-character-banner" class="p-4 rounded-2xl bg-gradient-to-r from-sky-100 to-amber-50 border-2 border-sky-200 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span id="ex-char-emoji" class="text-5xl">🪑</span>
+            <div>
+              <div id="ex-char-title" class="text-lg font-black text-sky-950">Dinlenme Hali</div>
+              <div id="ex-char-desc" class="text-sm font-semibold text-slate-700">Kaslar sakin; kalp düzenli ve sakin hızda atıyor.</div>
+            </div>
+          </div>
+          <div class="text-center px-4 py-2 rounded-2xl bg-white border-2 border-red-200">
+            <span class="text-xs font-black text-slate-500 block">NABIZ</span>
+            <span id="ex-char-bpm" class="text-2xl font-black mono text-red-600">76</span>
+          </div>
+        </div>
+        <div>
+          <h3 class="text-sm font-black text-sky-900 mb-1.5">📈 Gerçek Zamanlı Nabız Değişim Grafiği</h3>
+          <svg id="exercise-graph-svg" viewBox="0 0 540 200" class="w-full h-[200px] bg-white rounded-2xl border-2 border-sky-200"></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 7. DENEY: OKSİJENİN YOLCULUĞU ==================== -->
+    <div id="pane-oxygen" class="circ-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-4 lab-card rounded-3xl p-5 space-y-4">
+        <h2 class="text-xl font-black text-sky-950">💨 Deney 7: Oksijenin Yolculuğu</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="setGasMode('o2')" id="btn-gas-o2" class="py-2.5 rounded-xl bg-sky-600 text-white font-black text-sm cursor-pointer">O₂ (Akciğer → Kas)</button>
+          <button type="button" onclick="setGasMode('co2')" id="btn-gas-co2" class="py-2.5 rounded-xl bg-white border-2 border-slate-200 font-bold text-sm cursor-pointer">CO₂ (Kas → Akciğer)</button>
+        </div>
+        <button type="button" onclick="stepGasJourney()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-sm cursor-pointer">▶ Parçacığı İlerlet</button>
+        <div id="gas-stage-info" class="p-3.5 rounded-2xl bg-sky-50 border-2 border-sky-200 text-sm font-bold text-slate-800"></div>
+        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-300 text-xs sm:text-sm font-bold text-emerald-950">
+          💡 Oksijen akciğerlerden kana geçer ve <strong>alyuvarlar</strong> yardımıyla kan dolaşımı boyunca kaslara taşınır. (Hava solunumu ile kan dolaşımı ayrı ama bağlantılı süreçlerdir.)
+        </div>
+      </div>
+      <div class="lg:col-span-8 lab-card rounded-3xl p-5 flex items-center justify-center">
+        <svg id="gas-journey-svg" viewBox="0 0 580 300" class="w-full max-w-[600px] h-[290px] bg-gradient-to-r from-sky-50 via-white to-rose-50 rounded-2xl border-2 border-sky-200"></svg>
+      </div>
+    </div>
+
+    <!-- ==================== 8. DENEY: SANAL NABIZ ÖLÇME ==================== -->
+    <div id="pane-pulse" class="circ-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-5 lab-card rounded-3xl p-5 space-y-4">
+        <h2 class="text-xl font-black text-sky-950">⏱️ Deney 8: Sanal Nabız Ölçme</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs font-black text-slate-700 block mb-1">Durum:</label>
+            <select id="pulse-act-select" class="w-full px-3 py-2 rounded-xl bg-sky-50 border-2 border-sky-200 font-black text-sm">
+              <option value="76">🪑 Dinlenme (76)</option>
+              <option value="96">🚶 Yürüyüş (96)</option>
+              <option value="132">🏃 Koşu (132)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-black text-slate-700 block mb-1">Ölçüm Süresi:</label>
+            <select id="pulse-dur-select" class="w-full px-3 py-2 rounded-xl bg-sky-50 border-2 border-sky-200 font-black text-sm">
+              <option value="10">10 saniye (×6)</option>
+              <option value="15" selected>15 saniye (×4)</option>
+              <option value="30">30 saniye (×2)</option>
+              <option value="60">60 saniye (×1)</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" onclick="startPulseMeasure()" id="btn-start-pulse" class="w-full py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-black text-base cursor-pointer">
+          🖐️ Bilekten Nabız Ölçümünü Başlat
+        </button>
+        <div class="flex items-center gap-2">
+          <input id="pulse-guess-input" type="number" placeholder="Tahmin ettiğin dakikalık nabız..." class="flex-1 px-3 py-2.5 rounded-xl bg-slate-50 border-2 border-slate-300 font-black text-sm" />
+          <button type="button" onclick="checkPulseGuess()" class="px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-sm cursor-pointer">Karşılaştır</button>
+        </div>
+        <div id="pulse-result-box" class="p-3.5 rounded-2xl bg-sky-50 border-2 border-sky-200 text-sm font-bold text-slate-800">
+          Süre seçip "Bilekten Nabız Ölçümünü Başlat"a bas; atışları say ve 1 dakikaya dönüştür!
+        </div>
+      </div>
+      <div class="lg:col-span-7 lab-card rounded-3xl p-5 flex flex-col items-center justify-center space-y-3">
+        <div class="flex items-center gap-4 text-center">
+          <div class="px-5 py-3 rounded-2xl bg-sky-50 border-2 border-sky-200"><span class="text-xs font-black text-slate-500 block">KALAN SÜRE</span><span id="pulse-timer-txt" class="text-3xl font-black mono text-sky-900">15 sn</span></div>
+          <div class="px-5 py-3 rounded-2xl bg-rose-50 border-2 border-rose-200"><span class="text-xs font-black text-slate-500 block">SAYILAN ATIŞ</span><span id="pulse-beats-txt" class="text-3xl font-black mono text-red-600">0</span></div>
+        </div>
+        <svg viewBox="0 0 420 200" class="w-full max-w-[440px] h-[190px] bg-gradient-to-r from-amber-50 to-sky-50 rounded-2xl border-2 border-sky-200">
+          <!-- Bilek & Nabız Noktası -->
+          <rect x="40" y="65" width="320" height="70" rx="35" fill="#fde68a" stroke="#d97706" stroke-width="3"/>
+          <line x1="60" y1="100" x2="340" y2="100" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/>
+          <circle id="wrist-pulse-dot" cx="220" cy="100" r="18" fill="#ef4444" fill-opacity="0.35" stroke="#dc2626" stroke-width="3"/>
+          <circle cx="220" cy="100" r="7" fill="#dc2626"/>
+          <text x="220" y="168" fill="#0f172a" font-size="14" font-weight="900" text-anchor="middle">Bilek Nabız Noktası (Atışları Say!)</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- ==================== 9. KAN BAĞIŞI & DOLAŞIM SAĞLIĞI ==================== -->
+    <div id="pane-health" class="circ-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-6 lab-card rounded-3xl p-5 space-y-3">
+        <h2 class="text-xl font-black text-rose-800">🩸 Kan Bağışı ve Toplumsal Dayanışma</h2>
+        <div class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-200 text-sm font-semibold text-slate-800 space-y-2">
+          <p><strong>Kan Bağışının Önemi:</strong> Kan laboratuvarda üretilemeyen, tek kaynağı sağlıklı gönüllü insanlar olan hayati bir dokudur.</p>
+          <p><strong>Türk Kızılayı:</strong> Ülkemizde güvenli, gönüllü ve düzenli kan bağışının toplanması, tıbbi testlerden geçirilmesi ve hastanelere ulaştırılmasında temel rol oynar.</p>
+          <p><strong>Güvenlik:</strong> Kan bağışı mutlaka sağlık uzmanlarının tıbbi uygunluk ve güvenlik kontrolleriyle yapılır.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 space-y-2">
+          <div class="text-sm font-black text-sky-950">🤝 Dayanışma Senaryosu:</div>
+          <p class="text-sm font-semibold text-slate-700">Mahallenizde Türk Kızılayı kan bağışı aracı kuruldu. Sağlıklı yetişkin bireylerin hangisini yapması toplumsal dayanışma açısından en doğrudur?</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="answerDonationScenario(true)" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-black cursor-pointer">Gönüllü olup tıbbi uygunluk kontrolü sonrası bağış yapmak</button>
+            <button type="button" onclick="answerDonationScenario(false)" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm font-bold cursor-pointer">Sadece acil durumda başkalarının bağış yapmasını beklemek</button>
+          </div>
+          <div id="donation-fb" class="hidden text-xs sm:text-sm font-bold p-2.5 rounded-xl"></div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 lab-card rounded-3xl p-5 space-y-3">
+        <h2 class="text-xl font-black text-emerald-900">💚 Dolaşım Sistemimi Koruyorum</h2>
+        <p class="text-sm font-semibold text-slate-600">Günlük yaşam tercihlerine tıklayarak dolaşım sistemine etkisini incele:</p>
+        <div id="health-choices-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        <div id="health-feedback-box" class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-sm font-bold text-emerald-950">
+          Bir yaşam alışkanlığı seçerek bilimsel açıklamasını gör!
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 10. SANAL DENEY DEFTERİ ==================== -->
+    <div id="pane-notebook" class="circ-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-5 lab-card rounded-3xl p-5 space-y-3">
+        <h2 class="text-xl font-black text-sky-950">📓 Sanal Deney Defteri</h2>
+        <form onsubmit="saveCircNotebook(event)" class="space-y-2.5 text-sm">
+          <input id="cnb-name" required class="w-full px-3 py-2 rounded-xl bg-slate-50 border-2 border-slate-200 font-bold" value="Egzersiz ve Nabız Deneyi" placeholder="Deney Adı" />
+          <div class="grid grid-cols-3 gap-2">
+            <input id="cnb-act" required class="px-3 py-2 rounded-xl bg-slate-50 border-2 border-slate-200 font-bold" value="Dinlenme" placeholder="Etkinlik" />
+            <input id="cnb-pred" type="number" required class="px-3 py-2 rounded-xl bg-slate-50 border-2 border-slate-200 font-bold" value="76" placeholder="Tahmin" />
+            <input id="cnb-meas" type="number" required class="px-3 py-2 rounded-xl bg-slate-50 border-2 border-slate-200 font-bold" value="76" placeholder="Ölçülen" />
+          </div>
+          <textarea id="cnb-obs" rows="2" required class="w-full px-3 py-2 rounded-xl bg-slate-50 border-2 border-slate-200 font-semibold" placeholder="Gözlemim..."></textarea>
+          <textarea id="cnb-res" rows="2" required class="w-full px-3 py-2 rounded-xl bg-slate-50 border-2 border-slate-200 font-semibold" placeholder="Bilimsel sonucum..."></textarea>
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black cursor-pointer">💾 Kaydet</button>
+        </form>
+      </div>
+      <div class="lg:col-span-7 lab-card rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-lg font-black text-sky-950">Ölçüm Tablosu &amp; Grafik</h3>
+          <div class="flex gap-1.5 flex-wrap">
+            <button type="button" onclick="toggleNbChartType()" id="btn-nb-chart" class="px-3 py-1.5 rounded-lg bg-sky-100 text-sky-900 text-xs font-black cursor-pointer">Grafik: Sütun</button>
+            <button type="button" onclick="copyCircNotebook()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold cursor-pointer">Kopyala</button>
+            <button type="button" onclick="downloadCircNotebook()" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-black cursor-pointer">İndir (.txt)</button>
+            <button type="button" onclick="clearCircNotebook()" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold cursor-pointer">Temizle</button>
+          </div>
+        </div>
+        <svg id="nb-chart-svg" viewBox="0 0 500 150" class="w-full h-[145px] bg-sky-50/50 rounded-xl border border-sky-200"></svg>
+        <div id="cnb-table-box" class="max-h-56 overflow-y-auto space-y-2"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 11. 10 GÖREV & 12 SORULUK DEĞERLENDİRME ==================== -->
+    <div id="pane-missions" class="circ-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-5 lab-card rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-black text-sky-950">🏆 10 Öğrenci Görevi</h2>
+          <span id="circ-missions-badge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black">0 / 10</span>
+        </div>
+        <div id="circ-missions-list" class="space-y-2 max-h-[600px] overflow-y-auto pr-1"></div>
+      </div>
+      <div class="lg:col-span-7 lab-card rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-xl font-black text-sky-950">📝 12 Soruluk İnteraktif Değerlendirme</h2>
+          <div class="flex items-center gap-2">
+            <span id="circ-quiz-pill" class="px-3 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-black">Puan: 0 / 12</span>
+            <button type="button" onclick="resetCircQuiz()" class="px-3 py-1 rounded-lg bg-slate-100 text-xs font-bold cursor-pointer">Yeniden Çöz</button>
+          </div>
+        </div>
+        <div id="circ-quiz-box" class="space-y-3 max-h-[600px] overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // ==================== MERKEZİ REAKTİF SİMÜLASYON DURUMU ====================
+    const CircState = {
+      activeTab: 'heart',
+      bpm: 76,
+      speed: 1,
+      isPlaying: true,
+      soundOn: false,
+      zoom: 1,
+      labelsOn: true,
+      arrowsOn: true,
+      bpmHistory: [76, 76, 76, 76, 76],
+      smallStep: 0,
+      largeRegion: 'brain',
+      largeStep: 0,
+      selectedVessel: 'artery',
+      vesselMatched: new Set(),
+      bloodComp: 'rbc',
+      bloodMiniIdx: 0,
+      exerciseAct: 'rest',
+      exHistory: [76, 76, 76, 76],
+      gasMode: 'o2',
+      gasStep: 0,
+      pulseRunning: false,
+      pulseTimerId: null,
+      pulseBeatId: null,
+      pulseActualBpm: 76,
+      pulseCount: 0,
+      pulseDur: 15,
+      nbChartType: 'bar',
+      completedMissions: new Set(),
+      quizAnswers: {}
+    };
+
+    const CNB_KEY = 'rotali_dolasim_lab_notebook_v1';
+    let audioCtx = null;
+    let soundInterval = null;
+
+    function playLubDub() {
+      if (!CircState.soundOn || !CircState.isPlaying) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const t = audioCtx.currentTime;
+        [0, 0.16].forEach((off, i) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(i === 0 ? 75 : 58, t + off);
+          g.gain.setValueAtTime(0.18, t + off);
+          g.gain.exponentialRampToValueAtTime(0.001, t + off + 0.11);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(t + off); osc.stop(t + off + 0.12);
+        });
+      } catch {}
+    }
+
+    function syncBeatTiming() {
+      const periodSec = 60 / (CircState.bpm * CircState.speed);
+      document.documentElement.style.setProperty('--beat-dur', periodSec.toFixed(3) + 's');
+      document.documentElement.style.setProperty('--flow-dur', (periodSec * 1.15).toFixed(3) + 's');
+      const pTxt = document.getElementById('beat-period-txt');
+      if (pTxt) pTxt.textContent = (60 / CircState.bpm).toFixed(2) + ' sn';
+      clearInterval(soundInterval);
+      if (CircState.soundOn && CircState.isPlaying) {
+        soundInterval = setInterval(playLubDub, Math.max(250, Math.round(periodSec * 1000)));
+      }
+    }
+
+    function setBPM(val) {
+      const b = Math.max(60, Math.min(140, parseInt(val, 10) || 76));
+      if (b !== CircState.bpm) completeCircMission(2);
+      CircState.bpm = b;
+      const sl = document.getElementById('bpm-slider');
+      if (sl) sl.value = b;
+      const cv = document.getElementById('ctrl-bpm-val');
+      if (cv) cv.textContent = b;
+      const hb = document.getElementById('hud-bpm-badge');
+      if (hb) hb.textContent = `${b} atım/dk`;
+      CircState.bpmHistory.push(b);
+      if (CircState.bpmHistory.length > 12) CircState.bpmHistory.shift();
+      syncBeatTiming();
+      renderLiveBpmChart();
+    }
+
+    function renderLiveBpmChart() {
+      const svg = document.getElementById('live-bpm-chart');
+      if (!svg) return;
+      const pts = CircState.bpmHistory.map((v, i) => {
+        const x = 28 + (i / Math.max(1, CircState.bpmHistory.length - 1)) * 276;
+        const y = 94 - ((v - 50) / 100) * 78;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      svg.innerHTML = `
+        <line x1="26" y1="94" x2="306" y2="94" stroke="#94a3b8" stroke-width="1.5"/>
+        <line x1="26" y1="14" x2="26" y2="94" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="22" y="20" fill="#475569" font-size="9" text-anchor="end">140</text>
+        <text x="22" y="94" fill="#475569" font-size="9" text-anchor="end">60</text>
+        <polyline points="${pts}" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      `;
+    }
+
+    function playSim() {
+      CircState.isPlaying = true;
+      document.getElementById('circ-body').classList.remove('paused-all');
+      document.getElementById('pause-sim-txt').textContent = 'Duraklat';
+      document.getElementById('heart-state-pill').textContent = 'Çalışıyor';
+      syncBeatTiming();
+      completeCircMission(1);
+    }
+
+    function pauseSim() {
+      CircState.isPlaying = !CircState.isPlaying;
+      document.getElementById('circ-body').classList.toggle('paused-all', !CircState.isPlaying);
+      document.getElementById('pause-sim-txt').textContent = CircState.isPlaying ? 'Duraklat' : 'Devam Et';
+      document.getElementById('heart-state-pill').textContent = CircState.isPlaying ? 'Çalışıyor' : 'Animasyon Duraklatıldı';
+      syncBeatTiming();
+    }
+
+    function triggerSingleBeat() {
+      if (CircState.activeTab === 'small') return stepSmallCirc();
+      if (CircState.activeTab === 'large') return stepLargeCirc();
+      if (CircState.activeTab === 'oxygen') return stepGasJourney();
+      const h = document.getElementById('main-heart-el');
+      if (h) {
+        h.classList.remove('heart-single');
+        void h.offsetWidth;
+        h.classList.add('heart-single');
+      }
+      playLubDub();
+    }
+
+    function resetSim() {
+      clearInterval(CircState.pulseTimerId);
+      clearInterval(CircState.pulseBeatId);
+      CircState.pulseRunning = false;
+      CircState.smallStep = 0;
+      CircState.largeStep = 0;
+      CircState.gasStep = 0;
+      setSpeed(1);
+      setBPM(76);
+      playSim();
+      renderSmallCirc();
+      renderLargeCirc();
+      renderGasJourney();
+    }
+
+    function setSpeed(spd) {
+      CircState.speed = spd;
+      document.querySelectorAll('.spd-btn').forEach(b => {
+        const act = parseFloat(b.getAttribute('data-spd')) === spd;
+        b.className = act ? 'spd-btn px-2.5 py-1 rounded-lg text-xs font-black bg-sky-600 text-white border border-sky-700 cursor-pointer' : 'spd-btn px-2.5 py-1 rounded-lg text-xs font-black bg-white text-slate-700 border border-slate-200 cursor-pointer';
+      });
+      syncBeatTiming();
+    }
+
+    function zoomModel(d) {
+      CircState.zoom = Math.max(0.85, Math.min(1.5, +(CircState.zoom + d).toFixed(2)));
+      const w = document.getElementById('circ-zoom-wrap');
+      if (w) w.style.transform = `scale(${CircState.zoom})`;
+      document.getElementById('zoom-txt').textContent = Math.round(CircState.zoom * 100) + '%';
+    }
+
+    function toggleHeartSound() {
+      CircState.soundOn = !CircState.soundOn;
+      document.getElementById('sound-ico').className = CircState.soundOn ? 'fa-solid fa-volume-high text-red-600' : 'fa-solid fa-volume-xmark';
+      document.getElementById('sound-txt').textContent = CircState.soundOn ? 'Kalp Sesi: Açık' : 'Kalp Sesi: Kapalı';
+      syncBeatTiming();
+    }
+
+    function toggleLabels() {
+      CircState.labelsOn = !CircState.labelsOn;
+      document.getElementById('main-circ-svg').classList.toggle('labels-hidden', !CircState.labelsOn);
+    }
+
+    function toggleFlowArrows() {
+      CircState.arrowsOn = !CircState.arrowsOn;
+      document.getElementById('main-circ-svg').classList.toggle('arrows-hidden', !CircState.arrowsOn);
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+
+    function inspectBodyPart(part) {
+      const info = {
+        heart: { t: '❤️ Kalp', b: 'Göğüs kafesi içinde yer alan, kaslı yapısıyla kanı tüm vücuda ve akciğerlere pompalayan organdır.' },
+        lungs: { t: '🫁 Akciğerler', b: 'Küçük kan dolaşımında kanın karbondioksiti bırakıp oksijen bakımından zenginleştiği organlardır.' },
+        artery: { t: '🔴 Atardamar', b: 'Kanı kalpten uzaklaştıran, kalın ve esnek duvarlı damarlardır.' },
+        vein: { t: '🔵 Toplardamar', b: 'Kanı kalbe geri getiren damarlardır.' },
+        capillary: { t: '🟡 Kılcal Damar Ağı', b: 'Atardamar ile toplardamar arasındaki çok ince damar ağıdır; kan ile dokular arasında oksijen, besin ve atık alışverişi burada yapılır.' }
+      }[part];
+      if (!info) return;
+      document.getElementById('part-info-title').textContent = info.t;
+      document.getElementById('part-info-body').textContent = info.b;
+    }
+
+    function switchTab(tabId) {
+      CircState.activeTab = tabId;
+      document.querySelectorAll('.circ-pane').forEach(p => p.classList.add('hidden'));
+      const el = document.getElementById('pane-' + tabId);
+      if (el) el.classList.remove('hidden');
+      document.querySelectorAll('.circ-tab').forEach(b => {
+        const act = b.getAttribute('data-tab') === tabId;
+        b.className = act
+          ? 'circ-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-black bg-red-600 text-white shadow-sm shrink-0 cursor-pointer'
+          : 'circ-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 text-slate-800 hover:bg-sky-100 border border-sky-200 shrink-0 cursor-pointer';
+      });
+      if (tabId === 'small') renderSmallCirc();
+      if (tabId === 'large') renderLargeCirc();
+      if (tabId === 'vessels') { selectVessel(CircState.selectedVessel); renderVesselMatch(); }
+      if (tabId === 'blood') { selectBloodComp(CircState.bloodComp); renderBloodMini(); }
+      if (tabId === 'exercise') renderExerciseGraph();
+      if (tabId === 'oxygen') renderGasJourney();
+      if (tabId === 'health') renderHealthChoices();
+      if (tabId === 'notebook') renderCircNotebook();
+      if (tabId === 'missions') { renderCircMissions(); renderCircQuiz(); }
+    }
+
+    // ==================== 2. KÜÇÜK KAN DOLAŞIMI ====================
+    const SMALL_STAGES = [
+      { pos: [145, 250], col: '#2563eb', txt: '1. Aşama: Oksijence fakir kan kalpten akciğerlere doğru yola çıkar.' },
+      { pos: [280, 95],  col: '#0ea5e9', txt: '2. Aşama (Akciğerler): Kandan CO₂ dışarı verilir, akciğerlerden kana O₂ geçer!' },
+      { pos: [415, 250], col: '#dc2626', txt: '3. Aşama: Oksijen bakımından zenginleşen kan kalbe geri döner!' }
+    ];
+    function startSmallCirc() { CircState.smallStep = 0; renderSmallCirc(); completeCircMission(3); }
+    function stepSmallCirc() { CircState.smallStep = (CircState.smallStep + 1) % 3; renderSmallCirc(); if (CircState.smallStep >= 1) completeCircMission(5); if (CircState.smallStep === 2) completeCircMission(3); }
+    function renderSmallCirc() {
+      const st = SMALL_STAGES[CircState.smallStep];
+      document.getElementById('small-stage-card').textContent = st.txt;
+      const svg = document.getElementById('small-circ-svg');
+      if (!svg) return;
+      svg.innerHTML = `
+        <ellipse cx="280" cy="95" rx="115" ry="58" fill="#bae6fd" stroke="#0284c7" stroke-width="3.5"/>
+        <text x="280" y="76" fill="#0c4a6e" font-size="16" font-weight="900" text-anchor="middle">🫁 AKCİĞERLER</text>
+        <text x="280" y="102" fill="#0369a1" font-size="12" font-weight="800" text-anchor="middle">O₂ Kana Geçer ↑  |  CO₂ Uzaklaşır ↓</text>
+        <path d="M 235,280 C 110,275 110,105 165,95" fill="none" stroke="#2563eb" stroke-width="12"/>
+        <path d="M 395,95 C 450,105 450,275 325,280" fill="none" stroke="#dc2626" stroke-width="12"/>
+        <rect x="225" y="246" width="110" height="68" rx="20" fill="#dc2626" stroke="#7f1d1d" stroke-width="3"/>
+        <text x="280" y="286" fill="#ffffff" font-size="16" font-weight="900" text-anchor="middle">❤️ KALP</text>
+        <g onclick="stepSmallCirc()" style="cursor:pointer">
+          <circle cx="${st.pos[0]}" cy="${st.pos[1]}" r="18" fill="${st.col}" stroke="#ffffff" stroke-width="3"/>
+          <text x="${st.pos[0]}" y="${st.pos[1]+4}" fill="#ffffff" font-size="10" font-weight="900" text-anchor="middle">KAN</text>
+        </g>
+        <text x="90" y="195" fill="#1e40af" font-size="12" font-weight="900">O₂ Fakir ↑</text>
+        <text x="415" y="195" fill="#991b1b" font-size="12" font-weight="900">O₂ Zengin ↓</text>
+      `;
+    }
+
+    // ==================== 3. BÜYÜK KAN DOLAŞIMI ====================
+    const LARGE_REGIONS = {
+      brain: { name: 'Beyin Dokusu', icon: '🧠', desc: 'Beyin hücreleri yoğun oksijen kullanır; kılcal damarlardan O₂ dokuya, CO₂ kana geçer.' },
+      arm:   { name: 'Kol Kasları',  icon: '💪', desc: 'Kol kasları hareket ederken kılcal damarlardan oksijen ve besin alır.' },
+      leg:   { name: 'Bacak Kasları',icon: '🦵', desc: 'Yürürken ve koşarken bacak kaslarına büyük dolaşımla bol oksijen taşınır.' },
+      other: { name: 'Diğer Vücut Dokuları', icon: '🫀', desc: 'Tüm organ ve dokulara oksijen ve besin taşınır, atık CO₂ kalbe geri getirilir.' }
+    };
+    function selectLargeRegion(r) {
+      CircState.largeRegion = r;
+      document.querySelectorAll('.reg-btn').forEach(b => {
+        const act = b.getAttribute('data-reg') === r;
+        b.className = act ? 'reg-btn py-2 px-2.5 rounded-xl bg-sky-600 text-white font-black text-xs sm:text-sm cursor-pointer' : 'reg-btn py-2 px-2.5 rounded-xl bg-white border-2 border-slate-200 font-bold text-xs sm:text-sm cursor-pointer';
+      });
+      renderLargeCirc();
+    }
+    function stepLargeCirc() { CircState.largeStep = (CircState.largeStep + 1) % 3; renderLargeCirc(); if (CircState.largeStep === 2) completeCircMission(4); }
+    function renderLargeCirc() {
+      const reg = LARGE_REGIONS[CircState.largeRegion];
+      const stages = [
+        { pos: [145, 165], col: '#dc2626', txt: `1. Oksijence zengin kan kalpten atardamarla ${reg.name} bölgesine gider.` },
+        { pos: [445, 165], col: '#d97706', txt: `2. Kılcal Damarlar (${reg.name}): O₂ dokulara geçer, CO₂ kana geçer! ${reg.desc}` },
+        { pos: [290, 275], col: '#2563eb', txt: '3. Oksijence fakirleşen kan toplardamarla tekrar kalbe döner.' }
+      ];
+      const st = stages[CircState.largeStep];
+      document.getElementById('large-stage-info').textContent = st.txt;
+      const svg = document.getElementById('large-circ-svg');
+      if (!svg) return;
+      svg.innerHTML = `
+        <rect x="45" y="130" width="110" height="72" rx="20" fill="#dc2626" stroke="#7f1d1d" stroke-width="3"/>
+        <text x="100" y="172" fill="#ffffff" font-size="16" font-weight="900" text-anchor="middle">❤️ KALP</text>
+        <path d="M 155,152 C 250,70 350,70 390,152" fill="none" stroke="#dc2626" stroke-width="12"/>
+        <path d="M 390,184 C 350,285 210,285 155,184" fill="none" stroke="#2563eb" stroke-width="12"/>
+        <rect x="385" y="110" width="160" height="114" rx="24" fill="#fef3c7" stroke="#d97706" stroke-width="3.5"/>
+        <text x="465" y="148" font-size="26" text-anchor="middle">${reg.icon}</text>
+        <text x="465" y="176" fill="#92400e" font-size="13" font-weight="900" text-anchor="middle">${reg.name}</text>
+        <text x="465" y="200" fill="#0369a1" font-size="11" font-weight="800" text-anchor="middle">O₂ → Doku | CO₂ → Kan</text>
+        <circle cx="${st.pos[0]}" cy="${st.pos[1]}" r="16" fill="${st.col}" stroke="#ffffff" stroke-width="3"/>
+      `;
+    }
+
+    // ==================== 4. DAMARLARI KEŞFET ====================
+    const VESSEL_DATA = {
+      artery:    { title: '🔴 Atardamar', wall: 'Kalın ve esnek duvarlıdır.', dir: 'Kanı kalpten uzaklaştırır.', svg: `<rect x="40" y="55" width="460" height="110" rx="18" fill="#fee2e2" stroke="#dc2626" stroke-width="16"/><line x1="80" y1="110" x2="460" y2="110" stroke="#dc2626" stroke-width="6" class="vessel-flow"/><text x="270" y="198" fill="#991b1b" font-size="14" font-weight="900" text-anchor="middle">Kalpten Uzaklaşan Yön → (Kalın ve Esnek Duvar)</text>` },
+      vein:      { title: '🔵 Toplardamar', wall: 'Atardamara göre daha ince duvarlıdır; geri akışı önleyen kapakçıklar içerebilir.', dir: 'Kanı kalbe doğru taşır.', svg: `<rect x="40" y="62" width="460" height="96" rx="18" fill="#dbeafe" stroke="#2563eb" stroke-width="8"/><path d="M 220,66 L 250,104 M 220,154 L 250,116" stroke="#1e40af" stroke-width="4"/><line x1="460" y1="110" x2="80" y2="110" stroke="#2563eb" stroke-width="6" class="vessel-flow"/><text x="270" y="198" fill="#1e40af" font-size="14" font-weight="900" text-anchor="middle">← Kalbe Dönüş Yönü (Kapakçıklı Yapı)</text>` },
+      capillary: { title: '🟡 Kılcal Damar', wall: 'Çok ince duvarlıdır; dokuların arasına ağ gibi yayılır.', dir: 'Kan ile dokular arasında oksijen, besin ve atık alışverişini sağlar.', svg: `<rect x="40" y="92" width="460" height="36" rx="18" fill="#fef3c7" stroke="#d97706" stroke-width="3"/><text x="270" y="76" fill="#0369a1" font-size="13" font-weight="900" text-anchor="middle">↑ O₂ &amp; Besin Dokulara Geçer ↑</text><text x="270" y="156" fill="#92400e" font-size="13" font-weight="900" text-anchor="middle">↓ CO₂ &amp; Atıklar Kana Geçer ↓</text>` }
+    };
+    function selectVessel(k) {
+      CircState.selectedVessel = k;
+      document.querySelectorAll('.ves-btn').forEach(b => {
+        const act = b.getAttribute('data-ves') === k;
+        b.className = act ? 'ves-btn py-2.5 rounded-xl bg-red-600 text-white font-black text-xs sm:text-sm cursor-pointer' : 'ves-btn py-2.5 rounded-xl bg-white border-2 border-slate-200 font-bold text-xs sm:text-sm cursor-pointer';
+      });
+      const d = VESSEL_DATA[k];
+      document.getElementById('vessel-info-panel').innerHTML = `<div class="text-lg font-black">${d.title}</div><div><strong>Yapısı:</strong> ${d.wall}</div><div><strong>Görevi:</strong> ${d.dir}</div>`;
+      document.getElementById('vessel-svg').innerHTML = d.svg;
+      completeCircMission(6);
+    }
+    const VESSEL_MATCH_Q = [
+      { id: 'artery', q: 'Kanı kalpten organlara doğru uzaklaştırır:' },
+      { id: 'vein', q: 'Kanı vücuttan tekrar kalbe geri getirir:' },
+      { id: 'capillary', q: 'Kan ile dokular arasında madde alışverişini sağlar:' }
+    ];
+    function renderVesselMatch() {
+      document.getElementById('ves-match-score').textContent = `${CircState.vesselMatched.size} / 3`;
+      document.getElementById('vessel-match-box').innerHTML = VESSEL_MATCH_Q.map(item => {
+        const done = CircState.vesselMatched.has(item.id);
+        return `<div class="p-2.5 rounded-xl bg-white border border-teal-200 flex items-center justify-between gap-2 flex-wrap">
+          <span class="font-bold text-slate-800">${item.q}</span>
+          ${done ? '<span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-black text-xs">✅ Doğru!</span>' : `
+          <div class="flex gap-1">
+            <button type="button" onclick="checkVesselMatch('${item.id}','artery')" class="px-2 py-1 rounded bg-red-50 border border-red-200 text-xs font-black cursor-pointer">Atardamar</button>
+            <button type="button" onclick="checkVesselMatch('${item.id}','vein')" class="px-2 py-1 rounded bg-blue-50 border border-blue-200 text-xs font-black cursor-pointer">Toplardamar</button>
+            <button type="button" onclick="checkVesselMatch('${item.id}','capillary')" class="px-2 py-1 rounded bg-amber-50 border border-amber-200 text-xs font-black cursor-pointer">Kılcal</button>
+          </div>`}
+        </div>`;
+      }).join('');
+    }
+    function checkVesselMatch(exp, got) {
+      if (exp === got) { CircState.vesselMatched.add(exp); renderVesselMatch(); }
+      else alert('Tekrar düşün! Damarın yönünü ve görevini soldan inceleyebilirsin.');
+    }
+
+    // ==================== 5. KAN HÜCRELERİ MİKROSKOBU ====================
+    const BLOOD_COMPS = {
+      rbc:      { name: '🔴 Alyuvarlar', desc: 'Kana kırmızı rengini verir. Akciğerlerden aldığı oksijeni vücut dokularına, karbondioksiti akciğerlere taşır.' },
+      wbc:      { name: '⚪ Akyuvarlar', desc: 'Vücudumuzu mikroplara ve zararlı etkenlere karşı savunur; bağışıklık sisteminin koruyucu hücreleridir.' },
+      platelet: { name: '🟡 Kan Pulcukları (Trombositler)', desc: 'Küçük bir damar hasarında veya kesikte kanın pıhtılaşmasını başlatarak kan kaybını önler.' },
+      plasma:   { name: '💧 Kan Plazması', desc: 'Kanın sıvı kısmıdır; kan hücrelerini, besin maddelerini ve atıkları damarlar boyunca taşır.' }
+    };
+    const BLOOD_MINI = [
+      { q: 'Akciğerlerden aldığı oksijeni dokulara hangi kan hücresi taşır?', ans: 'rbc' },
+      { q: 'Vücuda giren mikroplara karşı savunma görevini hangisi yapar?', ans: 'wbc' },
+      { q: 'Küçük bir kesikte kanın pıhtılaşmasını hangisi başlatır?', ans: 'platelet' }
+    ];
+    function selectBloodComp(k) {
+      CircState.bloodComp = k;
+      document.querySelectorAll('.bc-btn').forEach(b => {
+        const act = b.getAttribute('data-bc') === k;
+        b.className = act ? 'bc-btn py-2.5 px-3 rounded-xl bg-red-600 text-white font-black text-sm cursor-pointer' : 'bc-btn py-2.5 px-3 rounded-xl bg-white border-2 border-slate-200 font-bold text-sm cursor-pointer';
+      });
+      const c = BLOOD_COMPS[k];
+      document.getElementById('blood-comp-info').innerHTML = `<div class="text-lg font-black mb-1">${c.name}</div><p>${c.desc}</p>`;
+      const svg = document.getElementById('blood-microscope-svg');
+      if (svg) {
+        svg.innerHTML = `
+          <text x="270" y="42" fill="#0c4a6e" font-size="14" font-weight="900" text-anchor="middle">Sanal Kan Damlası Mikroskobu (${c.name})</text>
+          ${[120,210,330,410,170,360].map((x,i)=>`<ellipse onclick="selectBloodComp('rbc')" cx="${x}" cy="${120+(i%3)*70}" rx="28" ry="18" fill="#ef4444" stroke="${k==='rbc'?'#0f172a':'#991b1b'}" stroke-width="${k==='rbc'?4:2}" style="cursor:pointer"/>`).join('')}
+          <circle onclick="selectBloodComp('wbc')" cx="270" cy="180" r="34" fill="#ffffff" stroke="${k==='wbc'?'#0284c7':'#64748b'}" stroke-width="${k==='wbc'?5:3}" style="cursor:pointer"/>
+          <circle cx="270" cy="180" r="14" fill="#8b5cf6" opacity="0.7"/>
+          ${[150,290,390].map((x,i)=>`<polygon onclick="selectBloodComp('platelet')" points="${x},${260-i*20} ${x+14},${275-i*20} ${x-10},${282-i*20}" fill="#f59e0b" stroke="${k==='platelet'?'#0f172a':'#92400e'}" stroke-width="2.5" style="cursor:pointer"/>`).join('')}
+          <text x="270" y="330" fill="#92400e" font-size="12" font-weight="900" text-anchor="middle">Sarı sıvı zemin = Kan Plazması | Hücrelere tıklayarak incele</text>
+        `;
+      }
+      if (k === 'rbc') completeCircMission(7);
+    }
+    function renderBloodMini() {
+      const m = BLOOD_MINI[CircState.bloodMiniIdx % BLOOD_MINI.length];
+      document.getElementById('blood-mini-q').textContent = m.q;
+    }
+    function answerBloodMini(choice) {
+      const m = BLOOD_MINI[CircState.bloodMiniIdx % BLOOD_MINI.length];
+      const fb = document.getElementById('blood-mini-fb');
+      if (choice === m.ans) {
+        fb.className = 'text-xs font-black p-2 rounded-lg bg-emerald-100 text-emerald-900';
+        fb.textContent = '✅ Doğru seçim! Yeni soruya geçildi.';
+        CircState.bloodMiniIdx++;
+        renderBloodMini();
+        completeCircMission(7);
+      } else {
+        fb.className = 'text-xs font-black p-2 rounded-lg bg-rose-100 text-rose-900';
+        fb.textContent = '❌ Tekrar dene! Bileşenlerin görevlerini yukarıdan kontrol edebilirsin.';
+      }
+    }
+
+    // ==================== 6. EGZERSİZ VE NABIZ ====================
+    const EX_DATA = {
+      rest:     { bpm: 76,  o2: 'Normal',       emo: '🪑', title: 'Dinlenme Hali',              desc: 'Kaslar dinlenirken kalp sakin ve düzenli hızda atar.' },
+      walk:     { bpm: 96,  o2: 'Orta Artış',   emo: '🚶', title: 'Yürüyüş',                    desc: 'Kaslar daha fazla enerji harcar; kalp atışı ve kan akışı biraz artar.' },
+      jog:      { bpm: 120, o2: 'Yüksek',       emo: '🏃', title: 'Hafif Koşu',                 desc: 'Kasların oksijen ihtiyacı yükselir; kalp daha hızlı pompalar.' },
+      sprint:   { bpm: 140, o2: 'Çok Yüksek',   emo: '⚡', title: 'Hızlı Koşu',                 desc: 'Kaslar çok fazla oksijen ister; nabız hızla yükselir!' },
+      recovery: { bpm: 88,  o2: 'Azalıyor',     emo: '🧘', title: 'Egzersiz Sonrası Dinlenme',  desc: 'Egzersiz bırakıldığında kalp kademeli olarak dinlenme hızına doğru yavaşlar.' }
+    };
+    function setExerciseActivity(act) {
+      CircState.exerciseAct = act;
+      const d = EX_DATA[act];
+      setBPM(d.bpm);
+      CircState.exHistory.push(d.bpm);
+      if (CircState.exHistory.length > 10) CircState.exHistory.shift();
+      document.querySelectorAll('.act-btn').forEach(b => {
+        const isAct = b.getAttribute('data-act') === act;
+        b.className = isAct ? 'act-btn py-2.5 px-3 rounded-xl bg-sky-600 text-white font-black text-sm cursor-pointer' : 'act-btn py-2.5 px-3 rounded-xl bg-white border-2 border-slate-200 font-bold text-sm cursor-pointer';
+      });
+      document.getElementById('ex-bpm-txt').textContent = `${d.bpm} atım/dk`;
+      document.getElementById('ex-o2-txt').textContent = d.o2;
+      document.getElementById('ex-char-emoji').textContent = d.emo;
+      document.getElementById('ex-char-title').textContent = d.title;
+      document.getElementById('ex-char-desc').textContent = d.desc;
+      document.getElementById('ex-char-bpm').textContent = d.bpm;
+      renderExerciseGraph();
+      if (act === 'sprint' || act === 'jog') completeCircMission(8);
+    }
+    function renderExerciseGraph() {
+      const svg = document.getElementById('exercise-graph-svg');
+      if (!svg) return;
+      const pts = CircState.exHistory.map((v, i) => {
+        const x = 45 + (i / Math.max(1, CircState.exHistory.length - 1)) * 465;
+        const y = 175 - ((v - 50) / 100) * 145;
+        return { x, y, v };
+      });
+      const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      svg.innerHTML = `
+        <line x1="40" y1="175" x2="520" y2="175" stroke="#334155" stroke-width="2"/>
+        <line x1="40" y1="20" x2="40" y2="175" stroke="#334155" stroke-width="2"/>
+        <text x="34" y="30" fill="#475569" font-size="11" font-weight="800" text-anchor="end">140</text>
+        <text x="34" y="102" fill="#475569" font-size="11" font-weight="800" text-anchor="end">100</text>
+        <text x="34" y="175" fill="#475569" font-size="11" font-weight="800" text-anchor="end">60</text>
+        <polyline points="${poly}" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        ${pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6" fill="#f59e0b" stroke="#0f172a" stroke-width="2"/><text x="${p.x.toFixed(1)}" y="${(p.y-10).toFixed(1)}" fill="#0f172a" font-size="10" font-weight="900" text-anchor="middle">${p.v}</text>`).join('')}
+      `;
+    }
+    function saveExerciseToNotebook() {
+      const d = EX_DATA[CircState.exerciseAct];
+      const arr = getCircNb();
+      arr.unshift({ id: Date.now(), name: 'Egzersiz ve Nabız', act: d.title, pred: d.bpm, meas: d.bpm, obs: d.desc, res: 'Egzersiz arttıkça nabız yükselir.' });
+      setCircNb(arr);
+      switchTab('notebook');
+    }
+
+    // ==================== 7. OKSİJENİN YOLCULUĞU ====================
+    function setGasMode(m) {
+      CircState.gasMode = m; CircState.gasStep = 0;
+      document.getElementById('btn-gas-o2').className = m==='o2' ? 'py-2.5 rounded-xl bg-sky-600 text-white font-black text-sm cursor-pointer' : 'py-2.5 rounded-xl bg-white border-2 border-slate-200 font-bold text-sm cursor-pointer';
+      document.getElementById('btn-gas-co2').className = m==='co2' ? 'py-2.5 rounded-xl bg-blue-700 text-white font-black text-sm cursor-pointer' : 'py-2.5 rounded-xl bg-white border-2 border-slate-200 font-bold text-sm cursor-pointer';
+      renderGasJourney();
+    }
+    function stepGasJourney() { CircState.gasStep = (CircState.gasStep + 1) % 3; renderGasJourney(); if (CircState.gasStep === 2) completeCircMission(9); }
+    function renderGasJourney() {
+      const isO2 = CircState.gasMode === 'o2';
+      const steps = isO2
+        ? [{ x: 105, t: '1. Oksijen (O₂) akciğerlerden kana geçerek alyuvara bağlanır.' }, { x: 290, t: '2. Alyuvar, oksijeni kan dolaşımı yoluyla atardamardan kaslara taşır.' }, { x: 475, t: '3. Kılcal damarlardan oksijen kas dokusuna geçer!' }]
+        : [{ x: 475, t: '1. Kas dokusunda oluşan CO₂ kılcal damarlardan kana geçer.' }, { x: 290, t: '2. Karbondioksit kan dolaşımıyla kalp üzerinden akciğerlere taşınır.' }, { x: 105, t: '3. Akciğerlerde CO₂ kandan ayrılarak soluk vermeyle dışarı atılır!' }];
+      const st = steps[CircState.gasStep];
+      document.getElementById('gas-stage-info').textContent = st.t;
+      document.getElementById('gas-journey-svg').innerHTML = `
+        <rect x="35" y="75" width="140" height="145" rx="26" fill="#bae6fd" stroke="#0284c7" stroke-width="3.5"/>
+        <text x="105" y="142" font-size="34" text-anchor="middle">🫁</text>
+        <text x="105" y="176" fill="#0c4a6e" font-size="14" font-weight="900" text-anchor="middle">Akciğerler</text>
+        <line x1="175" y1="148" x2="405" y2="148" stroke="${isO2 ? '#dc2626' : '#2563eb'}" stroke-width="18" stroke-linecap="round"/>
+        <rect x="405" y="75" width="140" height="145" rx="26" fill="#fecdd3" stroke="#e11d48" stroke-width="3.5"/>
+        <text x="475" y="142" font-size="34" text-anchor="middle">💪</text>
+        <text x="475" y="176" fill="#9f1239" font-size="14" font-weight="900" text-anchor="middle">Kas Dokusu</text>
+        <g onclick="stepGasJourney()" style="cursor:pointer">
+          <ellipse cx="${st.x}" cy="148" rx="26" ry="18" fill="#ef4444" stroke="#7f1d1d" stroke-width="3"/>
+          <circle cx="${st.x}" cy="148" r="10" fill="${isO2 ? '#38bdf8' : '#64748b'}" stroke="#ffffff" stroke-width="2"/>
+          <text x="${st.x}" y="152" fill="#ffffff" font-size="10" font-weight="900" text-anchor="middle">${isO2 ? 'O₂' : 'CO₂'}</text>
+        </g>
+      `;
+    }
+
+    // ==================== 8. SANAL NABIZ ÖLÇME ====================
+    function startPulseMeasure() {
+      clearInterval(CircState.pulseTimerId); clearInterval(CircState.pulseBeatId);
+      CircState.pulseActualBpm = parseInt(document.getElementById('pulse-act-select').value, 10) || 76;
+      CircState.pulseDur = parseInt(document.getElementById('pulse-dur-select').value, 10) || 15;
+      CircState.pulseCount = 0;
+      CircState.pulseRunning = true;
+      let left = CircState.pulseDur;
+      document.getElementById('pulse-timer-txt').textContent = left + ' sn';
+      document.getElementById('pulse-beats-txt').textContent = '0';
+
+      const beatMs = Math.round(60000 / CircState.pulseActualBpm);
+      CircState.pulseBeatId = setInterval(() => {
+        CircState.pulseCount++;
+        document.getElementById('pulse-beats-txt').textContent = CircState.pulseCount;
+        playLubDub();
+      }, beatMs);
+
+      CircState.pulseTimerId = setInterval(() => {
+        left--;
+        document.getElementById('pulse-timer-txt').textContent = left + ' sn';
+        if (left <= 0) {
+          clearInterval(CircState.pulseTimerId); clearInterval(CircState.pulseBeatId);
+          CircState.pulseRunning = false;
+          const mult = 60 / CircState.pulseDur;
+          const calcBpm = Math.round(CircState.pulseCount * mult);
+          document.getElementById('pulse-result-box').innerHTML = `✅ Ölçüm bitti! <strong>${CircState.pulseDur} saniyede ${CircState.pulseCount} atış</strong> sayıldı → <strong>${CircState.pulseCount} × ${mult} = ${calcBpm} atım/dk</strong> (Simülasyon: ${CircState.pulseActualBpm} atım/dk).`;
+        }
+      }, 1000);
+    }
+    function checkPulseGuess() {
+      const g = parseInt(document.getElementById('pulse-guess-input').value, 10);
+      if (isNaN(g)) return;
+      const diff = Math.abs(g - CircState.pulseActualBpm);
+      document.getElementById('pulse-result-box').innerHTML = diff <= 8
+        ? `🎉 Harika tahmin! Tahminin: <strong>${g}</strong>, Simülasyon değeri: <strong>${CircState.pulseActualBpm} atım/dk</strong>.`
+        : `💡 Tahminin: <strong>${g}</strong>, Simülasyon değeri: <strong>${CircState.pulseActualBpm} atım/dk</strong> (Fark: ${diff}).`;
+    }
+
+    // ==================== 9. KAN BAĞIŞI & SAĞLIK ====================
+    function answerDonationScenario(ok) {
+      const fb = document.getElementById('donation-fb');
+      fb.className = ok ? 'text-xs sm:text-sm font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-900' : 'text-xs sm:text-sm font-bold p-2.5 rounded-xl bg-amber-100 text-amber-950';
+      fb.textContent = ok ? '✅ Harika! Düzenli ve gönüllü kan bağışı, sağlık kontrollerinden geçerek ihtiyaç sahiplerine hayat kurtaran bir dayanışma sağlar.' : '💡 Düzenli gönüllü bağış, acil durumlar için güvenli kan stoklarının hazır olmasını sağlar.';
+    }
+    const HEALTH_CHOICES = [
+      { id: 'sport',  good: true,  label: '🏃 Düzenli Fiziksel Aktivite', fb: '✅ Kalp kasını güçlendirir, kan dolaşımını düzenler ve dayanıklılığı artırır.' },
+      { id: 'diet',   good: true,  label: '🥗 Dengeli ve Sağlıklı Beslenme', fb: '✅ Damar sağlığını korur ve vücudun ihtiyaç duyduğu besinleri dengeli sağlar.' },
+      { id: 'sleep',  good: true,  label: '😴 Yeterli ve Düzenli Uyku', fb: '✅ Kalp ve damar sisteminin dinlenmesine ve yenilenmesine destek olur.' },
+      { id: 'tobacco',good: false, label: '🚭 Tütün Ürünlerinden Uzak Durma', fb: '✅ Tütün ürünlerinden uzak durmak damar yapısını ve oksijen taşınmasını korur!' },
+      { id: 'sedent', good: false, label: '🛋️ Uzun Süre Hareketsiz Yaşam', fb: '⚠️ Hareketsiz yaşam dolaşım sistemini olumsuz etkiler; düzenli yürüyüş ve egzersiz önerilir.' },
+      { id: 'water',  good: true,  label: '💧 Yeterli Su İçme', fb: '✅ Kan plazmasının büyük bölümü sudur; yeterli su içmek sağlıklı dolaşımı destekler.' }
+    ];
+    function renderHealthChoices() {
+      document.getElementById('health-choices-grid').innerHTML = HEALTH_CHOICES.map(c => `
+        <button type="button" onclick="selectHealthChoice('${c.id}')" class="p-3 rounded-xl bg-white hover:bg-emerald-50 border-2 border-emerald-200 text-left text-xs sm:text-sm font-black text-slate-900 cursor-pointer">${c.label}</button>
+      `).join('');
+    }
+    function selectHealthChoice(id) {
+      const c = HEALTH_CHOICES.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('health-feedback-box').textContent = c.fb;
+      completeCircMission(10);
+    }
+
+    // ==================== 10. SANAL DENEY DEFTERİ ====================
+    function getCircNb() { try { return JSON.parse(localStorage.getItem(CNB_KEY) || '[]'); } catch { return []; } }
+    function setCircNb(arr) { try { localStorage.setItem(CNB_KEY, JSON.stringify(arr)); } catch {} document.getElementById('nb-count-badge').textContent = arr.length; }
+    function saveCircNotebook(e) {
+      e.preventDefault();
+      const arr = getCircNb();
+      arr.unshift({
+        id: Date.now(),
+        name: document.getElementById('cnb-name').value.trim(),
+        act: document.getElementById('cnb-act').value.trim(),
+        pred: Number(document.getElementById('cnb-pred').value),
+        meas: Number(document.getElementById('cnb-meas').value),
+        obs: document.getElementById('cnb-obs').value.trim(),
+        res: document.getElementById('cnb-res').value.trim()
+      });
+      setCircNb(arr);
+      document.getElementById('cnb-obs').value = '';
+      document.getElementById('cnb-res').value = '';
+      renderCircNotebook();
+    }
+    function toggleNbChartType() {
+      CircState.nbChartType = CircState.nbChartType === 'bar' ? 'line' : 'bar';
+      document.getElementById('btn-nb-chart').textContent = `Grafik: ${CircState.nbChartType === 'bar' ? 'Sütun' : 'Çizgi'}`;
+      renderCircNotebook();
+    }
+    function clearCircNotebook() { setCircNb([]); renderCircNotebook(); }
+    function copyCircNotebook() {
+      const txt = getCircNb().map(e => `${e.act}: ${e.meas} atım/dk - ${e.obs}`).join('\n');
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      alert('Ölçümler panoya kopyalandı!');
+    }
+    function downloadCircNotebook() {
+      const arr = getCircNb();
+      if (!arr.length) return alert('Önce kayıt ekleyin.');
+      const txt = arr.map((e, i) => `#${i+1} ${e.name} | ${e.act} | Tahmin:${e.pred} | Ölçülen:${e.meas} | Gözlem:${e.obs} | Sonuç:${e.res}`).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
+      a.download = 'dolasim-deney-defterim.txt';
+      a.click();
+    }
+    function renderCircNotebook() {
+      const arr = getCircNb();
+      document.getElementById('nb-count-badge').textContent = arr.length;
+      const box = document.getElementById('cnb-table-box');
+      if (box) {
+        box.innerHTML = arr.length ? arr.map(e => `
+          <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm">
+            <div class="font-black text-sky-950">${e.act} — <span class="text-red-600 mono">${e.meas} atım/dk</span> (Tahmin: ${e.pred})</div>
+            <div class="text-slate-700 font-semibold">${e.obs} • <em>${e.res}</em></div>
+          </div>`).join('') : '<div class="p-4 text-center text-sm text-slate-500 font-semibold">Henüz kayıt yok.</div>';
+      }
+      const svg = document.getElementById('nb-chart-svg');
+      if (svg) {
+        const sample = arr.slice(0, 6).reverse();
+        if (!sample.length) { svg.innerHTML = '<text x="250" y="80" fill="#64748b" font-size="13" text-anchor="middle">Kayıt eklendikçe grafik burada oluşur</text>'; return; }
+        if (CircState.nbChartType === 'bar') {
+          svg.innerHTML = sample.map((e, i) => {
+            const x = 40 + i * 75, h = Math.min(110, (e.meas / 150) * 110);
+            return `<rect x="${x}" y="${130-h}" width="44" height="${h}" rx="6" fill="#0284c7"/><text x="${x+22}" y="${124-h}" fill="#0f172a" font-size="11" font-weight="900" text-anchor="middle">${e.meas}</text><text x="${x+22}" y="144" fill="#334155" font-size="10" font-weight="800" text-anchor="middle">${e.act.slice(0,8)}</text>`;
+          }).join('');
+        } else {
+          const pts = sample.map((e, i) => `${50 + i * 80},${130 - Math.min(110, (e.meas / 150) * 110)}`).join(' ');
+          svg.innerHTML = `<polyline points="${pts}" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>`;
+        }
+      }
+    }
+
+    // ==================== 11. 10 GÖREV & 12 SORULUK DEĞERLENDİRME ====================
+    const CIRC_MISSIONS = [
+      { id: 1, tab: 'heart',    t: 'Kalbi çalıştır ve bir dakikadaki atım sayısını gözlemle' },
+      { id: 2, tab: 'heart',    t: 'Kalp atış hızını değiştir ve animasyonu karşılaştır' },
+      { id: 3, tab: 'small',    t: 'Küçük kan dolaşımının yolunu takip et' },
+      { id: 4, tab: 'large',    t: 'Büyük kan dolaşımının yolunu tamamla' },
+      { id: 5, tab: 'small',    t: 'Kanın akciğerlerde nasıl değiştiğini incele' },
+      { id: 6, tab: 'vessels',  t: 'Atardamar, toplardamar ve kılcal damarları karşılaştır' },
+      { id: 7, tab: 'blood',    t: 'Alyuvarların görevini mikroskopta bul' },
+      { id: 8, tab: 'exercise', t: 'Dinlenme ve koşu nabzını karşılaştır' },
+      { id: 9, tab: 'oxygen',   t: 'Oksijenin akciğerden kaslara yolculuğunu takip et' },
+      { id: 10,tab: 'health',   t: 'Dolaşım sistemini koruyan davranışları seç' }
+    ];
+    function completeCircMission(id) { CircState.completedMissions.add(id); renderCircMissions(); }
+    function renderCircMissions() {
+      const b = document.getElementById('circ-missions-badge');
+      if (b) b.textContent = `${CircState.completedMissions.size} / 10`;
+      const box = document.getElementById('circ-missions-list');
+      if (!box) return;
+      box.innerHTML = CIRC_MISSIONS.map(m => {
+        const done = CircState.completedMissions.has(m.id);
+        return `<div class="p-3 rounded-2xl border-2 flex items-center justify-between gap-2 ${done ? 'bg-emerald-50 border-emerald-400' : 'bg-slate-50 border-slate-200'}">
+          <span class="text-xs sm:text-sm font-black ${done ? 'text-emerald-900 line-through' : 'text-slate-900'}">${done ? '✅' : '🎯'} ${m.id}. ${m.t}</span>
+          <button type="button" onclick="switchTab('${m.tab}')" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-black shrink-0 cursor-pointer">Git</button>
+        </div>`;
+      }).join('');
+    }
+
+    const CIRC_QUIZ = [
+      { q: '1. Küçük kan dolaşımında kanın izlediği doğru yol hangisidir?', opts: ['Kalp → Vücut → Kalp', 'Kalp → Akciğerler → Kalp', 'Akciğer → Mide → Kalp'], ans: 1, exp: 'Küçük kan dolaşımı kalp ile akciğerler arasında gerçekleşir.' },
+      { q: '2. Küçük kan dolaşımının temel amacı nedir?', opts: ['Kanı oksijen bakımından zenginleştirmek', 'Besinleri sindirmek', 'Kasları hareket ettirmek'], ans: 0, exp: 'Kan akciğerlerde CO₂ bırakır ve O₂ alarak zenginleşir.' },
+      { q: '3. Kalpten vücut dokularına oksijen ve besin taşıyan dolaşım hangisidir?', opts: ['Küçük dolaşım', 'Büyük dolaşım', 'Solunum'], ans: 1, exp: 'Büyük kan dolaşımı kalpten tüm vücut dokularına oksijen ve besin taşır.' },
+      { q: '4. Kan ile dokular arasında madde alışverişi hangi damarda gerçekleşir?', opts: ['Atardamar', 'Toplardamar', 'Kılcal damar'], ans: 2, exp: 'Kılcal damarlar çok ince duvarlıdır ve madde alışverişi burada yapılır.' },
+      { q: '5. Doğru / Yanlış: "Gerçek insan kanı oksijence fakir olduğunda mavi renktedir."', opts: ['Doğru', 'Yanlış'], ans: 1, exp: 'Gerçek kan asla mavi değildir; mavi renk şemalarda yalnızca öğretim amaçlı kullanılır.' },
+      { q: '6. Doğru / Yanlış: "Tüm atardamarlar her zaman oksijence zengin kan taşır."', opts: ['Doğru', 'Yanlış'], ans: 1, exp: 'Akciğer atardamarı oksijence fakir kan taşır!' },
+      { q: '7. Akciğerlerden aldığı oksijeni dokulara hangi kan hücresi taşır?', opts: ['Alyuvar', 'Akyuvar', 'Kan pulcuğu'], ans: 0, exp: 'Alyuvarlar oksijen ve karbondioksit taşınmasında görevlidir.' },
+      { q: '8. Vücudu mikroplara karşı savunan kan bileşeni hangisidir?', opts: ['Alyuvar', 'Akyuvar', 'Kan pulcuğu'], ans: 1, exp: 'Akyuvarlar bağışıklık ve savunma görevini üstlenir.' },
+      { q: '9. Küçük bir kesikte kanın pıhtılaşmasını başlatan yapı hangisidir?', opts: ['Kan pulcukları', 'Alyuvarlar', 'Plazma'], ans: 0, exp: 'Kan pulcukları (trombositler) pıhtılaşmayı başlatır.' },
+      { q: '10. Dinlenmeden hızlı koşuya geçildiğinde nabız grafiği nasıl değişir?', opts: ['Düşer', 'Sabit kalır', 'Yükselir'], ans: 2, exp: 'Kasların oksijen ihtiyacı arttığı için kalp daha hızlı atar ve nabız yükselir.' },
+      { q: '11. 15 saniyede 20 kalp atışı sayan bir öğrencinin 1 dakikalık nabzı kaçtır?', opts: ['60 atım/dk', '80 atım/dk', '100 atım/dk'], ans: 1, exp: '15 saniye 1 dakikanın 1/4’üdür; 20 × 4 = 80 atım/dk.' },
+      { q: '12. Küçük kan dolaşımını tarihte ilk kez doğru açıklayan bilim insanı kimdir?', opts: ["İbnü'n Nefîs", 'Galileo', 'Newton'], ans: 0, exp: "İbnü'n Nefîs 13. yüzyılda küçük kan dolaşımını doğru biçimde açıklamıştır." }
+    ];
+    function answerCircQuiz(qi, oi) { CircState.quizAnswers[qi] = oi; renderCircQuiz(); }
+    function resetCircQuiz() { CircState.quizAnswers = {}; renderCircQuiz(); }
+    function renderCircQuiz() {
+      let sc = 0;
+      CIRC_QUIZ.forEach((q, i) => { if (CircState.quizAnswers[i] === q.ans) sc++; });
+      document.getElementById('circ-quiz-pill').textContent = `Puan: ${sc} / ${CIRC_QUIZ.length}`;
+      const box = document.getElementById('circ-quiz-box');
+      if (!box) return;
+      box.innerHTML = CIRC_QUIZ.map((item, idx) => {
+        const ch = CircState.quizAnswers[idx], ansd = ch !== undefined, ok = ch === item.ans;
+        return `<div class="p-3.5 rounded-2xl border-2 ${ansd ? (ok ? 'bg-emerald-50 border-emerald-300' : 'bg-rose-50 border-rose-300') : 'bg-slate-50 border-slate-200'} space-y-2">
+          <p class="text-sm font-black text-slate-900">${item.q}</p>
+          <div class="flex flex-wrap gap-1.5">${item.opts.map((o, oi) => {
+            let cls = 'bg-white border-slate-300 text-slate-800';
+            if (ansd && oi === item.ans) cls = 'bg-emerald-600 text-white border-emerald-700';
+            else if (ansd && oi === ch && !ok) cls = 'bg-rose-600 text-white border-rose-700';
+            return `<button type="button" onclick="answerCircQuiz(${idx},${oi})" class="px-3 py-1.5 rounded-xl border-2 text-xs sm:text-sm font-bold cursor-pointer ${cls}">${o}</button>`;
+          }).join('')}</div>
+          ${ansd ? `<div class="text-xs font-bold ${ok ? 'text-emerald-900' : 'text-rose-900'}">${ok ? '✅ Doğru!' : '❌ Yanlış!'} ${item.exp}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncBeatTiming();
+      renderLiveBpmChart();
+      renderSmallCirc();
+      renderLargeCirc();
+      renderCircNotebook();
+      renderCircMissions();
+      renderCircQuiz();
+    });
+  </script>
+</body>
+</html>

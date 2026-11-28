@@ -5277,5 +5277,21 @@
     "downloadCount": "🌟 3. Ünite Başyapıtı",
     "createdAt": "28.11.2026",
     "updatedAt": "28.11.2026"
+  },
+  {
+    "id": "mat-7-3-sim-dolasim-sistemi-laboratuvari",
+    "title": "ÇALIŞAN KALP VE KAN DOLAŞIMI LABORATUVARI",
+    "grade": "7",
+    "category": "egitsel-oyunlar",
+    "targetSection": "3",
+    "unit": "3. Ünite: Vücudumuzdaki Sistemler",
+    "type": "Etkileşimli Sanal Laboratuvar",
+    "format": "SANAL LABORATUVAR",
+    "badge": "❤️ 8 Etkileşimli Deney",
+    "desc": "7. Sınıf 3. Ünite (FB.7.3.3–7.3.5): Çalışan kalp ve nabız (60–140 BPM), küçük ve büyük kan dolaşımı, İbnü'n Nefîs, damarlar, kan mikroskobu, egzersiz-nabız grafiği, O₂/CO₂ yolculuğu, sanal nabız ölçümü, deney defteri, 10 görev ve 12 soruluk test!",
+    "fileUrl": "oyunlar/dolasim-sistemi-laboratuvari.html",
+    "imageUrl": "assets/dolasim-sistemi-laboratuvari-kapak.svg",
+    "kapakResmi": "assets/dolasim-sistemi-laboratuvari-kapak.svg",
+    "createdAt": "2026-11-28T21:05:00.000Z"
   }
 ]
