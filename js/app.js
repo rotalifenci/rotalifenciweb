@@ -15610,6 +15610,22 @@ async function openOrDownloadMaterial(id, fallbackUrl = "#", fileName = "materya
         openInteractiveGameModal("oyunlar/kuvvet-laboratuvari.html", "Kuvvet Laboratuvarı – Kuvvetleri Dengele, Hareketi Keşfet!");
         return;
     }
+    if (id === "mat-7-3-sim-sindirim-sistemi-laboratuvari" || (targetUrl && targetUrl.includes("sindirim-sistemi-laboratuvari")) || (title && title.toLowerCase().includes("sindirim sistemi"))) {
+        openInteractiveGameModal("oyunlar/sindirim-sistemi-laboratuvari.html", "SİNDİRİM SİSTEMİ SANAL LABORATUVARI – BESİNİN VÜCUDUMUZDAKİ YOLCULUĞU");
+        return;
+    }
+    if (id === "mat-7-3-sim-dolasim-sistemi-laboratuvari" || (targetUrl && targetUrl.includes("dolasim-sistemi-laboratuvari")) || (title && (title.toLowerCase().includes("çalışan kalp") || title.toLowerCase().includes("dolaşım")))) {
+        openInteractiveGameModal("oyunlar/dolasim-sistemi-laboratuvari.html", "ÇALIŞAN KALP VE KAN DOLAŞIMI LABORATUVARI");
+        return;
+    }
+    if (id === "mat-7-3-sim-solunum-sistemi-laboratuvari" || (targetUrl && targetUrl.includes("solunum-sistemi-laboratuvari")) || (title && (title.toLowerCase().includes("nefes al") || title.toLowerCase().includes("solunum sistemi")))) {
+        openInteractiveGameModal("oyunlar/solunum-sistemi-laboratuvari.html", "NEFES AL, AKCİĞERLERİ ÇALIŞTIR! – SOLUNUM SİSTEMİ SANAL LABORATUVARI");
+        return;
+    }
+    if (id === "mat-7-3-sim-bosaltim-sistemi-laboratuvari" || (targetUrl && targetUrl.includes("bosaltim-sistemi-laboratuvari")) || (title && (title.toLowerCase().includes("böbreklerin süzme") || title.toLowerCase().includes("boşaltım")))) {
+        openInteractiveGameModal("oyunlar/bosaltim-sistemi-laboratuvari.html", "BÖBREKLERİN SÜZME LABORATUVARI – BOŞALTIM SİSTEMİNİ KEŞFET!");
+        return;
+    }
 
     // 🧪 7. SINIF İŞ LABORATUVARI – İŞ VAR MI, YOK MU? (40 ETKİLEŞİMLİ 3D DENEY)
     if (
@@ -15623,6 +15639,50 @@ async function openOrDownloadMaterial(id, fallbackUrl = "#", fileName = "materya
         checkTitle.includes("iş var mı yok mu")
     ) {
         openInteractiveGameModal("oyunlar/is-laboratuvari.html", "İş Laboratuvarı – İş Var mı, Yok mu? (40 Etkileşimli 3D Deney)");
+        return;
+    }
+
+    // 🧪 7. SINIF 3. ÜNİTE – SİNDİRİM SİSTEMİ SANAL LABORATUVARI
+    if (
+        id === "mat-7-3-sim-sindirim-sistemi-laboratuvari" ||
+        targetUrl.includes("sindirim-sistemi-laboratuvari") ||
+        checkTitle.includes("sindirim sistemi sanal laboratuvar") ||
+        checkTitle.includes("besinin vücudumuzdaki yolculuğu")
+    ) {
+        openInteractiveGameModal("oyunlar/sindirim-sistemi-laboratuvari.html", "SİNDİRİM SİSTEMİ SANAL LABORATUVARI – BESİNİN VÜCUDUMUZDAKİ YOLCULUĞU");
+        return;
+    }
+
+    // ❤️ 7. SINIF 3. ÜNİTE – DOLAŞIM SİSTEMİ SANAL LABORATUVARI
+    if (
+        id === "mat-7-3-sim-dolasim-sistemi-laboratuvari" ||
+        targetUrl.includes("dolasim-sistemi-laboratuvari") ||
+        checkTitle.includes("çalışan kalp ve kan dolaşımı") ||
+        checkTitle.includes("calisan kalp ve kan dolasimi")
+    ) {
+        openInteractiveGameModal("oyunlar/dolasim-sistemi-laboratuvari.html", "ÇALIŞAN KALP VE KAN DOLAŞIMI LABORATUVARI");
+        return;
+    }
+
+    // 🫁 7. SINIF 3. ÜNİTE – SOLUNUM SİSTEMİ SANAL LABORATUVARI
+    if (
+        id === "mat-7-3-sim-solunum-sistemi-laboratuvari" ||
+        targetUrl.includes("solunum-sistemi-laboratuvari") ||
+        checkTitle.includes("nefes al, akciğerleri çalıştır") ||
+        checkTitle.includes("solunum sistemi sanal laboratuvar")
+    ) {
+        openInteractiveGameModal("oyunlar/solunum-sistemi-laboratuvari.html", "NEFES AL, AKCİĞERLERİ ÇALIŞTIR! – SOLUNUM SİSTEMİ SANAL LABORATUVARI");
+        return;
+    }
+
+    // 🫘 7. SINIF 3. ÜNİTE – BOŞALTIM SİSTEMİ SANAL LABORATUVARI
+    if (
+        id === "mat-7-3-sim-bosaltim-sistemi-laboratuvari" ||
+        targetUrl.includes("bosaltim-sistemi-laboratuvari") ||
+        checkTitle.includes("böbreklerin süzme laboratuvarı") ||
+        checkTitle.includes("boşaltım sistemini keşfet")
+    ) {
+        openInteractiveGameModal("oyunlar/bosaltim-sistemi-laboratuvari.html", "BÖBREKLERİN SÜZME LABORATUVARI – BOŞALTIM SİSTEMİNİ KEŞFET!");
         return;
     }
 
