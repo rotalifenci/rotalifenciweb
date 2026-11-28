@@ -5309,5 +5309,21 @@
     "imageUrl": "assets/solunum-sistemi-laboratuvari-kapak.svg",
     "kapakResmi": "assets/solunum-sistemi-laboratuvari-kapak.svg",
     "createdAt": "2026-11-28T21:20:00.000Z"
+  },
+  {
+    "id": "mat-7-3-sim-bosaltim-sistemi-laboratuvari",
+    "title": "BÖBREKLERİN SÜZME LABORATUVARI – BOŞALTIM SİSTEMİNİ KEŞFET!",
+    "grade": "7",
+    "category": "egitsel-oyunlar",
+    "targetSection": "3",
+    "unit": "3. Ünite: Vücudumuzdaki Sistemler",
+    "type": "Etkileşimli Sanal Laboratuvar",
+    "format": "SANAL LABORATUVAR",
+    "badge": "🫘 8 Etkileşimli Deney",
+    "desc": "7. Sınıf 3. Ünite (FB.7.3.8–7.3.9): Boşaltım organları keşfi, kanın böbrekte süzülmesi ve geri emilim, nefron keşif alanı, idrarın yolculuğu ve mesane, su tüketimi, terleme ve su dengesi, yardımcı organlar, deney defteri, 12 görev ve 12 soruluk test!",
+    "fileUrl": "oyunlar/bosaltim-sistemi-laboratuvari.html",
+    "imageUrl": "assets/bosaltim-sistemi-laboratuvari-kapak.svg",
+    "kapakResmi": "assets/bosaltim-sistemi-laboratuvari-kapak.svg",
+    "createdAt": "2026-11-28T21:35:00.000Z"
   }
 ]

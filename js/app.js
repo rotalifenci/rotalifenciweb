@@ -213,7 +213,7 @@ const PROTECTED_MATERIAL_IDS = new Set([
     "mat-5-islenecek-konular",
     "mat-1789315860991",
     "mat-5-1-sim-dunyanin-5-katmani", "mat-5-1-oyun-gunesi-kesfediyorum-3d", "mat-5-1-oyun-ayin-evreleri-3d", "mat-5-1-oyun-kozmik-kasif-3d", "mat-5-1-oyun-kozmik-kosu-3d",
-    "mat-6-2-sim-kuvvet-laboratuvari", "mat-7-1-sim-yildiz-laboratuvari", "mat-7-2-sim-is-laboratuvari", "mat-7-3-sim-sindirim-sistemi-laboratuvari", "mat-7-3-sim-dolasim-sistemi-laboratuvari", "mat-7-3-sim-solunum-sistemi-laboratuvari", "mat-7-1-oyun-uzaydan-kacis-3d",
+    "mat-6-2-sim-kuvvet-laboratuvari", "mat-7-1-sim-yildiz-laboratuvari", "mat-7-2-sim-is-laboratuvari", "mat-7-3-sim-sindirim-sistemi-laboratuvari", "mat-7-3-sim-dolasim-sistemi-laboratuvari", "mat-7-3-sim-solunum-sistemi-laboratuvari", "mat-7-3-sim-bosaltim-sistemi-laboratuvari", "mat-7-1-oyun-uzaydan-kacis-3d",
     "oyun-6-uzay-ekspresi", "mat-6-oyun-uzay-ekspresi", 
     "oyun-uzay-ekspresi", "mat-6-1-oyun-gunes-sistemi-yolculuk-3d", 
     "builtin-oyun-6-gunes-sistemi-yolculuk", 
@@ -2685,6 +2685,10 @@ function getMaterialActionUI(item, fallbackCat = "") {
     const isSolunumLab = title.includes("solunum sistemi") || title.includes("nefes al") || file.includes("solunum-sistemi-laboratuvari") || url.includes("solunum-sistemi-laboratuvari") || (item && item.id === "mat-7-3-sim-solunum-sistemi-laboratuvari");
     if (isSolunumLab) {
         return { text: "SİMÜLASYONA GİR", icon: "fa-solid fa-lungs", bg: "bg-gradient-to-r from-sky-500 via-cyan-600 to-teal-600 hover:from-sky-600 hover:to-teal-700 shadow-cyan-500/30" };
+    }
+    const isBosaltimLab = title.includes("boşaltım sistemi") || title.includes("bosaltim sistemi") || title.includes("böbreklerin süzme") || file.includes("bosaltim-sistemi-laboratuvari") || url.includes("bosaltim-sistemi-laboratuvari") || (item && item.id === "mat-7-3-sim-bosaltim-sistemi-laboratuvari");
+    if (isBosaltimLab) {
+        return { text: "SİMÜLASYONA GİR", icon: "fa-solid fa-droplet", bg: "bg-gradient-to-r from-amber-500 via-orange-500 to-sky-600 hover:from-amber-600 hover:to-sky-700 shadow-amber-500/30" };
     }
     const isIsLab = title.includes("iş laboratuvarı") || title.includes("is laboratuvari") || file.includes("is-laboratuvari") || url.includes("is-laboratuvari") || (item && item.id === "mat-7-2-sim-is-laboratuvari");
     if (isIsLab) {
@@ -5927,6 +5931,17 @@ function getBuiltinUnitGamesMap() {
                     badge: "🫁 8 Etkileşimli Deney",
                     fileUrl: "oyunlar/solunum-sistemi-laboratuvari.html",
                     kapakResmi: "assets/solunum-sistemi-laboratuvari-kapak.svg"
+                },
+                {
+                    id: "mat-7-3-sim-bosaltim-sistemi-laboratuvari",
+                    title: "BÖBREKLERİN SÜZME LABORATUVARI – BOŞALTIM SİSTEMİNİ KEŞFET!",
+                    icon: "fa-solid fa-droplet",
+                    desc: "7. Sınıf 3. Ünite (FB.7.3.8–7.3.9): Boşaltım organları keşfi, kanın böbrekte süzülmesi ve geri emilim, nefron keşif alanı, idrarın yolculuğu ve mesane, su tüketimi, terleme ve su dengesi, yardımcı organlar, deney defteri, 12 görev ve 12 soruluk test!",
+                    type: "Etkileşimli Sanal Laboratuvar",
+                    format: "SANAL LABORATUVAR",
+                    badge: "🫘 8 Etkileşimli Deney",
+                    fileUrl: "oyunlar/bosaltim-sistemi-laboratuvari.html",
+                    kapakResmi: "assets/bosaltim-sistemi-laboratuvari-kapak.svg"
                 }
             ]
         },
@@ -17439,6 +17454,41 @@ function openInteractiveGameModal(gameKeyOrUrl, gameTitle = "Eğitsel Fen Oyunu"
                 </div>
                 <div class="flex-1 w-full h-full bg-sky-50 relative overflow-hidden">
                     <iframe src="oyunlar/solunum-sistemi-laboratuvari.html?v=${vTag}" class="w-full h-full border-0 block" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; fullscreen" allowfullscreen></iframe>
+                </div>
+            </div>
+        `;
+        modal.style.display = "flex";
+        modal.classList.remove("hidden");
+        return;
+    }
+
+    // 🫘 7. Sınıf Boşaltım Sistemi Sanal Laboratuvarı – Böbreklerin Süzme Laboratuvarı
+    if (str.includes("bosaltim-sistemi-laboratuvari") || titleStr.includes("boşaltım sistemi") || titleStr.includes("bosaltim sistemi") || titleStr.includes("böbreklerin süzme") || resolvedKey === "mat-7-3-sim-bosaltim-sistemi-laboratuvari") {
+        const vTag = encodeURIComponent(window.ROTALI_BUILD || "20261128_2135");
+        modal.innerHTML = `
+            <div class="bg-sky-50 w-screen h-screen max-w-none max-h-none border-0 shadow-2xl overflow-hidden flex flex-col" style="height: 100dvh; height: 100svh;" onclick="event.stopPropagation()">
+                <div class="px-3 py-1.5 bg-sky-900 border-b border-amber-400/40 flex items-center justify-between text-white shrink-0 min-h-[42px]" style="padding-top: max(6px, env(safe-area-inset-top)); padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right));">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-gradient-to-tr from-amber-400 via-orange-500 to-sky-500 text-white flex items-center justify-center text-xs font-black shadow-sm">
+                            <i class="fa-solid fa-droplet"></i>
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-xs sm:text-sm font-black text-amber-200">🫘 Böbreklerin Süzme Laboratuvarı – Boşaltım Sistemini Keşfet!</h3>
+                            <span class="text-[10px] text-sky-200/80 font-medium hidden md:inline">• 7. Sınıf Fen Bilimleri • 3. Ünite • FB.7.3.8–7.3.9</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <a href="oyunlar/bosaltim-sistemi-laboratuvari.html?v=${vTag}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-sky-800 hover:bg-amber-400 hover:text-slate-950 text-white rounded-lg text-xs font-bold transition-all flex items-center gap-1 shadow-sm" title="Tam Ekran Yeni Sekmede Aç">
+                            <i class="fa-solid fa-up-right-from-square text-[10px]"></i> <span class="hidden sm:inline">Yeni Sekme</span>
+                        </a>
+                        <button type="button" onclick="closeInteractiveGameModal()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-xs transition-all cursor-pointer shadow-sm flex items-center gap-1 active:scale-95" title="Kapat ve Çık">
+                            <i class="fa-solid fa-xmark"></i>
+                            <span>Kapat</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex-1 w-full h-full bg-sky-50 relative overflow-hidden">
+                    <iframe src="oyunlar/bosaltim-sistemi-laboratuvari.html?v=${vTag}" class="w-full h-full border-0 block" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; fullscreen" allowfullscreen></iframe>
                 </div>
             </div>
         `;
