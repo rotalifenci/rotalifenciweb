@@ -5293,5 +5293,21 @@
     "imageUrl": "assets/dolasim-sistemi-laboratuvari-kapak.svg",
     "kapakResmi": "assets/dolasim-sistemi-laboratuvari-kapak.svg",
     "createdAt": "2026-11-28T21:05:00.000Z"
+  },
+  {
+    "id": "mat-7-3-sim-solunum-sistemi-laboratuvari",
+    "title": "NEFES AL, AKCİĞERLERİ ÇALIŞTIR! – SOLUNUM SİSTEMİ SANAL LABORATUVARI",
+    "grade": "7",
+    "category": "egitsel-oyunlar",
+    "targetSection": "3",
+    "unit": "3. Ünite: Vücudumuzdaki Sistemler",
+    "type": "Etkileşimli Sanal Laboratuvar",
+    "format": "SANAL LABORATUVAR",
+    "badge": "🫁 8 Etkileşimli Deney",
+    "desc": "7. Sınıf 3. Ünite (FB.7.3.6–7.3.7): Solunum organları keşfi, soluk alma–verme, etkileşimli şişe-balon diyafram modeli, alveollerde gaz alışverişi, solunan–verilen hava, egzersiz-solunum grafiği, 8–40 soluk/dk hız kontrolü, deney defteri, 12 görev ve 12 soruluk test!",
+    "fileUrl": "oyunlar/solunum-sistemi-laboratuvari.html",
+    "imageUrl": "assets/solunum-sistemi-laboratuvari-kapak.svg",
+    "kapakResmi": "assets/solunum-sistemi-laboratuvari-kapak.svg",
+    "createdAt": "2026-11-28T21:20:00.000Z"
   }
 ]
