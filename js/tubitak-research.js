@@ -154,8 +154,15 @@
                     if (currentSession.role === "student" && currentSession.projectId !== "all") {
                         activeProjectId = currentSession.projectId;
                     }
+                    if (currentSession.role === "student") {
+                        activeStudentFilterId = currentSession.studentId || "all";
+                    } else {
+                        activeStudentFilterId = "all";
+                    }
                     try {
-                        const savedActiveItem = localStorage.getItem(`rotali_last_item_${activeProjectId}`);
+                        const savedActiveItem = (currentSession.role === "student" && currentSession.studentId)
+                            ? localStorage.getItem(`rotali_last_active_${activeProjectId}_${currentSession.studentId}`)
+                            : localStorage.getItem(`rotali_last_item_${activeProjectId}`);
                         if (savedActiveItem) {
                             activeItemId = savedActiveItem;
                         }
@@ -1960,8 +1967,7 @@ function renderActiveItemForm(item, projData) {
     function isUserAssignedToItem(item) {
         if (!currentSession || !item) return false;
         if (currentSession.role === "teacher") return true;
-        if (activeProjectId === "proje-siyer") return true;
-        if (activeProjectId !== "proje-tarih" && activeProjectId !== "proje-bilim") return true;
+        if (activeProjectId !== "proje-tarih" && activeProjectId !== "proje-bilim" && activeProjectId !== "proje-siyer") return true;
 
         const myStuId = resolveCurrentUserStudentId(activeProjectId);
         const assignedStuId = getItemAssignedStudentId(item, activeProjectId);
@@ -1974,14 +1980,7 @@ function renderActiveItemForm(item, projData) {
     function isItemEditableByCurrentUser(item) {
         if (!currentSession || !item) return false;
         if (currentSession.role === "teacher") return true;
-        if (activeProjectId === "proje-siyer") {
-            const status = getItemStatus(item.id);
-            if (status === "finalized" || status === "in_review" || status === "approved") {
-                return false;
-            }
-            return true;
-        }
-        if (activeProjectId !== "proje-tarih" && activeProjectId !== "proje-bilim") return true;
+        if (activeProjectId !== "proje-tarih" && activeProjectId !== "proje-bilim" && activeProjectId !== "proje-siyer") return true;
 
         const myStuId = resolveCurrentUserStudentId(activeProjectId);
         const assignedStuId = getItemAssignedStudentId(item, activeProjectId);
@@ -2195,16 +2194,9 @@ function renderActiveItemForm(item, projData) {
         const projData = seedData?.projects?.[activeProjectId] || {};
         let list = [...(projData.items || [])];
 
-        // Öğrenci Filtresi (Proje 1 & Proje 2; Proje 3'te aktif yıl korunur)
-        if ((activeProjectId === "proje-tarih" || activeProjectId === "proje-bilim") && activeStudentFilterId !== "all") {
+        // Öğrenci Filtresi (Proje 1, Proje 2 ve Proje 3)
+        if ((activeProjectId === "proje-tarih" || activeProjectId === "proje-bilim" || activeProjectId === "proje-siyer") && activeStudentFilterId !== "all") {
             list = list.filter(it => getItemAssignedStudentId(it, activeProjectId) === activeStudentFilterId);
-        } else if (activeProjectId === "proje-siyer" && activeStudentFilterId !== "all") {
-            const filtered = list.filter(it => getItemAssignedStudentId(it, "proje-siyer") === activeStudentFilterId);
-            if (activeItemId && !filtered.some(it => it.id === activeItemId)) {
-                activeStudentFilterId = "all";
-            } else {
-                list = filtered;
-            }
         }
 
         // Arama filtresi (Proje 2 & Proje 3)
@@ -5060,6 +5052,8 @@ function renderActiveItemForm(item, projData) {
                 await flushPendingSaves();
             }
             currentSession = null;
+            activeItemId = null;
+            activeStudentFilterId = "all";
             workspaceView = "research";
             analysisCategoryFilter = "all";
             localStorage.removeItem("rotali_tubitak_session");
@@ -5085,20 +5079,20 @@ function renderActiveItemForm(item, projData) {
 
         selectStudentFilter(stuId) {
             flushPendingSaves();
-            activeStudentFilterId = (activeStudentFilterId === stuId && stuId !== "all") ? "all" : (stuId || "all");
-            if (stuId && stuId !== "all") {
-                const stu = getStudentById(stuId, activeProjectId);
-                if (stu && currentSession && currentSession.role === "student") {
-                    currentSession.studentId = stu.id;
-                    currentSession.studentName = stu.name;
-                    try {
-                        localStorage.setItem("rotali_tubitak_session", JSON.stringify(currentSession));
-                    } catch(e) {}
-                }
-            }
+            activeStudentFilterId = stuId || "all";
+            searchQuery = "";
+            workspaceView = "research";
             const filtered = getFilteredItems();
             if (filtered.length > 0 && !filtered.some(x => x.id === activeItemId)) {
                 activeItemId = filtered[0].id;
+                if (filtered[0].year) activeYear = filtered[0].year;
+                try {
+                    if (currentSession?.role === "teacher") {
+                        localStorage.setItem(`rotali_last_item_${activeProjectId}`, activeItemId);
+                    } else if (currentSession?.studentId && activeStudentFilterId === currentSession.studentId) {
+                        localStorage.setItem(`rotali_last_active_${activeProjectId}_${currentSession.studentId}`, activeItemId);
+                    }
+                } catch(e) {}
             }
             renderMainContainer(document.getElementById("tubitak-research-container"));
         },
