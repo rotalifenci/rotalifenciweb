@@ -213,7 +213,7 @@ const PROTECTED_MATERIAL_IDS = new Set([
     "mat-5-islenecek-konular",
     "mat-1789315860991",
     "mat-5-1-sim-dunyanin-5-katmani", "mat-5-1-oyun-gunesi-kesfediyorum-3d", "mat-5-1-oyun-ayin-evreleri-3d", "mat-5-1-oyun-kozmik-kasif-3d", "mat-5-1-oyun-kozmik-kosu-3d",
-    "mat-6-2-sim-kuvvet-laboratuvari", "mat-7-1-sim-yildiz-laboratuvari", "mat-7-2-sim-is-laboratuvari", "mat-7-1-oyun-uzaydan-kacis-3d",
+    "mat-6-2-sim-kuvvet-laboratuvari", "mat-7-1-sim-yildiz-laboratuvari", "mat-7-2-sim-is-laboratuvari", "mat-7-3-sim-sindirim-sistemi-laboratuvari", "mat-7-1-oyun-uzaydan-kacis-3d",
     "oyun-6-uzay-ekspresi", "mat-6-oyun-uzay-ekspresi", 
     "oyun-uzay-ekspresi", "mat-6-1-oyun-gunes-sistemi-yolculuk-3d", 
     "builtin-oyun-6-gunes-sistemi-yolculuk", 
@@ -2673,6 +2673,10 @@ function getMaterialActionUI(item, fallbackCat = "") {
     const isYildizLab = title.includes("yıldız laboratuvarı") || title.includes("yildiz laboratuvari") || file.includes("yildiz-laboratuvari") || url.includes("yildiz-laboratuvari") || (item && item.id === "mat-7-1-sim-yildiz-laboratuvari");
     if (isYildizLab) {
         return { text: "Laboratuvara Gir (3D)", icon: "fa-solid fa-star", bg: "bg-gradient-to-r from-indigo-500 via-purple-600 to-pink-600 hover:from-indigo-600 hover:to-purple-700 shadow-indigo-500/30" };
+    }
+    const isSindirimLab = title.includes("sindirim sistemi") || file.includes("sindirim-sistemi-laboratuvari") || url.includes("sindirim-sistemi-laboratuvari") || (item && item.id === "mat-7-3-sim-sindirim-sistemi-laboratuvari");
+    if (isSindirimLab) {
+        return { text: "SİMÜLASYONA GİR", icon: "fa-solid fa-flask-vial", bg: "bg-gradient-to-r from-sky-500 via-teal-600 to-cyan-600 hover:from-sky-600 hover:to-teal-700 shadow-sky-500/30" };
     }
     const isIsLab = title.includes("iş laboratuvarı") || title.includes("is laboratuvari") || file.includes("is-laboratuvari") || url.includes("is-laboratuvari") || (item && item.id === "mat-7-2-sim-is-laboratuvari");
     if (isIsLab) {
@@ -5880,6 +5884,19 @@ function getBuiltinUnitGamesMap() {
                     badge: "🌟 2. Ünite Başyapıtı",
                     fileUrl: "oyunlar/is-laboratuvari.html",
                     kapakResmi: "assets/is-laboratuvari-kapak.svg"
+                }
+            ],
+            "3": [
+                {
+                    id: "mat-7-3-sim-sindirim-sistemi-laboratuvari",
+                    title: "SİNDİRİM SİSTEMİ SANAL LABORATUVARI – BESİNİN VÜCUDUMUZDAKİ YOLCULUĞU",
+                    icon: "fa-solid fa-flask-vial",
+                    desc: "7. Sınıf 3. Ünite: Ağızdan anüse besinin yolculuğu, çiğnemenin etkisi, fiziksel & kimyasal sindirim, mide, safra-yağ, ince bağırsak emilimi, kalın bağırsak, organ keşfi, deney defteri ve 10 soruluk test!",
+                    type: "Etkileşimli Sanal Laboratuvar",
+                    format: "SANAL LABORATUVAR",
+                    badge: "🌟 3. Ünite Başyapıtı",
+                    fileUrl: "oyunlar/sindirim-sistemi-laboratuvari.html",
+                    kapakResmi: "assets/sindirim-sistemi-laboratuvari-kapak.svg"
                 }
             ]
         },
@@ -17287,6 +17304,41 @@ function openInteractiveGameModal(gameKeyOrUrl, gameTitle = "Eğitsel Fen Oyunu"
                 </div>
                 <div class="flex-1 w-full h-full bg-slate-950 relative overflow-hidden">
                     <iframe src="oyunlar/yildiz-laboratuvari.html" class="w-full h-full border-0 block" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; fullscreen" allowfullscreen></iframe>
+                </div>
+            </div>
+        `;
+        modal.style.display = "flex";
+        modal.classList.remove("hidden");
+        return;
+    }
+
+    // 🫀 7. Sınıf Sindirim Sistemi Sanal Laboratuvarı – Besinin Vücudumuzdaki Yolculuğu
+    if (str.includes("sindirim-sistemi-laboratuvari") || titleStr.includes("sindirim sistemi") || resolvedKey === "mat-7-3-sim-sindirim-sistemi-laboratuvari") {
+        const vTag = encodeURIComponent(window.ROTALI_BUILD || "20261128_2045");
+        modal.innerHTML = `
+            <div class="bg-sky-50 w-screen h-screen max-w-none max-h-none border-0 shadow-2xl overflow-hidden flex flex-col" style="height: 100dvh; height: 100svh;" onclick="event.stopPropagation()">
+                <div class="px-3 py-1.5 bg-sky-900 border-b border-sky-400/40 flex items-center justify-between text-white shrink-0 min-h-[42px]" style="padding-top: max(6px, env(safe-area-inset-top)); padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right));">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-gradient-to-tr from-sky-400 via-teal-500 to-amber-400 text-white flex items-center justify-center text-xs font-black shadow-sm">
+                            <i class="fa-solid fa-flask-vial"></i>
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-xs sm:text-sm font-black text-sky-200">🧪 Sindirim Sistemi Sanal Laboratuvarı – Besinin Vücudumuzdaki Yolculuğu</h3>
+                            <span class="text-[10px] text-sky-300/80 font-medium hidden md:inline">• 7. Sınıf Fen Bilimleri • 3. Ünite • Maarif Modeli</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <a href="oyunlar/sindirim-sistemi-laboratuvari.html?v=${vTag}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-sky-800 hover:bg-amber-400 hover:text-slate-950 text-white rounded-lg text-xs font-bold transition-all flex items-center gap-1 shadow-sm" title="Tam Ekran Yeni Sekmede Aç">
+                            <i class="fa-solid fa-up-right-from-square text-[10px]"></i> <span class="hidden sm:inline">Yeni Sekme</span>
+                        </a>
+                        <button type="button" onclick="closeInteractiveGameModal()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-xs transition-all cursor-pointer shadow-sm flex items-center gap-1 active:scale-95" title="Kapat ve Çık">
+                            <i class="fa-solid fa-xmark"></i>
+                            <span>Kapat</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex-1 w-full h-full bg-sky-50 relative overflow-hidden">
+                    <iframe src="oyunlar/sindirim-sistemi-laboratuvari.html?v=${vTag}" class="w-full h-full border-0 block" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; fullscreen" allowfullscreen></iframe>
                 </div>
             </div>
         `;
