@@ -1082,18 +1082,63 @@
                 </div>
             </div>
 
-            <!-- 1. CİSİM SEÇİM HAVUZU (12 Farklı Cisim - Yatay/Izgara Responsive) -->
-            <div class="bg-amber-50/70 rounded-2xl p-3 sm:p-4 border-2 border-amber-200">
-                <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+            <!-- 1. CİSİM SEÇİM HAVUZU (Sayısal 6–1200 N Liste + Hazır Nesneler) -->
+            <div class="bg-amber-50/70 rounded-2xl p-3 sm:p-4 border-2 border-amber-200 space-y-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
                     <h3 class="text-sm font-black text-amber-900 uppercase tracking-wide flex items-center gap-1.5">
                         <i class="fa-solid fa-boxes-stacked text-amber-600"></i> 1. Deney Cismini Seç (Kütle Her Yerde Sabittir)
                     </h3>
                     <span id="grav-selected-obj-pill" class="px-3 py-1 rounded-full bg-white border border-amber-300 text-xs sm:text-sm font-black text-amber-900">
-                        Seçili: ⚖️ 1 kg Ağırlık (1.00 kg)
+                        Seçili: ⚖️ 1 kg Ağırlık (1 kg)
                     </span>
                 </div>
-                <div id="gravity-objects-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
-                    <!-- JS ile 12 cisim kartı dinamik oluşturulur -->
+
+                <!-- 1A. SAYISAL AĞIRLIK SEÇ (6 N – 1200 N, 6'nın Katları — Aranabilir Gruplu Liste) -->
+                <div class="bg-white rounded-2xl p-3 sm:p-3.5 border-2 border-sky-200 shadow-xs space-y-2.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span class="text-xs sm:text-sm font-black text-sky-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-list-ol text-sky-600"></i> Sayısal Ağırlık Seç (6 N – 1200 N • 6'nın Katları)
+                        </span>
+                        <span id="grav-num-info-strip" class="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-xs font-extrabold text-sky-900">
+                            Dünya'da 10 N = 1 kg kütle • Ay'da 1.6 N
+                        </span>
+                    </div>
+
+                    <!-- Arama Kutusu + Gruplu Açılır Liste -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <div class="sm:col-span-5 relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="grav-num-search" oninput="filterGravityNumberSelect(this.value)" onkeydown="if(event.key==='Enter'){selectFirstFilteredGravityNewton();}" placeholder="Değer ara: 60, 120, 600, 1200..." class="w-full pl-8 pr-3 py-2 bg-slate-50 border-2 border-slate-200 focus:border-sky-500 rounded-xl text-xs sm:text-sm font-bold text-slate-900 outline-none transition-all">
+                        </div>
+                        <div class="sm:col-span-7">
+                            <select id="grav-num-select" onchange="selectGravityNewtonValue(this.value)" class="w-full px-3 py-2 bg-sky-50/70 border-2 border-sky-300 focus:border-sky-600 rounded-xl text-xs sm:text-sm font-black text-slate-900 cursor-pointer outline-none">
+                                <!-- JS ile 6 N .. 1200 N (200 adet 6'nın katı, 4 grup halinde) doldurulur -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Hızlı Seçim Butonları -->
+                    <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+                        <span class="text-[11px] font-extrabold text-slate-600 mr-0.5">Hızlı Seç:</span>
+                        <button type="button" onclick="selectGravityNewtonValue(6)" data-gn="6" class="grav-quick-n-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 border border-slate-300 text-xs font-black text-slate-800 cursor-pointer transition-all">6 N</button>
+                        <button type="button" onclick="selectGravityNewtonValue(12)" data-gn="12" class="grav-quick-n-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 border border-slate-300 text-xs font-black text-slate-800 cursor-pointer transition-all">12 N</button>
+                        <button type="button" onclick="selectGravityNewtonValue(30)" data-gn="30" class="grav-quick-n-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 border border-slate-300 text-xs font-black text-slate-800 cursor-pointer transition-all">30 N</button>
+                        <button type="button" onclick="selectGravityNewtonValue(60)" data-gn="60" class="grav-quick-n-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 border border-slate-300 text-xs font-black text-slate-800 cursor-pointer transition-all">60 N</button>
+                        <button type="button" onclick="selectGravityNewtonValue(120)" data-gn="120" class="grav-quick-n-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 border border-slate-300 text-xs font-black text-slate-800 cursor-pointer transition-all">120 N</button>
+                        <button type="button" onclick="selectGravityNewtonValue(300)" data-gn="300" class="grav-quick-n-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 border border-slate-300 text-xs font-black text-slate-800 cursor-pointer transition-all">300 N</button>
+                        <button type="button" onclick="selectGravityNewtonValue(600)" data-gn="600" class="grav-quick-n-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 border border-slate-300 text-xs font-black text-slate-800 cursor-pointer transition-all">600 N</button>
+                        <button type="button" onclick="selectGravityNewtonValue(1200)" data-gn="1200" class="grav-quick-n-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 border border-slate-300 text-xs font-black text-slate-800 cursor-pointer transition-all">1200 N</button>
+                    </div>
+                </div>
+
+                <!-- 1B. HAZIR NESNELER (12 Günlük Nesne & Standart Kütle) -->
+                <div>
+                    <div class="text-xs font-black text-amber-900 uppercase tracking-wide mb-1.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-shapes text-amber-600"></i> Hazır Nesneler (12 Cisim)
+                    </div>
+                    <div id="gravity-objects-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
+                        <!-- JS ile 12 cisim kartı dinamik oluşturulur -->
+                    </div>
                 </div>
             </div>
 
@@ -2917,28 +2962,121 @@
 
         const GravityLabState = {
             selectedObjId: 'weight1',
+            customNewton: null, // 6..1200 N (6'nın katı sayısal seçim)
             envId: 'earth',
             viewMode: 'single', // 'single' | 'compare'
             records: []
         };
 
+        // 6 N .. 1200 N aralığında 6'nın katı olan 200 değer
+        const GRAVITY_NEWTON_VALUES = Array.from({ length: 200 }, (_, i) => (i + 1) * 6);
+
         function getSelectedGravityObject() {
+            if (GravityLabState.customNewton && GravityLabState.customNewton > 0) {
+                const w = Number(GravityLabState.customNewton);
+                return {
+                    id: `num-${w}`,
+                    name: `${w} N Cisim`,
+                    massKg: w / 10, // Dünya'da g = 10 N/kg kabulüyle sabit kütle
+                    icon: '🏋️',
+                    color: '#0284c7'
+                };
+            }
             return GRAVITY_OBJECTS.find(o => o.id === GravityLabState.selectedObjId) || GRAVITY_OBJECTS[8];
         }
 
         function formatMassLabel(massKg) {
-            return massKg >= 1 ? `${massKg.toFixed(massKg % 1 === 0 ? 0 : 2)} kg` : `${Math.round(massKg * 1000)} g`;
+            return massKg >= 1 ? `${parseFloat(massKg.toFixed(2))} kg` : `${Math.round(massKg * 1000)} g`;
         }
 
         function formatNewtonVal(val) {
             return String(parseFloat(Number(val).toFixed(2)));
         }
 
+        function populateGravityNumberSelect(filterText = '') {
+            const sel = document.getElementById('grav-num-select');
+            if (!sel) return;
+            const q = String(filterText || '').trim();
+            const groups = [
+                { label: '6 – 120 N (Küçük & Orta)', min: 6, max: 120 },
+                { label: '126 – 300 N (Orta & Büyük)', min: 126, max: 300 },
+                { label: '306 – 600 N (Büyük Kuvvetler)', min: 306, max: 600 },
+                { label: '606 – 1200 N (Çok Büyük Kuvvetler)', min: 606, max: 1200 }
+            ];
+            let html = `<option value="">-- Listeden 6'nın Katı Ağırlık Seç (6 N – 1200 N) --</option>`;
+            let matchCount = 0;
+            for (const grp of groups) {
+                const vals = GRAVITY_NEWTON_VALUES.filter(v => v >= grp.min && v <= grp.max && (!q || String(v).includes(q)));
+                if (vals.length === 0) continue;
+                matchCount += vals.length;
+                html += `<optgroup label="${grp.label}">`;
+                for (const v of vals) {
+                    const mKg = v / 10;
+                    const moonW = formatNewtonVal(mKg * 1.6);
+                    const selectedAttr = GravityLabState.customNewton === v ? ' selected' : '';
+                    html += `<option value="${v}"${selectedAttr}>${v} N (Dünya: ${formatMassLabel(mKg)} kütle • Ay: ${moonW} N)</option>`;
+                }
+                html += `</optgroup>`;
+            }
+            if (matchCount === 0) {
+                html = `<option value="">"${q}" ile eşleşen 6'nın katı bulunamadı</option>`;
+            }
+            sel.innerHTML = html;
+        }
+
+        function filterGravityNumberSelect(val) {
+            populateGravityNumberSelect(val);
+            const exact = parseInt(String(val || '').trim(), 10);
+            if (!isNaN(exact) && exact >= 6 && exact <= 1200 && exact % 6 === 0) {
+                selectGravityNewtonValue(exact, true);
+            }
+        }
+
+        function selectFirstFilteredGravityNewton() {
+            const sel = document.getElementById('grav-num-select');
+            if (!sel) return;
+            for (const opt of sel.options) {
+                if (opt.value) {
+                    selectGravityNewtonValue(opt.value);
+                    break;
+                }
+            }
+        }
+
+        function selectGravityNewtonValue(val, skipRepopulate = false) {
+            const n = parseInt(val, 10);
+            if (isNaN(n) || n < 6 || n > 1200) return;
+            GravityLabState.customNewton = n;
+            GravityLabState.selectedObjId = null;
+
+            // Hızlı seçim butonlarını vurgula
+            document.querySelectorAll('.grav-quick-n-btn').forEach(b => {
+                const isAct = parseInt(b.getAttribute('data-gn'), 10) === n;
+                b.className = isAct
+                    ? "grav-quick-n-btn px-2.5 py-1 rounded-lg bg-sky-600 text-white border border-sky-700 text-xs font-black cursor-pointer transition-all shadow-sm"
+                    : "grav-quick-n-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 border border-slate-300 text-xs font-black text-slate-800 cursor-pointer transition-all";
+            });
+
+            if (!skipRepopulate) {
+                const sel = document.getElementById('grav-num-select');
+                if (sel) sel.value = String(n);
+            }
+            renderGravityObjectsPalette();
+            updateGravityScene();
+            const fb = document.getElementById('grav-guess-feedback');
+            if (fb) fb.classList.add('hidden');
+            SoundFX.playTone(500, 'sine', 0.08);
+        }
+
         function renderGravityObjectsPalette() {
             const grid = document.getElementById('gravity-objects-grid');
             if (!grid) return;
+            const sel = document.getElementById('grav-num-select');
+            if (sel && sel.options.length <= 1) {
+                populateGravityNumberSelect();
+            }
             grid.innerHTML = GRAVITY_OBJECTS.map(obj => {
-                const isSel = obj.id === GravityLabState.selectedObjId;
+                const isSel = !GravityLabState.customNewton && obj.id === GravityLabState.selectedObjId;
                 const massStr = formatMassLabel(obj.massKg);
                 return `
                     <button type="button" onclick="selectGravityObject('${obj.id}')" class="p-2 rounded-xl border-2 text-left transition-all cursor-pointer flex items-center gap-2 ${isSel ? 'bg-amber-500 text-white border-amber-700 shadow-md scale-[1.02]' : 'bg-white hover:bg-amber-100/70 text-slate-900 border-amber-200'}">
@@ -2953,7 +3091,13 @@
         }
 
         function selectGravityObject(objId) {
+            GravityLabState.customNewton = null;
             GravityLabState.selectedObjId = objId;
+            const sel = document.getElementById('grav-num-select');
+            if (sel) sel.value = '';
+            document.querySelectorAll('.grav-quick-n-btn').forEach(b => {
+                b.className = "grav-quick-n-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 border border-slate-300 text-xs font-black text-slate-800 cursor-pointer transition-all";
+            });
             renderGravityObjectsPalette();
             updateGravityScene();
             const fb = document.getElementById('grav-guess-feedback');
@@ -3132,12 +3276,11 @@
 
         function getGravityScaleMax(massKg) {
             const maxEarthW = massKg * 10;
-            if (maxEarthW <= 2) return 2;
-            if (maxEarthW <= 5) return 5;
-            if (maxEarthW <= 10) return 10;
-            if (maxEarthW <= 20) return 20;
-            if (maxEarthW <= 50) return 50;
-            return 100;
+            const tiers = [2, 5, 10, 20, 30, 50, 60, 100, 120, 200, 300, 600, 1200];
+            for (const t of tiers) {
+                if (maxEarthW <= t) return t;
+            }
+            return Math.ceil(maxEarthW / 100) * 100;
         }
 
         function updateGravityScene() {
@@ -3151,6 +3294,11 @@
 
             const pill = document.getElementById('grav-selected-obj-pill');
             if (pill) pill.textContent = `Seçili: ${obj.icon} ${obj.name} (${formatMassLabel(obj.massKg)})`;
+
+            const infoStrip = document.getElementById('grav-num-info-strip');
+            if (infoStrip) {
+                infoStrip.textContent = `Dünya'da ${formatNewtonVal(earthW)} N = ${formatMassLabel(obj.massKg)} kütle • Ay'da ${formatNewtonVal(moonW)} N`;
+            }
 
             const massEl = document.getElementById('grav-mass-text');
             const gramEl = document.getElementById('grav-mass-gram-text');
