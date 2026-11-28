@@ -1115,12 +1115,12 @@
                     <button type="button" onclick="selectGravityEnvironment('earth')" id="env-btn-earth" class="grav-env-btn p-2.5 rounded-xl bg-sky-600 text-white border-2 border-sky-700 shadow-md text-left transition-all cursor-pointer">
                         <div class="text-lg leading-none">🌍</div>
                         <div class="text-xs sm:text-sm font-black mt-1">Dünya</div>
-                        <div class="text-[11px] font-mono font-bold opacity-90">g = 9.81 N/kg</div>
+                        <div class="text-[11px] font-mono font-bold opacity-90">g = 10 N/kg</div>
                     </button>
                     <button type="button" onclick="selectGravityEnvironment('moon')" id="env-btn-moon" class="grav-env-btn p-2.5 rounded-xl bg-white hover:bg-purple-50 text-slate-800 border-2 border-slate-200 text-left transition-all cursor-pointer">
                         <div class="text-lg leading-none">🌙</div>
                         <div class="text-xs sm:text-sm font-black mt-1">Ay Yüzeyi</div>
-                        <div class="text-[11px] font-mono font-bold opacity-80">g = 1.62 N/kg</div>
+                        <div class="text-[11px] font-mono font-bold opacity-80">g = 1.6 N/kg</div>
                     </button>
                     <button type="button" onclick="selectGravityEnvironment('sealevel')" id="env-btn-sealevel" class="grav-env-btn p-2.5 rounded-xl bg-white hover:bg-cyan-50 text-slate-800 border-2 border-slate-200 text-left transition-all cursor-pointer">
                         <div class="text-lg leading-none">🌊</div>
@@ -1156,11 +1156,11 @@
                                 <span id="gravity-env-icon" class="text-4xl sm:text-5xl">🌍</span>
                                 <div>
                                     <span id="gravity-env-label" class="text-base sm:text-lg font-black text-sky-900 block">DÜNYA ORTAMI</span>
-                                    <span id="gravity-env-desc" class="text-xs sm:text-sm text-slate-700 font-semibold block">Standart yer çekimi (g ≈ 9,81 N/kg).</span>
+                                    <span id="gravity-env-desc" class="text-xs sm:text-sm text-slate-700 font-semibold block">Standart yer çekimi (g = 10 N/kg).</span>
                                 </div>
                             </div>
                             <span id="gravity-env-g-badge" class="px-3 py-1.5 rounded-xl bg-white/90 border border-sky-300 font-mono font-black text-sm sm:text-base text-sky-900 shrink-0">
-                                g = 9.81 N/kg
+                                g = 10 N/kg
                             </span>
                         </div>
                     </div>
@@ -1187,7 +1187,7 @@
                             </div>
                             <div class="p-3 rounded-xl bg-amber-50 border-2 border-amber-300 text-center">
                                 <span class="text-xs font-extrabold text-amber-900 block uppercase">Ağırlık (Değişir)</span>
-                                <span id="grav-weight-text" class="text-xl sm:text-2xl font-black font-mono text-amber-800 block mt-0.5">9.81 N</span>
+                                <span id="grav-weight-text" class="text-xl sm:text-2xl font-black font-mono text-amber-800 block mt-0.5">10 N</span>
                                 <span id="grav-weight-ratio-text" class="text-xs font-bold text-amber-700">G = m × g</span>
                             </div>
                         </div>
@@ -1199,15 +1199,15 @@
                             </div>
                             <div class="flex justify-between items-center py-1 border-b border-slate-200">
                                 <span class="text-slate-600 font-semibold">Ortam Yer Çekimi (g):</span>
-                                <span id="grav-gval-text" class="font-black font-mono text-sky-800">9.81 N/kg</span>
+                                <span id="grav-gval-text" class="font-black font-mono text-sky-800">10 N/kg</span>
                             </div>
                             <div class="flex justify-between items-center py-1 border-b border-slate-200">
                                 <span class="text-slate-600 font-semibold">Dinamometre Yay Uzaması:</span>
-                                <span id="grav-stretch-text" class="font-black font-mono text-purple-700">7.8 cm</span>
+                                <span id="grav-stretch-text" class="font-black font-mono text-purple-700">12.0 cm</span>
                             </div>
                             <div class="flex justify-between items-center pt-1">
                                 <span class="text-slate-600 font-semibold">Dünya ↔ Ay Farkı:</span>
-                                <span id="grav-earth-moon-diff" class="font-black font-mono text-rose-700">8.19 N daha ağır</span>
+                                <span id="grav-earth-moon-diff" class="font-black font-mono text-rose-700">8.4 N fark</span>
                             </div>
                         </div>
 
@@ -1221,7 +1221,7 @@
                                 <div>
                                     <div class="flex justify-between text-xs font-bold text-slate-800 mb-0.5">
                                         <span>🌍 Dünya Ağırlığı</span>
-                                        <span id="grav-bar-earth-val" class="font-mono font-black text-sky-800">9.81 N</span>
+                                        <span id="grav-bar-earth-val" class="font-mono font-black text-sky-800">10 N</span>
                                     </div>
                                     <div class="w-full h-3.5 bg-white rounded-full border border-sky-200 overflow-hidden">
                                         <div id="grav-bar-earth" class="h-full bg-gradient-to-r from-sky-500 to-blue-600 rounded-full transition-all duration-300" style="width: 100%;"></div>
@@ -1230,10 +1230,10 @@
                                 <div>
                                     <div class="flex justify-between text-xs font-bold text-slate-800 mb-0.5">
                                         <span>🌙 Ay Ağırlığı</span>
-                                        <span id="grav-bar-moon-val" class="font-mono font-black text-purple-800">1.62 N</span>
+                                        <span id="grav-bar-moon-val" class="font-mono font-black text-purple-800">1.6 N</span>
                                     </div>
                                     <div class="w-full h-3.5 bg-white rounded-full border border-purple-200 overflow-hidden">
-                                        <div id="grav-bar-moon" class="h-full bg-gradient-to-r from-purple-500 to-indigo-600 rounded-full transition-all duration-300" style="width: 16.5%;"></div>
+                                        <div id="grav-bar-moon" class="h-full bg-gradient-to-r from-purple-500 to-indigo-600 rounded-full transition-all duration-300" style="width: 16%;"></div>
                                     </div>
                                 </div>
                             </div>
@@ -1269,8 +1269,8 @@
                         <div class="flex items-center justify-between gap-2 mb-3">
                             <span class="text-xs font-black uppercase text-sky-800 bg-sky-100 px-2.5 py-1 rounded-lg">1. ORTAM (SOL)</span>
                             <select id="grav-comp-left-select" onchange="updateGravityScene()" class="bg-sky-50 border-2 border-sky-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-extrabold text-slate-900 cursor-pointer">
-                                <option value="earth" selected>🌍 Dünya (9.81 N/kg)</option>
-                                <option value="moon">🌙 Ay (1.62 N/kg)</option>
+                                <option value="earth" selected>🌍 Dünya (10 N/kg)</option>
+                                <option value="moon">🌙 Ay (1.6 N/kg)</option>
                                 <option value="sealevel">🌊 Deniz Seviyesi (9.81 N/kg)</option>
                                 <option value="mountain">🏔️ Yüksek Dağ (9.77 N/kg)</option>
                                 <option value="equator">☀️ Ekvator (9.78 N/kg)</option>
@@ -1288,8 +1288,8 @@
                         <div class="flex items-center justify-between gap-2 mb-3">
                             <span class="text-xs font-black uppercase text-purple-800 bg-purple-100 px-2.5 py-1 rounded-lg">2. ORTAM (SAĞ)</span>
                             <select id="grav-comp-right-select" onchange="updateGravityScene()" class="bg-purple-50 border-2 border-purple-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-extrabold text-slate-900 cursor-pointer">
-                                <option value="earth">🌍 Dünya (9.81 N/kg)</option>
-                                <option value="moon" selected>🌙 Ay (1.62 N/kg)</option>
+                                <option value="earth">🌍 Dünya (10 N/kg)</option>
+                                <option value="moon" selected>🌙 Ay (1.6 N/kg)</option>
                                 <option value="sealevel">🌊 Deniz Seviyesi (9.81 N/kg)</option>
                                 <option value="mountain">🏔️ Yüksek Dağ (9.77 N/kg)</option>
                                 <option value="equator">☀️ Ekvator (9.78 N/kg)</option>
@@ -2872,18 +2872,18 @@
 
         const GRAVITY_ENVIRONMENTS = {
             earth: {
-                id: 'earth', name: 'DÜNYA ORTAMI', shortName: 'Dünya', icon: '🌍', g: 9.81,
+                id: 'earth', name: 'DÜNYA ORTAMI', shortName: 'Dünya', icon: '🌍', g: 10,
                 cardBg: 'bg-gradient-to-r from-sky-100 via-blue-50 to-cyan-100',
                 accent: '#0284c7',
-                desc: "Standart Dünya yer çekimi (g = 9,81 N/kg ≈ 10 N/kg). Ay'ın yaklaşık 6 katıdır.",
-                conclusion: "Kütle maddenin miktarıdır ve değişmez. Dünya'da yer çekimi güçlü olduğu için dinamometredeki yay daha fazla uzar."
+                desc: "5. Sınıf standart Dünya yer çekimi (g = 10 N/kg). Ay'ın yaklaşık 6 katıdır.",
+                conclusion: "Kütle maddenin miktarıdır ve değişmez. Dünya'da g = 10 N/kg kabul edildiği için 1 kg cismin ağırlığı 10 N ölçülür ve yay daha fazla uzar."
             },
             moon: {
-                id: 'moon', name: 'AY YÜZEYİ ORTAMI', shortName: 'Ay', icon: '🌙', g: 1.62,
+                id: 'moon', name: 'AY YÜZEYİ ORTAMI', shortName: 'Ay', icon: '🌙', g: 1.6,
                 cardBg: 'bg-gradient-to-r from-purple-100 via-indigo-50 to-slate-100',
                 accent: '#7c3aed',
-                desc: "Ay'ın kütlesi çok küçük olduğu için yer çekimi Dünya'nın yaklaşık 1/6'sıdır (g = 1,62 N/kg).",
-                conclusion: "Ay'da yer çekimi çok daha küçük olduğu için aynı cisim çok daha hafif ölçülür ve yay az uzar; ancak cismin kütlesi hiç değişmez!"
+                desc: "Ay'ın kütlesi çok küçük olduğu için yer çekimi Dünya'nın yaklaşık 1/6'sıdır (g = 1,6 N/kg).",
+                conclusion: "Ay'da yer çekimi çok daha küçük (g = 1,6 N/kg) olduğu için 1 kg cisim 1,6 N ölçülür ve yay az uzar; ancak cismin kütlesi hiç değişmez!"
             },
             sealevel: {
                 id: 'sealevel', name: 'DENİZ SEVİYESİ (0 m)', shortName: 'Deniz Seviyesi', icon: '🌊', g: 9.81,
@@ -2928,6 +2928,10 @@
 
         function formatMassLabel(massKg) {
             return massKg >= 1 ? `${massKg.toFixed(massKg % 1 === 0 ? 0 : 2)} kg` : `${Math.round(massKg * 1000)} g`;
+        }
+
+        function formatNewtonVal(val) {
+            return String(parseFloat(Number(val).toFixed(2)));
         }
 
         function renderGravityObjectsPalette() {
@@ -2999,7 +3003,7 @@
             const envObj = GRAVITY_ENVIRONMENTS[env] || GRAVITY_ENVIRONMENTS.earth;
             GravityLabState.envId = envObj.id;
             State.environment = envObj.id;
-            State.gValue = envObj.id === 'moon' ? 1.62 : (envObj.id === 'earth' ? 10 : envObj.g);
+            State.gValue = envObj.g;
 
             // Ortam buton stillerini güncelle
             document.querySelectorAll('.grav-env-btn').forEach(b => {
@@ -3020,7 +3024,7 @@
             if (icon) icon.textContent = envObj.icon;
             if (label) label.textContent = envObj.name;
             if (desc) desc.textContent = envObj.desc;
-            if (gBadge) gBadge.textContent = `g = ${envObj.g.toFixed(2)} N/kg`;
+            if (gBadge) gBadge.textContent = `g = ${formatNewtonVal(envObj.g)} N/kg`;
 
             updateGravityScene();
             updateDynamometerVisuals();
@@ -3075,7 +3079,7 @@
             return `
                 <!-- Ortam Üst Şeridi -->
                 <rect x="20" y="6" width="320" height="30" rx="15" fill="#f8fafc" stroke="${envObj.accent}" stroke-width="2"/>
-                <text x="180" y="26" fill="#0f172a" font-size="13" font-weight="900" font-family="'Plus Jakarta Sans', sans-serif" text-anchor="middle">${envObj.icon} ${envObj.shortName} • g = ${envObj.g.toFixed(2)} N/kg</text>
+                <text x="180" y="26" fill="#0f172a" font-size="13" font-weight="900" font-family="'Plus Jakarta Sans', sans-serif" text-anchor="middle">${envObj.icon} ${envObj.shortName} • g = ${formatNewtonVal(envObj.g)} N/kg</text>
 
                 <!-- Asma Halkası -->
                 <circle cx="180" cy="48" r="10" fill="none" stroke="#475569" stroke-width="4.5"/>
@@ -3100,7 +3104,7 @@
                 <polygon points="124,${pointerY.toFixed(1)} 142,${(pointerY - 6).toFixed(1)} 142,${(pointerY + 6).toFixed(1)}" fill="#dc2626"/>
                 <polygon points="236,${pointerY.toFixed(1)} 218,${(pointerY - 6).toFixed(1)} 218,${(pointerY + 6).toFixed(1)}" fill="#dc2626"/>
                 <rect x="242" y="${(pointerY - 13).toFixed(1)}" width="96" height="26" rx="13" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-                <text x="290" y="${(pointerY + 4.5).toFixed(1)}" fill="#991b1b" font-size="12" font-weight="900" font-family="'JetBrains Mono', monospace" text-anchor="middle">${weightN.toFixed(2)} N</text>
+                <text x="290" y="${(pointerY + 4.5).toFixed(1)}" fill="#991b1b" font-size="12" font-weight="900" font-family="'JetBrains Mono', monospace" text-anchor="middle">${formatNewtonVal(weightN)} N</text>
 
                 <!-- Alt Kapak -->
                 <rect x="124" y="292" width="112" height="14" rx="5" fill="${envObj.accent}" stroke="#0f172a" stroke-width="1.5"/>
@@ -3122,7 +3126,7 @@
 
                 <!-- Alt Sonuç Şeridi -->
                 <rect x="40" y="432" width="280" height="32" rx="12" fill="#0f172a"/>
-                <text x="180" y="453" fill="#ffffff" font-size="13" font-weight="900" font-family="'Orbitron', sans-serif" text-anchor="middle">AĞIRLIK: ${weightN.toFixed(2)} N</text>
+                <text x="180" y="453" fill="#ffffff" font-size="13" font-weight="900" font-family="'Orbitron', sans-serif" text-anchor="middle">AĞIRLIK: ${formatNewtonVal(weightN)} N</text>
             `;
         }
 
@@ -3157,13 +3161,13 @@
             const diffEl = document.getElementById('grav-earth-moon-diff');
             const conclEl = document.getElementById('grav-scientific-conclusion');
 
-            if (massEl) massEl.textContent = `${obj.massKg.toFixed(2)} kg`;
+            if (massEl) massEl.textContent = formatMassLabel(obj.massKg);
             if (gramEl) gramEl.textContent = `(${Math.round(obj.massKg * 1000)} g)`;
-            if (weightEl) weightEl.textContent = `${weightN.toFixed(2)} N`;
+            if (weightEl) weightEl.textContent = `${formatNewtonVal(weightN)} N`;
             if (nameEl) nameEl.textContent = `${obj.icon} ${obj.name}`;
-            if (gvalEl) gvalEl.textContent = `${envObj.g.toFixed(2)} N/kg`;
+            if (gvalEl) gvalEl.textContent = `${formatNewtonVal(envObj.g)} N/kg`;
             if (stretchEl) stretchEl.textContent = `${stretchCm.toFixed(1)} cm`;
-            if (diffEl) diffEl.textContent = `${(earthW - moonW).toFixed(2)} N fark`;
+            if (diffEl) diffEl.textContent = `${formatNewtonVal(earthW - moonW)} N fark`;
             if (conclEl) {
                 conclEl.innerHTML = `💡 <strong>BİLİMSEL SONUÇ (${envObj.shortName}):</strong> ${envObj.conclusion}`;
             }
@@ -3173,8 +3177,8 @@
             const barM = document.getElementById('grav-bar-moon');
             const barEval = document.getElementById('grav-bar-earth-val');
             const barMval = document.getElementById('grav-bar-moon-val');
-            if (barEval) barEval.textContent = `${earthW.toFixed(2)} N`;
-            if (barMval) barMval.textContent = `${moonW.toFixed(2)} N`;
+            if (barEval) barEval.textContent = `${formatNewtonVal(earthW)} N`;
+            if (barMval) barMval.textContent = `${formatNewtonVal(moonW)} N`;
             if (barE) barE.style.width = '100%';
             if (barM) barM.style.width = `${Math.max(8, (moonW / earthW) * 100).toFixed(1)}%`;
 
@@ -3204,14 +3208,14 @@
             if (statsL) {
                 statsL.innerHTML = `
                     <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200"><span class="text-[10px] font-bold text-emerald-700 block">KÜTLE</span><strong class="text-sm font-mono text-emerald-900">${formatMassLabel(obj.massKg)}</strong></div>
-                    <div class="p-2 rounded-xl bg-sky-50 border border-sky-200"><span class="text-[10px] font-bold text-sky-700 block">AĞIRLIK</span><strong class="text-sm font-mono text-sky-900">${lW.toFixed(2)} N</strong></div>
+                    <div class="p-2 rounded-xl bg-sky-50 border border-sky-200"><span class="text-[10px] font-bold text-sky-700 block">AĞIRLIK</span><strong class="text-sm font-mono text-sky-900">${formatNewtonVal(lW)} N</strong></div>
                     <div class="p-2 rounded-xl bg-amber-50 border border-amber-200"><span class="text-[10px] font-bold text-amber-700 block">UZAMA</span><strong class="text-sm font-mono text-amber-900">${lStretch.toFixed(1)} cm</strong></div>
                 `;
             }
             if (statsR) {
                 statsR.innerHTML = `
                     <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200"><span class="text-[10px] font-bold text-emerald-700 block">KÜTLE</span><strong class="text-sm font-mono text-emerald-900">${formatMassLabel(obj.massKg)}</strong></div>
-                    <div class="p-2 rounded-xl bg-purple-50 border border-purple-200"><span class="text-[10px] font-bold text-purple-700 block">AĞIRLIK</span><strong class="text-sm font-mono text-purple-900">${rW.toFixed(2)} N</strong></div>
+                    <div class="p-2 rounded-xl bg-purple-50 border border-purple-200"><span class="text-[10px] font-bold text-purple-700 block">AĞIRLIK</span><strong class="text-sm font-mono text-purple-900">${formatNewtonVal(rW)} N</strong></div>
                     <div class="p-2 rounded-xl bg-amber-50 border border-amber-200"><span class="text-[10px] font-bold text-amber-700 block">UZAMA</span><strong class="text-sm font-mono text-amber-900">${rStretch.toFixed(1)} cm</strong></div>
                 `;
             }
@@ -3224,7 +3228,7 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                             <span class="text-sky-900 font-black">📊 Karşılaştırma (${obj.icon} ${obj.name} — Sabit Kütle: ${formatMassLabel(obj.massKg)}):</span>
-                            <span class="block text-slate-700 mt-0.5">${lEnv.shortName}: <strong class="text-sky-800">${lW.toFixed(2)} N</strong> | ${rEnv.shortName}: <strong class="text-purple-800">${rW.toFixed(2)} N</strong> | Aradaki Fark: <strong class="text-rose-700">${diff.toFixed(2)} N</strong> (${heavier === 'Eşit' ? 'Ağırlıklar eşit' : heavier + ' ortamında daha ağır'})</span>
+                            <span class="block text-slate-700 mt-0.5">${lEnv.shortName}: <strong class="text-sky-800">${formatNewtonVal(lW)} N</strong> | ${rEnv.shortName}: <strong class="text-purple-800">${formatNewtonVal(rW)} N</strong> | Aradaki Fark: <strong class="text-rose-700">${formatNewtonVal(diff)} N</strong> (${heavier === 'Eşit' ? 'Ağırlıklar eşit' : heavier + ' ortamında daha ağır'})</span>
                         </div>
                         <span class="px-3 py-1.5 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-900 font-black text-xs shrink-0">
                             ✅ Kütle değişmez, ağırlık yer çekimine göre değişir.
@@ -3303,7 +3307,7 @@
                 obj: `${obj.icon} ${obj.name}`,
                 env: `${envObj.icon} ${envObj.shortName}`,
                 mass: formatMassLabel(obj.massKg),
-                weight: `${weightN.toFixed(2)} N`
+                weight: `${formatNewtonVal(weightN)} N`
             });
             renderGravityTable();
             SoundFX.playTone(540, 'sine', 0.09);
