@@ -3793,7 +3793,7 @@ function renderHomePage(container) {
                     <!-- Sağ Görsel Kart (Rotalı Fenci Tanıtım Afişi - Tam Alan Kaplama & Maksimum Netlik) -->
                     <div class="lg:col-span-6 w-full flex items-center justify-center">
                         <div class="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border-2 sm:border-4 border-white ring-2 ring-slate-200/90 bg-slate-900 select-none">
-                            <img src="assets/rotali-fenci-tanitim.jpg?v=20261101_banner_hd" alt="Rotalı Fenci - Rotamız Fen!" class="w-full h-auto block object-cover pointer-events-none" style="width: 100%; display: block;" loading="eager">
+                            <img src="assets/rotali-fenci-tanitim.jpg?v=20261129_1740" alt="Rotalı Fenci - Rotamız Fen!" class="w-full h-auto block object-cover pointer-events-none" style="width: 100%; display: block;" loading="eager">
                         </div>
                     </div>
                 </div>
