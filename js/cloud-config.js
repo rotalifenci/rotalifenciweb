@@ -262,7 +262,7 @@
 
             const syncEndpoint = (typeof window !== "undefined" && window.location && window.location.hostname.includes("vercel.app"))
                 ? "/api/sync"
-                : "https://rotalifenci.vercel.app/api/sync";
+                : "https://rotalifenci.com/api/sync";
 
             // 1. Küçük ve orta boyutlu dosyalar (<= 2.6MB) için doğrudan /api/sync üzerinden yükle
             if (file.size <= 2.6 * 1024 * 1024) {

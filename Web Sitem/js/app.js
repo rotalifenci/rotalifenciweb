@@ -409,7 +409,7 @@ let APP_MATERIALS_CACHE = [];
 async function loadCentralizedMaterials() {
     const syncApiUrl = (typeof window !== "undefined" && window.location && typeof window.location.hostname === "string" && window.location.hostname.includes("vercel.app"))
         ? "/api/sync"
-        : "https://rotalifenci.vercel.app/api/sync";
+        : "https://rotalifenci.com/api/sync";
 
     const [staticData, cloudResp] = await Promise.all([
         fetchFreshData("/data/materials.json"),
@@ -592,7 +592,7 @@ const CloudSyncManager = {
     // Canlı Vercel API her platformda (Netlify, Localhost, Vercel) anında senkronize eder
     apiEndpoint: (typeof window !== "undefined" && window.location && typeof window.location.hostname === "string" && window.location.hostname.includes("vercel.app")) 
         ? "/api/sync" 
-        : "https://rotalifenci.vercel.app/api/sync",
+        : "https://rotalifenci.com/api/sync",
     fallbackGistUrl: "https://gist.githubusercontent.com/rotalifenci/a1bd259d8d4d9e04e93e4e038ef2b0c7/raw/materials.json",
     isSyncing: false,
     lastSyncedAt: null,
@@ -740,10 +740,10 @@ const CloudSyncManager = {
                 }
             }
 
-            // Fallback: Canlı rotalifenci.vercel.app/api/sync
-            if (!fetchSuccess && this.apiEndpoint !== "https://rotalifenci.vercel.app/api/sync") {
+            // Fallback: Canlı rotalifenci.com/api/sync
+            if (!fetchSuccess && this.apiEndpoint !== "https://rotalifenci.com/api/sync") {
                 try {
-                    const vRes = await fetch(`https://rotalifenci.vercel.app/api/sync?t=${Date.now()}&r=${Math.random()}`, {
+                    const vRes = await fetch(`https://rotalifenci.com/api/sync?t=${Date.now()}&r=${Math.random()}`, {
                         headers: noCacheHeaders
                     });
                     if (vRes.ok) {
@@ -1050,7 +1050,7 @@ const CloudSyncManager = {
 
             // Fallback endpoint dene
             if (!res || !res.ok) {
-                const fallbackUrl = "https://rotalifenci.vercel.app/api/sync";
+                const fallbackUrl = "https://rotalifenci.com/api/sync";
                 if (this.apiEndpoint !== fallbackUrl) {
                     try {
                         res = await fetch(fallbackUrl, {
@@ -1099,7 +1099,7 @@ const CloudSyncManager = {
             });
 
             if (!res || !res.ok) {
-                const fallbackUrl = "https://rotalifenci.vercel.app/api/sync";
+                const fallbackUrl = "https://rotalifenci.com/api/sync";
                 if (this.apiEndpoint !== fallbackUrl) {
                     await fetch(fallbackUrl, {
                         method: "POST",
@@ -9614,7 +9614,7 @@ window.printCodeWeekImage = function(act) {
             </div>
 
             <div class="footer">
-                <span>Rotamız Fen • rotalifenci.vercel.app</span>
+                <span>Rotamız Fen • rotalifenci.com</span>
                 <span>Code for a Greener Planet • Öğrenci Adı Soyadı: ________________________ Sınıf/No: _______</span>
             </div>
 
@@ -15838,8 +15838,10 @@ async function openOrDownloadMaterial(id, fallbackUrl = "#", fileName = "materya
 
     if (isInfographicOrUnitChart) {
         let activeImg = coverUrl;
-        if (found && (found.imageUrl || found.fileUrl) && !String(found.imageUrl || '').includes("kapak-") && String(found.imageUrl || found.fileUrl) !== "#") {
-            activeImg = found.imageUrl || found.fileUrl;
+        if (found && found.fileUrl && found.fileUrl !== "#" && !String(found.fileUrl).includes("_cover.")) {
+            activeImg = found.fileUrl;
+        } else if (found && (found.imageUrl || found.fileUrl) && !String(found.imageUrl || '').includes("kapak-") && String(found.imageUrl || found.fileUrl) !== "#") {
+            activeImg = found.fileUrl && found.fileUrl !== "#" ? found.fileUrl : found.imageUrl;
         } else if (checkTitle.includes("ilk ders") && (!activeImg || activeImg.includes("ilk-ders-notu.png") || activeImg.includes("assets/kapak-"))) {
             activeImg = "assets/ilk-ders-notu.jpg";
         } else if (coverUrl && coverUrl.startsWith("data:image")) {
@@ -19917,7 +19919,7 @@ async function handleAdvMaterialSubmit(e) {
             try {
                 const syncApiUrl = (typeof window !== "undefined" && window.location && typeof window.location.hostname === "string" && window.location.hostname.includes("vercel.app")) 
                     ? "/api/sync" 
-                    : "https://rotalifenci.vercel.app/api/sync";
+                    : "https://rotalifenci.com/api/sync";
                 
                 const upRes = await fetch(syncApiUrl, {
                     method: "POST",
@@ -19990,7 +19992,7 @@ async function handleAdvMaterialSubmit(e) {
                     try {
                         const syncApiUrl = (typeof window !== "undefined" && window.location && typeof window.location.hostname === "string" && window.location.hostname.includes("vercel.app")) 
                             ? "/api/sync" 
-                            : "https://rotalifenci.vercel.app/api/sync";
+                            : "https://rotalifenci.com/api/sync";
                         const fUpRes = await fetch(syncApiUrl, {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },

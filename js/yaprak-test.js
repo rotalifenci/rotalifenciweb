@@ -1843,7 +1843,7 @@ document.addEventListener('DOMContentLoaded', () => {
             Sayfa ${pageNumber} / ${totalPagesCount}
           </div>
           <div class="footer-right-web">
-            <span class="footer-website-text">https://rotalifenci.vercel.app/</span>
+            <span class="footer-website-text">https://rotalifenci.com/</span>
           </div>
         </div>
       `;
