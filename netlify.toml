@@ -9,6 +9,12 @@
   node_bundler = "esbuild"
   included_files = ["api/**", "data/**"]
 
+[[redirects]]
+  from = "/assets/*"
+  to = "https://raw.githubusercontent.com/rotalifenci/rotalifenciweb/main/Web%20Sitem/assets/:splat"
+  status = 200
+  force = false
+
 [[headers]]
   for = "/version.json"
   [headers.values]
