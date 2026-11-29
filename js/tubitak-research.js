@@ -620,24 +620,13 @@
                     </span>
                     <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">BİLİMSEL ARAŞTIRMA MERKEZİ</h2>
                     <p class="text-xs sm:text-sm text-slate-300 font-medium max-w-md mx-auto mt-2.5 leading-relaxed">
-                        Öğretmeninizden aldığınız giriş bilgileriyle araştırma sistemine giriş yapınız.
+                        Öğretmeninizden aldığınız giriş şifresiyle araştırma sistemine giriş yapınız.
                     </p>
                 </div>
 
                 <!-- Giriş Formu -->
                 <form id="tubitak-login-form" class="space-y-4 relative z-10" onsubmit="event.preventDefault(); window.RotaliTubitak.handleLogin();">
-                    <!-- 1. Araştırmacı Kimliği / Kullanıcı Adı -->
-                    <div>
-                        <label for="login-username" class="block text-xs font-black uppercase tracking-wider text-slate-300 mb-2 flex items-center justify-between">
-                            <span>👤 Araştırmacı Kimliği / Kullanıcı Adı</span>
-                            <span class="text-[10px] text-amber-400 lowercase font-medium">adınız veya araştırmacı kodunuz</span>
-                        </label>
-                        <div class="relative flex items-center">
-                            <input type="text" id="login-username" placeholder="Araştırmacı adınız veya kodunuz" autocomplete="username" class="w-full px-4 py-3.5 bg-slate-800/90 border border-slate-700 focus:border-amber-400 rounded-2xl text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition-all shadow-inner">
-                        </div>
-                    </div>
-
-                    <!-- 2. Şifre & Şifreyi Göster / Gizle -->
+<!-- 2. Şifre & Şifreyi Göster / Gizle -->
                     <div>
                         <label for="login-password" class="block text-xs font-black uppercase tracking-wider text-slate-300 mb-2 flex items-center justify-between">
                             <span>🔑 Şifre</span>
