@@ -186,155 +186,200 @@
             }
         },
 
-        // 📤 BULUTA MATERYAL VEYA LINK KAYDET / GÜNCELLE
+        // 📤 BULUTA MATERYAL VEYA LINK KAYDET / GÜNCELLE (Merkezi D1 API + isteğe bağlı Supabase)
         async saveMaterial(mat) {
-            const client = this.getClient();
-            if (!client || !mat || mat.id === "sys-deleted-registry") return false;
-
-            try {
-                const payload = {
-                    id: String(mat.id || ("mat-" + Date.now())),
-                    title: mat.title || "Yeni Materyal",
-                    grade: String(mat.grade || "5"),
-                    category: mat.category || "ders-notu",
-                    target_section: String(mat.targetSection || mat.target_section || (typeof getMaterialTargetSection === 'function' ? getMaterialTargetSection(mat) : "1")),
-                    unit: mat.unit || "",
-                    description: mat.desc || "",
-                    file_name: mat.fileName || mat.name || mat.title || "dosya",
-                    file_url: mat.fileUrl || mat.url || "#",
-                    image_url: mat.imageUrl || mat.kapakResmi || mat.cover || "",
-                    format: mat.format || "Web Bağlantısı",
-                    tags: Array.isArray(mat.tags) ? mat.tags : [],
-                    visibility: mat.visibility || "public",
-                    download_count: mat.downloadCount || "Yeni",
-                    updated_at: new Date().toISOString()
-                };
-
-                const { error } = await client
-                    .from(currentConfig.tableName)
-                    .upsert(payload, { onConflict: "id" });
-
-                return !error;
-            } catch (err) {
+            if (!mat || mat.id === "sys-deleted-registry") return false;
+            const fileUrl = String(mat.fileUrl || mat.url || "").trim();
+            if (fileUrl.startsWith("blob:") || fileUrl.startsWith("file:")) {
+                console.error("❌ Geçici blob:/file: URL buluta kaydedilemez:", mat.id);
                 return false;
             }
+
+            let d1Saved = false;
+            try {
+                const syncEndpoint = this.resolveSyncEndpoint();
+                const res = await fetch(syncEndpoint, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
+                    body: JSON.stringify({
+                        action: "upsert_material",
+                        material: {
+                            ...mat,
+                            id: String(mat.id || ("mat-" + Date.now())),
+                            title: mat.title || "Yeni Materyal",
+                            grade: String(mat.grade || "5"),
+                            category: mat.category || "ders-notu",
+                            targetSection: String(mat.targetSection || mat.target_section || (typeof getMaterialTargetSection === 'function' ? getMaterialTargetSection(mat) : "1")),
+                            fileUrl: fileUrl || "#",
+                            hasBlob: false,
+                            updatedAt: new Date().toISOString()
+                        }
+                    })
+                });
+                const data = await res.json().catch(() => null);
+                d1Saved = Boolean(res.ok && data && (data.ok || data.success) && data.verified !== false);
+            } catch (apiErr) {
+                console.error("❌ Merkezi sunucu saveMaterial hatası:", apiErr);
+            }
+
+            const client = this.getClient();
+            if (client) {
+                try {
+                    const payload = {
+                        id: String(mat.id || ("mat-" + Date.now())),
+                        title: mat.title || "Yeni Materyal",
+                        grade: String(mat.grade || "5"),
+                        category: mat.category || "ders-notu",
+                        target_section: String(mat.targetSection || mat.target_section || (typeof getMaterialTargetSection === 'function' ? getMaterialTargetSection(mat) : "1")),
+                        unit: mat.unit || "",
+                        description: mat.desc || "",
+                        file_name: mat.fileName || mat.name || mat.title || "dosya",
+                        file_url: fileUrl || "#",
+                        image_url: mat.imageUrl || mat.kapakResmi || mat.cover || "",
+                        format: mat.format || "Web Bağlantısı",
+                        tags: Array.isArray(mat.tags) ? mat.tags : [],
+                        visibility: mat.visibility || "public",
+                        download_count: mat.downloadCount || "Yeni",
+                        updated_at: new Date().toISOString()
+                    };
+                    await client.from(currentConfig.tableName).upsert(payload, { onConflict: "id" });
+                } catch (err) {}
+            }
+
+            return d1Saved;
         },
 
         // 🗑️ BULUTTAN MATERYAL SİL (Kalıcı Mezar Kaydıyla Birlikte)
         async deleteMaterial(id) {
-            const client = this.getClient();
-            if (!client || !id) return false;
-
+            if (!id) return false;
+            let d1Deleted = false;
             try {
-                const { error } = await client
-                    .from(currentConfig.tableName)
-                    .delete()
-                    .eq("id", id);
-                await this.registerDeletedId(id);
-                return !error;
-            } catch (err) {
-                return false;
+                const syncEndpoint = this.resolveSyncEndpoint();
+                const res = await fetch(syncEndpoint, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
+                    body: JSON.stringify({ action: "delete", deleteId: id })
+                });
+                const data = await res.json().catch(() => null);
+                d1Deleted = Boolean(res.ok && data && (data.ok || data.success));
+            } catch (e) {}
+
+            const client = this.getClient();
+            if (client) {
+                try {
+                    await client.from(currentConfig.tableName).delete().eq("id", id);
+                    await this.registerDeletedId(id);
+                } catch (err) {}
             }
+            return d1Deleted;
         },
 
-        // 📦 FİZİKSEL DOSYA YÜKLEME (SIFIR KOTALI GITHUB CDN + SUPABASE DESTEKLİ)
-        // PDF, Görsel, Video, PPTX dosyalarını doğrudan GitHub CDN deposuna yükler ve kalıcı link döndürür
-        async uploadFile(file, folder = "uploads") {
+        // 📦 FİZİKSEL DOSYA YÜKLEME (CLOUDFLARE KV + D1 DOĞRULAMALI KALICI DEPOLAMA)
+        // PDF, Görsel, Sunum, Video dosyalarını doğrudan /api/sync üzerinden kalıcı bulut depolamaya yükler ve doğrulanmış URL döndürür
+        resolveSyncEndpoint() {
+            if (typeof window !== "undefined" && window.location && typeof window.location.hostname === "string") {
+                const h = window.location.hostname.toLowerCase();
+                if (
+                    h === "rotalifenci.com" ||
+                    h === "www.rotalifenci.com" ||
+                    h.includes("vercel.app") ||
+                    h.includes("pages.dev") ||
+                    h.includes("workers.dev") ||
+                    h.includes("netlify.app") ||
+                    h === "localhost" ||
+                    h === "127.0.0.1"
+                ) {
+                    return "/api/sync";
+                }
+            }
+            return "https://rotalifenci.com/api/sync";
+        },
+
+        async uploadFile(file, folder = "materials") {
             if (!file) throw new Error("Yüklenecek dosya seçilmedi.");
 
             const cleanName = (file.name || "dosya")
                 .toLowerCase()
                 .replace(/[^a-z0-9._-]/g, "_")
                 .replace(/_+/g, "_");
-            const fileExt = cleanName.split('.').pop() || "bin";
-            const uniqueFileName = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${cleanName}`;
+            const syncEndpoint = this.resolveSyncEndpoint();
+            const safeFolder = String(folder || "materials").replace(/[^a-z0-9_-]/gi, "") || "materials";
 
-            // Dosyayı Base64 olarak oku
-            const base64Data = await new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => {
-                    const res = String(reader.result || "");
-                    resolve(res.includes(",") ? res.split(",")[1] : res);
-                };
-                reader.onerror = err => reject(err);
-                reader.readAsDataURL(file);
-            });
-
-            const syncEndpoint = (typeof window !== "undefined" && window.location && window.location.hostname.includes("vercel.app"))
-                ? "/api/sync"
-                : "https://rotalifenci.com/api/sync";
-
-            // 1. Küçük ve orta boyutlu dosyalar (<= 2.6MB) için doğrudan /api/sync üzerinden yükle
-            if (file.size <= 2.6 * 1024 * 1024) {
+            // 1. Birincil Yöntem: Doğrudan Multipart Binary Yükleme (Cloudflare KV + D1 Doğrulamalı, 60MB'a kadar)
+            let lastErrorMsg = "";
+            if (typeof FormData !== "undefined") {
                 try {
+                    const formData = new FormData();
+                    formData.append("file", file, file.name || cleanName);
+                    formData.append("folder", safeFolder);
+                    formData.append("fileName", file.name || cleanName);
+
                     const res = await fetch(syncEndpoint, {
                         method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            action: "upload_file",
-                            fileName: cleanName,
-                            folder: folder || "uploads",
-                            base64Data: base64Data
-                        })
+                        headers: { "X-Rotali-Admin": "1" },
+                        body: formData
                     });
-                    if (res.ok) {
-                        const data = await res.json();
-                        if (data && data.publicUrl) {
-                            console.log("✅ Dosya GitHub CDN'e başarıyla yüklendi:", data.publicUrl);
-                            return {
-                                path: data.path,
-                                publicUrl: data.publicUrl,
-                                fileName: file.name,
-                                fileSize: file.size,
-                                fileType: file.type
-                            };
-                        }
-                    }
-                } catch (upErr) {
-                    console.warn("Server upload_file fallback to direct GitHub:", upErr);
-                }
-            }
-
-            // 2. Büyük dosyalar (PPTX, PDF, Video - 100MB'a kadar) için doğrudan GitHub Contents API'ye yükle
-            const cfgRes = await fetch(syncEndpoint, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ action: "get_upload_config" })
-            });
-            if (cfgRes.ok) {
-                const cfg = await cfgRes.json();
-                if (cfg && cfg.token && cfg.repo) {
-                    const safeFolder = String(folder || "uploads").replace(/[^a-z0-9_-]/g, "");
-                    const relPath = `assets/${safeFolder}/${uniqueFileName}`;
-                    const ghUrl = `https://api.github.com/repos/${cfg.repo}/contents/${relPath}`;
-                    const putRes = await fetch(ghUrl, {
-                        method: "PUT",
-                        headers: {
-                            "Accept": "application/vnd.github+json",
-                            "Authorization": `Bearer ${cfg.token}`,
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify({
-                            message: `feat(upload): add ${cleanName} via Web UI`,
-                            content: base64Data,
-                            branch: cfg.branch || "main"
-                        })
-                    });
-                    if (putRes.ok) {
-                        const publicUrl = `https://raw.githubusercontent.com/${cfg.repo}/${cfg.branch || "main"}/${relPath}`;
-                        console.log("✅ Büyük dosya doğrudan GitHub CDN'e yüklendi:", publicUrl);
+                    const data = await res.json().catch(() => null);
+                    if (res.ok && data && (data.ok || data.success) && data.publicUrl) {
+                        console.log("✅ Dosya kalıcı bulut depolamaya yüklendi ve doğrulandı:", data.publicUrl);
                         return {
-                            path: relPath,
-                            publicUrl: publicUrl,
+                            path: data.path || data.fileKey,
+                            fileKey: data.fileKey || data.path,
+                            publicUrl: data.publicUrl,
+                            downloadUrl: data.downloadUrl || (data.publicUrl + (data.publicUrl.includes("?") ? "&download=1" : "?download=1")),
                             fileName: file.name,
                             fileSize: file.size,
-                            fileType: file.type
+                            fileType: data.contentType || file.type,
+                            verified: Boolean(data.verified !== false)
                         };
                     }
+                    lastErrorMsg = (data && data.error) ? data.error : `Sunucu dosya yükleme hatası (HTTP ${res.status})`;
+                } catch (mpErr) {
+                    lastErrorMsg = mpErr && mpErr.message ? mpErr.message : String(mpErr);
+                    console.warn("Multipart upload error, trying base64 fallback:", lastErrorMsg);
                 }
             }
 
-            throw new Error("Dosya bulut depolamaya yüklenemedi.");
+            // 2. Küçük dosyalar (<= 10MB) için Base64 JSON yedek yükleme yolu (token istemciye ASLA açılmaz)
+            if (file.size <= 10 * 1024 * 1024) {
+                const base64Data = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const res = String(reader.result || "");
+                        resolve(res.includes(",") ? res.split(",")[1] : res);
+                    };
+                    reader.onerror = err => reject(err);
+                    reader.readAsDataURL(file);
+                });
+
+                const res = await fetch(syncEndpoint, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
+                    body: JSON.stringify({
+                        action: "upload_file",
+                        fileName: file.name || cleanName,
+                        folder: safeFolder,
+                        base64Data: base64Data
+                    })
+                });
+                const data = await res.json().catch(() => null);
+                if (res.ok && data && (data.ok || data.success) && data.publicUrl) {
+                    console.log("✅ Dosya (Base64) kalıcı bulut depolamaya yüklendi:", data.publicUrl);
+                    return {
+                        path: data.path || data.fileKey,
+                        fileKey: data.fileKey || data.path,
+                        publicUrl: data.publicUrl,
+                        downloadUrl: data.downloadUrl || (data.publicUrl + (data.publicUrl.includes("?") ? "&download=1" : "?download=1")),
+                        fileName: file.name,
+                        fileSize: file.size,
+                        fileType: data.contentType || file.type,
+                        verified: Boolean(data.verified !== false)
+                    };
+                }
+                lastErrorMsg = (data && data.error) ? data.error : `Sunucu dosya yükleme hatası (HTTP ${res.status})`;
+            }
+
+            throw new Error(lastErrorMsg || "Dosya kalıcı bulut depolamaya yüklenemedi.");
         },
 
         // 🔄 YERELDEKİ (TELEFON / BİLGİSAYAR) TÜM MATERYALLERİ BULUTA EŞİTLE

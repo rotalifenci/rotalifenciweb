@@ -404,19 +404,86 @@ window.addEventListener("pageshow", (event) => {
     }
 });
 
-// 3. Merkezi Veri Yükleme ve Yedekleme Fonksiyonu (Canlı Bulut API + Statik JSON + Yerel Koruma)
+// 3. Merkezi Veri Yükleme ve Yedekleme Fonksiyonu (Cloudflare D1 /api/sync Tek Gerçek Kaynak + Çevrimdışı Önbellek)
+function resolveRotaliSyncEndpoint() {
+    if (typeof window !== "undefined" && window.location && typeof window.location.hostname === "string") {
+        const h = window.location.hostname.toLowerCase();
+        if (
+            h === "rotalifenci.com" ||
+            h === "www.rotalifenci.com" ||
+            h.includes("vercel.app") ||
+            h.includes("pages.dev") ||
+            h.includes("workers.dev") ||
+            h.includes("netlify.app") ||
+            h === "localhost" ||
+            h === "127.0.0.1"
+        ) {
+            return "/api/sync";
+        }
+    }
+    return "https://rotalifenci.com/api/sync";
+}
+window.resolveRotaliSyncEndpoint = resolveRotaliSyncEndpoint;
+
+function normalizeRotaliPublicUrl(url) {
+    if (!url || typeof url !== "string") return "";
+    const trimmed = url.trim();
+    if (/^(blob:|file:|filesystem:|[a-z]:[\\/])/i.test(trimmed)) return "";
+    const rawPrefix = "https://raw.githubusercontent.com/rotalifenci/rotalifenciweb/main/";
+    if (trimmed.startsWith(rawPrefix + "Web%20Sitem/assets/")) {
+        return "/" + trimmed.slice((rawPrefix + "Web%20Sitem/").length);
+    }
+    if (trimmed.startsWith(rawPrefix + "assets/")) {
+        return "/" + trimmed.slice(rawPrefix.length);
+    }
+    return trimmed;
+}
+window.normalizeRotaliPublicUrl = normalizeRotaliPublicUrl;
+
+function clearLocalOverridesForIds(ids) {
+    if (!Array.isArray(ids) || ids.length === 0) return;
+    try {
+        const raw = localStorage.getItem("rotali_materials_metadata_overrides");
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return;
+        let changed = false;
+        ids.forEach(id => {
+            if (id && Object.prototype.hasOwnProperty.call(parsed, id)) {
+                delete parsed[id];
+                changed = true;
+            }
+        });
+        if (changed) {
+            localStorage.setItem("rotali_materials_metadata_overrides", JSON.stringify(parsed));
+        }
+    } catch(e) {}
+}
+
+function sanitizeServerMaterialItem(raw) {
+    if (!raw || !raw.id) return null;
+    const item = { ...raw };
+    item.fileUrl = normalizeRotaliPublicUrl(item.fileUrl || "");
+    item.imageUrl = normalizeRotaliPublicUrl(item.imageUrl || "");
+    item.kapakResmi = normalizeRotaliPublicUrl(item.kapakResmi || item.imageUrl || "");
+    item.cover = normalizeRotaliPublicUrl(item.cover || item.imageUrl || "");
+    if (item.fileUrl && item.fileUrl !== "#") item.hasBlob = false;
+    item.isCloud = true;
+    delete item.isNewLocal;
+    delete item.blobUrl;
+    if (typeof normalizeSimulationPlacement === "function") normalizeSimulationPlacement(item);
+    return item;
+}
+
 let APP_MATERIALS_CACHE = [];
 async function loadCentralizedMaterials() {
-    const syncApiUrl = (typeof window !== "undefined" && window.location && typeof window.location.hostname === "string" && window.location.hostname.includes("vercel.app"))
-        ? "/api/sync"
-        : "https://rotalifenci.com/api/sync";
+    const syncApiUrl = resolveRotaliSyncEndpoint();
 
-    const [staticData, cloudResp] = await Promise.all([
-        fetchFreshData("/data/materials.json"),
-        fetchFreshData(syncApiUrl)
+    const [cloudResp, staticData] = await Promise.all([
+        fetchFreshData(syncApiUrl),
+        fetchFreshData("/data/materials.json")
     ]);
 
-    // Buluttan gelen silinmiş ID'leri anında işle (korumalı ID'lere dokunmadan)
     if (cloudResp && Array.isArray(cloudResp.deletedIds)) {
         cloudResp.deletedIds.forEach(dId => {
             if (typeof dId === "string" && dId.trim()) addDeletedMaterialId(dId, { fromCloud: true });
@@ -424,113 +491,58 @@ async function loadCentralizedMaterials() {
     }
 
     const deletedIds = new Set(getDeletedMaterialIds());
-    const staticMaterials = Array.isArray(staticData) ? staticData : [];
-    const cloudMaterials = (cloudResp && Array.isArray(cloudResp.materials)) ? cloudResp.materials : [];
+    deletedIds.add("mat-5-unite-bilgi");
+    deletedIds.add("mat-5-lab-guvenlik-gorsel");
 
-    // Yerel depodaki tüm kullanıcı materyallerini oku (Sadece isNewLocal değil, silinmemiş TÜM yerel verileri koru!)
-    let localStored = [];
-    try {
-        const storedStr = localStorage.getItem("rotali_custom_materials");
-        if (storedStr) {
-            const parsed = JSON.parse(storedStr);
-            if (Array.isArray(parsed)) localStored = parsed;
-        }
-    } catch(e) {}
+    const hasLiveApi = Boolean(cloudResp && Array.isArray(cloudResp.materials) && cloudResp.materials.length > 0);
+    const hasStatic = Boolean(Array.isArray(staticData) && staticData.length > 0);
 
-    // Sunucu haritası oluştur (Önce statik materials.json, üzerine canlı /api/sync)
-    const serverMap = new Map();
-    staticMaterials.forEach(m => {
-        if (m && m.id && m.id !== "sys-deleted-registry" && !deletedIds.has(m.id)) {
-            serverMap.set(m.id, m);
-        }
-    });
-    cloudMaterials.forEach(m => {
-        if (m && m.id && m.id !== "sys-deleted-registry" && !deletedIds.has(m.id)) {
-            const prev = serverMap.get(m.id);
-            if (prev) {
-                const merged = { ...prev, ...m };
-                // Eğer bulutta eski 402 Supabase URL'si kalmışsa statik onarılmış URL'yi koru
-                if (merged.fileUrl && merged.fileUrl.includes("dlzlpstheykhrfeijiri.supabase.co") && prev.fileUrl && !prev.fileUrl.includes("dlzlpstheykhrfeijiri.supabase.co")) {
-                    merged.fileUrl = prev.fileUrl;
-                }
-                if ((!merged.imageUrl || merged.imageUrl.includes("dlzlpstheykhrfeijiri.supabase.co")) && prev.imageUrl) {
-                    merged.imageUrl = prev.imageUrl;
-                    merged.kapakResmi = prev.kapakResmi || prev.imageUrl;
-                }
-                serverMap.set(m.id, merged);
-            } else {
-                serverMap.set(m.id, m);
+    let mergedList = [];
+
+    if (hasLiveApi) {
+        const seen = new Set();
+        cloudResp.materials.forEach(raw => {
+            const clean = sanitizeServerMaterialItem(raw);
+            if (clean && !deletedIds.has(clean.id) && !seen.has(clean.id)) {
+                seen.add(clean.id);
+                mergedList.push(clean);
             }
-        }
-    });
-
-    const combinedMap = new Map();
-    const overridesMap = (typeof getStoredMetadataOverrides === "function") ? getStoredMetadataOverrides() : {};
-
-    // 1. Önce yereldeki kullanıcı sıralamasını ve verilerini koru (Kullanıcı yerel tercihi esastır!)
-    localStored.forEach(localItem => {
-        if (!localItem || !localItem.id || localItem.id === "sys-deleted-registry" || deletedIds.has(localItem.id)) return;
-        
-        let mergedItem = { ...localItem };
-        if (serverMap.size > 0 && !serverMap.has(localItem.id) && !localItem.isNewLocal) return;
-        if (serverMap.has(localItem.id)) {
-            const srv = serverMap.get(localItem.id);
-            // Sunucu üzerine yerel veriyi yaz (srv önce, localItem sonra)
-            const isLocalNewer = Boolean(localItem.isNewLocal || (localItem.updatedAt && srv.updatedAt && Date.parse(localItem.updatedAt) > Date.parse(srv.updatedAt)));
-            mergedItem = isLocalNewer ? { ...srv, ...localItem } : { ...localItem, ...srv };
-            // Sadece yerelde eksik veya bozuk link varsa sunucudaki sağlam linki al
-            if (srv.fileUrl && !srv.fileUrl.includes("dlzlpstheykhrfeijiri.supabase.co") && (!localItem.fileUrl || localItem.fileUrl === "#" || localItem.fileUrl.includes("dlzlpstheykhrfeijiri.supabase.co"))) {
-                mergedItem.fileUrl = srv.fileUrl;
-            }
-            if (srv.imageUrl && !srv.imageUrl.includes("dlzlpstheykhrfeijiri.supabase.co") && (!localItem.imageUrl || localItem.imageUrl === "#" || localItem.imageUrl.includes("dlzlpstheykhrfeijiri.supabase.co"))) {
-                mergedItem.imageUrl = srv.imageUrl;
-                mergedItem.kapakResmi = srv.kapakResmi || srv.imageUrl;
-            }
-            if (!localItem.format && srv.format) mergedItem.format = srv.format;
-        }
-
-        // Kalıcı metadata override'larını uygula (Kategori, ünite ve alt başlık taşımaları kalıcıdır!)
-        if (overridesMap[localItem.id]) {
-            Object.assign(mergedItem, overridesMap[localItem.id]);
-        }
-        combinedMap.set(localItem.id, mergedItem);
-    });
-
-    // 2. Yerelde henüz bulunmayan yeni sunucu materyallerini ekle
-    for (const [id, srvItem] of serverMap.entries()) {
-        if (!combinedMap.has(id)) {
-            let item = { ...srvItem };
-            if (overridesMap[id]) {
-                Object.assign(item, overridesMap[id]);
-            }
-            combinedMap.set(id, item);
-        }
-    }
-
-    let mergedList = Array.from(combinedMap.values()).filter(m => m && m.id && !deletedIds.has(m.id));
-    // Simülasyonları (yerel override'lar "ders-notu"ya taşımış olsa bile) her zaman Simülasyonlar kategorisine yerleştir
-    mergedList.forEach(m => { if (typeof normalizeSimulationPlacement === "function") normalizeSimulationPlacement(m); });
-
-    // 3. Kalıcı kullanıcı sıralamasını uygula
-    const savedOrder = (typeof getStoredMaterialsOrder === "function") ? getStoredMaterialsOrder() : [];
-    if (savedOrder.length > 0) {
-        const orderMap = new Map();
-        savedOrder.forEach((id, idx) => orderMap.set(id, idx));
-        mergedList.sort((a, b) => {
-            const ordA = orderMap.has(a.id) ? orderMap.get(a.id) : 999999;
-            const ordB = orderMap.has(b.id) ? orderMap.get(b.id) : 999999;
-            return ordA - ordB;
         });
+        if (typeof CloudSyncManager !== "undefined" && cloudResp.version) {
+            CloudSyncManager.catalogVersion = String(cloudResp.version);
+        }
+        try { localStorage.removeItem("rotali_materials_metadata_overrides"); } catch(e) {}
+    } else if (hasStatic) {
+        const seen = new Set();
+        staticData.forEach(raw => {
+            const clean = sanitizeServerMaterialItem(raw);
+            if (clean && !deletedIds.has(clean.id) && !seen.has(clean.id)) {
+                seen.add(clean.id);
+                mergedList.push(clean);
+            }
+        });
+    } else {
+        try {
+            const storedStr = localStorage.getItem("rotali_custom_materials");
+            if (storedStr) {
+                const parsed = JSON.parse(storedStr);
+                if (Array.isArray(parsed)) {
+                    mergedList = parsed
+                        .map(sanitizeServerMaterialItem)
+                        .filter(m => m && m.id && !deletedIds.has(m.id));
+                }
+            }
+        } catch(e) {}
     }
+
     APP_MATERIALS_CACHE = mergedList;
     ROTALI_MATERIALS_CACHE = mergedList;
     window.APP_MATERIALS_CACHE = APP_MATERIALS_CACHE;
 
-    if (typeof saveCustomMaterialsSafe === "function") {
+    if (mergedList.length > 0 && typeof saveCustomMaterialsSafe === "function") {
         saveCustomMaterialsSafe(mergedList);
     }
 
-    // Alpine.js veya dinamik arayüzü anında besle
     if (window.Alpine && window.Alpine.store) {
         try {
             if (window.Alpine.store("materials")) {
@@ -548,7 +560,7 @@ window.APP_MATERIALS_CACHE = APP_MATERIALS_CACHE;
 
 
 // =============================================================
-// ⚡ TÜM CİHAZLAR & SEKMELER ANLIK CANLI SENKRONİZASYON (0ms BroadcastChannel)
+// ⚡ TÜM CİHAZLAR & SEKMELER ANLIK CANLI SENKRONİZASYON (BroadcastChannel + D1 Meta Poll)
 // =============================================================
 let rotaliSyncChannel = null;
 try {
@@ -558,16 +570,9 @@ try {
             const data = event.data;
             if (data && data.action) {
                 console.log("⚡ BroadcastChannel anlık senkronizasyon mesajı:", data);
-                if (data.action === "delete" && data.id) {
-                    if (Array.isArray(ROTALI_MATERIALS_CACHE)) {
-                        ROTALI_MATERIALS_CACHE = ROTALI_MATERIALS_CACHE.filter(m => m && m.id !== data.id);
-                    }
-                    if (Array.isArray(APP_MATERIALS_CACHE)) {
-                        APP_MATERIALS_CACHE = APP_MATERIALS_CACHE.filter(m => m && m.id !== data.id);
-                        window.APP_MATERIALS_CACHE = APP_MATERIALS_CACHE;
-                    }
-                }
-                if (typeof handleRouteChange === "function") {
+                if (typeof CloudSyncManager !== "undefined" && CloudSyncManager.syncWithCloud) {
+                    CloudSyncManager.syncWithCloud(false);
+                } else if (typeof handleRouteChange === "function") {
                     handleRouteChange({ preserveScroll: true });
                 }
             }
@@ -575,7 +580,7 @@ try {
     }
 } catch(e) {}
 
-function notifyAllTabsAndDevices(payload) {
+function notifyAllTabsAndDevices(payload = { action: "save" }) {
     try {
         if (rotaliSyncChannel) {
             rotaliSyncChannel.postMessage({ ...payload, timestamp: Date.now() });
@@ -583,24 +588,51 @@ function notifyAllTabsAndDevices(payload) {
     } catch(e) {}
     try {
         localStorage.setItem("rotali_materials_sync_signal", Date.now().toString());
-        if (typeof notifyAllTabsAndDevices === "function") notifyAllTabsAndDevices({ action: "save" });
     } catch(e) {}
 }
 window.notifyAllTabsAndDevices = notifyAllTabsAndDevices;
 
+function showPublishStatusBanner(state, text) {
+    if (typeof document === "undefined") return;
+    const modalBox = document.getElementById("adv-publish-status-box");
+    const styles = {
+        saving: "p-3 rounded-xl border text-xs font-bold flex items-center gap-2 bg-blue-50 border-blue-200 text-blue-800",
+        published: "p-3 rounded-xl border text-xs font-bold flex items-center gap-2 bg-emerald-50 border-emerald-200 text-emerald-800",
+        error: "p-3 rounded-xl border text-xs font-bold flex items-center gap-2 bg-red-50 border-red-300 text-red-800"
+    };
+    const icons = {
+        saving: '<i class="fa-solid fa-spinner fa-spin"></i>',
+        published: '<i class="fa-solid fa-circle-check"></i>',
+        error: '<i class="fa-solid fa-triangle-exclamation"></i>'
+    };
+    const labelPrefix = {
+        saving: "Kaydediliyor: ",
+        published: "Yayınlandı: ",
+        error: "Yayınlama Hatası: "
+    };
+    if (modalBox) {
+        modalBox.className = styles[state] || styles.saving;
+        modalBox.innerHTML = `${icons[state] || ""} <span><strong>${labelPrefix[state] || ""}</strong>${text}</span>`;
+        modalBox.classList.remove("hidden");
+    }
+    if (typeof CloudSyncManager !== "undefined") {
+        CloudSyncManager.lastPublishState = { state, text, at: new Date().toISOString() };
+    }
+}
+window.showPublishStatusBanner = showPublishStatusBanner;
+
 const CloudSyncManager = {
-    // Canlı Vercel API her platformda (Netlify, Localhost, Vercel) anında senkronize eder
-    apiEndpoint: (typeof window !== "undefined" && window.location && typeof window.location.hostname === "string" && window.location.hostname.includes("vercel.app")) 
-        ? "/api/sync" 
-        : "https://rotalifenci.com/api/sync",
+    apiEndpoint: resolveRotaliSyncEndpoint(),
     fallbackGistUrl: "https://gist.githubusercontent.com/rotalifenci/a1bd259d8d4d9e04e93e4e038ef2b0c7/raw/materials.json",
     isSyncing: false,
     lastSyncedAt: null,
+    catalogVersion: null,
+    lastError: null,
+    lastPublishState: null,
     heartbeatStarted: false,
 
-    // Uygulama açılışında otomatik çalışır ve canlı senkronizasyon döngüsünü başlatır
     async init() {
-        console.log("☁️ CloudSyncManager başlatılıyor...");
+        console.log("☁️ CloudSyncManager (Cloudflare D1 + KV) başlatılıyor...");
         await this.syncWithCloud(false);
         this.startLiveSync();
         if (typeof verifySmartboardSync === "function") {
@@ -608,142 +640,104 @@ const CloudSyncManager = {
         }
     },
 
-    // ⚡ Anlık Canlı Senkronizasyon (Pencere odaklandığında, sekme değiştiğinde, internet gelince ve 8 saniyede bir)
+    async checkRemoteVersionAndSync() {
+        if (this.isSyncing) return;
+        try {
+            const res = await fetch(`${this.apiEndpoint}?meta=1&t=${Date.now()}`, {
+                cache: "no-store",
+                headers: { "Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache" }
+            });
+            if (!res.ok) return;
+            const meta = await res.json();
+            if (meta && meta.version && String(meta.version) !== String(this.catalogVersion)) {
+                console.log(`🔔 Sunucu sürümü değişti (${this.catalogVersion} -> ${meta.version}), güncel içerikler çekiliyor...`);
+                await this.syncWithCloud(false);
+            }
+        } catch(e) {}
+    },
+
     startLiveSync() {
         if (this.heartbeatStarted) return;
         this.heartbeatStarted = true;
 
-        // Sekmeye dönüldüğünde veya pencereye odaklanıldığında anında çek
         window.addEventListener("focus", () => {
-            this.syncWithCloud(false);
+            this.checkRemoteVersionAndSync();
         });
 
         document.addEventListener("visibilitychange", () => {
             if (document.visibilityState === "visible") {
-                this.syncWithCloud(false);
+                this.checkRemoteVersionAndSync();
             }
         });
 
-        // Çevrimiçi olunduğunda anında senkronize et
         window.addEventListener("online", () => {
             this.syncWithCloud(false);
         });
 
-        // Aynı tarayıcıdaki diğer sekmelerden gelen yerel güncellemeleri anında yakala
         window.addEventListener("storage", (e) => {
             if (e.key === "rotali_custom_materials" || e.key === "rotali_materials_sync_signal") {
                 try {
-                    ROTALI_MATERIALS_CACHE = JSON.parse(localStorage.getItem("rotali_custom_materials") || "[]");
-                    if (typeof handleRouteChange === "function") {
-                        handleRouteChange({ preserveScroll: true });
+                    const cached = JSON.parse(localStorage.getItem("rotali_custom_materials") || "[]");
+                    if (Array.isArray(cached) && cached.length > 0) {
+                        ROTALI_MATERIALS_CACHE = cached;
+                        APP_MATERIALS_CACHE = cached;
+                        window.APP_MATERIALS_CACHE = cached;
+                        if (typeof handleRouteChange === "function") {
+                            handleRouteChange({ preserveScroll: true });
+                        }
                     }
                 } catch(err) {}
             }
         });
 
-        // Sayfa açıkken 30 saniyede bir sessiz arka plan kontrolü (Gereksiz render ve arayüz sıfırlamasını önler)
         setInterval(() => {
             if (document.visibilityState === "visible" || !document.hidden) {
-                this.syncWithCloud(false);
+                this.checkRemoteVersionAndSync();
             }
-        }, 30000);
+        }, 15000);
     },
 
-    // Bulut ile iki yönlü akıllı eşitleme (Bulut öncelikli - Cloud First Source of Truth)
     async syncWithCloud(notify = false) {
         if (this.isSyncing) return;
         this.isSyncing = true;
 
         if (notify) {
-            showToast("☁️ Bulut ile eşitleniyor, lütfen bekleyin...", "info");
+            showToast("☁️ Merkezi sunucu ile eşitleniyor, lütfen bekleyin...", "info");
         }
 
         try {
-            const deletedIds = new Set(getDeletedMaterialIds());
-            deletedIds.add("mat-5-unite-bilgi");
-            deletedIds.add("mat-5-lab-guvenlik-gorsel");
-
-            // 🌟 ADIM 0: Statik /data/materials.json (Tüm cihazlar ve ağlar için en hızlı, sıfır-kota garantili kaynak)
-            let staticMaterials = [];
-            try {
-                const staticRes = await fetch(`/data/materials.json?v=${Date.now()}&_r=${Math.random()}`, {
-                    headers: { "Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache" },
-                    cache: "no-store"
-                });
-                if (staticRes.ok) {
-                    const sData = await staticRes.json();
-                    if (Array.isArray(sData) && sData.length > 0) {
-                        staticMaterials = sData;
-                    }
-                }
-            } catch(stErr) {
-                console.warn("data/materials.json fetch error:", stErr);
-            }
-
-            // 1. Buluttaki en güncel materyalleri çek (Cache-Busting zaman damgasıyla)
-            let cloudMaterials = [];
-            let cloudDeletedIds = [];
-            let fetchSuccess = false;
-
-            // 🌟 0. ÖNCELİK: Supabase Bulut Veritabanı (Kota kontrolü ve zaman aşımı korumalı)
-            let isSupabaseSource = false;
-            if (!window.ROTALI_SUPABASE_QUOTA_EXCEEDED && typeof window.RotaliCloud !== "undefined" && RotaliCloud.isConfigured()) {
-                try {
-                    const sbPromise = Promise.all([
-                        RotaliCloud.fetchDeletedIds(),
-                        RotaliCloud.fetchMaterials()
-                    ]);
-                    const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error("Supabase timeout")), 2500));
-                    const [sbDeleted, sbMaterials] = await Promise.race([sbPromise, timeoutPromise]);
-
-                    if (Array.isArray(sbDeleted) && sbDeleted.length > 0) {
-                        sbDeleted.forEach(dId => {
-                            if (typeof dId === "string" && dId.trim()) addDeletedMaterialId(dId, { fromCloud: true });
-                        });
-                    }
-
-                    if (Array.isArray(sbMaterials) && sbMaterials.length > 0) {
-                        cloudMaterials = sbMaterials;
-                        fetchSuccess = true;
-                        isSupabaseSource = true;
-                    }
-                } catch(sbErr) {
-                    const msg = String(sbErr?.message || sbErr || "");
-                    if (msg.includes("402") || msg.includes("quota") || msg.includes("timeout")) {
-                        window.ROTALI_SUPABASE_QUOTA_EXCEEDED = true;
-                    }
-                    console.warn("Supabase sync bypassed:", msg);
-                }
-            }
-
             const noCacheHeaders = {
                 "Cache-Control": "no-cache, no-store, must-revalidate",
                 "Pragma": "no-cache"
             };
 
-            // Önce API endpoint dene (Gist / Vercel fallback)
-            if (!fetchSuccess) {
-                try {
-                    const res = await fetch(`${this.apiEndpoint}?t=${Date.now()}&r=${Math.random()}`, {
-                        headers: noCacheHeaders
-                    });
-                    if (res.ok) {
-                        const data = await res.json();
-                        if (data && Array.isArray(data.materials)) {
-                            cloudMaterials = data.materials;
-                            cloudDeletedIds = Array.isArray(data.deletedIds) ? data.deletedIds : [];
-                            fetchSuccess = true;
-                        }
+            let cloudMaterials = [];
+            let cloudDeletedIds = [];
+            let cloudVersion = null;
+            let fetchSuccess = false;
+
+            try {
+                const res = await fetch(`${this.apiEndpoint}?t=${Date.now()}&r=${Math.random()}`, {
+                    cache: "no-store",
+                    headers: noCacheHeaders
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && Array.isArray(data.materials)) {
+                        cloudMaterials = data.materials;
+                        cloudDeletedIds = Array.isArray(data.deletedIds) ? data.deletedIds : [];
+                        cloudVersion = data.version ? String(data.version) : null;
+                        fetchSuccess = true;
                     }
-                } catch(apiErr) {
-                    console.warn("api/sync fetch error, trying fallback:", apiErr);
                 }
+            } catch(apiErr) {
+                console.warn("Primary /api/sync fetch error:", apiErr);
             }
 
-            // Fallback: Canlı rotalifenci.com/api/sync
             if (!fetchSuccess && this.apiEndpoint !== "https://rotalifenci.com/api/sync") {
                 try {
                     const vRes = await fetch(`https://rotalifenci.com/api/sync?t=${Date.now()}&r=${Math.random()}`, {
+                        cache: "no-store",
                         headers: noCacheHeaders
                     });
                     if (vRes.ok) {
@@ -751,16 +745,33 @@ const CloudSyncManager = {
                         if (vData && Array.isArray(vData.materials)) {
                             cloudMaterials = vData.materials;
                             cloudDeletedIds = Array.isArray(vData.deletedIds) ? vData.deletedIds : [];
+                            cloudVersion = vData.version ? String(vData.version) : null;
                             fetchSuccess = true;
                         }
                     }
                 } catch(e) {}
             }
 
-            // Fallback Gist Raw
             if (!fetchSuccess) {
                 try {
-                    const gistRes = await fetch(`${this.fallbackGistUrl}?t=${Date.now()}&r=${Math.random()}`, {
+                    const stRes = await fetch(`/data/materials.json?t=${Date.now()}`, {
+                        cache: "no-store",
+                        headers: noCacheHeaders
+                    });
+                    if (stRes.ok) {
+                        const sData = await stRes.json();
+                        if (Array.isArray(sData) && sData.length > 0) {
+                            cloudMaterials = sData;
+                            fetchSuccess = true;
+                        }
+                    }
+                } catch(stErr) {}
+            }
+
+            if (!fetchSuccess) {
+                try {
+                    const gistRes = await fetch(`${this.fallbackGistUrl}?t=${Date.now()}`, {
+                        cache: "no-store",
                         headers: noCacheHeaders
                     });
                     if (gistRes.ok) {
@@ -776,9 +787,12 @@ const CloudSyncManager = {
                 }
             }
 
-            // Yerel silinmişler korunur - başka cihazdan silinen veya yerelde silinen id'ler diriltilmez!
+            if (!fetchSuccess) {
+                this.lastError = "Merkezi sunucuya bağlanılamadı.";
+                if (notify) showToast("⚠️ Sunucuya bağlanılamadı, çevrimdışı önbellek gösteriliyor.", "error");
+                return;
+            }
 
-            // Buluttan gelen silinmiş ID'leri yerel listeye ekle (Tüm ID türleri: mat-, not-, std-, foy-, book-, lab-)
             cloudDeletedIds.forEach(id => {
                 if (typeof id === "string" && id.trim().length > 0) {
                     addDeletedMaterialId(id, { fromCloud: true });
@@ -786,139 +800,18 @@ const CloudSyncManager = {
             });
             const activeDeletedSet = new Set(getDeletedMaterialIds());
             activeDeletedSet.add("mat-5-unite-bilgi");
-            // Deletions respected across all devices
+            activeDeletedSet.add("mat-5-lab-guvenlik-gorsel");
 
-            // 2. Cihazdaki yerel materyalleri al ve silinmişleri HEMEN temizle
-            let localMaterials = [];
-            if (Array.isArray(ROTALI_MATERIALS_CACHE) && ROTALI_MATERIALS_CACHE.length > 0) {
-                localMaterials = ROTALI_MATERIALS_CACHE;
-            } else {
-                try {
-                    localMaterials = JSON.parse(localStorage.getItem("rotali_custom_materials") || "[]");
-                } catch(e) {
-                    localMaterials = [];
-                }
-            }
+            const seen = new Set();
+            const finalMergedList = [];
+            cloudMaterials.forEach(raw => {
+                const item = sanitizeServerMaterialItem(raw);
+                if (!item || !item.id || item.id === "sys-deleted-registry" || activeDeletedSet.has(item.id) || seen.has(item.id)) return;
+                seen.add(item.id);
 
-            // Yerel depodaki mezarlık ögelerini anında sil
-            const purgedLocal = localMaterials.filter(m => m && m.id && !activeDeletedSet.has(m.id));
-            if (purgedLocal.length !== localMaterials.length) {
-                localMaterials = purgedLocal;
-                try {
-                    localStorage.setItem("rotali_custom_materials", JSON.stringify(purgedLocal));
-                    ROTALI_MATERIALS_CACHE = purgedLocal;
-                } catch(e) {}
-            }
-
-            // 3. 🌟 BULUT ÖNCELİKLİ AKILLI BİRLEŞTİRME (Statik JSON + Bulut API + Yerel Hafıza)
-            const cloudMap = new Map();
-            // Önce statik garantili materyalleri haritaya koy
-            staticMaterials.forEach(item => {
-                if (item && item.id && item.id !== "sys-deleted-registry" && !activeDeletedSet.has(item.id)) {
-                    cloudMap.set(item.id, item);
-                }
-            });
-            // Ardından buluttan gelen canlı verileri üzerine yaz (Ancak 402 Supabase URL'leri veya eski kırpık görseller varsa statik onarılmış URL'yi koru)
-            cloudMaterials.forEach(item => {
-                if (item && item.id && item.id !== "sys-deleted-registry" && !activeDeletedSet.has(item.id)) {
-                    const st = cloudMap.get(item.id);
-                    if (st) {
-                        const m = { ...st, ...item };
-                        if ((m.fileUrl && (m.fileUrl.includes("dlzlpstheykhrfeijiri.supabase.co") || m.fileUrl === "#" || m.fileUrl === "assets/unite-bilgilendirmeleri-gorsel.png" || m.fileUrl === "assets/ilk-ders-notu.png")) && st.fileUrl && st.fileUrl !== "#") {
-                            m.fileUrl = st.fileUrl;
-                        }
-                        if ((!m.imageUrl || m.imageUrl.includes("dlzlpstheykhrfeijiri.supabase.co") || m.imageUrl === "assets/unite-bilgilendirmeleri-gorsel.png" || m.imageUrl === "assets/ilk-ders-notu.png" || (m.imageUrl.startsWith("data:image/svg+xml") && st.imageUrl && !st.imageUrl.startsWith("data:image/svg+xml"))) && st.imageUrl) {
-                            m.imageUrl = st.imageUrl;
-                            m.kapakResmi = st.kapakResmi || st.imageUrl;
-                            m.cover = st.cover || st.imageUrl;
-                        }
-                        if (st.format === "GÖRSEL") m.format = "GÖRSEL";
-                        cloudMap.set(item.id, m);
-                    } else {
-                        cloudMap.set(item.id, item);
-                    }
-                }
-            });
-
-            const mergedMap = new Map();
-            let hasNewLocalToUpload = false;
-            const overridesMap = (typeof getStoredMetadataOverrides === "function") ? getStoredMetadataOverrides() : {};
-
-            // Adım A: Önce yereldeki kullanıcı sıralamasını ve güncellemelerini koru (Kullanıcı tercihleri esastır!)
-            localMaterials.forEach(localItem => {
-                if (localItem && localItem.id && localItem.id !== "sys-deleted-registry" && !activeDeletedSet.has(localItem.id)) {
-                    let merged = { ...localItem };
-                    if (cloudMap.has(localItem.id)) {
-                        const inCloud = cloudMap.get(localItem.id);
-                        // inCloud üzerine localItem yazılır (kullanıcı yerel tercihi esastır!)
-                        const isLocalNewer = Boolean(localItem.isNewLocal || (localItem.updatedAt && inCloud.updatedAt && Date.parse(localItem.updatedAt) > Date.parse(inCloud.updatedAt)));
-                        merged = isLocalNewer ? { ...inCloud, ...localItem } : { ...localItem, ...inCloud };
-                        if (inCloud.fileUrl && !inCloud.fileUrl.includes("dlzlpstheykhrfeijiri.supabase.co") && (!localItem.fileUrl || localItem.fileUrl === "#" || localItem.fileUrl.includes("dlzlpstheykhrfeijiri.supabase.co"))) {
-                            merged.fileUrl = inCloud.fileUrl;
-                        } else if (localItem.fileUrl && localItem.fileUrl.startsWith("data:") && (!inCloud.fileUrl || inCloud.fileUrl === "" || inCloud.fileUrl === "#")) {
-                            merged.fileUrl = localItem.fileUrl;
-                        }
-                        // 🌟 KULLANICI TERCİHİ ESASTIR: Yereldeki görsel veya dosya asla eski bulut verisiyle ezilmez!
-                        if (localItem.imageUrl && !localItem.imageUrl.startsWith("data:image/svg+xml") && !localItem.imageUrl.includes("dlzlpstheykhrfeijiri.supabase.co") && localItem.imageUrl !== "#") {
-                            merged.imageUrl = localItem.imageUrl;
-                            merged.kapakResmi = localItem.kapakResmi || localItem.imageUrl;
-                            merged.cover = localItem.cover || localItem.imageUrl;
-                        } else if (inCloud.imageUrl && !inCloud.imageUrl.includes("dlzlpstheykhrfeijiri.supabase.co") && !inCloud.imageUrl.startsWith("data:image/svg+xml")) {
-                            merged.imageUrl = inCloud.imageUrl;
-                            merged.kapakResmi = inCloud.kapakResmi || inCloud.imageUrl;
-                            merged.cover = inCloud.cover || inCloud.imageUrl;
-                        }
-                        if (localItem.fileUrl && localItem.fileUrl !== "#" && !localItem.fileUrl.includes("dlzlpstheykhrfeijiri.supabase.co")) {
-                            merged.fileUrl = localItem.fileUrl;
-                        } else if (inCloud.fileUrl && !inCloud.fileUrl.includes("dlzlpstheykhrfeijiri.supabase.co")) {
-                            merged.fileUrl = inCloud.fileUrl;
-                        }
-                        if (!localItem.format && inCloud.format) merged.format = inCloud.format;
-                    } else {
-                        if (!localItem.isNewLocal && cloudMap.size > 0) return;
-                        hasNewLocalToUpload = true;
-                    }
-
-                    // Kalıcı metadata override'larını zorunlu uygula
-                    if (overridesMap[localItem.id]) {
-                        Object.assign(merged, overridesMap[localItem.id]);
-                    }
-                    mergedMap.set(localItem.id, merged);
-                }
-            });
-
-            // Adım B: Yerelde henüz olmayan yeni bulut materyallerini ekle
-            for (const [id, cloudItem] of cloudMap.entries()) {
-                if (!mergedMap.has(id) && !activeDeletedSet.has(id)) {
-                    let item = { ...cloudItem };
-                    if (overridesMap[id]) {
-                        Object.assign(item, overridesMap[id]);
-                    }
-                    mergedMap.set(id, item);
-                }
-            }
-
-            let finalMergedList = Array.from(mergedMap.values());
-
-            // Adım C: Kalıcı kullanıcı sıralamasını uygula
-            const savedOrder = (typeof getStoredMaterialsOrder === "function") ? getStoredMaterialsOrder() : [];
-            if (savedOrder.length > 0) {
-                const orderMap = new Map();
-                savedOrder.forEach((id, idx) => orderMap.set(id, idx));
-                finalMergedList.sort((a, b) => {
-                    const ordA = orderMap.has(a.id) ? orderMap.get(a.id) : 999999;
-                    const ordB = orderMap.has(b.id) ? orderMap.get(b.id) : 999999;
-                    return ordA - ordB;
-                });
-            }
-
-            // Görsel URL referanslarını güvene al (PDF ilk sayfa kapaklarını otomatik bağla)
-            finalMergedList.forEach(item => {
-                if (!item) return;
                 const fu = (item.fileUrl || "").toLowerCase();
                 const curImg = (item.imageUrl || item.kapakResmi || "").trim();
                 const isSvg = curImg.startsWith("data:image/svg+xml");
-
                 if (fu.endsWith(".pdf") || fu.includes(".pdf")) {
                     if (item.cover && !item.cover.startsWith("data:image/svg") && (item.cover.endsWith(".jpg") || item.cover.endsWith(".png") || item.cover.endsWith(".webp"))) {
                         item.imageUrl = item.cover;
@@ -930,82 +823,173 @@ const CloudSyncManager = {
                             item.kapakResmi = coverP;
                             item.cover = coverP;
                         }
-                    } else if (fu.includes("assets/docs/")) {
-                        const bName = item.fileUrl.split("/").pop().replace(/\.pdf(\?.*)?$/i, "");
-                        const coverD = `assets/materials/${bName}_cover.jpg`;
-                        if (isSvg || !item.imageUrl) {
-                            item.imageUrl = coverD;
-                            item.kapakResmi = coverD;
-                            item.cover = coverD;
-                        }
                     }
                 } else if (!item.imageUrl && item.fileUrl) {
-                    const isRealImg = fu.startsWith("data:image") || fu.endsWith(".png") || fu.endsWith(".jpg") || fu.endsWith(".jpeg") || fu.endsWith(".webp") || fu.endsWith(".svg") || (fu.startsWith("assets/") && (fu.endsWith(".png") || fu.endsWith(".jpg") || fu.endsWith(".jpeg") || fu.endsWith(".svg")));
-                    if (isRealImg) {
+                    if (/\.(png|jpe?g|webp|svg)(\?.*)?$/i.test(fu)) {
                         item.imageUrl = item.fileUrl;
                         item.kapakResmi = item.fileUrl;
                     }
                 }
+                finalMergedList.push(item);
             });
 
-            // 4. Fark var mı kontrol et (Gereksiz render ve localStorage yazımını önle - ID'ye göre sıralayarak karşılaştır)
-            const sortById = (a, b) => String(a.id || "").localeCompare(String(b.id || ""));
-            const prevCount = Array.isArray(ROTALI_MATERIALS_CACHE) ? ROTALI_MATERIALS_CACHE.length : -1;
-            const sortedFinal = [...finalMergedList].sort(sortById);
-            const sortedPrev = Array.isArray(ROTALI_MATERIALS_CACHE) ? [...ROTALI_MATERIALS_CACHE].sort(sortById) : [];
-            const currentSerialized = JSON.stringify(sortedFinal.map(m => ({ id: m.id, title: m.title, category: m.category, grade: m.grade, updatedAt: m.updatedAt, imageUrl: m.imageUrl ? m.imageUrl.substring(0, 40) : '', fileUrl: m.fileUrl ? m.fileUrl.substring(0, 30) : '' })));
-            const prevSerialized = JSON.stringify(sortedPrev.map(m => ({ id: m.id, title: m.title, category: m.category, grade: m.grade, updatedAt: m.updatedAt, imageUrl: m.imageUrl ? m.imageUrl.substring(0, 40) : '', fileUrl: m.fileUrl ? m.fileUrl.substring(0, 30) : '' })));
+            if (cloudVersion) this.catalogVersion = cloudVersion;
+            try { localStorage.removeItem("rotali_materials_metadata_overrides"); } catch(e) {}
 
-            const hasChanged = currentSerialized !== prevSerialized;
+            const prevList = Array.isArray(ROTALI_MATERIALS_CACHE) ? ROTALI_MATERIALS_CACHE : [];
+            const fingerprint = (arr) => JSON.stringify(arr.map(m => ({
+                id: m.id,
+                title: m.title,
+                category: m.category,
+                grade: m.grade,
+                targetSection: m.targetSection,
+                unit: m.unit,
+                visibility: m.visibility,
+                updatedAt: m.updatedAt,
+                fileUrl: m.fileUrl || "",
+                imageUrl: (m.imageUrl || "").substring(0, 80)
+            })));
 
-            if (hasChanged || prevCount !== finalMergedList.length) {
-                // Bellek ve Yerel hafızaya güvenle kaydet
-                saveCustomMaterialsSafe(finalMergedList);
-                console.log(`🔄 Senkronizasyon güncellendi: ${finalMergedList.length} materyal aktif.`);
+            const hasChanged = fingerprint(finalMergedList) !== fingerprint(prevList);
+            saveCustomMaterialsSafe(finalMergedList);
 
-                // Kullanıcı o sırada bir modalda veya okuyucudaysa arayüzü sıfırlama!
+            if (hasChanged) {
+                console.log(`🔄 Merkezi sunucu ile senkronize edildi (v${this.catalogVersion || "?"}): ${finalMergedList.length} materyal aktif.`);
                 const isModalOpen = document.getElementById("edit-material-modal") || document.getElementById("material-upload-modal") || document.getElementById("digital-book-modal") || document.getElementById("inpage-document-modal");
                 if (!isModalOpen && typeof handleRouteChange === "function") {
                     handleRouteChange({ preserveScroll: true });
                 }
             }
 
-            // 5. Eğer bu cihazda bulutta olmayan YENİ yerel materyal varsa, buluta gönder
-            if (hasNewLocalToUpload) {
-                await this.uploadToCloud(finalMergedList, false);
-            }
-
             this.lastSyncedAt = new Date();
+            this.lastError = null;
             if (typeof updateSmartboardSyncBadge === "function") {
                 updateSmartboardSyncBadge(finalMergedList.length, true);
             }
 
             if (notify) {
-                showToast(`✅ Eşitleme başarılı! ${finalMergedList.length} materyal tüm cihazlarda aktif.`, "success");
+                showToast(`✅ Merkezi sunucu eşitlendi! ${finalMergedList.length} materyal tüm cihazlarda güncel.`, "success");
             }
         } catch(err) {
+            this.lastError = err && err.message ? err.message : String(err);
             console.error("Cloud sync general error:", err);
             if (notify) {
-                showToast("⚠️ Eşitleme sırasında bir bağlantı sorunu oluştu.", "error");
+                showToast("⚠️ Eşitleme sırasında bir bağlantı sorunu oluştu: " + this.lastError, "error");
             }
         } finally {
             this.isSyncing = false;
         }
     },
 
-    // Buluta liste yükle / silme senkronizasyonu yap (Gist + GitHub Repo data/materials.json)
+    async upsertMaterials(items, options = {}) {
+        const list = (Array.isArray(items) ? items : [items]).filter(Boolean).map(item => {
+            const copy = { ...item };
+            delete copy.fileDataUrl;
+            delete copy.rawFile;
+            delete copy.blobUrl;
+            delete copy.isNewLocal;
+            copy.hasBlob = false;
+            copy.isCloud = true;
+            return copy;
+        });
+
+        if (list.length === 0) {
+            return { ok: false, verified: false, error: "Kaydedilecek geçerli materyal yok." };
+        }
+
+        for (const m of list) {
+            if (typeof m.fileUrl === "string" && /^(blob:|file:|filesystem:|[a-z]:[\\/])/i.test(m.fileUrl.trim())) {
+                return { ok: false, verified: false, error: "Geçici yerel dosya bağlantısı (blob:) yayınlanamaz. Dosya buluta yüklenemedi." };
+            }
+            if (typeof m.imageUrl === "string" && /^(blob:|file:|filesystem:|[a-z]:[\\/])/i.test(m.imageUrl.trim())) {
+                return { ok: false, verified: false, error: "Geçici yerel kapak bağlantısı (blob:) yayınlanamaz." };
+            }
+        }
+
+        try {
+            const res = await fetch(this.apiEndpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
+                body: JSON.stringify({
+                    action: "upsert_materials",
+                    isEdit: Boolean(options.isEdit),
+                    materials: list
+                })
+            });
+            const data = await res.json().catch(() => null);
+            if (res.ok && data && (data.ok || data.success) && data.verified !== false) {
+                if (data.version) this.catalogVersion = String(data.version);
+                this.lastError = null;
+                clearLocalOverridesForIds(list.map(m => m.id));
+                return {
+                    ok: true,
+                    verified: true,
+                    version: data.version,
+                    updatedAt: data.updatedAt,
+                    count: data.count,
+                    materials: data.materials || list
+                };
+            }
+            const errMsg = (data && data.error) ? data.error : `Sunucu kayıt hatası (HTTP ${res.status})`;
+            this.lastError = errMsg;
+            return { ok: false, verified: false, error: errMsg, status: res.status };
+        } catch (err) {
+            const errMsg = err && err.message ? err.message : "Sunucuya bağlanılamadı.";
+            this.lastError = errMsg;
+            return { ok: false, verified: false, error: errMsg };
+        }
+    },
+
+    async reorderMaterials(orderIds, updatedMaterial = null) {
+        if (!Array.isArray(orderIds) || orderIds.length === 0) {
+            return { ok: false, verified: false, error: "Sıralama listesi boş." };
+        }
+        try {
+            const payload = { action: "reorder", order: orderIds };
+            if (updatedMaterial && updatedMaterial.id) {
+                const cleanMat = { ...updatedMaterial };
+                delete cleanMat.fileDataUrl;
+                delete cleanMat.rawFile;
+                delete cleanMat.blobUrl;
+                delete cleanMat.isNewLocal;
+                cleanMat.hasBlob = false;
+                payload.updatedMaterial = cleanMat;
+            }
+            const res = await fetch(this.apiEndpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json().catch(() => null);
+            if (res.ok && data && (data.ok || data.success) && data.verified !== false) {
+                if (data.version) this.catalogVersion = String(data.version);
+                this.lastError = null;
+                if (updatedMaterial && updatedMaterial.id) clearLocalOverridesForIds([updatedMaterial.id]);
+                return { ok: true, verified: true, version: data.version };
+            }
+            const errMsg = (data && data.error) ? data.error : `Sıralama sunucuya kaydedilemedi (HTTP ${res.status})`;
+            this.lastError = errMsg;
+            return { ok: false, verified: false, error: errMsg };
+        } catch (err) {
+            const errMsg = err && err.message ? err.message : "Sunucu bağlantı hatası.";
+            this.lastError = errMsg;
+            return { ok: false, verified: false, error: errMsg };
+        }
+    },
+
     async uploadToCloud(materialsList, isReplace = false) {
         try {
             const deletedIds = getDeletedMaterialIds();
-            const MAX_CLOUD_DATAURL_SIZE = 75 * 1024; // 75KB sınır (413 Payload Too Large hatasını %100 önler)
-            const cleanMaterials = materialsList.map(item => {
+            const MAX_CLOUD_DATAURL_SIZE = 75 * 1024;
+            const cleanMaterials = (Array.isArray(materialsList) ? materialsList : []).map(item => {
                 const copy = { ...item };
                 delete copy.fileDataUrl;
+                delete copy.rawFile;
+                delete copy.blobUrl;
                 delete copy.isNewLocal;
 
                 if (copy.fileUrl && copy.fileUrl.startsWith("data:") && copy.fileUrl.length > MAX_CLOUD_DATAURL_SIZE) {
                     copy.fileUrl = "";
-                    copy.hasBlob = true;
                 }
                 if (copy.imageUrl && copy.imageUrl.startsWith("data:") && copy.imageUrl.length > MAX_CLOUD_DATAURL_SIZE) {
                     copy.imageUrl = "";
@@ -1016,20 +1000,9 @@ const CloudSyncManager = {
                 if (copy.cover && copy.cover.startsWith("data:") && copy.cover.length > MAX_CLOUD_DATAURL_SIZE) {
                     copy.cover = copy.imageUrl && !copy.imageUrl.startsWith("data:") ? copy.imageUrl : "";
                 }
-                if (copy.imageUrl && copy.fileUrl && copy.imageUrl === copy.fileUrl && copy.fileUrl.startsWith("data:")) {
-                    copy.imageUrl = "";
-                }
+                copy.hasBlob = false;
                 return copy;
             });
-
-            // 🌟 Aktif özel Supabase yapılandırılmışsa eşitle
-            if (typeof window.RotaliCloud !== "undefined" && typeof RotaliCloud.isSupabaseActive === "function" && RotaliCloud.isSupabaseActive()) {
-                try {
-                    for (const m of cleanMaterials) {
-                        await RotaliCloud.saveMaterial(m);
-                    }
-                } catch(sbErr) {}
-            }
 
             const payload = {
                 materials: cleanMaterials,
@@ -1037,85 +1010,61 @@ const CloudSyncManager = {
                 replace: isReplace
             };
 
-            let res = null;
-            try {
-                res = await fetch(this.apiEndpoint, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
-                });
-            } catch(e) {
-                console.warn("Primary endpoint upload error:", e);
-            }
+            const res = await fetch(this.apiEndpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json().catch(() => null);
 
-            // Fallback endpoint dene
-            if (!res || !res.ok) {
-                const fallbackUrl = "https://rotalifenci.com/api/sync";
-                if (this.apiEndpoint !== fallbackUrl) {
-                    try {
-                        res = await fetch(fallbackUrl, {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify(payload)
-                        });
-                    } catch(fbErr) {
-                        console.warn("Fallback upload error:", fbErr);
-                    }
-                }
-            }
-
-            if (res && res.ok) {
-                console.log("☁️ Sunucu veritabanı (Gist + data/materials.json) kalıcı olarak güncellendi.");
+            if (res && res.ok && data && (data.ok || data.success)) {
+                if (data.version) this.catalogVersion = String(data.version);
+                this.lastError = null;
+                console.log("☁️ Merkezi Cloudflare D1 veritabanı kalıcı olarak güncellendi.");
                 return true;
-            } else {
-                console.warn("Buluta yükleme başarısız:", res ? res.status : "Bağlantı hatası");
-                return false;
             }
+            this.lastError = (data && data.error) ? data.error : `Sunucu hatası (HTTP ${res ? res.status : "?"})`;
+            console.error("❌ Buluta yükleme başarısız:", this.lastError);
+            return false;
         } catch(err) {
-            console.warn("Buluta yükleme yapılamadı:", err);
+            this.lastError = err && err.message ? err.message : String(err);
+            console.error("❌ Buluta yükleme yapılamadı:", err);
             return false;
         }
     },
 
     async deleteMaterial(id, updatedList) {
-        addDeletedMaterialId(id);
-
-        if (typeof window.RotaliCloud !== "undefined" && typeof RotaliCloud.isSupabaseActive === "function" && RotaliCloud.isSupabaseActive()) {
-            try {
-                await RotaliCloud.deleteMaterial(id);
-            } catch(e) {}
-        }
-
-        const deletePayload = {
-            action: "delete",
-            deleteId: id
-        };
-
+        const deletePayload = { action: "delete", deleteId: id };
         try {
-            let res = await fetch(this.apiEndpoint, {
+            const res = await fetch(this.apiEndpoint, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
                 body: JSON.stringify(deletePayload)
             });
-
-            if (!res || !res.ok) {
-                const fallbackUrl = "https://rotalifenci.com/api/sync";
-                if (this.apiEndpoint !== fallbackUrl) {
-                    await fetch(fallbackUrl, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(deletePayload)
-                    });
-                }
+            const data = await res.json().catch(() => null);
+            if (!res.ok || !data || !(data.ok || data.success)) {
+                this.lastError = (data && data.error) ? data.error : `Sunucu silme hatası (HTTP ${res.status})`;
+                console.error("❌ Materyal sunucudan silinemedi:", this.lastError);
+                return false;
             }
-            console.log(`✅ Materyal sunucudan (Gist + data/materials.json) anında ve kalıcı olarak silindi: ${id}`);
+            if (data.version) this.catalogVersion = String(data.version);
+            this.lastError = null;
+            addDeletedMaterialId(id, { fromCloud: true });
+            clearLocalOverridesForIds([id]);
+
+            if (typeof window.RotaliCloud !== "undefined" && typeof RotaliCloud.isSupabaseActive === "function" && RotaliCloud.isSupabaseActive()) {
+                try { await RotaliCloud.deleteMaterial(id); } catch(e) {}
+            }
+
+            console.log(`✅ Materyal merkezi sunucudan (Cloudflare D1) kalıcı olarak silindi: ${id}`);
             if (typeof updateSmartboardSyncBadge === "function") {
                 updateSmartboardSyncBadge(updatedList ? updatedList.length : 0, true);
             }
             return true;
         } catch(delErr) {
-            console.warn("Buluttan hafif silme isteği uyarısı, uploadToCloud güvenli birleştirme ile deneniyor:", delErr);
-            return await this.uploadToCloud(updatedList, false);
+            this.lastError = delErr && delErr.message ? delErr.message : String(delErr);
+            console.error("❌ Sunucudan silme isteği başarısız:", this.lastError);
+            return false;
         }
     }
 };
@@ -1270,49 +1219,20 @@ async function verifySmartboardSync(forceReload = false) {
                 serverCount: serverMap.size
             });
 
-            // Silinen ID'leri güncelle
+            // Silinen ID'leri güncelle ve eski yerel override kalıntılarını temizle
             try {
                 localStorage.setItem("rotali_deleted_materials", JSON.stringify(Array.from(serverDeletedSet)));
+                localStorage.removeItem("rotali_materials_metadata_overrides");
             } catch (e) {}
 
-            // 🌟 KULLANICI DEĞİŞİKLİKLERİ VE YEREL VERİLER KORUNUR (Kayıp ve sıfırlanma engellendi!)
-            const combinedSyncMap = new Map();
-            const overridesMap = (typeof getStoredMetadataOverrides === "function") ? getStoredMetadataOverrides() : {};
-
-            // 1. Önce yereldeki tüm kullanıcı materyallerini koru (kullanıcı yerel tercihi esastır)
-            currentList.forEach(loc => {
-                if (!loc || !loc.id || loc.id === "sys-deleted-registry" || serverDeletedSet.has(loc.id)) return;
-                let mItem = { ...loc };
-                if (serverMap.size > 0 && !serverMap.has(loc.id) && !loc.isNewLocal) return;
-                if (serverMap.has(loc.id)) {
-                    const srv = serverMap.get(loc.id);
-                    const isLocalNewer = Boolean(loc.isNewLocal || (loc.updatedAt && srv.updatedAt && Date.parse(loc.updatedAt) > Date.parse(srv.updatedAt)));
-                    mItem = isLocalNewer ? { ...srv, ...loc } : { ...loc, ...srv };
-                    // Sadece yerelde eksik veya bozuk link varsa sunucudakini kullan
-                    if (srv.fileUrl && !srv.fileUrl.includes("dlzlpstheykhrfeijiri.supabase.co") && (!loc.fileUrl || loc.fileUrl === "#" || loc.fileUrl.includes("dlzlpstheykhrfeijiri.supabase.co"))) {
-                        mItem.fileUrl = srv.fileUrl;
-                    }
-                    if (srv.imageUrl && !srv.imageUrl.includes("dlzlpstheykhrfeijiri.supabase.co") && (!loc.imageUrl || loc.imageUrl === "#" || loc.imageUrl.includes("dlzlpstheykhrfeijiri.supabase.co"))) {
-                        mItem.imageUrl = srv.imageUrl;
-                        mItem.kapakResmi = srv.kapakResmi || srv.imageUrl;
-                    }
-                }
-                if (overridesMap[loc.id]) {
-                    Object.assign(mItem, overridesMap[loc.id]);
-                }
-                combinedSyncMap.set(loc.id, mItem);
-            });
-
-            // 2. Sunucuda olup yerelde henüz bulunmayan ögeleri ekle
+            // 🌟 MERKEZİ SUNUCU (Cloudflare D1) TEK GERÇEK KAYNAKTIR: Tüm cihazlarda birebir aynı veri ve sıralama uygulanır
+            const freshList = [];
             for (const [srvId, srvItem] of serverMap.entries()) {
-                if (!combinedSyncMap.has(srvId) && !serverDeletedSet.has(srvId)) {
-                    let item = { ...srvItem };
-                    if (overridesMap[srvId]) Object.assign(item, overridesMap[srvId]);
-                    combinedSyncMap.set(srvId, item);
+                if (!serverDeletedSet.has(srvId)) {
+                    const clean = sanitizeServerMaterialItem(srvItem);
+                    if (clean) freshList.push(clean);
                 }
             }
-
-            const freshList = Array.from(combinedSyncMap.values());
             APP_MATERIALS_CACHE = freshList;
             ROTALI_MATERIALS_CACHE = freshList;
             window.APP_MATERIALS_CACHE = freshList;
@@ -1640,8 +1560,10 @@ function getCustomMaterialsList() {
     deletedIds.add("mat-5-lab-guvenlik-gorsel");
 
     // 🌟 MERKEZİ VERİ KAYNAĞI ÖNCELİĞİ: loadCentralizedMaterials() verisi doğrudan kullanılır
+    const isAdminViewer = (typeof localStorage !== "undefined") && localStorage.getItem("rotali_is_admin") === "true";
+    const isVisibleToViewer = (item) => isAdminViewer || String(item.visibility || "public").toLowerCase() !== "draft";
     if (Array.isArray(APP_MATERIALS_CACHE) && APP_MATERIALS_CACHE.length > 0) {
-        return APP_MATERIALS_CACHE.filter(item => item && item.id && !deletedIds.has(item.id));
+        return APP_MATERIALS_CACHE.filter(item => item && item.id && !deletedIds.has(item.id) && isVisibleToViewer(item));
     }
 
     let curVer = 0;
@@ -3585,11 +3507,16 @@ function renderRecentMaterialsPage(container, filterGrade = "all", filterCat = "
         ));
     }
 
-    // Tarihe göre sırala (en son eklenen en başta)
+    // Tarihe göre sırala (en son eklenen en başta — UUID ve timestamp ID'lerin tümünü destekler)
     filtered.sort((a, b) => {
-        const timeA = a.id && a.id.startsWith("mat-17") ? parseInt(a.id.replace("mat-", "")) : 0;
-        const timeB = b.id && b.id.startsWith("mat-17") ? parseInt(b.id.replace("mat-", "")) : 0;
-        return timeB - timeA;
+        const getTs = (item) => {
+            if (!item) return 0;
+            const d = Date.parse(item.createdAt || item.updatedAt || "");
+            if (!Number.isNaN(d) && d > 0) return d;
+            if (item.id && item.id.startsWith("mat-17")) return parseInt(item.id.replace("mat-", ""), 10) || 0;
+            return 0;
+        };
+        return getTs(b) - getTs(a);
     });
 
     container.innerHTML = `
@@ -7991,11 +7918,12 @@ window.rotaliFileManager = function() {
 
         async processFileList(fileList) {
             this.isLoading = true;
+            let publishedCount = 0;
+            let failedCount = 0;
             try {
                 for (const file of Array.from(fileList)) {
-                    // 1. Benzersiz Kimliklendirme
                     const uniqueId = 'mat-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9);
-                    const ext = file.name.split('.').pop().toUpperCase();
+                    const ext = (file.name.split('.').pop() || 'PDF').toUpperCase();
 
                     let typeCat = 'dokuman';
                     if (['PPTX', 'PPT'].includes(ext)) typeCat = 'sunum';
@@ -8003,58 +7931,81 @@ window.rotaliFileManager = function() {
                     else if (['MP4', 'WEBM', 'MKV', 'MOV'].includes(ext)) typeCat = 'video';
                     else if (['ZIP', 'RAR', '7Z', 'TAR', 'GZ'].includes(ext)) typeCat = 'arsiv';
 
-                    let finalUrl = URL.createObjectURL(file);
-                    let isCloudStored = false;
+                    if (typeof showToast === 'function') {
+                        showToast(`☁️ "${file.name}" merkezi bulut depolamaya yükleniyor...`, 'info');
+                    }
 
-                    // 2. Bulut Depolama (Storage) Yüklemesi
-                    if (typeof window.RotaliCloud !== "undefined" && RotaliCloud.isConfigured()) {
-                        try {
-                            if (typeof showToast === 'function') {
-                                showToast(`☁️ "${file.name}" bulut depolamaya yükleniyor...`, 'info');
-                            }
-                            const upRes = await RotaliCloud.uploadFile(file, 'materials');
-                            if (upRes && upRes.publicUrl) {
-                                finalUrl = upRes.publicUrl;
-                                isCloudStored = true;
-                            }
-                        } catch(upErr) {
-                            console.warn("Storage upload error, using local fallback:", upErr);
+                    let upRes = null;
+                    try {
+                        upRes = await RotaliCloud.uploadFile(file, 'materials');
+                    } catch(upErr) {
+                        failedCount++;
+                        console.error("Dosya bulut yükleme hatası:", upErr);
+                        if (typeof showToast === "function") {
+                            showToast(`❌ Yayınlama Hatası ("${file.name}"): ${upErr.message || upErr}`, "error");
                         }
+                        continue;
+                    }
+
+                    if (!upRes || !upRes.publicUrl || upRes.publicUrl.startsWith("blob:")) {
+                        failedCount++;
+                        if (typeof showToast === "function") {
+                            showToast(`❌ Yayınlama Hatası ("${file.name}"): Kalıcı dosya adresi alınamadı.`, "error");
+                        }
+                        continue;
                     }
 
                     const newFile = {
                         id: uniqueId,
                         name: file.name,
+                        fileName: file.name,
                         title: file.name.replace(/\.[^/.]+$/, ""),
+                        grade: "7",
+                        category: typeCat === 'video' ? 'videolar' : 'ders-notu',
+                        targetSection: "1",
                         format: ext,
                         typeCategory: typeCat,
                         size: this.formatFileSize(file.size),
                         date: new Date().toLocaleDateString('tr-TR'),
-                        url: finalUrl,
-                        fileUrl: finalUrl,
-                        blobUrl: isCloudStored ? null : finalUrl,
-                        rawFile: file,
-                        isLocal: !isCloudStored,
-                        isCloud: isCloudStored
+                        url: upRes.publicUrl,
+                        fileUrl: upRes.publicUrl,
+                        blobUrl: null,
+                        isLocal: false,
+                        hasBlob: false,
+                        isCloud: true,
+                        visibility: "public",
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString()
                     };
 
+                    const saveRes = (typeof CloudSyncManager !== "undefined" && CloudSyncManager.upsertMaterials)
+                        ? await CloudSyncManager.upsertMaterials([newFile], { isEdit: false })
+                        : { ok: await RotaliCloud.saveMaterial(newFile), verified: true };
+
+                    if (!saveRes || !saveRes.ok) {
+                        failedCount++;
+                        if (typeof showToast === "function") {
+                            showToast(`❌ Yayınlama Hatası ("${file.name}"): ${(saveRes && saveRes.error) || "Sunucu veritabanına yazılamadı."}`, "error");
+                        }
+                        continue;
+                    }
+
                     this.files.unshift(newFile);
-
-                    // 3. Bulut Veritabanına Anında Kaydet (Diğer tüm cihazlarda anında görünür)
-                    if (typeof window.RotaliCloud !== "undefined" && RotaliCloud.isConfigured()) {
-                        await RotaliCloud.saveMaterial(newFile);
-                    }
-
-                    if (typeof RotaliDB !== "undefined" && RotaliDB.saveFile) {
-                        RotaliDB.saveFile(uniqueId, file, file.name, file.type).catch(console.error);
-                    }
+                    publishedCount++;
                 }
 
-                if (typeof showToast === "function") {
-                    showToast(`✅ ${fileList.length} dosya başarıyla yüklendi ve senkronize edildi!`, "success");
+                if (publishedCount > 0 && typeof CloudSyncManager !== "undefined") {
+                    await CloudSyncManager.syncWithCloud(false);
+                    notifyAllTabsAndDevices({ action: "save" });
+                }
+                if (typeof showToast === "function" && publishedCount > 0) {
+                    showToast(`✅ ${publishedCount} dosya kalıcı olarak kaydedildi ve tüm cihazlarda yayınlandı!${failedCount > 0 ? ` (${failedCount} dosya başarısız)` : ""}`, failedCount > 0 ? "warning" : "success");
                 }
             } catch(procErr) {
                 console.error("processFileList error:", procErr);
+                if (typeof showToast === "function") {
+                    showToast("❌ Yayınlama Hatası: " + (procErr.message || procErr), "error");
+                }
             } finally {
                 this.isLoading = false;
             }
@@ -8066,7 +8017,6 @@ window.rotaliFileManager = function() {
                 this.linkError = 'Lütfen bir web bağlantısı giriniz.';
                 return;
             }
-            // Katı kurallar kaldırıldı: https:// veya http:// ile başlayan geçerli ve güvenli her link kabul edilir!
             if (!/^https?:\/\//i.test(rawUrl)) {
                 if (/^[\w.-]+\.[a-zA-Z]{2,}/.test(rawUrl)) {
                     rawUrl = 'https://' + rawUrl;
@@ -8081,31 +8031,14 @@ window.rotaliFileManager = function() {
             let typeCat = 'dokuman';
             const lowerUrl = rawUrl.toLowerCase();
 
-            if (lowerUrl.includes('youtube.com') || lowerUrl.includes('youtu.be')) {
-                fmt = 'YouTube Video';
-                typeCat = 'video';
-            } else if (lowerUrl.includes('drive.google.com')) {
-                fmt = 'Google Drive';
-                typeCat = 'dokuman';
-            } else if (lowerUrl.includes('canva.com')) {
-                fmt = 'Canva';
-                typeCat = 'sunum';
-            } else if (lowerUrl.includes('gemini') || lowerUrl.includes('kacis') || lowerUrl.includes('kaçış') || lowerUrl.includes('escape') || lowerUrl.endsWith('.html')) {
-                fmt = 'Simülasyon';
-                typeCat = 'gorsel';
-            } else if (lowerUrl.endsWith('.pdf')) {
-                fmt = 'PDF';
-                typeCat = 'dokuman';
-            } else if (lowerUrl.endsWith('.pptx') || lowerUrl.endsWith('.ppt')) {
-                fmt = 'PPTX';
-                typeCat = 'sunum';
-            } else if (lowerUrl.endsWith('.mp4') || lowerUrl.endsWith('.webm')) {
-                fmt = 'MP4';
-                typeCat = 'video';
-            } else if (lowerUrl.endsWith('.zip') || lowerUrl.endsWith('.rar')) {
-                fmt = 'ZIP';
-                typeCat = 'arsiv';
-            }
+            if (lowerUrl.includes('youtube.com') || lowerUrl.includes('youtu.be')) { fmt = 'YouTube Video'; typeCat = 'video'; }
+            else if (lowerUrl.includes('drive.google.com')) { fmt = 'Google Drive'; typeCat = 'dokuman'; }
+            else if (lowerUrl.includes('canva.com')) { fmt = 'Canva'; typeCat = 'sunum'; }
+            else if (lowerUrl.includes('gemini') || lowerUrl.includes('kacis') || lowerUrl.includes('kaçış') || lowerUrl.includes('escape') || lowerUrl.endsWith('.html')) { fmt = 'Simülasyon'; typeCat = 'gorsel'; }
+            else if (lowerUrl.endsWith('.pdf')) { fmt = 'PDF'; typeCat = 'dokuman'; }
+            else if (lowerUrl.endsWith('.pptx') || lowerUrl.endsWith('.ppt')) { fmt = 'PPTX'; typeCat = 'sunum'; }
+            else if (lowerUrl.endsWith('.mp4') || lowerUrl.endsWith('.webm')) { fmt = 'MP4'; typeCat = 'video'; }
+            else if (lowerUrl.endsWith('.zip') || lowerUrl.endsWith('.rar')) { fmt = 'ZIP'; typeCat = 'arsiv'; }
 
             const cleanTitle = (this.newLinkTitle || '').trim() || (fmt !== 'Web Bağlantısı' ? fmt : rawUrl);
             const uniqueId = 'link-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9);
@@ -8113,7 +8046,11 @@ window.rotaliFileManager = function() {
             const newFile = {
                 id: uniqueId,
                 name: cleanTitle,
+                fileName: cleanTitle,
                 title: cleanTitle,
+                grade: "7",
+                category: typeCat === 'video' ? 'videolar' : 'ders-notu',
+                targetSection: "1",
                 format: fmt,
                 typeCategory: typeCat,
                 size: 'Web Linki',
@@ -8122,25 +8059,33 @@ window.rotaliFileManager = function() {
                 fileUrl: rawUrl,
                 blobUrl: null,
                 isLocal: false,
+                hasBlob: false,
                 isLink: true,
-                isCloud: true
+                isCloud: true,
+                visibility: "public",
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
             };
+
+            const saveRes = (typeof CloudSyncManager !== "undefined" && CloudSyncManager.upsertMaterials)
+                ? await CloudSyncManager.upsertMaterials([newFile], { isEdit: false })
+                : { ok: await RotaliCloud.saveMaterial(newFile), verified: true };
+
+            if (!saveRes || !saveRes.ok) {
+                if (typeof showToast === 'function') {
+                    showToast(`❌ Yayınlama Hatası: ${(saveRes && saveRes.error) || "Bağlantı merkezi sunucuya kaydedilemedi."}`, 'error');
+                }
+                return;
+            }
 
             this.files.unshift(newFile);
             this.newLinkUrl = '';
             this.newLinkTitle = '';
-
-            // Bulut Veritabanına Anında Kaydet (Telefon ve bilgisayar anında görür)
-            if (typeof window.RotaliCloud !== "undefined" && RotaliCloud.isConfigured()) {
-                const saved = await RotaliCloud.saveMaterial(newFile);
-                if (saved && typeof showToast === 'function') {
-                    showToast('✅ Web bağlantısı buluta kaydedildi (tüm cihazlarda anında aktif)!', 'success');
-                    return;
-                }
-            }
+            if (typeof CloudSyncManager !== "undefined") await CloudSyncManager.syncWithCloud(false);
+            notifyAllTabsAndDevices({ action: "save" });
 
             if (typeof showToast === 'function') {
-                showToast('✅ Web bağlantısı başarıyla eklendi!', 'success');
+                showToast('✅ Web bağlantısı merkezi sunucuya kaydedildi ve tüm cihazlarda yayınlandı!', 'success');
             }
         },
 
@@ -12133,61 +12078,52 @@ async function moveCustomMaterial(id, direction) {
         customList.splice(targetIdx, 0, itemToMove);
     }
 
-    saveCustomMaterialsSafe(customList);
-    showToast("↕️ Materyalin konumu ve sırası güncellendi.", "success");
-    setTimeout(() => {
-        showReloadPrompt("Materyalin konumu ve sırası güncellendi! Lütfen sayfayı yenileyiniz.");
-    }, 300);
+    const reorderRes = (typeof CloudSyncManager !== "undefined" && CloudSyncManager.reorderMaterials)
+        ? await CloudSyncManager.reorderMaterials(customList.map(m => m.id))
+        : { ok: false, error: "Senkronizasyon servisi hazır değil." };
 
-    if (typeof CloudSyncManager !== "undefined" && CloudSyncManager.uploadToCloud) {
-        await CloudSyncManager.uploadToCloud(customList, false);
+    if (!reorderRes || !reorderRes.ok) {
+        showToast(`❌ Yayınlama Hatası: Sıralama sunucuya kaydedilemedi (${(reorderRes && reorderRes.error) || "Bağlantı hatası"})`, "error");
+        if (typeof CloudSyncManager !== "undefined") await CloudSyncManager.syncWithCloud(false);
+        return;
     }
+
+    saveCustomMaterialsSafe(customList);
+    notifyAllTabsAndDevices({ action: "reorder" });
+    showToast("✅ Sıralama merkezi sunucuya kaydedildi ve tüm cihazlarda yayınlandı.", "success");
     handleRouteChange({ preserveScroll: true });
 }
 window.moveCustomMaterial = moveCustomMaterial;
 
 function deleteCustomMaterial(id) {
     checkAdminAccess(async () => {
-        if (!confirm("Bu materyali tamamen silmek istediğinize emin misiniz?")) return;
+        if (!confirm("Bu materyali tüm cihazlardan kalıcı olarak silmek istediğinize emin misiniz?")) return;
 
-        // Anında görsel tepki (DOM'dan anında kaldır)
-        try {
-            const btns = document.querySelectorAll(`[onclick*="${id}"]`);
-            btns.forEach(btn => {
-                const card = btn.closest('.notu-unit-card, .unit-accordion-card, .group, .bg-white');
-                if (card) {
-                    card.style.transition = 'all 0.25s ease';
-                    card.style.opacity = '0';
-                    card.style.transform = 'scale(0.9)';
-                    setTimeout(() => card.remove(), 250);
-                }
-            });
-        } catch(domErr) {}
+        showToast("⏳ Materyal merkezi sunucudan siliniyor...", "info");
+        let customList = getCustomMaterialsList();
+        const nextList = customList.filter(item => item && item.id !== id);
+
+        let deletedOk = false;
+        if (typeof CloudSyncManager !== "undefined" && CloudSyncManager.deleteMaterial) {
+            deletedOk = await CloudSyncManager.deleteMaterial(id, nextList);
+        }
+
+        if (!deletedOk) {
+            const errText = (typeof CloudSyncManager !== "undefined" && CloudSyncManager.lastError) ? CloudSyncManager.lastError : "Sunucu yanıt vermedi.";
+            showToast(`❌ Silme Hatası: Materyal sunucudan silinemedi (${errText}). Değişiklik geri alındı.`, "error");
+            return;
+        }
 
         if (typeof PROTECTED_MATERIAL_IDS !== "undefined") PROTECTED_MATERIAL_IDS.delete(id);
-        let customList = getCustomMaterialsList();
-        addDeletedMaterialId(id);
-        customList = customList.filter(item => item && item.id !== id);
-        saveCustomMaterialsSafe(customList);
-        try { localStorage.setItem("rotali_materials_sync_signal", String(Date.now())); } catch(e) {}
+        addDeletedMaterialId(id, { fromCloud: true });
+        saveCustomMaterialsSafe(nextList);
+        notifyAllTabsAndDevices({ action: "delete", id });
 
         if (typeof RotaliDB !== "undefined" && RotaliDB.deleteFile) {
-            try {
-                await RotaliDB.deleteFile(id);
-            } catch(e) {}
+            try { await RotaliDB.deleteFile(id); } catch(e) {}
         }
 
-        showToast("🗑️ Materyal anında ve kalıcı olarak silindi.", "info");
-        setTimeout(() => {
-            showReloadPrompt("Materyal silindi! Güncel listeyi görüntülemek için lütfen sayfayı yenileyiniz.");
-        }, 300);
-
-        if (typeof CloudSyncManager !== "undefined" && CloudSyncManager.deleteMaterial) {
-            await CloudSyncManager.deleteMaterial(id, customList);
-        } else if (typeof CloudSyncManager !== "undefined" && CloudSyncManager.uploadToCloud) {
-            await CloudSyncManager.uploadToCloud(customList, false);
-        }
-
+        showToast("🗑️ Materyal merkezi sunucudan kalıcı olarak silindi (tüm cihazlara yansıdı).", "success");
         handleRouteChange({ preserveScroll: true });
     });
 }
@@ -13198,12 +13134,21 @@ async function openDigitalBookModal(options = {}) {
                         <span class="hidden sm:inline">Düzenle</span>
                     </button>
                 ` : ''}
-                ${fileUrl && fileUrl.startsWith("http") && !fileUrl.includes("fenbilimleri8-1.pdf") ? `
-                    <a href="${fileUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 flex items-center gap-1.5 text-xs font-black transition-all shadow-sm cursor-pointer ml-1" title="MEB EBA Resmî Sunucusundan Doğrudan Aç">
+                ${fileUrl && fileUrl !== "#" && !fileUrl.startsWith("blob:") && !fileUrl.includes("fenbilimleri8-1.pdf") ? (() => {
+                    const safeOpenUrl = (typeof normalizeRotaliPublicUrl === "function" ? normalizeRotaliPublicUrl(fileUrl) : fileUrl) || fileUrl;
+                    const dlUrl = (safeOpenUrl.includes("/api/files/") || safeOpenUrl.startsWith("/assets/") || safeOpenUrl.startsWith("assets/"))
+                        ? (safeOpenUrl + (safeOpenUrl.includes("?") ? "&download=1" : "?download=1"))
+                        : safeOpenUrl;
+                    return `
+                    <a href="${safeOpenUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 flex items-center gap-1.5 text-xs font-black transition-all shadow-sm cursor-pointer ml-1" title="PDF Dosyasını Yeni Sekmede Aç">
                         <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
                         <span class="hidden md:inline">Yeni Sekmede Aç</span>
                     </a>
-                ` : ''}
+                    <a href="${dlUrl}" download="${(options.fileName || bookTitle || 'dokuman').replace(/"/g, '')}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 text-xs font-black transition-all shadow-sm cursor-pointer ml-1" title="PDF Dosyasını İndir">
+                        <i class="fa-solid fa-download text-xs"></i>
+                        <span class="hidden md:inline">İndir</span>
+                    </a>`;
+                })() : ''}
                 <!-- Kendi PDF Dosyasını Yükle Butonu -->
                 <label class="cursor-pointer px-2.5 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 flex items-center gap-1.5 text-xs font-black transition-all shadow-sm ml-1" title="Kendi PDF Dosyanızı Ekleyin">
                     <i class="fa-solid fa-cloud-arrow-up text-xs"></i>
@@ -13431,10 +13376,9 @@ async function tryLoadPdfDocument(id, fileUrl) {
             } catch(blobFetchErr) {
                 pdfData = fileUrl;
             }
-        } else if (typeof fileUrl === "string" && (fileUrl.startsWith("http") || fileUrl.startsWith("assets/") || fileUrl.endsWith(".pdf"))) {
-            // ⚡ DERS KİTAPLARI HIZLANDIRMA: Dosyayı tek seferde indirmeyi beklemek yerine streaming ile aç
-            // PDF.js HTTP Range Requests ile ilk sayfayı 1 saniyede açar!
-            pdfData = fileUrl;
+        } else if (typeof fileUrl === "string" && (fileUrl.startsWith("http") || fileUrl.startsWith("/") || fileUrl.startsWith("assets/") || fileUrl.endsWith(".pdf"))) {
+            // ⚡ DERS KİTAPLARI & PDF STREAMING: Aynı origin /api/files/ ve /assets/ üzerinden HTTP Range ile açılır
+            pdfData = (typeof normalizeRotaliPublicUrl === "function" ? normalizeRotaliPublicUrl(fileUrl) : fileUrl) || fileUrl;
             isDataBuffer = false;
         } else {
             pdfData = fileUrl;
@@ -14279,71 +14223,65 @@ async function handleCrossDevicePdfUpload(inputEl, materialId) {
     }
 
     let cloudPublicUrl = null;
-
-    // 1. Supabase Bulut Depolamasına (Storage) Yükle (Tüm Cihazlarda Kalıcı Olsun)
-    if (typeof window.RotaliCloud !== "undefined" && RotaliCloud.isConfigured()) {
-        try {
-            const upRes = await RotaliCloud.uploadFile(file, "materials");
-            if (upRes && upRes.publicUrl) {
-                cloudPublicUrl = upRes.publicUrl;
-                console.log("☁️ Supabase Storage Çapraz Cihaz Yüklemesi Başarılı:", cloudPublicUrl);
-            }
-        } catch(sbErr) {
-            console.warn("Supabase Storage yükleme uyarısı:", sbErr);
+    try {
+        const upRes = await RotaliCloud.uploadFile(file, "materials");
+        if (upRes && upRes.publicUrl && !upRes.publicUrl.startsWith("blob:")) {
+            cloudPublicUrl = upRes.publicUrl;
+            console.log("☁️ Kalıcı bulut dosya yüklemesi başarılı:", cloudPublicUrl);
         }
+    } catch(upErr) {
+        console.error("Bulut dosya yükleme hatası:", upErr);
+        if (statusEl) statusEl.innerText = "Yayınlama Hatası!";
+        if (typeof showToast === "function") {
+            showToast(`❌ Yayınlama Hatası: Dosya kalıcı bulut depolamaya yüklenemedi (${upErr.message || upErr}).`, "error");
+        }
+        return;
     }
 
-    // 2. IndexedDB'ye kaydet (Bu cihazda çevrimdışı da kalıcı olsun)
-    if (typeof RotaliDB !== "undefined" && RotaliDB.saveFile) {
-        try {
-            await RotaliDB.saveFile(materialId, file, fileName, file.type || "application/octet-stream");
-        } catch(err) {
-            console.warn("IDB save error:", err);
+    if (!cloudPublicUrl) {
+        if (statusEl) statusEl.innerText = "Yayınlama Hatası!";
+        if (typeof showToast === "function") {
+            showToast("❌ Yayınlama Hatası: Sunucudan kalıcı dosya bağlantısı alınamadı.", "error");
         }
+        return;
     }
 
-    // 3. Materyal kaydını güncelle ve buluta yaz
-    const blobUrl = URL.createObjectURL(file);
-    const activeUrl = cloudPublicUrl || blobUrl;
+    const activeUrl = cloudPublicUrl;
+    let itemToPersist = null;
 
     if (item) {
-        item.fileUrl = cloudPublicUrl || (file.size <= 5 * 1024 * 1024 ? await readFileAsDataURL(file).catch(() => blobUrl) : blobUrl);
-        item.fileName = fileName;
-        item.hasBlob = !cloudPublicUrl;
-        saveCustomMaterialsSafe(ROTALI_MATERIALS_CACHE);
-
-        if (typeof window.RotaliCloud !== "undefined" && RotaliCloud.isConfigured()) {
-            try {
-                await RotaliCloud.saveMaterial(item);
-            } catch(e) {}
-        }
+        itemToPersist = { ...item, fileUrl: cloudPublicUrl, fileName: fileName, hasBlob: false, isCloud: true, updatedAt: new Date().toISOString() };
     } else if (materialId && materialId.startsWith("book-")) {
         const gradeNum = materialId.replace("book-", "");
-        const newBookItem = {
+        itemToPersist = {
             id: materialId,
             title: `${gradeNum}. Sınıf Fen Bilimleri MEB Ders Kitabı`,
             grade: gradeNum,
             category: "ders-kitabi",
+            targetSection: "kitap",
             format: "PDF",
             fileName: fileName,
-            fileUrl: cloudPublicUrl || (file.size <= 5 * 1024 * 1024 ? await readFileAsDataURL(file).catch(() => blobUrl) : blobUrl),
-            hasBlob: !cloudPublicUrl,
-            cover: `assets/kapak-${gradeNum}.jpg`
+            fileUrl: cloudPublicUrl,
+            hasBlob: false,
+            isCloud: true,
+            visibility: "public",
+            cover: `assets/kapak-${gradeNum}.jpg`,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
         };
-        if (!Array.isArray(ROTALI_MATERIALS_CACHE)) ROTALI_MATERIALS_CACHE = [];
-        const existingIdx = ROTALI_MATERIALS_CACHE.findIndex(m => m && m.id === materialId);
-        if (existingIdx >= 0) {
-            ROTALI_MATERIALS_CACHE[existingIdx] = newBookItem;
-        } else {
-            ROTALI_MATERIALS_CACHE.push(newBookItem);
-        }
-        saveCustomMaterialsSafe(ROTALI_MATERIALS_CACHE);
+    }
 
-        if (typeof window.RotaliCloud !== "undefined" && RotaliCloud.isConfigured()) {
-            try {
-                await RotaliCloud.saveMaterial(newBookItem);
-            } catch(e) {}
+    if (itemToPersist && typeof CloudSyncManager !== "undefined" && CloudSyncManager.upsertMaterials) {
+        const saveRes = await CloudSyncManager.upsertMaterials([itemToPersist], { isEdit: Boolean(item) });
+        if (!saveRes || !saveRes.ok) {
+            if (statusEl) statusEl.innerText = "Yayınlama Hatası!";
+            if (typeof showToast === "function") {
+                showToast(`❌ Yayınlama Hatası: Kayıt sunucu veritabanına yazılamadı (${(saveRes && saveRes.error) || "Bağlantı hatası"}).`, "error");
+            }
+            return;
         }
+        await CloudSyncManager.syncWithCloud(false);
+        notifyAllTabsAndDevices({ action: "save", id: itemToPersist.id });
     }
 
     if (DigitalBookState && DigitalBookState.bookInfo) {
@@ -14351,7 +14289,7 @@ async function handleCrossDevicePdfUpload(inputEl, materialId) {
     }
 
     if (typeof showToast === "function") {
-        showToast("✅ Dosya başarıyla eşitlendi! Artık tüm cihazlardan anında açılacak.", "success");
+        showToast("✅ Dosya kalıcı olarak kaydedildi ve tüm cihazlarda yayınlandı!", "success");
     }
 
     // 4. DOSYA TÜRÜNE GÖRE UYGUN GÖRÜNTÜLEYİCİYİ AÇ
@@ -19123,6 +19061,9 @@ function openMaterialUploadModal(prefillGrade = "8", prefillTab = "ders-notu", e
                     </div>
                 </div>
 
+                <!-- 4.5 YAYINLAMA DURUMU GÖSTERGESİ (Kaydediliyor / Yayınlandı / Yayınlama Hatası) -->
+                <div id="adv-publish-status-box" class="hidden p-3 rounded-xl border text-xs font-bold flex items-center gap-2"></div>
+
                 <!-- 5. KAYDET VE YAYINLA BUTONLARI (Görünürlük Durumunun Hemen Altında) -->
                 <div class="pt-4 mt-2 border-t border-slate-200 flex flex-col sm:flex-row gap-3">
                     <button type="submit" id="submit-material-btn" class="w-full sm:flex-1 py-3.5 sm:py-4 px-6 bg-gradient-to-r ${isEditing ? 'from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700' : 'from-red-600 via-rose-600 to-red-700 hover:from-red-700 hover:to-rose-800'} text-white font-black text-xs sm:text-sm uppercase tracking-wider rounded-2xl shadow-xl hover:shadow-2xl transition-all flex items-center justify-center gap-2.5 transform active:scale-98 cursor-pointer">
@@ -19914,16 +19855,16 @@ async function handleAdvMaterialSubmit(e) {
         let customList = getCustomMaterialsList();
 
         const materialId = editingMaterialId || generateUUID("mat-");
-        // Eger kapak bir DataURL (Base64) ise, kalici bir dosya olarak GitHub/Vercel Storage'a yukle
+        const isEditMode = Boolean(editingMaterialId);
+        showPublishStatusBanner("saving", "Dosya ve içerik bilgileri merkezi sunucuya aktarılıyor...");
+
+        // 1. Kapak görseli Base64 ise kalıcı bulut depolamaya (Cloudflare KV) yükle
         if (chosenCover && chosenCover.startsWith("data:image/") && !chosenCover.startsWith("data:image/svg")) {
             try {
-                const syncApiUrl = (typeof window !== "undefined" && window.location && typeof window.location.hostname === "string" && window.location.hostname.includes("vercel.app")) 
-                    ? "/api/sync" 
-                    : "https://rotalifenci.com/api/sync";
-                
+                const syncApiUrl = resolveRotaliSyncEndpoint();
                 const upRes = await fetch(syncApiUrl, {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
                     body: JSON.stringify({
                         action: "upload_file",
                         folder: "materials",
@@ -19931,103 +19872,47 @@ async function handleAdvMaterialSubmit(e) {
                         base64Data: chosenCover
                     })
                 });
-                if (upRes.ok) {
-                    const upData = await upRes.json();
-                    if (upData && upData.publicUrl) {
-                        chosenCover = upData.publicUrl;
-                        console.log("✔ Kapak görseli kalıcı GitHub CDN deposuna yüklendi:", chosenCover);
-                    }
+                const upData = await upRes.json().catch(() => null);
+                if (upRes.ok && upData && upData.publicUrl) {
+                    chosenCover = upData.publicUrl;
+                    console.log("✔ Kapak görseli kalıcı bulut depolamaya yüklendi:", chosenCover);
+                } else {
+                    console.warn("Kapak yükleme uyarısı:", upData && upData.error ? upData.error : upRes.status);
+                    if (chosenCover.length > 75 * 1024) chosenCover = "";
                 }
             } catch(coverUpErr) {
                 console.warn("Cover image upload warning:", coverUpErr);
+                if (chosenCover.length > 75 * 1024) chosenCover = "";
             }
         }
 
         let fileFormat = "PDF";
         let finalFileName = `${title}.pdf`;
         let externalUrl = linkVal || "";
-        let hasBlob = false;
 
-        // Dosya veya Link İşleme (Tüm cihazlarda ve mobilde görünmesi için Data URL ve IDB)
-        let fileDataUrl = "";
+        // 2. Fiziksel Dosya Yüklendiyse: ZORUNLU Kalıcı Bulut Depolama Yüklemesi (Yerel-only / blob: KESİNLİKLE YASAK)
         if (currentUploadedFile) {
             finalFileName = currentUploadedFile.name;
-            fileFormat = finalFileName.split('.').pop().toUpperCase();
-            hasBlob = true;
+            fileFormat = (finalFileName.split('.').pop() || "PDF").toUpperCase();
 
-            // 🌟 1. Supabase Storage Bulut Depolamasına Yükle (PDF, Görsel, PPTX, Video)
-            if (typeof window.RotaliCloud !== "undefined" && RotaliCloud.isConfigured()) {
-                try {
-                    submitBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up fa-bounce"></i> Bulut Depolamaya Yükleniyor...`;
-                    const upRes = await RotaliCloud.uploadFile(currentUploadedFile, 'materials');
-                    if (upRes && upRes.publicUrl) {
-                        externalUrl = upRes.publicUrl;
-                        fileDataUrl = upRes.publicUrl;
-                        hasBlob = false;
-                        console.log("☁️ Supabase Storage CDN URL:", externalUrl);
-                    }
-                } catch(cErr) {
-                    console.warn("Storage upload warning, fallback to local:", cErr);
-                }
+            if (submitBtn) {
+                submitBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up fa-bounce"></i> Dosya Bulut Depolamaya Yükleniyor...`;
             }
+            showPublishStatusBanner("saving", `"${finalFileName}" kalıcı bulut depolamaya yükleniyor...`);
 
-            // Görsel ise akıllı sıkıştırma ile DataURL oluştur (Mobilde ve tüm cihazlarda kota aşmadan anında açılır)
-            if (!externalUrl) {
-                try {
-                    const compressed = await compressImageIfNeeded(currentUploadedFile);
-                    if (compressed) {
-                        fileDataUrl = compressed;
-                    } else if (currentUploadedFile.size <= 45 * 1024 * 1024) {
-                        fileDataUrl = await readFileAsDataURL(currentUploadedFile);
-                    }
-                } catch(e) {
-                    console.warn("DataURL conversion error:", e);
-                    try {
-                        fileDataUrl = await readFileAsDataURL(currentUploadedFile);
-                    } catch(err2) {}
-                }
-
-                // 🌟 Kalıcı CDN Deposu (GitHub Repo) Senkronizasyonu: Dosyayı kalıcı depoya yükle
-                if (fileDataUrl && fileDataUrl.startsWith("data:") && currentUploadedFile.size <= 45 * 1024 * 1024) {
-                    try {
-                        const syncApiUrl = (typeof window !== "undefined" && window.location && typeof window.location.hostname === "string" && window.location.hostname.includes("vercel.app")) 
-                            ? "/api/sync" 
-                            : "https://rotalifenci.com/api/sync";
-                        const fUpRes = await fetch(syncApiUrl, {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                                action: "upload_file",
-                                folder: "materials",
-                                fileName: `${materialId}_${finalFileName}`,
-                                base64Data: fileDataUrl
-                            })
-                        });
-                        if (fUpRes.ok) {
-                            const fUpData = await fUpRes.json();
-                            if (fUpData && fUpData.publicUrl) {
-                                externalUrl = fUpData.publicUrl;
-                                fileDataUrl = fUpData.publicUrl;
-                                hasBlob = false;
-                                console.log("✔ Dosya kalıcı GitHub CDN deposuna yüklendi:", externalUrl);
-                            }
-                        }
-                    } catch(fErr) {
-                        console.warn("GitHub file upload warning:", fErr);
-                    }
-                }
+            const upRes = await RotaliCloud.uploadFile(currentUploadedFile, "materials");
+            if (!upRes || !upRes.publicUrl || upRes.publicUrl.startsWith("blob:") || upRes.publicUrl.startsWith("file:")) {
+                throw new Error("Dosya kalıcı bulut depolamaya yüklenemedi; geçerli bir sunucu dosya bağlantısı alınamadı.");
             }
-
-            // IndexedDB'ye de kaydet
-            try {
-                await RotaliDB.saveFile(materialId, currentUploadedFile, finalFileName, fileFormat);
-            } catch(idbErr) {
-                console.warn("IDB Save error:", idbErr);
-            }
+            externalUrl = upRes.publicUrl;
+            console.log("☁️ Dosya kalıcı buluta yüklendi ve doğrulandı:", externalUrl);
         } else if (linkVal) {
             let cleanLink = linkVal.trim();
             if (!/^https?:\/\//i.test(cleanLink) && /^[\w.-]+\.[a-zA-Z]{2,}/.test(cleanLink)) {
                 cleanLink = 'https://' + cleanLink;
+            }
+            if (/^(blob:|file:|filesystem:|[a-z]:[\\/])/i.test(cleanLink)) {
+                throw new Error("Yerel bilgisayar veya geçici blob: bağlantısı yayınlanamaz. Lütfen dosyayı doğrudan yükleyin.");
             }
             externalUrl = cleanLink;
             const lLower = cleanLink.toLowerCase();
@@ -20041,7 +19926,8 @@ async function handleAdvMaterialSubmit(e) {
             else if (lLower.endsWith(".mp4") || lLower.endsWith(".webm")) fileFormat = "Video";
             else fileFormat = "Web Bağlantısı";
             finalFileName = title || cleanLink;
-        } else if (!editingMaterialId) {
+        } else if (!isEditMode) {
+            showPublishStatusBanner("error", "Lütfen bir dosya seçin veya geçerli bir web bağlantısı girin.");
             showToast("⚠️ Lütfen bir dosya yükleyin veya geçerli bir Web / Drive Linki girin!", "warning");
             if (submitBtn) {
                 submitBtn.disabled = false;
@@ -20050,58 +19936,43 @@ async function handleAdvMaterialSubmit(e) {
             return;
         }
 
-        if (editingMaterialId) {
-            const idx = customList.findIndex(item => item.id === editingMaterialId);
-            if (idx !== -1) {
-                customList[idx] = {
-                    ...customList[idx],
-                    grade: String(primaryGrade).replace(/^grade-/, ""),
-                    category: category,
-                    targetSection: targetSection,
-                    title: title,
-                    unit: unit,
-                    subtopicNum: subtopicNum,
-                    subtopicCode: subtopicCode,
-                    subtopic: subtopicTitle,
-                    desc: desc,
-                    fileName: currentUploadedFile ? finalFileName : (linkVal ? finalFileName : customList[idx].fileName),
-                    fileUrl: externalUrl || (currentUploadedFile ? fileDataUrl : customList[idx].fileUrl) || "#",
-                    imageUrl: chosenCover || ((customList[idx] && customList[idx].imageUrl && !customList[idx].imageUrl.endsWith(".pptx") && !customList[idx].imageUrl.endsWith(".ppt") && !customList[idx].imageUrl.endsWith(".pdf")) ? customList[idx].imageUrl : "") || ((externalUrl && !externalUrl.startsWith("data:") && (externalUrl.endsWith(".jpg") || externalUrl.endsWith(".png") || externalUrl.endsWith(".webp") || externalUrl.endsWith(".svg"))) ? externalUrl : ""),
-                    kapakResmi: chosenCover || ((customList[idx] && customList[idx].kapakResmi) ? customList[idx].kapakResmi : "") || chosenCover,
-                    cover: chosenCover || ((customList[idx] && customList[idx].cover) ? customList[idx].cover : "") || chosenCover,
-                    format: (currentUploadedFile || linkVal) ? fileFormat : customList[idx].format,
-                    hasBlob: hasBlob || customList[idx].hasBlob,
-                    tags: (currentTagsList && currentTagsList.length > 0) ? [...currentTagsList] : customList[idx].tags,
-                    visibility: visibility,
-                    updatedAt: new Date().toISOString()
-                };
-            } else {
-                const newEditedItem = {
-                    id: editingMaterialId,
-                    grade: String(primaryGrade).replace(/^grade-/, ""),
-                    category: category,
-                    targetSection: targetSection,
-                    title: title,
-                    unit: unit,
-                    subtopicNum: subtopicNum,
-                    subtopicCode: subtopicCode,
-                    subtopic: subtopicTitle,
-                    desc: desc,
-                    fileName: finalFileName,
-                    fileUrl: fileDataUrl || externalUrl || "#",
-                    imageUrl: chosenCover || ((externalUrl && !externalUrl.startsWith("data:") && (externalUrl.endsWith(".jpg") || externalUrl.endsWith(".png") || externalUrl.endsWith(".webp"))) ? externalUrl : ""),
-                    format: fileFormat,
-                    hasBlob: hasBlob,
-                    tags: (currentTagsList && currentTagsList.length > 0) ? [...currentTagsList] : ["fenbilimleri", "fen", "ortaokul", "MEB 2026-2027", "ders-notu"],
-                    visibility: visibility,
-                    downloadCount: "Yeni",
-                    createdAt: new Date().toISOString(),
-                    updatedAt: new Date().toISOString()
-                };
-                customList.unshift(newEditedItem);
-            }
+        const nowIso = new Date().toISOString();
+        const itemsToPersist = [];
 
-            // Eğer düzenleme sırasında birden fazla sınıf seçildiyse, diğer sınıflar için de materyal kopyaları oluştur
+        if (isEditMode) {
+            const existingIdx = customList.findIndex(item => item && item.id === editingMaterialId);
+            const existingItem = existingIdx !== -1 ? customList[existingIdx] : null;
+            const resolvedFileUrl = externalUrl || (existingItem ? existingItem.fileUrl : "") || "#";
+            const resolvedImageUrl = chosenCover || (existingItem && existingItem.imageUrl && !/\.(pptx?|pdf)$/i.test(existingItem.imageUrl) ? existingItem.imageUrl : "") || (externalUrl && /\.(jpe?g|png|webp|svg)(\?.*)?$/i.test(externalUrl) ? externalUrl : "");
+
+            const editedItem = {
+                ...(existingItem || {}),
+                id: editingMaterialId,
+                grade: String(primaryGrade).replace(/^grade-/, ""),
+                category: category,
+                targetSection: targetSection,
+                title: title,
+                unit: unit,
+                subtopicNum: subtopicNum,
+                subtopicCode: subtopicCode,
+                subtopic: subtopicTitle,
+                desc: desc,
+                fileName: currentUploadedFile ? finalFileName : (linkVal ? finalFileName : (existingItem ? existingItem.fileName : finalFileName)),
+                fileUrl: resolvedFileUrl,
+                imageUrl: resolvedImageUrl,
+                kapakResmi: chosenCover || (existingItem && existingItem.kapakResmi) || resolvedImageUrl,
+                cover: chosenCover || (existingItem && existingItem.cover) || resolvedImageUrl,
+                format: (currentUploadedFile || linkVal) ? fileFormat : ((existingItem && existingItem.format) || fileFormat),
+                hasBlob: false,
+                isCloud: true,
+                tags: (currentTagsList && currentTagsList.length > 0) ? [...currentTagsList] : ((existingItem && existingItem.tags) || ["fenbilimleri", "fen", "ortaokul", "MEB 2026-2027"]),
+                visibility: visibility,
+                downloadCount: (existingItem && existingItem.downloadCount) || "Yeni",
+                createdAt: (existingItem && existingItem.createdAt) || nowIso,
+                updatedAt: nowIso
+            };
+            itemsToPersist.push(editedItem);
+
             for (let i = 1; i < selectedGrades.length; i++) {
                 const extraGrade = selectedGrades[i];
                 let extraUnit = customTopic;
@@ -20115,55 +19986,31 @@ async function handleAdvMaterialSubmit(e) {
                         extraUnit = (gUnits && gUnits[secIdx]) ? gUnits[secIdx] : `${extraGrade}. Sınıf Fen Bilimleri`;
                     }
                 }
-                const clonedMaterial = {
+                itemsToPersist.push({
+                    ...editedItem,
                     id: generateUUID("mat-"),
                     grade: String(extraGrade).replace(/^grade-/, ""),
-                    category: category,
-                    targetSection: targetSection,
-                    title: title,
                     unit: extraUnit,
-                    subtopicNum: subtopicNum,
-                    subtopicCode: subtopicCode,
-                    subtopic: subtopicTitle,
-                    desc: desc,
-                    fileName: currentUploadedFile ? finalFileName : (customList[idx] ? customList[idx].fileName : finalFileName),
-                    fileUrl: externalUrl || (currentUploadedFile ? fileDataUrl : (customList[idx] ? customList[idx].fileUrl : fileDataUrl)) || "#",
-                    imageUrl: chosenCover || (customList[idx] ? customList[idx].imageUrl : "") || (fileDataUrl && fileDataUrl.startsWith("data:image") ? fileDataUrl : ""),
-                    format: fileFormat,
-                    hasBlob: hasBlob,
-                    tags: (currentTagsList && currentTagsList.length > 0) ? [...currentTagsList] : ["fenbilimleri", "fen", "ortaokul", "MEB 2026-2027"],
-                    visibility: visibility,
-                    downloadCount: "Yeni",
-                    createdAt: new Date().toISOString(),
-                    updatedAt: new Date().toISOString()
-                };
-                customList.unshift(clonedMaterial);
+                    createdAt: nowIso,
+                    updatedAt: nowIso
+                });
             }
-            editingMaterialId = null;
         } else {
-            // 🌟 ÇOKLU SINIF SEÇİMİ: Kullanıcı tek submit ile materyali seçilen tüm sınıflara tek seferde atar!
             selectedGrades.forEach((g, idx) => {
                 const itemGradeId = (idx === 0) ? materialId : generateUUID("mat-");
                 let itemUnit = customTopic;
                 if (!itemUnit) {
-                    if (targetSection === "kitap") {
-                        itemUnit = "Ders Kitabı & Ünite PDF'leri";
-                    } else if (targetSection === "lab") {
-                        itemUnit = "Laboratuvar & Deneyler";
-                    } else if (targetSection === "projeler") {
-                        itemUnit = (unitSelect && unitSelect.value) ? unitSelect.value : "TÜBİTAK 2204-B Ortaokul Öğrencileri Araştırma Projeleri";
-                    } else {
+                    if (targetSection === "kitap") itemUnit = "Ders Kitabı & Ünite PDF'leri";
+                    else if (targetSection === "lab") itemUnit = "Laboratuvar & Deneyler";
+                    else if (targetSection === "projeler") itemUnit = (unitSelect && unitSelect.value) ? unitSelect.value : "TÜBİTAK 2204-B Ortaokul Öğrencileri Araştırma Projeleri";
+                    else {
                         const secIdx = parseInt(targetSection, 10) - 1;
                         const gUnits = GRADE_UNITS_MAP[g] || GRADE_UNITS_MAP["8"];
-                        if (gUnits && gUnits[secIdx]) {
-                            itemUnit = gUnits[secIdx];
-                        } else {
-                            itemUnit = (unitSelect && unitSelect.value) ? unitSelect.value : `${g}. Sınıf Fen Bilimleri`;
-                        }
+                        itemUnit = (gUnits && gUnits[secIdx]) ? gUnits[secIdx] : ((unitSelect && unitSelect.value) ? unitSelect.value : `${g}. Sınıf Fen Bilimleri`);
                     }
                 }
-
-                const newMaterial = {
+                const imgResolved = chosenCover || (externalUrl && /\.(jpe?g|png|webp|svg)(\?.*)?$/i.test(externalUrl) ? externalUrl : "");
+                itemsToPersist.push({
                     id: itemGradeId,
                     grade: String(g).replace(/^grade-/, ""),
                     category: category,
@@ -20175,42 +20022,58 @@ async function handleAdvMaterialSubmit(e) {
                     subtopic: subtopicTitle,
                     desc: desc,
                     fileName: finalFileName,
-                    fileUrl: fileDataUrl || externalUrl || "#",
-                    imageUrl: chosenCover || (fileDataUrl && fileDataUrl.startsWith("data:image") ? fileDataUrl : "") || ((externalUrl && !externalUrl.startsWith("data:") && (externalUrl.endsWith(".jpg") || externalUrl.endsWith(".png") || externalUrl.endsWith(".webp") || externalUrl.endsWith(".svg"))) ? externalUrl : ""),
-                    kapakResmi: chosenCover || (fileDataUrl && fileDataUrl.startsWith("data:image") ? fileDataUrl : "") || ((externalUrl && !externalUrl.startsWith("data:") && (externalUrl.endsWith(".jpg") || externalUrl.endsWith(".png") || externalUrl.endsWith(".webp") || externalUrl.endsWith(".svg"))) ? externalUrl : ""),
+                    fileUrl: externalUrl || "#",
+                    imageUrl: imgResolved,
+                    kapakResmi: imgResolved,
+                    cover: imgResolved,
                     format: fileFormat,
-                    hasBlob: hasBlob,
-                    isNewLocal: true,
+                    hasBlob: false,
+                    isCloud: true,
                     tags: (currentTagsList && currentTagsList.length > 0) ? [...currentTagsList] : ["fenbilimleri", "fen", "ortaokul", "MEB 2026-2027"],
                     visibility: visibility,
                     downloadCount: "Yeni",
-                    createdAt: new Date().toISOString(),
-                    updatedAt: new Date().toISOString()
-                };
-                customList.unshift(newMaterial);
+                    createdAt: nowIso,
+                    updatedAt: nowIso
+                });
             });
         }
 
-        // Yerel hafızaya ve bellek havuzuna anında güvenle kaydet
-        saveCustomMaterialsSafe(customList);
-
-        // ☁️ Buluta Anında Senkronize Et (Telefondan yüklenen içerik bilgisayarda ve tüm ziyaretçilerde anında görünsün)
+        // 3. ZORUNLU MERKEZİ SUNUCU KAYDI VE OKUMA DOĞRULAMASI (Cloudflare D1)
         if (submitBtn) {
-            submitBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up fa-spin"></i> Buluta Senkronize Ediliyor...`;
+            submitBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up fa-spin"></i> Merkezi Sunucuya Kaydediliyor ve Doğrulanıyor...`;
+        }
+        showPublishStatusBanner("saving", "Merkezi veritabanına kaydediliyor ve canlı yayına alındığı doğrulanıyor...");
+
+        const saveResult = await CloudSyncManager.upsertMaterials(itemsToPersist, { isEdit: isEditMode });
+        if (!saveResult || !saveResult.ok || !saveResult.verified) {
+            throw new Error((saveResult && saveResult.error) || "İçerik merkezi sunucuya kaydedilemedi ve doğrulanamadı.");
         }
 
-        if (typeof CloudSyncManager !== "undefined" && CloudSyncManager.uploadToCloud) {
-            await CloudSyncManager.uploadToCloud(customList, false);
-        }
+        // 4. Yalnızca sunucu kaydı doğrulandıktan sonra yerel önbellek ve arayüz güncellenir
+        const verifiedItems = Array.isArray(saveResult.materials) && saveResult.materials.length > 0 ? saveResult.materials : itemsToPersist;
+        verifiedItems.forEach(vItem => {
+            const cleanV = sanitizeServerMaterialItem(vItem);
+            if (!cleanV) return;
+            const idx = customList.findIndex(m => m && m.id === cleanV.id);
+            if (idx !== -1) customList[idx] = cleanV;
+            else customList.unshift(cleanV);
+        });
+        saveCustomMaterialsSafe(customList);
+        clearLocalOverridesForIds(verifiedItems.map(m => m.id));
+        notifyAllTabsAndDevices({ action: "save", ids: verifiedItems.map(m => m.id) });
+        editingMaterialId = null;
 
         const gradesLabel = selectedGrades.map(g => g === "all" ? "Genel" : `${g}. Sınıf`).join(", ");
-        showToast(`🎉 "${title}" başarıyla (${gradesLabel}) sınıflarına kaydedildi ve tüm cihazlara yayınlandı!`, "success");
+        const statusMsg = visibility === "draft"
+            ? `"${title}" taslak olarak merkezi sunucuya kaydedildi.`
+            : `"${title}" merkezi sunucuya kaydedildi ve (${gradesLabel}) tüm cihazlarda canlı yayınlandı!`;
+        showPublishStatusBanner("published", statusMsg);
+        showToast(`🎉 ${statusMsg}`, "success");
         closeMaterialUploadModal();
         setTimeout(() => {
-            showReloadPrompt(`"${title}" içeriği kaydedildi! Güncellemelerin eksiksiz görünmesi için lütfen sayfayı yenileyiniz.`);
+            showReloadPrompt(`"${title}" merkezi sunucuya yayınlandı! Tüm cihazlarda anında erişilebilir.`);
         }, 300);
 
-        // Sayfayı birincil hedefe yönlendir ve anında yenile
         if (primaryGrade === "all") {
             window.location.hash = "projects";
         } else {
@@ -20218,10 +20081,14 @@ async function handleAdvMaterialSubmit(e) {
         }
 
         handleRouteChange();
+        // Arka planda sunucunun son tam listesini çekip kesin senkron sağla
+        CloudSyncManager.syncWithCloud(false);
 
     } catch (error) {
-        console.error("Kaydetme hatası:", error);
-        showToast("⚠️ Kayıt sırasında bir hata oluştu: " + error.message, "error");
+        const errMsg = (error && error.message) ? error.message : String(error);
+        console.error("Kaydetme / Yayınlama hatası:", error);
+        showPublishStatusBanner("error", errMsg);
+        showToast("❌ Yayınlama Hatası: " + errMsg, "error");
         if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> <span>Tekrar Dene</span>`;
@@ -20588,41 +20455,31 @@ async function executeQuickMove(e, materialId) {
         customList.unshift(item);
     }
 
-    // 1. Kalıcı metadata override'ı kaydet
-    if (typeof saveStoredMetadataOverride === "function") {
-        saveStoredMetadataOverride(String(materialId), {
-            grade: String(grade),
-            category: category,
-            targetSection: String(targetSection),
-            target_section: String(targetSection),
-            unit: unitName,
-            subtopicNum: subtopicNum,
-            updatedAt: item.updatedAt
-        });
+    // 1. Önce merkezi sunucuya (Cloudflare D1) taşıma + sıralama bilgisini kaydet ve doğrula
+    const moveRes = (typeof CloudSyncManager !== "undefined" && CloudSyncManager.reorderMaterials)
+        ? await CloudSyncManager.reorderMaterials(customList.map(m => m.id), item)
+        : { ok: false, error: "Senkronizasyon servisi hazır değil." };
+
+    if (!moveRes || !moveRes.ok) {
+        showToast(`❌ Yayınlama Hatası: Taşıma işlemi sunucuya kaydedilemedi (${(moveRes && moveRes.error) || "Bağlantı hatası"}).`, "error");
+        if (typeof CloudSyncManager !== "undefined") await CloudSyncManager.syncWithCloud(false);
+        return;
     }
 
-    // 2. Kalıcı sıralamayı kaydet
+    // 2. Doğrulandıktan sonra yerel önbelleği güncelle ve eski override'ı temizle
+    clearLocalOverridesForIds([String(materialId)]);
     if (typeof saveStoredMaterialsOrder === "function") {
         saveStoredMaterialsOrder(customList.map(m => m.id));
     }
-
-    // 3. Hafızaya ve localStorage'a kaydet
     if (typeof saveCustomMaterialsSafe === "function") {
         saveCustomMaterialsSafe(customList);
     }
+    notifyAllTabsAndDevices({ action: "move", id: String(materialId) });
 
     const modal = document.getElementById("quick-move-modal");
     if (modal) modal.remove();
 
-    showToast(`✅ Materyal ${grade}. Sınıf • ${getCategoryDisplayLabel(category)} (${unitName}) bölümüne kalıcı olarak taşındı!`, "success");
-    setTimeout(() => {
-        showReloadPrompt(`Materyal ${grade}. Sınıf • ${getCategoryDisplayLabel(category)} bölümüne taşındı! Lütfen sayfayı yenileyiniz.`);
-    }, 300);
-
-    // 4. Buluta kalıcı senkronize et
-    if (typeof CloudSyncManager !== "undefined" && CloudSyncManager.uploadToCloud) {
-        await CloudSyncManager.uploadToCloud(customList, false);
-    }
+    showToast(`✅ Materyal ${grade}. Sınıf • ${getCategoryDisplayLabel(category)} (${unitName}) bölümüne kalıcı olarak taşındı ve tüm cihazlara yayınlandı!`, "success");
 
     if (typeof handleRouteChange === "function") {
         handleRouteChange({ preserveScroll: true });
@@ -20689,31 +20546,28 @@ async function handleCardDrop(e, targetId) {
     const [moved] = customList.splice(sourceIdx, 1);
     customList.splice(targetIdx, 0, moved);
 
-    // Kalıcı sıralama ve metadata kaydet
+    // Önce merkezi sunucuda (Cloudflare D1) sıralama ve konum değişikliğini kalıcı olarak kaydet ve doğrula
+    const dropRes = (typeof CloudSyncManager !== "undefined" && CloudSyncManager.reorderMaterials)
+        ? await CloudSyncManager.reorderMaterials(customList.map(m => m.id), sourceItem)
+        : { ok: false, error: "Senkronizasyon servisi hazır değil." };
+
+    if (!dropRes || !dropRes.ok) {
+        showToast(`❌ Yayınlama Hatası: Sıralama sunucuya kaydedilemedi (${(dropRes && dropRes.error) || "Bağlantı hatası"}).`, "error");
+        if (typeof CloudSyncManager !== "undefined") await CloudSyncManager.syncWithCloud(false);
+        return;
+    }
+
+    clearLocalOverridesForIds([String(sourceId)]);
     if (typeof saveStoredMaterialsOrder === "function") {
         saveStoredMaterialsOrder(customList.map(m => m.id));
-    }
-    if (typeof saveStoredMetadataOverride === "function") {
-        saveStoredMetadataOverride(String(sourceId), {
-            category: sourceItem.category,
-            targetSection: sourceItem.targetSection,
-            target_section: sourceItem.targetSection,
-            unit: sourceItem.unit,
-            updatedAt: sourceItem.updatedAt
-        });
     }
     if (typeof saveCustomMaterialsSafe === "function") {
         saveCustomMaterialsSafe(customList);
     }
+    notifyAllTabsAndDevices({ action: "reorder", id: String(sourceId) });
 
-    showToast("↕️ Materyalin sırası kalıcı olarak kaydedildi.", "success");
-    setTimeout(() => {
-        showReloadPrompt("Materyal sıralaması güncellendi! Sıralamanın kalıcı yansıması için lütfen sayfayı yenileyiniz.");
-    }, 300);
+    showToast("✅ Materyal sırası merkezi sunucuya kaydedildi ve tüm cihazlarda yayınlandı.", "success");
 
-    if (typeof CloudSyncManager !== "undefined" && CloudSyncManager.uploadToCloud) {
-        await CloudSyncManager.uploadToCloud(customList, false);
-    }
     if (typeof handleRouteChange === "function") {
         handleRouteChange({ preserveScroll: true });
     }

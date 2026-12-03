@@ -329,13 +329,13 @@ module.exports = async function handler(req, res) {
         try {
             const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
 
-            // 1. Direct GitHub Upload Authorization for Large Files (> 3MB, up to 100MB) from Admin Panel
+            // 1. Safe Upload Config (NEVER expose GITHUB_TOKEN to browsers)
             if (body && body.action === "get_upload_config") {
                 return res.status(200).json({
+                    ok: true,
                     success: true,
-                    repo: GITHUB_REPO,
-                    branch: "main",
-                    token: GITHUB_TOKEN
+                    mode: "server-upload",
+                    uploadEndpoint: "/api/sync"
                 });
             }
 
@@ -474,6 +474,13 @@ module.exports = async function handler(req, res) {
 
             if (!Array.isArray(incomingMaterials)) {
                 return res.status(400).json({ error: "Invalid materials array" });
+            }
+            const forbiddenLocal = incomingMaterials.find(m => m && (
+                (typeof m.fileUrl === "string" && /^(blob:|file:|[a-z]:[\\/])/i.test(m.fileUrl.trim())) ||
+                (typeof m.imageUrl === "string" && /^(blob:|file:|[a-z]:[\\/])/i.test(m.imageUrl.trim()))
+            ));
+            if (forbiddenLocal) {
+                return res.status(400).json({ error: "Geçici tarayıcı bağlantısı (blob:/file:) yayınlanamaz.", materialId: forbiddenLocal.id });
             }
 
             let existingMaterials = [];

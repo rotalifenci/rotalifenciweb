@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rotalifenci-edge",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-03",
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "ROTALI_DB",
+      "database_name": "rotali-fenci-db",
+      "database_id": "61749e07-ef47-49ae-bc8e-62b93b603676"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "ROTALI_FILES_KV",
+      "id": "76141922caa847bba145250df056f432"
+    }
+  ],
+  "routes": [
+    { "pattern": "rotalifenci.com/*", "zone_name": "rotalifenci.com" },
+    { "pattern": "www.rotalifenci.com/*", "zone_name": "rotalifenci.com" }
+  ]
+}
