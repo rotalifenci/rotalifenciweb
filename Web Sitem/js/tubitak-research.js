@@ -2891,7 +2891,7 @@ function renderActiveItemForm(item, projData) {
                                         <button type="button" onclick="window.RotaliTubitak.markSiyerYearFlag('${it.id}', '${isNoEvent ? '' : 'no_event_found'}')" class="px-2 py-1 rounded-lg ${isNoEvent ? 'bg-slate-700 text-white' : 'bg-slate-200 hover:bg-slate-300 text-slate-800'} font-bold text-[10px] cursor-pointer">
                                             ${isNoEvent ? 'İşareti Kaldır' : 'Olay Yok İşaretle'}
                                         </button>
-                                        <button type="button" onclick="document.getElementById('tubitak-teacher-modal').classList.add('hidden'); window.RotaliTubitak.openProject('proje-siyer'); window.RotaliTubitak.selectItem('${it.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[10px] cursor-pointer">
+                                        <button type="button" onclick="document.getElementById('tubitak-teacher-modal').classList.add('hidden'); window.RotaliTubitak.switchProject('proje-siyer'); window.RotaliTubitak.openItemInEditor('${it.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[10px] cursor-pointer">
                                             İncele
                                         </button>
                                         <button type="button" onclick="window.RotaliTubitak.teacherReview('${it.id}', 'approved')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] cursor-pointer">
@@ -5029,6 +5029,17 @@ function renderActiveItemForm(item, projData) {
             .replace(/'/g, "&#039;");
     }
 
+    function formatDateTr(isoStr) {
+        if (!isoStr) return "Henüz yok";
+        try {
+            const d = new Date(isoStr);
+            if (Number.isNaN(d.getTime())) return String(isoStr);
+            return d.toLocaleString("tr-TR");
+        } catch (e) {
+            return String(isoStr);
+        }
+    }
+
     function showNotice(msg, type = "info") {
         if (typeof window.showToast === "function") {
             window.showToast(msg, type);
@@ -5211,6 +5222,10 @@ function renderActiveItemForm(item, projData) {
             analysisCategoryFilter = "all";
             syncProjectData(projId);
             renderMainContainer(document.getElementById("tubitak-research-container"));
+        },
+
+        openProject(projId) {
+            return this.switchProject(projId);
         },
 
         selectStudentFilter(stuId) {

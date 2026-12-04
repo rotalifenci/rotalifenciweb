@@ -44,6 +44,8 @@ test("4. Kaydet, Kesinleştir, Düzenle ve Kaynak ekleme yalnızca sunucu onayı
   assert.ok(js.includes('action: "save_source"'), "Akademik kaynak ekleme sunucuya kalıcı olarak gönderilmeli");
   assert.ok(js.includes('method: "DELETE"'), "Akademik kaynak silme sunucuda kalıcı işlenmeli");
   assert.ok(js.includes('if (!currentSession || currentSession.role !== "teacher")'), "Öğretmen doğrulama paneli yalnızca yetkili öğretmene açık olmalı");
+  assert.ok(js.includes("function formatDateTr("), "Öğretmen paneli Proje 3 tarih biçimlendirici formatDateTr tanımlı olmalı");
+  assert.ok(js.includes("openProject(projId)"), "Öğretmen paneli Proje 3 inceleme kısayolu tanımlı olmalı");
 });
 
 test("5. Cloudflare Worker TÜBİTAK modülü normalize D1 tabloları, çapraz proje 403 ve doğrulama desteklemeli", async () => {
