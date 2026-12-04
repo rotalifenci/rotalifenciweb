@@ -64,7 +64,29 @@
     const offlineQueue = [];
     let saveState = "idle"; // "idle", "dirty", "saving", "saved", "error", "waiting_connection"
     let latestSyncHealth = null;
+    let lastSyncError = null;
     let isWordDownloading = false;
+
+    function resetRuntimeProjectState() {
+        runtimeRecords = {};
+        runtimeRevisions = [];
+        runtimeSources = {};
+        runtimeFeedbacks = [];
+        runtimeAssignments = {};
+        runtimeFinalized = {};
+        runtimeStudentState = {};
+        runtimeSiyerEvents = {};
+        runtimeSiyerYearFlags = {};
+        runtimeComparisons = {};
+        lastSyncError = null;
+        lastSavedTimeString = "";
+    }
+
+    function isValidTeamStudentId(stuId, projectId = activeProjectId) {
+        if (!stuId || stuId === "all") return false;
+        const team = getProjectStudents(projectId);
+        return team.some(s => s.id === stuId);
+    }
 
     // Tarihsel kriter ve eser anahtar eşlemeleri (Historical Aliasing)
     const CRITERION_ALIASES = {
@@ -116,21 +138,32 @@
     // 2. Başlatma & Oturum Kontrolü
     async function init() {
         loadStoredSession();
-        // ⚡ Anında yerel önbellekten yükle (Ağ beklenmeden veri kutuları 0. milisaniyede dolsun)
-        if (activeProjectId) {
-            try {
-                const cachedRecords = localStorage.getItem(`rotali_cached_records_${activeProjectId}`);
-                if (cachedRecords) {
-                    const parsedRecs = JSON.parse(cachedRecords);
-                    if (parsedRecs && typeof parsedRecs === 'object') {
-                        runtimeRecords = { ...parsedRecs, ...runtimeRecords };
-                    }
-                }
-            } catch(e) {}
-        }
         await loadSeedData();
         if (currentSession) {
-            await syncProjectData(currentSession.projectId);
+            // Oturumdaki öğrenci kimliğini gerçek proje ekibiyle doğrula; genel ekip şifresi (stu-tari-100 vb.) ile tüm ekip öğelerini göster
+            if (currentSession.role === "student") {
+                const resolvedId = resolveCurrentUserStudentId(activeProjectId);
+                activeStudentFilterId = (resolvedId && isValidTeamStudentId(resolvedId, activeProjectId)) ? resolvedId : "all";
+            } else {
+                activeStudentFilterId = "all";
+            }
+            // Yalnızca oturumun yetkili olduğu projenin önbelleğini geçici ön-dolgu olarak yükle (asıl kaynak sunucu D1'dir)
+            if (activeProjectId) {
+                try {
+                    const cachedRecords = localStorage.getItem(`rotali_cached_records_${activeProjectId}`);
+                    if (cachedRecords) {
+                        const parsedRecs = JSON.parse(cachedRecords);
+                        if (parsedRecs && typeof parsedRecs === 'object') {
+                            for (const [ck, cv] of Object.entries(parsedRecs)) {
+                                if (cv && (currentSession.role === "teacher" || !cv.projectId || cv.projectId === activeProjectId)) {
+                                    runtimeRecords[ck] = cv;
+                                }
+                            }
+                        }
+                    }
+                } catch(e) {}
+            }
+            await syncProjectData(currentSession.projectId, true);
             await processOfflineQueue();
             startLivePolling();
         }
@@ -155,7 +188,8 @@
                         activeProjectId = currentSession.projectId;
                     }
                     if (currentSession.role === "student") {
-                        activeStudentFilterId = currentSession.studentId || "all";
+                        const resolvedId = resolveCurrentUserStudentId(activeProjectId);
+                        activeStudentFilterId = (resolvedId && isValidTeamStudentId(resolvedId, activeProjectId)) ? resolvedId : "all";
                     } else {
                         activeStudentFilterId = "all";
                     }
@@ -275,12 +309,47 @@
                     if (data.siyerYearFlags) runtimeSiyerYearFlags = { ...data.siyerYearFlags };
                     if (data.comparisons) runtimeComparisons = { ...runtimeComparisons, ...(data.comparisons || {}) };
                     if (data.syncHealth) latestSyncHealth = data.syncHealth;
+                    lastSyncError = null;
                     updateUIAutosaveBadge("saved");
+                } else {
+                    lastSyncError = data.error || "Sunucudan proje kayıtları alınamadı.";
+                    updateUIAutosaveBadge("error", "Veri yüklenemedi");
+                }
+            } else {
+                let errMsg = `Sunucu hatası (HTTP ${res.status})`;
+                try {
+                    const errJson = await res.json();
+                    if (errJson && errJson.error) errMsg = errJson.error;
+                } catch(e) {}
+                if (res.status === 401) {
+                    lastSyncError = "Oturum süreniz doldu veya geçersiz. Lütfen proje şifrenizle tekrar giriş yapınız.";
+                    currentSession = null;
+                    localStorage.removeItem("rotali_tubitak_session");
+                    resetRuntimeProjectState();
+                    const container = document.getElementById("tubitak-research-container");
+                    if (container) renderMainContainer(container);
+                    showNotice("Oturum süreniz doldu. Lütfen yeniden giriş yapınız.", "warning");
+                    return;
+                }
+                lastSyncError = `Merkezî veritabanından kayıtlar yüklenemedi: ${errMsg}`;
+                updateUIAutosaveBadge("error", "Yükleme hatası");
+                const errBanner = document.getElementById("tubitak-sync-error-banner");
+                if (errBanner) {
+                    errBanner.classList.remove("hidden");
+                    const errTxt = document.getElementById("tubitak-sync-error-text");
+                    if (errTxt) errTxt.textContent = lastSyncError;
                 }
             }
         } catch (err) {
             console.warn("Project sync warning (using offline cache):", err.message);
-            updateUIAutosaveBadge("waiting_connection");
+            lastSyncError = "Merkezî veritabanına bağlanılamadı (" + (err && err.message ? err.message : "Ağ hatası") + "). İnternet bağlantınızı kontrol edip Yeniden Dene butonuna basınız.";
+            updateUIAutosaveBadge("waiting_connection", "Bağlantı hatası");
+            const errBanner = document.getElementById("tubitak-sync-error-banner");
+            if (errBanner) {
+                errBanner.classList.remove("hidden");
+                const errTxt = document.getElementById("tubitak-sync-error-text");
+                if (errTxt) errTxt.textContent = lastSyncError;
+            }
         }
     }
 
@@ -436,39 +505,44 @@
                 body: JSON.stringify(payload)
             });
 
-            if (res.ok) {
-                const data = await res.json();
-                if (data.ok && data.status === "saved") {
-                    existing.version = data.version;
-                    existing.updatedAt = data.updatedAt;
-                    existing.status = "draft";
-                    runtimeRecords[recordKey] = existing;
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.ok && (data.status === "saved" || data.verified === true)) {
+                existing.version = data.version || (existing.version || 0) + 1;
+                existing.updatedAt = data.updatedAt || new Date().toISOString();
+                existing.status = data.record?.status || "draft";
+                if (data.studentName) existing.studentName = data.studentName;
+                runtimeRecords[recordKey] = existing;
+                lastSavedTimeString = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+                lastSyncError = null;
 
-                    // Yeni revizyon kaydı
-                    runtimeRevisions.push({
-                        id: `rev-${Date.now()}`,
-                        recordKey,
-                        projectId: activeProjectId,
-                        itemId: activeItemId,
-                        criterionKey,
-                        prevContent: data.prevContent || "",
-                        newContent: content,
-                        studentName: currentSession.studentName,
-                        version: data.version,
-                        createdAt: data.updatedAt
-                    });
+                // Yeni revizyon kaydı
+                runtimeRevisions.push({
+                    id: `rev-${Date.now()}`,
+                    recordKey,
+                    projectId: activeProjectId,
+                    itemId: targetItemId,
+                    criterionKey,
+                    prevContent: data.prevContent || "",
+                    newContent: content,
+                    studentName: data.studentName || currentSession.studentName,
+                    version: existing.version,
+                    createdAt: existing.updatedAt
+                });
 
-                    removeFromOfflineQueue(targetItemId, criterionKey);
-                    updateUIAutosaveBadge("saved");
-                    updateProgressBadge();
-                    return;
-                }
+                try { localStorage.setItem(`rotali_cached_records_${activeProjectId}`, JSON.stringify(runtimeRecords)); } catch(e) {}
+                removeFromOfflineQueue(targetItemId, criterionKey);
+                updateUIAutosaveBadge("saved", "Kalıcı olarak kaydedildi");
+                updateProgressBadge();
+                return;
             }
-            throw new Error("Kayıt sunucu tarafından onaylanmadı.");
+            throw new Error(data.error || `Kayıt sunucu tarafından onaylanmadı (HTTP ${res.status}).`);
         } catch (err) {
             console.warn("Autosave offline fallback:", err.message);
             const isOnline = (typeof navigator !== "undefined" && navigator.onLine);
-            updateUIAutosaveBadge(isOnline ? "error" : "waiting_connection");
+            updateUIAutosaveBadge(isOnline ? "error" : "waiting_connection", isOnline ? "Kaydedilemedi!" : "Bağlantı bekleniyor");
+            if (isOnline && err && err.message) {
+                showNotice("Kaydetme hatası: " + err.message, "error");
+            }
             addToOfflineQueue(payload);
         }
     }
@@ -751,6 +825,21 @@
                         <span class="hidden sm:inline">Çıkış</span>
                     </button>
                 </div>
+            </div>
+
+            <!-- ⚠️ VERİ YÜKLEME / SENKRONİZASYON HATA BİLDİRİMİ -->
+            <div id="tubitak-sync-error-banner" class="${lastSyncError ? '' : 'hidden'} mb-4 p-4 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+                <div class="flex items-start gap-2.5 text-xs font-semibold">
+                    <i class="fa-solid fa-triangle-exclamation text-rose-600 text-base mt-0.5 shrink-0"></i>
+                    <div>
+                        <div class="font-black text-rose-900">Veri Yükleme / Senkronizasyon Uyarısı</div>
+                        <div id="tubitak-sync-error-text" class="mt-0.5 text-rose-800">${escapeHtml(lastSyncError || '')}</div>
+                    </div>
+                </div>
+                <button type="button" onclick="window.RotaliTubitak.retryCloudSync()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black transition-all shrink-0 cursor-pointer flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span>Yeniden Dene</span>
+                </button>
             </div>
 
             ${workspaceView === 'comparative' && activeProjectId === 'proje-tarih' ? renderComparativeHistorySection(projData) : (workspaceView === 'analysis' ? renderDataAnalysisSection(projData) : `
@@ -1395,13 +1484,16 @@
                 })
             });
 
-            const data = await res.json();
-            if (res.ok && data.ok) {
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.ok && (data.status === "saved" || data.verified === true)) {
                 if (data.records) {
                     runtimeRecords = { ...runtimeRecords, ...data.records };
                 }
-                updateUIAutosaveBadge("saved", "Tüm değişiklikler kaydedildi");
-                if (!isSilent) showNotice("Çalışmanız başarıyla taslak olarak kaydedildi! ✅", "success");
+                lastSavedTimeString = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+                lastSyncError = null;
+                try { localStorage.setItem(`rotali_cached_records_${activeProjectId}`, JSON.stringify(runtimeRecords)); } catch(e) {}
+                updateUIAutosaveBadge("saved", "Tüm değişiklikler doğrulandı ve kaydedildi");
+                if (!isSilent) showNotice("Çalışmanız kalıcı veritabanına başarıyla kaydedildi! ✅", "success");
                 updateProgressBadge();
                 return { ok: true, data };
             } else {
@@ -1436,7 +1528,36 @@
             return;
         }
 
-        // Yerel durumu anında Düzenleniyor moduna al (sıfır gecikmeli UI)
+        updateUIAutosaveBadge("saving", "Düzenleme açılıyor...");
+
+        // Sunucudan kesin onay almadan durum değiştirme
+        try {
+            const res = await fetch("/api/tubitak-records", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${currentSession.token}`
+                },
+                body: JSON.stringify({
+                    action: "reopen_item_edit",
+                    projectId: activeProjectId,
+                    itemId: targetItemId,
+                    studentId: currentSession.studentId,
+                    studentName: currentSession.studentName
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.ok) {
+                updateUIAutosaveBadge("error", "Düzenleme açılamadı");
+                showNotice("Araştırma düzenlemeye açılamadı: " + (data.error || `HTTP ${res.status}`), "error");
+                return;
+            }
+        } catch (err) {
+            updateUIAutosaveBadge("error", "Bağlantı hatası");
+            showNotice("Sunucuya bağlanılamadığı için araştırma düzenlemeye açılamadı: " + err.message, "error");
+            return;
+        }
+
         if (!runtimeFinalized) runtimeFinalized = {};
         runtimeFinalized[targetItemId] = {
             ...(runtimeFinalized[targetItemId] || {}),
@@ -1452,27 +1573,6 @@
         }
 
         updateUIAutosaveBadge("saved", "Düzenleniyor");
-
-        // Sunucuya asenkron bildir
-        try {
-            await fetch("/api/tubitak-records", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${currentSession.token}`
-                },
-                body: JSON.stringify({
-                    action: "reopen_item_edit",
-                    projectId: activeProjectId,
-                    itemId: targetItemId,
-                    studentId: currentSession.studentId,
-                    studentName: currentSession.studentName
-                })
-            });
-        } catch (err) {
-            console.warn("reopen_item_edit network warning:", err);
-        }
-
         showNotice("Araştırma yeniden düzenlemeye açıldı. Değişikliklerinizi yapıp tekrar KAYDET veya KESİNLEŞTİR butonunu kullanabilirsiniz. ✏️", "info");
 
         // Formu anında aktif düzenleme görünümüne geçir
@@ -1583,8 +1683,8 @@
                 })
             });
 
-            const data = await res.json();
-            if (res.ok && data.ok) {
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.ok && (data.finalizedStatus === "finalized" || data.status === "in_review" || data.verified === true)) {
                 if (!runtimeFinalized) runtimeFinalized = {};
                 runtimeFinalized[targetItemId] = {
                     itemId: targetItemId,
@@ -2029,6 +2129,7 @@ function renderActiveItemForm(item, projData) {
         const assignedItems = items.filter(it => getItemAssignedStudentId(it, projectId) === stuId);
         let startedCount = 0;
         let completedCount = 0;
+        let finalizedCount = 0;
         let approvedCount = 0;
         let filledCriteria = 0;
         let noEventFlagCount = 0;
@@ -2064,7 +2165,9 @@ function renderActiveItemForm(item, projData) {
                 });
             }
             if (runtimeSiyerYearFlags?.[it.id]?.status === "no_event_found") noEventFlagCount++;
-            if (getItemStatus(it.id) === "approved") approvedCount++;
+            const itSt = getItemStatus(it.id);
+            if (itSt === "approved") approvedCount++;
+            if (itSt === "finalized" || itSt === "in_review" || itSt === "approved") finalizedCount++;
             Object.values(runtimeRecords).forEach(rec => {
                 const matchRec = rec && (rec.itemId === it.id || (projectId === "proje-siyer" && String(rec.itemId || "").startsWith(`${it.id}__`)));
                 if (matchRec && rec.updatedAt) {
@@ -2095,6 +2198,7 @@ function renderActiveItemForm(item, projData) {
             assignedTotal: assignedItems.length,
             startedCount,
             completedCount,
+            finalizedCount,
             approvedCount,
             filledCriteria,
             totalPossible,
@@ -2183,9 +2287,13 @@ function renderActiveItemForm(item, projData) {
         const projData = seedData?.projects?.[activeProjectId] || {};
         let list = [...(projData.items || [])];
 
-        // Öğrenci Filtresi (Proje 1, Proje 2 ve Proje 3)
+        // Öğrenci Filtresi (Proje 1, Proje 2 ve Proje 3 — yalnızca gerçek ekip üyesi ID'si geçerliyse uygula!)
         if ((activeProjectId === "proje-tarih" || activeProjectId === "proje-bilim" || activeProjectId === "proje-siyer") && activeStudentFilterId !== "all") {
-            list = list.filter(it => getItemAssignedStudentId(it, activeProjectId) === activeStudentFilterId);
+            if (isValidTeamStudentId(activeStudentFilterId, activeProjectId)) {
+                list = list.filter(it => getItemAssignedStudentId(it, activeProjectId) === activeStudentFilterId);
+            } else {
+                activeStudentFilterId = "all";
+            }
         }
 
         // Arama filtresi (Proje 2 & Proje 3)
@@ -2310,41 +2418,43 @@ function renderActiveItemForm(item, projData) {
         return Object.values(runtimeSources).filter(s => s.itemId === itemId);
     }
 
-    function updateUIAutosaveBadge(state) {
+    function updateUIAutosaveBadge(state, customText = "") {
         saveState = state;
         const dot = document.getElementById("autosave-dot");
         const text = document.getElementById("autosave-text");
+        const timeEl = document.getElementById("autosave-time");
         if (!dot || !text) return;
 
         switch (state) {
             case "saving":
                 dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse";
-                text.textContent = "Kaydediliyor...";
+                text.textContent = customText || "Kaydediliyor...";
                 text.className = "text-xs font-black text-amber-700";
                 break;
             case "saved":
                 dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
-                text.textContent = "Kaydedildi";
+                text.textContent = customText || "Kaydedildi";
                 text.className = "text-xs font-black text-emerald-700";
+                if (timeEl && lastSavedTimeString) timeEl.textContent = `(${lastSavedTimeString})`;
                 break;
             case "dirty":
                 dot.className = "w-2.5 h-2.5 rounded-full bg-blue-500 animate-ping";
-                text.textContent = "Değişiklik var";
+                text.textContent = customText || "Değişiklik var";
                 text.className = "text-xs font-black text-blue-700";
                 break;
             case "error":
                 dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
-                text.textContent = "Kaydetme başarısız";
+                text.textContent = customText || "Kaydetme başarısız";
                 text.className = "text-xs font-black text-rose-700";
                 break;
             case "waiting_connection":
                 dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping";
-                text.textContent = "Bağlantı bekleniyor";
+                text.textContent = customText || "Bağlantı bekleniyor";
                 text.className = "text-xs font-black text-amber-800";
                 break;
             default:
                 dot.className = "w-2.5 h-2.5 rounded-full bg-slate-400";
-                text.textContent = "Hazır";
+                text.textContent = customText || "Hazır";
                 text.className = "text-xs font-bold text-slate-500";
         }
     }
@@ -2843,10 +2953,11 @@ function renderActiveItemForm(item, projData) {
                         <tr>
                             <th class="py-2.5 px-3">Öğrenci Adı</th>
                             <th class="py-2.5 px-3">Proje</th>
-                            <th class="py-2.5 px-3 text-center">Doğrulanan / Hedef</th>
+                            <th class="py-2.5 px-3 text-center">Kayıtlı / Hedef</th>
+                            <th class="py-2.5 px-3 text-center">Kesinleşen</th>
                             <th class="py-2.5 px-3 text-center">Kriter Doluluğu</th>
                             <th class="py-2.5 px-3 text-center">Tamamlanma %</th>
-                            <th class="py-2.5 px-3 text-center">Veri Uyuşmazlığı</th>
+                            <th class="py-2.5 px-3 text-center">Doğrulama Durumu</th>
                             <th class="py-2.5 px-3">Eksik / Kurtarılabilir Kayıt</th>
                             <th class="py-2.5 px-3 text-right">Son Başarılı Kayıt</th>
                         </tr>
@@ -2863,15 +2974,20 @@ function renderActiveItemForm(item, projData) {
                             <tr class="hover:bg-slate-50 transition-colors">
                                 <td class="py-2 px-3 font-black text-slate-900 whitespace-nowrap">${escapeHtml(r.studentName)}</td>
                                 <td class="py-2 px-3 text-slate-600 font-semibold whitespace-nowrap">${escapeHtml(r.projectLabel)}</td>
-                                <td class="py-2 px-3 text-center font-black ${s.completedCount === s.assignedTotal ? 'text-emerald-700' : 'text-slate-800'}">${s.completedCount} / ${s.assignedTotal} ${r.unit}</td>
+                                <td class="py-2 px-3 text-center font-black ${s.startedCount === s.assignedTotal ? 'text-emerald-700' : (s.startedCount > 0 ? 'text-amber-700' : 'text-rose-700')}">${s.startedCount} / ${s.assignedTotal} ${r.unit}</td>
+                                <td class="py-2 px-3 text-center font-black text-teal-700">${s.finalizedCount || 0} / ${s.assignedTotal}</td>
                                 <td class="py-2 px-3 text-center font-bold text-indigo-700">${s.filledCriteria} / ${s.totalPossible}</td>
                                 <td class="py-2 px-3 text-center">
                                     <span class="px-2 py-0.5 rounded-full font-black text-[10px] ${s.pct === 100 ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-amber-100 text-amber-900 border border-amber-300'}">%${s.pct}</span>
                                 </td>
                                 <td class="py-2 px-3 text-center whitespace-nowrap">
-                                    ${hasDiscrepancy
-                                        ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-black text-[10px]">⚠️ ${s.recoverableCount} Sürüm Farkı</span>`
-                                        : '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-black text-[10px]">✅ Senkronize (0 Fark)</span>'}
+                                    ${s.startedCount === 0
+                                        ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-black text-[10px]">❌ Kayıt Yok</span>'
+                                        : (hasDiscrepancy
+                                            ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-black text-[10px]">⚠️ ${s.recoverableCount} Sürüm Farkı</span>`
+                                            : (s.startedCount === s.assignedTotal
+                                                ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-black text-[10px]">✅ Doğrulandı</span>'
+                                                : '<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-black text-[10px]">⚠️ Kısmi Kayıt</span>'))}
                                 </td>
                                 <td class="py-2 px-3">${incompleteSummary}</td>
                                 <td class="py-2 px-3 text-right text-slate-500 font-semibold whitespace-nowrap">${escapeHtml(lastTimeStr)}</td>
@@ -2899,8 +3015,12 @@ function renderActiveItemForm(item, projData) {
     }
 
     async function openTeacherDashboardModal() {
+        if (!currentSession || currentSession.role !== "teacher") {
+            showNotice("Öğretmen kontrol merkezi ve doğrulama raporu yalnızca yetkili öğretmen hesabına açıktır.", "error");
+            return;
+        }
         // En güncel bulut verilerini çek
-        await syncProjectData("all");
+        await syncProjectData("all", true);
         let modal = document.getElementById("tubitak-teacher-modal");
         if (!modal) {
             modal = document.createElement("div");
@@ -2990,7 +3110,7 @@ function renderActiveItemForm(item, projData) {
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-slate-700 font-semibold">
                         <div class="p-2.5 bg-white rounded-xl border border-indigo-100">
                             <span class="text-slate-400 block text-[9px] uppercase font-bold">Depolama Sağlayıcısı</span>
-                            <strong class="text-indigo-900">GitHub Gist Cloud DB</strong>
+                            <strong class="text-indigo-900">${latestSyncHealth?.mode === "cloudflare-d1-normalized" ? "Cloudflare D1 + KV/Gist Yedek" : "Merkezî Bulut DB"}</strong>
                         </div>
                         <div class="p-2.5 bg-white rounded-xl border border-indigo-100">
                             <span class="text-slate-400 block text-[9px] uppercase font-bold">Son Başarılı Eşitleme</span>
@@ -4980,32 +5100,46 @@ function renderActiveItemForm(item, projData) {
 
                 const data = await res.json();
                 if (res.ok && data.ok) {
+                    // Önceki oturuma ait bellek verilerini temizle (ortak cihazlarda veri karışımını önler)
+                    resetRuntimeProjectState();
                     currentSession = data;
                     localStorage.setItem("rotali_tubitak_session", JSON.stringify(data));
                     if (data.role === "student" && data.projectId !== "all") {
                         activeProjectId = data.projectId;
                     }
+                    if (!seedData || !seedData.projects || !seedData.projects[activeProjectId]) {
+                        await loadSeedData();
+                    }
 
-                    // Öğrenci doğrudan kendi atanmış kayıtlarına yönlendirilir
+                    // Önce merkezî D1 veritabanından yetkili projenin güncel tüm kayıtlarını yükle
+                    await syncProjectData(activeProjectId, true);
+
+                    // Öğrenci kimliği ekip listesinde eşleşiyorsa doğrudan kendi kayıtlarını,
+                    // şifre-only ekip girişi ise ekibin tüm kayıtlarını aç (asla boş liste gösterme!)
                     if (data.role === "student") {
-                        activeStudentFilterId = data.studentId || resolveCurrentUserStudentId(activeProjectId) || "all";
+                        const resolvedStuId = resolveCurrentUserStudentId(activeProjectId);
+                        activeStudentFilterId = (resolvedStuId && isValidTeamStudentId(resolvedStuId, activeProjectId)) ? resolvedStuId : "all";
                         const projData = seedData?.projects?.[activeProjectId];
                         if (projData?.items && Array.isArray(projData.items)) {
-                            const myAssignedItem = projData.items.find(it => {
-                                const assigned = getItemAssignedStudentId(it, activeProjectId);
-                                return assigned === data.studentId;
-                            });
+                            const myAssignedItem = resolvedStuId
+                                ? projData.items.find(it => getItemAssignedStudentId(it, activeProjectId) === resolvedStuId)
+                                : null;
+                            const lastCloudItemId = runtimeStudentState?.[resolvedStuId || data.studentId]?.itemId;
+                            const lastCloudItem = lastCloudItemId ? projData.items.find(it => it.id === lastCloudItemId) : null;
                             if (myAssignedItem) {
                                 activeItemId = myAssignedItem.id;
+                            } else if (lastCloudItem) {
+                                activeItemId = lastCloudItem.id;
                             } else if (projData.items[0]) {
                                 activeItemId = projData.items[0].id;
                             }
                         }
                     } else {
                         activeStudentFilterId = "all";
+                        const projData = seedData?.projects?.[activeProjectId];
+                        if (projData?.items && projData.items[0]) activeItemId = projData.items[0].id;
                     }
 
-                    await syncProjectData(activeProjectId);
                     startLivePolling();
                     renderMainContainer(document.getElementById("tubitak-research-container"));
                     showNotice(`Giriş başarılı! Hoş geldiniz${data.studentName ? ', ' + escapeHtml(data.studentName) : ''}.`, "success");
@@ -5040,14 +5174,26 @@ function renderActiveItemForm(item, projData) {
             } else {
                 await flushPendingSaves();
             }
+            if (pollingInterval) { clearInterval(pollingInterval); pollingInterval = null; }
             currentSession = null;
             activeItemId = null;
             activeStudentFilterId = "all";
             workspaceView = "research";
             analysisCategoryFilter = "all";
+            resetRuntimeProjectState();
             localStorage.removeItem("rotali_tubitak_session");
             renderMainContainer(document.getElementById("tubitak-research-container"));
             showNotice("Güvenli çıkış yapıldı.", "info");
+        },
+
+        async retryCloudSync() {
+            if (!currentSession) return;
+            showNotice("Merkezî veritabanından kayıtlar yeniden yükleniyor...", "info");
+            await syncProjectData(activeProjectId, true);
+            renderMainContainer(document.getElementById("tubitak-research-container"));
+            if (!lastSyncError) {
+                showNotice("Veriler merkezî veritabanından başarıyla yüklendi! ✅", "success");
+            }
         },
 
         switchProject(projId) {
@@ -5060,7 +5206,8 @@ function renderActiveItemForm(item, projData) {
             activeItemId = null;
             activeFilter = "all";
             activePeriodFilter = "all";
-            activeStudentFilterId = (currentSession?.role === "student") ? (currentSession?.studentId || "all") : "all";
+            const resolvedStuId = currentSession?.role === "student" ? resolveCurrentUserStudentId(projId) : null;
+            activeStudentFilterId = (resolvedStuId && isValidTeamStudentId(resolvedStuId, projId)) ? resolvedStuId : "all";
             analysisCategoryFilter = "all";
             syncProjectData(projId);
             renderMainContainer(document.getElementById("tubitak-research-container"));
@@ -5825,6 +5972,7 @@ function renderActiveItemForm(item, projData) {
         },
 
         async saveSource(itemId) {
+            if (!currentSession?.token) return;
             const title = document.getElementById("src-title")?.value.trim();
             const author = document.getElementById("src-author")?.value.trim();
             const year = document.getElementById("src-year")?.value.trim();
@@ -5835,7 +5983,7 @@ function renderActiveItemForm(item, projData) {
 
             if (!title) return;
             const srcId = `src-${Date.now()}`;
-            runtimeSources[srcId] = {
+            const sourcePayload = {
                 id: srcId,
                 projectId: activeProjectId,
                 itemId,
@@ -5847,17 +5995,47 @@ function renderActiveItemForm(item, projData) {
                 url,
                 description: desc
             };
-
-            document.getElementById("tubitak-source-modal")?.classList.add("hidden");
-            renderMainContainer(document.getElementById("tubitak-research-container"));
-            showNotice("Akademik kaynak başarıyla eklendi.", "success");
+            try {
+                const res = await fetch("/api/tubitak-records", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${currentSession.token}`
+                    },
+                    body: JSON.stringify({ action: "save_source", projectId: activeProjectId, itemId, source: sourcePayload })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.ok) {
+                    showNotice("Kaynak buluta kaydedilemedi: " + (data.error || `HTTP ${res.status}`), "error");
+                    return;
+                }
+                runtimeSources[srcId] = data.source || sourcePayload;
+                document.getElementById("tubitak-source-modal")?.classList.add("hidden");
+                renderMainContainer(document.getElementById("tubitak-research-container"));
+                showNotice("Akademik kaynak kalıcı veritabanına başarıyla kaydedildi! ✅", "success");
+            } catch (err) {
+                showNotice("Kaynak kaydetme bağlantı hatası: " + err.message, "error");
+            }
         },
 
-        deleteSource(srcId) {
-            if (confirm("Bu kaynağı silmek istediğinize emin misiniz?")) {
+        async deleteSource(srcId) {
+            if (!currentSession?.token) return;
+            if (!confirm("Bu kaynağı silmek istediğinize emin misiniz?")) return;
+            try {
+                const res = await fetch(`/api/tubitak-records?sourceId=${encodeURIComponent(srcId)}`, {
+                    method: "DELETE",
+                    headers: { "Authorization": `Bearer ${currentSession.token}` }
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.ok) {
+                    showNotice("Kaynak silinemedi: " + (data.error || `HTTP ${res.status}`), "error");
+                    return;
+                }
                 delete runtimeSources[srcId];
                 renderMainContainer(document.getElementById("tubitak-research-container"));
-                showNotice("Kaynak silindi.", "info");
+                showNotice("Kaynak kalıcı olarak silindi.", "info");
+            } catch (err) {
+                showNotice("Kaynak silme bağlantı hatası: " + err.message, "error");
             }
         },
 

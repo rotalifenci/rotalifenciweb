@@ -1,3 +1,5 @@
+import { createTubitakHandlers } from "./tubitak.js";
+
 // ============================================================================
 // ROTALI FENCİ — CLOUDFLARE WORKER (D1 CENTRAL DB + KV FILE STORAGE + EDGE)
 // Single Source of Truth for all devices (PC, Mobile, Tablet, Pardus ETAP)
@@ -611,6 +613,7 @@ async function fetchGistFile(filename, token) {
 
 async function patchGistFile(filename, dataObj, token) {
   if (!token) return false;
+  const serialized = filename === "tubitak_cloud_db.json" ? JSON.stringify(dataObj) : JSON.stringify(dataObj, null, 2);
   const res = await fetch("https://api.github.com/gists/" + GIST_ID, {
     method: "PATCH",
     headers: {
@@ -619,7 +622,7 @@ async function patchGistFile(filename, dataObj, token) {
       "Authorization": "Bearer " + token,
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ files: { [filename]: { content: JSON.stringify(dataObj, null, 2) } } })
+    body: JSON.stringify({ files: { [filename]: { content: serialized } } })
   });
   if (!res.ok) throw new Error("Gist PATCH HTTP " + res.status);
   return true;
@@ -1195,6 +1198,11 @@ async function fullSyncMergeInD1(env, body) {
   };
 }
 
+const { handleTubitakAuth, handleTubitakRecords } = createTubitakHandlers({
+  PROJECT_PASSWORDS, RAW_BASE, normalizeTr, sanitizeFileName,
+  generateToken, verifyToken, jsonResp, fetchGistFile, patchGistFile, logEvent
+});
+
 // ----------------------------------------------------------------------------
 // API ROUTER (/api/*)
 // ----------------------------------------------------------------------------
@@ -1214,13 +1222,16 @@ async function handleApi(request, env, ctx, url) {
     // Health & Config Verification Endpoint
     if (route === "health") {
       await ensureSeeded(env);
-      const [matsC, delsC, filesC, backupsC, meta, recentErrs] = await Promise.all([
+      const [matsC, delsC, filesC, backupsC, meta, recentErrs, tubRecsC, tubRevsC, tubMetaC] = await Promise.all([
         env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM materials`).first(),
         env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM deleted_materials`).first(),
         env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM uploaded_files`).first(),
         env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM material_backups`).first(),
         getCatalogMeta(env),
-        env.ROTALI_DB.prepare(`SELECT action, status, material_id, details, created_at FROM sync_audit_log WHERE status != 'ok' ORDER BY id DESC LIMIT 10`).all()
+        env.ROTALI_DB.prepare(`SELECT action, status, material_id, details, created_at FROM sync_audit_log WHERE status != 'ok' ORDER BY id DESC LIMIT 10`).all(),
+        env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM tubitak_records`).first().catch(() => ({ cnt: 0 })),
+        env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM tubitak_revisions`).first().catch(() => ({ cnt: 0 })),
+        env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM tubitak_items_meta WHERE meta_group LIKE '%_finalized'`).first().catch(() => ({ cnt: 0 }))
       ]);
       return jsonResp({
         ok: true,
@@ -1238,6 +1249,11 @@ async function handleApi(request, env, ctx, url) {
         deletedCount: Number(delsC?.cnt || 0),
         uploadedFilesCount: Number(filesC?.cnt || 0),
         backupsCount: Number(backupsC?.cnt || 0),
+        tubitak: {
+          recordsCount: Number(tubRecsC?.cnt || 0),
+          revisionsCount: Number(tubRevsC?.cnt || 0),
+          finalizedCount: Number(tubMetaC?.cnt || 0)
+        },
         recentErrors: recentErrs.results || []
       });
     }
@@ -1411,147 +1427,12 @@ async function handleApi(request, env, ctx, url) {
       return jsonResp({ ok: false, error: "Method not allowed" }, 405);
     }
 
-    // TÜBİTAK Auth API (preserved 100%)
+    // TÜBİTAK Auth & Records APIs (Normalized Cloudflare D1 + KV Backup + Gist Mirror + DOCX Export)
     if (route === "tubitak-auth") {
-      if (request.method === "GET") {
-        const action = url.searchParams.get("action");
-        if (action === "get_team") {
-          const pass = normalizeTr(url.searchParams.get("password") || "").replace(/\s+/g, "");
-          const pAuth = PROJECT_PASSWORDS[pass];
-          if (!pAuth) return jsonResp({ ok: false, error: "Geçersiz şifre." }, 401);
-          const seed = await (await fetch(RAW_BASE + "/data/tubitak-seed-data.json", { cf: { cacheTtl: 300, cacheEverything: true } })).json();
-          const team = seed?.projects?.[pAuth.projectId]?.studentTeam || [];
-          return jsonResp({ ok: true, projectId: pAuth.projectId, projectName: pAuth.projectName, role: pAuth.role, team });
-        }
-        const tok = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
-        const verified = await verifyToken(tok, secret);
-        if (!verified) return jsonResp({ ok: false, error: "Geçersiz veya süresi dolmuş oturum." }, 401);
-        return jsonResp({ ok: true, session: verified });
-      }
-      if (request.method === "POST") {
-        const body = await request.json().catch(() => ({}));
-        const cleanPass = normalizeTr(body.password || "").replace(/\s+/g, "");
-        if (!cleanPass) return jsonResp({ ok: false, error: "Lütfen şifrenizi giriniz." }, 400);
-        const pAuth = PROJECT_PASSWORDS[cleanPass];
-        if (!pAuth) return jsonResp({ ok: false, error: "Hatalı şifre! Lütfen öğretmeninizden aldığınız şifreyi kontrol ediniz." }, 401);
-
-        const isTeacher = pAuth.role === "teacher";
-        const effectiveName = String(body.username || body.studentName || "").trim();
-        let finalStudentId = isTeacher ? "teacher-admin" : "stu-" + cleanPass.slice(0, 4) + "-100";
-        let finalStudentName = isTeacher ? (effectiveName || pAuth.defaultTeacherName || "rotali58") : (effectiveName || "Öğrenci Araştırmacı");
-        const finalStudentPin = String(body.studentPin || (isTeacher ? "ADM" : "100"));
-
-        if (!isTeacher) {
-          try {
-            const seed = await (await fetch(RAW_BASE + "/data/tubitak-seed-data.json", { cf: { cacheTtl: 300, cacheEverything: true } })).json();
-            const team = seed?.projects?.[pAuth.projectId]?.studentTeam || [];
-            let matched = body.studentId ? team.find(s => s.id === body.studentId) : null;
-            if (!matched && effectiveName) {
-              const normIn = normalizeTr(effectiveName);
-              matched = team.find(s => normalizeTr(s.name) === normIn || s.id === normIn);
-            }
-            if (matched) { finalStudentId = matched.id; finalStudentName = matched.name; }
-          } catch {}
-        }
-
-        const iat = Date.now();
-        const exp = iat + (isTeacher ? 12 : 24) * 3600 * 1000;
-        const payload = { role: pAuth.role, projectId: pAuth.projectId, projectName: pAuth.projectName, studentId: finalStudentId, studentName: finalStudentName, studentPin: finalStudentPin, iat, exp };
-        const token = await generateToken(payload, secret);
-        return jsonResp({ ok: true, token, ...payload, expiresAt: exp });
-      }
+      return handleTubitakAuth(request, env, url, secret);
     }
-
-    // TÜBİTAK Records API (preserved 100% + D1 backup & Gist sync!)
     if (route === "tubitak-records") {
-      const tok = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim() || url.searchParams.get("token") || "";
-      const session = await verifyToken(tok, secret);
-      if (!session) return jsonResp({ ok: false, error: "Yetkisiz erişim. Lütfen giriş yapın." }, 401);
-
-      let store = null;
-      if (env.ROTALI_DB) {
-        try {
-          const row = await env.ROTALI_DB.prepare(`SELECT payload_json FROM tubitak_store WHERE key = 'tubitak_cloud_db'`).first();
-          if (row && row.payload_json) store = JSON.parse(row.payload_json);
-        } catch {}
-      }
-      if (!store) {
-        try { store = await fetchGistFile("tubitak_cloud_db.json", ghToken); } catch {}
-      }
-      store = store || { records: {}, sources: {}, reviews: {}, itemsMeta: {}, revisions: [], feedbacks: [], comparisons: {}, studentState: {} };
-
-      if (request.method === "GET") {
-        const reqProj = url.searchParams.get("projectId") || session.projectId;
-        if (session.role !== "teacher" && session.projectId !== "all" && reqProj !== session.projectId) {
-          return jsonResp({ ok: false, error: "Başka bir projenin kayıtlarına erişim yetkiniz yok." }, 403);
-        }
-        const projRecords = {};
-        for (const [k, v] of Object.entries(store.records || {})) {
-          if (v && (reqProj === "all" || v.projectId === reqProj)) projRecords[k] = v;
-        }
-        const projRevisions = (Array.isArray(store.revisions) ? store.revisions : []).filter(r => r && (reqProj === "all" || r.projectId === reqProj));
-        const projSources = {};
-        for (const [k, v] of Object.entries(store.sources || {})) {
-          if (v && (reqProj === "all" || v.projectId === reqProj)) projSources[k] = v;
-        }
-        const projFeedbacks = (Array.isArray(store.feedbacks) ? store.feedbacks : []).filter(f => f && (reqProj === "all" || f.projectId === reqProj));
-        const itemsMeta = store.itemsMeta || {};
-        const projAssignments = reqProj === "all"
-          ? { ...(itemsMeta["proje-tarih_assignments"] || {}), ...(itemsMeta["proje-bilim_assignments"] || {}), ...(itemsMeta["proje-siyer_assignments"] || {}) }
-          : (itemsMeta[reqProj + "_assignments"] || {});
-        const includeSiyerMeta = reqProj === "all" || reqProj === "proje-siyer";
-        const projFinalized = reqProj === "all"
-          ? { ...(itemsMeta["proje-tarih_finalized"] || {}), ...(itemsMeta["proje-bilim_finalized"] || {}), ...(itemsMeta["proje-siyer_finalized"] || {}) }
-          : (itemsMeta[reqProj + "_finalized"] || {});
-
-        return jsonResp({
-          ok: true,
-          projectId: reqProj,
-          records: projRecords,
-          revisions: projRevisions.slice(-100),
-          sources: projSources,
-          feedbacks: projFeedbacks,
-          assignments: projAssignments,
-          finalized: projFinalized,
-          studentState: store.studentState || {},
-          siyerEvents: includeSiyerMeta ? (itemsMeta["proje-siyer_events"] || {}) : {},
-          siyerYearFlags: includeSiyerMeta ? (itemsMeta["proje-siyer_year_flags"] || {}) : {},
-          comparisons: store.comparisons || {},
-          syncHealth: { mode: "cloudflare-d1-gist", hasToken: Boolean(ghToken), lastSync: new Date().toISOString() }
-        });
-      }
-
-      if (request.method === "POST") {
-        const body = await request.json().catch(() => ({}));
-        const action = body.action || "autosave";
-        const projId = body.projectId || (session.projectId === "all" ? "proje-tarih" : session.projectId);
-        if (session.role !== "teacher" && session.projectId !== "all" && projId !== session.projectId) {
-          return jsonResp({ ok: false, error: "Bu projede yazma yetkiniz yok." }, 403);
-        }
-        if (action === "autosave" || action === "save_record") {
-          const key = body.recordKey || (body.itemId + "__" + (body.criterionKey || body.criteriaKey));
-          const prev = (store.records && store.records[key]) || {};
-          const incomingText = String(body.content || "");
-          if (prev.content && String(prev.content).trim() && !incomingText.trim() && !body.allowEmpty) {
-            return jsonResp({ ok: true, preserved: true, record: prev, version: prev.version || 1 });
-          }
-          const nextVer = (Number(prev.version) || 0) + 1;
-          store.records = store.records || {};
-          store.records[key] = {
-            ...prev, id: key, projectId: projId, itemId: body.itemId,
-            criterionKey: body.criterionKey || body.criteriaKey, content: incomingText,
-            studentId: body.studentId || session.studentId, studentName: body.studentName || session.studentName,
-            version: nextVer, updatedAt: new Date().toISOString()
-          };
-          const now = new Date().toISOString();
-          if (env.ROTALI_DB) {
-            await env.ROTALI_DB.prepare(`INSERT OR REPLACE INTO tubitak_store (key, payload_json, updated_at) VALUES ('tubitak_cloud_db', ?, ?)`).bind(JSON.stringify(store), now).run();
-          }
-          if (ghToken) ctx.waitUntil(patchGistFile("tubitak_cloud_db.json", store, ghToken).catch(() => {}));
-          return jsonResp({ ok: true, record: store.records[key], version: nextVer });
-        }
-        return jsonResp({ ok: true, note: "İşlem alındı", action });
-      }
+      return handleTubitakRecords(request, env, ctx, url, secret);
     }
 
     return jsonResp({ ok: false, error: "Bilinmeyen API uç noktası: " + route }, 404);
