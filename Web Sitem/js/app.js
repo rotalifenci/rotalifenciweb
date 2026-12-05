@@ -207,6 +207,21 @@ ensureMultiDeviceSyncReset();
 
 const PROTECTED_MATERIAL_IDS = new Set([
     "mat-5-2-sim-dinamometre-laboratuvari", "builtin-oyun-5-dinamometre", "dinamometre-laboratuvari",
+    "mat-5135fa90-a9b1-40d6-b3bc-c314bbdfacb3",
+    "mat-e6bf174f-3a37-4ec9-bdd6-f7a10358e01a",
+    "mat-f370e6be-1181-4bb5-a764-2497c9834fca",
+    "mat-3a14e0b7-7a37-40fd-b791-541992b466f8",
+    "mat-96a2408f-7294-4b5a-a3e0-7b81a4337015",
+    "mat-afa89ec0-6f45-4b55-af70-bbfaa863b877",
+    "mat-2603aa9e-0409-4243-a3e1-80eae57fdc7a",
+    "mat-6265279c-943c-41fb-80e8-df15d1b8c589",
+    "mat-fd3207c6-7641-47f9-be9c-f1e6b852aa43",
+    "mat-22ad5548-cfdf-455c-a532-7c205831cc14",
+    "mat-c7e631f1-9e20-4cc2-8323-aad13aa28d6b",
+    "mat-7-3-sim-sindirim-sistemi-laboratuvari",
+    "mat-7-3-sim-dolasim-sistemi-laboratuvari",
+    "mat-7-3-sim-solunum-sistemi-laboratuvari",
+    "mat-7-3-sim-bosaltim-sistemi-laboratuvari",
     "mat-7-2-sunum-kuvvet-ve-enerji-3d",
     "mat-1789641166040",
     "mat-6d88cbde-dd7c-4fb2-aebc-b9e7c83b57ab",
@@ -1034,7 +1049,7 @@ const CloudSyncManager = {
     },
 
     async deleteMaterial(id, updatedList) {
-        const deletePayload = { action: "delete", deleteId: id };
+        const deletePayload = { action: "delete", deleteId: id, confirmDelete: true, confirmProtectedDelete: true, reason: "admin-panel-delete" };
         try {
             const res = await fetch(this.apiEndpoint, {
                 method: "POST",
@@ -10463,6 +10478,9 @@ function renderTeacherDashboardPage(container) {
                         <p class="text-xs text-slate-500 mt-0.5">Tüm sınıflarda ve sekmelerde canlı olarak yayında olan içerikleriniz.</p>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
+                        <button onclick="openRecoveryCenterModal()" class="px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-black uppercase rounded-xl transition-all flex items-center gap-1.5 shadow-sm cursor-pointer" title="Çöp Kutusu, Sürüm Geçmişi ve Otomatik Yedeklerden Kurtarma">
+                            <i class="fa-solid fa-clock-rotate-left"></i> Yedekler & Kurtarma
+                        </button>
                         <button onclick="exportCurrentMaterialsJson()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase rounded-xl transition-all flex items-center gap-1.5 shadow-sm" title="Güncel materials.json dosyasını bilgisayarına indir">
                             <i class="fa-solid fa-file-arrow-down"></i> materials.json İndir
                         </button>
@@ -11877,6 +11895,9 @@ function updateAdminNavUI() {
                     <button type="button" onclick="if (window.RotaliCloud) RotaliCloud.openSettingsModal()" class="px-3 py-1.5 rounded-xl bg-indigo-900/80 hover:bg-indigo-800 text-indigo-200 font-black text-xs flex items-center gap-1.5 shadow-sm transition-all border border-indigo-700/60 active:scale-95 cursor-pointer" title="☁️ Supabase Bulut Veritabanı ve Depolama Ayarları">
                         <i class="fa-solid fa-cloud"></i> <span class="hidden md:inline">Bulut Ayarları</span>
                     </button>
+                    <button type="button" onclick="openRecoveryCenterModal()" class="px-3 py-1.5 rounded-xl bg-amber-900/80 hover:bg-amber-800 text-amber-200 font-black text-xs flex items-center gap-1.5 shadow-sm transition-all border border-amber-700/60 active:scale-95 cursor-pointer" title="♻️ Çöp Kutusu, Sürüm Geçmişi ve Otomatik Yedeklerden Geri Yükle">
+                        <i class="fa-solid fa-clock-rotate-left"></i> <span class="hidden md:inline">Yedekler</span>
+                    </button>
                     <button type="button" onclick="triggerManualCloudSync(this)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 font-black text-xs flex items-center gap-1.5 shadow-sm transition-all border border-slate-700 active:scale-95 cursor-pointer" title="☁️ Canlı Bulut Eşitlemesini Çalıştır">
                         <i class="fa-solid fa-cloud-arrow-down"></i> <span class="hidden md:inline">Bulut Eşitle</span>
                     </button>
@@ -12097,7 +12118,9 @@ window.moveCustomMaterial = moveCustomMaterial;
 
 function deleteCustomMaterial(id) {
     checkAdminAccess(async () => {
-        if (!confirm("Bu materyali tüm cihazlardan kalıcı olarak silmek istediğinize emin misiniz?")) return;
+        const targetMat = (getCustomMaterialsList() || []).find(item => item && item.id === id);
+        const targetTitle = targetMat ? (targetMat.title || id) : id;
+        if (!confirm(`"${targetTitle}" içeriğini yayından kaldırmak istediğinize emin misiniz?\n\nNot: Dosya ve kayıt bilgileri otomatik olarak Çöp Kutusu & Yedek Arşivine alınır; istediğiniz zaman Yedekler & Kurtarma panelinden geri yükleyebilirsiniz.`)) return;
 
         showToast("⏳ Materyal merkezi sunucudan siliniyor...", "info");
         let customList = getCustomMaterialsList();
@@ -12129,6 +12152,127 @@ function deleteCustomMaterial(id) {
 }
 window.deleteCustomMaterial = deleteCustomMaterial;
 window.triggerDeleteMaterial = deleteCustomMaterial;
+
+// ♻️ MERKEZÎ ÇÖP KUTUSU, SÜRÜM GEÇMİŞİ VE OTOMATİK YEDEK KURTARMA PANELİ
+async function openRecoveryCenterModal() {
+    checkAdminAccess(async () => {
+        const existing = document.getElementById("rotali-recovery-center-modal");
+        if (existing) existing.remove();
+        const modal = document.createElement("div");
+        modal.id = "rotali-recovery-center-modal";
+        modal.className = "fixed inset-0 z-[99995] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto";
+        modal.innerHTML = `
+            <div class="bg-white rounded-3xl max-w-3xl w-full border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[88vh]" onclick="event.stopPropagation()">
+                <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg"><i class="fa-solid fa-shield-halved"></i></span>
+                        <div>
+                            <h3 class="font-black text-base">Kalıcı Veri Koruma, Çöp Kutusu & Yedek Kurtarma</h3>
+                            <p class="text-[11px] text-slate-300">Cloudflare D1 + KV + GitHub Gist çok katmanlı yedekleme sistemi</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="document.getElementById('rotali-recovery-center-modal').remove()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-red-600 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div id="rotali-recovery-body" class="p-6 overflow-y-auto space-y-6 text-xs">
+                    <div class="py-10 text-center text-slate-500 font-bold"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Merkezî yedekler ve çöp kutusu yükleniyor...</div>
+                </div>
+            </div>`;
+        modal.addEventListener("click", () => modal.remove());
+        document.body.appendChild(modal);
+        await refreshRecoveryCenterModal();
+    });
+}
+
+async function refreshRecoveryCenterModal() {
+    const bodyEl = document.getElementById("rotali-recovery-body");
+    if (!bodyEl) return;
+    const endpoint = (typeof CloudSyncManager !== "undefined" && CloudSyncManager.apiEndpoint) ? CloudSyncManager.apiEndpoint : "/api/sync";
+    try {
+        const [trashRes, backupsRes] = await Promise.all([
+            fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" }, body: JSON.stringify({ action: "list_trash" }) }).then(r => r.json()).catch(() => ({ trash: [] })),
+            fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" }, body: JSON.stringify({ action: "list_backups" }) }).then(r => r.json()).catch(() => ({ backups: [] }))
+        ]);
+        const trash = Array.isArray(trashRes.trash) ? trashRes.trash : [];
+        const backups = Array.isArray(backupsRes.backups) ? backupsRes.backups : [];
+        const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        bodyEl.innerHTML = `
+            <div>
+                <h4 class="font-black text-sm text-slate-900 mb-2 flex items-center gap-2"><i class="fa-solid fa-trash-arrow-up text-amber-600"></i> Çöp Kutusu — Kurtarılabilir Silinen İçerikler (${trash.length})</h4>
+                ${trash.length === 0
+                    ? '<div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">Çöp kutusunda bekleyen silinmiş içerik yok. Tüm kayıtlar aktif ve güvende.</div>'
+                    : '<div class="space-y-2">' + trash.map(t => `
+                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="font-black text-slate-900 truncate">${esc(t.title || t.id)}</div>
+                                <div class="text-[11px] text-slate-500">${esc(t.grade)}. Sınıf • ${esc(t.unit)} • Silinme: ${t.deleted_at ? new Date(t.deleted_at).toLocaleString("tr-TR") : "-"}</div>
+                            </div>
+                            <button type="button" onclick="restoreDeletedMaterialFromUI('${esc(t.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] shrink-0 cursor-pointer"><i class="fa-solid fa-rotate-left mr-1"></i>Geri Yükle</button>
+                        </div>`).join("") + '</div>'
+                }
+            </div>
+            <div class="pt-4 border-t border-slate-200">
+                <h4 class="font-black text-sm text-slate-900 mb-2 flex items-center gap-2"><i class="fa-solid fa-database text-indigo-600"></i> Otomatik Katalog Yedek Geçmişi (Son ${backups.length} Anlık Görüntü)</h4>
+                <p class="text-[11px] text-slate-500 mb-3">Yedekten kurtarma işlemi yalnızca eksik kayıtları geri ekler; daha yeni eklediğiniz içerikleri silmez.</p>
+                <div class="space-y-1.5 max-h-60 overflow-y-auto">
+                    ${backups.map(b => `
+                        <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="font-black text-slate-800">Yedek #${b.id}</span>
+                                <span class="text-slate-500 ml-2">${b.created_at ? new Date(b.created_at).toLocaleString("tr-TR") : "-"}</span>
+                                <span class="ml-2 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold text-[10px]">${b.materials_count} içerik • ${esc(b.reason)}</span>
+                            </div>
+                            <button type="button" onclick="restoreBackupSnapshotFromUI(${b.id})" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[10px] cursor-pointer">Eksikleri Geri Yükle</button>
+                        </div>`).join("")}
+                </div>
+            </div>`;
+    } catch (err) {
+        bodyEl.innerHTML = `<div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 font-bold">Yedekler yüklenemedi: ${err.message || err}</div>`;
+    }
+}
+
+async function restoreDeletedMaterialFromUI(materialId) {
+    const endpoint = (typeof CloudSyncManager !== "undefined" && CloudSyncManager.apiEndpoint) ? CloudSyncManager.apiEndpoint : "/api/sync";
+    showToast("⏳ İçerik çöp kutusundan geri yükleniyor...", "info");
+    try {
+        const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
+            body: JSON.stringify({ action: "restore_deleted", materialId })
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || "Geri yükleme başarısız");
+        if (typeof CloudSyncManager !== "undefined") await CloudSyncManager.syncWithCloud(false);
+        showToast("✅ İçerik başarıyla geri yüklendi ve tüm cihazlarda yayınlandı!", "success");
+        await refreshRecoveryCenterModal();
+        if (typeof handleRouteChange === "function") handleRouteChange({ preserveScroll: true });
+    } catch (err) {
+        showToast("❌ Geri yükleme hatası: " + (err.message || err), "error");
+    }
+}
+
+async function restoreBackupSnapshotFromUI(backupId) {
+    if (!confirm(`Yedek #${backupId} içindeki eksik kayıtlar mevcut kataloğa güvenle geri eklenecek (yeni içerikleriniz silinmez). Onaylıyor musunuz?`)) return;
+    const endpoint = (typeof CloudSyncManager !== "undefined" && CloudSyncManager.apiEndpoint) ? CloudSyncManager.apiEndpoint : "/api/sync";
+    showToast("⏳ Yedek geri yükleniyor...", "info");
+    try {
+        const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
+            body: JSON.stringify({ action: "restore_backup", backupId })
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || "Yedek kurtarma başarısız");
+        if (typeof CloudSyncManager !== "undefined") await CloudSyncManager.syncWithCloud(false);
+        showToast(`✅ Yedek #${backupId} başarıyla uygulandı (${data.count || ""} içerik aktif).`, "success");
+        await refreshRecoveryCenterModal();
+        if (typeof handleRouteChange === "function") handleRouteChange({ preserveScroll: true });
+    } catch (err) {
+        showToast("❌ Yedek kurtarma hatası: " + (err.message || err), "error");
+    }
+}
+window.openRecoveryCenterModal = openRecoveryCenterModal;
+window.restoreDeletedMaterialFromUI = restoreDeletedMaterialFromUI;
+window.restoreBackupSnapshotFromUI = restoreBackupSnapshotFromUI;
 
 // 🌟 Admin Paneli İçin Güncel materials.json Dışa Aktarma / Kopyalama Mekanizması
 function exportCurrentMaterialsJson() {

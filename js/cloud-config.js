@@ -258,7 +258,7 @@
                 const res = await fetch(syncEndpoint, {
                     method: "POST",
                     headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
-                    body: JSON.stringify({ action: "delete", deleteId: id })
+                    body: JSON.stringify({ action: "delete", deleteId: id, confirmDelete: true, confirmProtectedDelete: true })
                 });
                 const data = await res.json().catch(() => null);
                 d1Deleted = Boolean(res.ok && data && (data.ok || data.success));

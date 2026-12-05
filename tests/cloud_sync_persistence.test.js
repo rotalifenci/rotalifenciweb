@@ -93,3 +93,77 @@ test("7. PDF görüntüleyici Görüntüle + İndir butonlarını ve Yeni Eklene
   assert.ok(appJsWeb.includes("Date.parse(item.createdAt || item.updatedAt"), "Yeni Eklenenler sayfası UUID materyalleri createdAt/updatedAt tarihine göre sıralamalı");
   assert.ok(appJsWeb.includes('String(item.visibility || "public").toLowerCase() !== "draft"'), "Taslak (draft) içerikler herkese açık görünümde gizlenmeli");
 });
+
+
+test("8. Kurtarılan 5., 6. ve 7. Sınıf 3. Ünite sunumları katalogda, baseline korumada ve orijinal PDF dosyalarıyla eksiksiz bulunmalı", () => {
+  const rootMats = JSON.parse(fs.readFileSync(path.join(rootDir, "data", "materials.json"), "utf8"));
+  const webMats = JSON.parse(fs.readFileSync(path.join(webDir, "data", "materials.json"), "utf8"));
+  const baseline = JSON.parse(fs.readFileSync(path.join(rootDir, "data", "protected-baseline.json"), "utf8"));
+  const expected = [
+    { id: "mat-5135fa90-a9b1-40d6-b3bc-c314bbdfacb3", grade: "6", unit: "3. Ünite: Canlılarda Sistemler", pdf: "1796297602788_mat-5135fa90_rotali_fenci_canlilarda_sistemler.pdf" },
+    { id: "mat-e6bf174f-3a37-4ec9-bdd6-f7a10358e01a", grade: "7", unit: "3. Ünite: Vücudumuzdaki Sistemler", pdf: "1796297567640_mat-e6bf174f_rotali_fenci_vucudumuzdaki_sistemler.pdf" },
+    { id: "mat-f370e6be-1181-4bb5-a764-2497c9834fca", grade: "5", unit: "3. Ünite: Canlıların Yapısına Yolculuk", pdf: "1796328804438_mat-f370e6be_rotali_fenci_5_sinif_3_unite.pdf" }
+  ];
+  for (const exp of expected) {
+    const mRoot = rootMats.find(x => x && x.id === exp.id);
+    const mWeb = webMats.find(x => x && x.id === exp.id);
+    assert.ok(mRoot && mWeb, `Sunum katalogda eksik: ${exp.id}`);
+    assert.equal(String(mRoot.grade), exp.grade);
+    assert.equal(mRoot.unit, exp.unit);
+    assert.equal(mRoot.category, "ders-notu");
+    assert.equal(mRoot.visibility, "public");
+    assert.ok(mRoot.fileUrl.includes("/api/files/materials/"), "Kalıcı merkezi /api/files URL kullanılmalı");
+    assert.ok(baseline.requiredIds.includes(exp.id), `protected-baseline.json içinde zorunlu korumalı olmalı: ${exp.id}`);
+    for (const dir of [rootDir, webDir]) {
+      const p = path.join(dir, "assets", "materials", exp.pdf);
+      assert.ok(fs.existsSync(p), `Orijinal PDF dosyası eksik: ${p}`);
+      assert.equal(fs.readFileSync(p).subarray(0, 5).toString("ascii"), "%PDF-", "Geçerli PDF başlığı doğrulanmalı");
+    }
+  }
+});
+
+test("9. Cloudflare Worker açık yönetici onayı olmadan silmeyi reddetmeli, Çöp Kutusu & sürüm geçmişini desteklemeli", async () => {
+  for (const token of [
+    "material_trash",
+    "material_versions",
+    "restore_deleted",
+    "restore_version",
+    "list_trash",
+    "confirmDelete === true",
+    "confirmProtectedDelete",
+    "backups/materials_latest_snapshot.json",
+    "openRecoveryCenterModal"
+  ]) {
+    assert.ok(workerJs.includes(token) || appJsWeb.includes(token), `Kalıcı koruma mekanizması eksik: ${token}`);
+  }
+  // Canlı Worker ESM modülü: confirmDelete olmadan silme HTTP 403, korumalı ID için confirmProtectedDelete olmadan HTTP 409 dönmeli
+  const { pathToFileURL } = require("url");
+  const mod = await import(pathToFileURL(path.join(rootDir, "cloudflare", "worker.js")).href);
+  const mockDb = {
+    prepare(sql) {
+      return {
+        bind() { return this; },
+        async first() { return sql.includes("COUNT") ? { cnt: 173 } : null; },
+        async all() { return { results: [] }; },
+        async run() { return { success: true }; }
+      };
+    },
+    async batch() { return []; }
+  };
+  const mockEnv = { ROTALI_DB: mockDb };
+  const mockCtx = { waitUntil() {} };
+
+  const unconfirmed = await mod.default.fetch(new Request("https://rotalifenci.com/api/sync", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "delete", deleteId: "mat-5135fa90-a9b1-40d6-b3bc-c314bbdfacb3" })
+  }), mockEnv, mockCtx);
+  assert.equal(unconfirmed.status, 403, "Yönetici onayı (X-Rotali-Admin + confirmDelete) olmadan silme 403 ile engellenmeli");
+
+  const protectedRes = await mod.default.fetch(new Request("https://rotalifenci.com/api/sync", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
+    body: JSON.stringify({ action: "delete", deleteId: "mat-5135fa90-a9b1-40d6-b3bc-c314bbdfacb3", confirmDelete: true })
+  }), mockEnv, mockCtx);
+  assert.equal(protectedRes.status, 409, "Korumalı sunum ek confirmProtectedDelete onayı olmadan 409 ile engellenmeli");
+});

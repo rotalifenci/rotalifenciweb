@@ -12,7 +12,7 @@ const GIST_RAW_BASE = `https://gist.githubusercontent.com/rotalifenci/${GIST_ID}
 const MAX_SINGLE_KV_BYTES = 15 * 1024 * 1024; // 15 MiB single KV value threshold
 const CHUNK_SIZE_BYTES = 12 * 1024 * 1024;    // 12 MiB chunk size for large files
 const MAX_UPLOAD_BYTES = 60 * 1024 * 1024;    // 60 MiB safety cap per file
-const MAX_BACKUPS_KEPT = 15;
+const MAX_BACKUPS_KEPT = 40;
 const MAX_AUDIT_ROWS = 500;
 
 const MIME = {
@@ -106,6 +106,22 @@ const PROTECTED_IDS = new Set([
   "mat-5-1-sim-dunyanin-5-katmani", "mat-5-1-oyun-gunesi-kesfediyorum-3d", "mat-5-1-oyun-ayin-evreleri-3d",
   "mat-5-1-oyun-kozmik-kasif-3d", "mat-5-1-oyun-kozmik-kosu-3d",
   "mat-5-2-sim-dinamometre-laboratuvari",
+  // Kurtarilan ve kalici korunan 5, 6, 7, 8. Sinif Ders Sunumlari & 7.3 Sanal Laboratuvarlar
+  "mat-5135fa90-a9b1-40d6-b3bc-c314bbdfacb3",
+  "mat-e6bf174f-3a37-4ec9-bdd6-f7a10358e01a",
+  "mat-f370e6be-1181-4bb5-a764-2497c9834fca",
+  "mat-3a14e0b7-7a37-40fd-b791-541992b466f8",
+  "mat-96a2408f-7294-4b5a-a3e0-7b81a4337015",
+  "mat-afa89ec0-6f45-4b55-af70-bbfaa863b877",
+  "mat-2603aa9e-0409-4243-a3e1-80eae57fdc7a",
+  "mat-6265279c-943c-41fb-80e8-df15d1b8c589",
+  "mat-fd3207c6-7641-47f9-be9c-f1e6b852aa43",
+  "mat-22ad5548-cfdf-455c-a532-7c205831cc14",
+  "mat-c7e631f1-9e20-4cc2-8323-aad13aa28d6b",
+  "mat-7-3-sim-sindirim-sistemi-laboratuvari",
+  "mat-7-3-sim-dolasim-sistemi-laboratuvari",
+  "mat-7-3-sim-solunum-sistemi-laboratuvari",
+  "mat-7-3-sim-bosaltim-sistemi-laboratuvari",
   "mat-6-2-sim-kuvvet-laboratuvari", "mat-7-1-sim-yildiz-laboratuvari", "mat-7-2-sim-is-laboratuvari",
   "mat-7-1-oyun-uzaydan-kacis-3d", "mat-7-oyun-uzay-ekspresi",
   "oyun-6-uzay-ekspresi", "mat-6-oyun-uzay-ekspresi",
@@ -477,6 +493,24 @@ async function saveBackupSnapshot(env, reason, materials, deletedIds) {
   }
 }
 
+async function recordMaterialVersion(env, materialId, action, payloadObj, changedBy = "admin") {
+  if (!env.ROTALI_DB || !materialId) return;
+  try {
+    const prev = await env.ROTALI_DB.prepare(
+      `SELECT MAX(version_num) AS max_v FROM material_versions WHERE material_id = ?`
+    ).bind(String(materialId)).first().catch(() => null);
+    const nextV = Number(prev?.max_v || 0) + 1;
+    const jsonStr = typeof payloadObj === "string" ? payloadObj : JSON.stringify(payloadObj || {});
+    if (jsonStr.length < 1500000) {
+      await env.ROTALI_DB.prepare(
+        `INSERT INTO material_versions (material_id, action, version_num, payload_json, changed_by, created_at) VALUES (?, ?, ?, ?, ?, ?)`
+      ).bind(String(materialId), String(action || "update"), nextV, jsonStr, String(changedBy || "admin"), new Date().toISOString()).run();
+    }
+  } catch (e) {
+    logEvent("warn", "material_version_write_failed", { materialId, action, error: e.message });
+  }
+}
+
 async function ensureSeeded(env) {
   if (!env.ROTALI_DB) throw new Error("ROTALI_DB D1 veritabanı bağlı değil.");
   const countRow = await env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM materials`).first();
@@ -629,16 +663,39 @@ async function patchGistFile(filename, dataObj, token) {
 }
 
 async function mirrorD1ToGist(env) {
-  if (!env.GITHUB_TOKEN || !env.ROTALI_DB) return;
+  if (!env.ROTALI_DB) return;
   try {
     const snap = await readAllFromD1(env);
-    await patchGistFile("materials.json", {
+    const payloadObj = {
       updatedAt: snap.updatedAt,
       version: snap.version,
+      count: snap.materials.length,
       deletedIds: snap.deletedIds,
       materials: snap.materials
-    }, env.GITHUB_TOKEN);
-    logEvent("info", "gist_mirror_ok", { count: snap.materials.length, version: snap.version });
+    };
+    // 1. Cloudflare KV Secondary Automatic Backup (latest + daily archive)
+    if (env.ROTALI_FILES_KV) {
+      try {
+        const jsonStr = JSON.stringify(payloadObj);
+        const dayKey = new Date().toISOString().slice(0, 10);
+        await Promise.all([
+          env.ROTALI_FILES_KV.put("backups/materials_latest_snapshot.json", jsonStr, {
+            metadata: { count: snap.materials.length, version: snap.version, updatedAt: snap.updatedAt }
+          }),
+          env.ROTALI_FILES_KV.put(`backups/materials_${dayKey}.json`, jsonStr, {
+            metadata: { count: snap.materials.length, version: snap.version, updatedAt: snap.updatedAt }
+          })
+        ]);
+      } catch (kvErr) {
+        logEvent("warn", "kv_materials_backup_failed", { error: kvErr.message });
+      }
+    }
+    // 2. GitHub Gist Mirror (materials.json + materials_backup.json)
+    if (env.GITHUB_TOKEN) {
+      await patchGistFile("materials.json", payloadObj, env.GITHUB_TOKEN);
+      await patchGistFile("materials_backup.json", payloadObj, env.GITHUB_TOKEN).catch(() => {});
+      logEvent("info", "gist_and_kv_mirror_ok", { count: snap.materials.length, version: snap.version });
+    }
   } catch (err) {
     logEvent("warn", "gist_mirror_failed", { error: err.message });
   }
@@ -936,6 +993,10 @@ async function upsertMaterialsInD1(env, items, options = {}) {
     throw new Error("Veritabanı yazma doğrulaması başarısız oldu: tüm kayıtlar geri okunamadı.");
   }
 
+  for (const vm of verifiedMaterials) {
+    const wasExisting = existingById.has(vm.id);
+    await recordMaterialVersion(env, vm.id, options.versionAction || (wasExisting ? "edit" : "create"), vm, options.changedBy || "admin");
+  }
   const countRow = await env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM materials`).first();
   await recordAudit(env, options.isEdit ? "edit_material" : "upsert_material", "ok", savedIds.join(","), `Saved ${savedIds.length} item(s), v${version}`);
   logEvent("info", "material_upsert_verified", { savedIds, version, totalCount: countRow?.cnt });
@@ -994,14 +1055,42 @@ async function reorderMaterialsInD1(env, orderIds, updatedMaterial = null) {
   return { ok: true, success: true, verified: true, version, updatedAt, reorderedCount: cleanIds.length };
 }
 
-async function deleteMaterialsInD1(env, toDeleteRaw, confirmBulkDelete = false) {
+async function deleteMaterialsInD1(env, toDeleteRaw, options = {}) {
+  const opts = typeof options === "boolean" ? { confirmBulkDelete: options, isAdmin: true, confirmDelete: true } : (options || {});
   const toDelete = Array.from(new Set(
     (Array.isArray(toDeleteRaw) ? toDeleteRaw : [toDeleteRaw])
       .filter(id => typeof id === "string" && id.trim().length > 0)
       .map(id => id.trim())
   ));
   if (toDelete.length === 0) throw new Error("Silinecek materyal kimliği belirtilmedi.");
-  if (toDelete.length > 5 && confirmBulkDelete !== true) {
+
+  // SIKI KORUMA: Açık yönetici onayı olmadan HİÇBİR içerik silinemez!
+  if (opts.isAdmin !== true || opts.confirmDelete !== true) {
+    await recordAudit(env, "delete_blocked", "blocked", toDelete.join(","), "Explicit admin confirmation (X-Rotali-Admin + confirmDelete:true) required");
+    return {
+      status: 403,
+      body: {
+        ok: false,
+        error: "Silme işlemi yalnızca yönetici tarafından açık onay (confirmDelete: true) ile gerçekleştirilebilir.",
+        protectionTriggered: true
+      }
+    };
+  }
+
+  const protectedHits = toDelete.filter(id => PROTECTED_IDS.has(id));
+  if (protectedHits.length > 0 && opts.confirmProtectedDelete !== true) {
+    await recordAudit(env, "protected_delete_blocked", "blocked", protectedHits.join(","), "Protected material requires confirmProtectedDelete:true");
+    return {
+      status: 409,
+      body: {
+        ok: false,
+        error: "Korumalı eğitim içeriği ek yönetici onayı olmadan silinemez (confirmProtectedDelete: true gerekli).",
+        protectedIds: protectedHits
+      }
+    };
+  }
+
+  if (toDelete.length > 5 && opts.confirmBulkDelete !== true) {
     return {
       status: 409,
       body: {
@@ -1013,15 +1102,34 @@ async function deleteMaterialsInD1(env, toDeleteRaw, confirmBulkDelete = false) 
   }
 
   const current = await readAllFromD1(env);
+  const currentById = new Map(current.materials.map(m => [m.id, m]));
   await saveBackupSnapshot(env, "pre-delete", current.materials, current.deletedIds);
 
   const now = new Date().toISOString();
   const stmts = [];
+  const archivedItems = [];
   for (const id of toDelete) {
+    const prevItem = currentById.get(id);
+    if (prevItem) {
+      archivedItems.push(prevItem);
+      stmts.push(
+        env.ROTALI_DB.prepare(
+          `INSERT OR REPLACE INTO material_trash (id, title, grade, unit, category, file_url, payload_json, deleted_at, deleted_by, reason, restored_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`
+        ).bind(
+          prevItem.id, prevItem.title || "", prevItem.grade || "", prevItem.unit || "",
+          prevItem.category || "", prevItem.fileUrl || "", JSON.stringify(prevItem),
+          now, String(opts.deletedBy || "admin"), String(opts.reason || "admin-delete")
+        )
+      );
+    }
     stmts.push(env.ROTALI_DB.prepare(`DELETE FROM materials WHERE id = ?`).bind(id));
     stmts.push(env.ROTALI_DB.prepare(`INSERT OR REPLACE INTO deleted_materials (id, deleted_at, reason) VALUES (?, ?, 'user-delete')`).bind(id, now));
   }
   await env.ROTALI_DB.batch(stmts);
+  for (const arch of archivedItems) {
+    await recordMaterialVersion(env, arch.id, "delete", arch, opts.deletedBy || "admin");
+  }
   const { version, updatedAt } = await bumpCatalogVersion(env);
 
   const after = await readAllFromD1(env);
@@ -1030,8 +1138,8 @@ async function deleteMaterialsInD1(env, toDeleteRaw, confirmBulkDelete = false) 
     throw new Error(`Silme doğrulaması başarısız: ${stillPresent.join(", ")}`);
   }
 
-  await recordAudit(env, "delete", "ok", toDelete.join(","), `Deleted ${toDelete.length} item(s), remaining ${after.materials.length}, v${version}`);
-  logEvent("info", "materials_deleted", { deletedIds: toDelete, remainingCount: after.materials.length, version });
+  await recordAudit(env, "delete", "ok", toDelete.join(","), `Soft-archived & deleted ${toDelete.length} item(s), remaining ${after.materials.length}, v${version}`);
+  logEvent("info", "materials_deleted", { deletedIds: toDelete, archivedCount: archivedItems.length, remainingCount: after.materials.length, version });
 
   return {
     status: 200,
@@ -1039,8 +1147,10 @@ async function deleteMaterialsInD1(env, toDeleteRaw, confirmBulkDelete = false) 
       ok: true,
       success: true,
       verified: true,
+      recoverable: true,
       action: "deleted",
       deletedCount: toDelete.length,
+      archivedCount: archivedItems.length,
       deletedIds: after.deletedIds,
       remainingCount: after.materials.length,
       version,
@@ -1049,21 +1159,55 @@ async function deleteMaterialsInD1(env, toDeleteRaw, confirmBulkDelete = false) 
   };
 }
 
-async function fullSyncMergeInD1(env, body) {
+async function restoreDeletedMaterialInD1(env, materialId) {
+  const id = String(materialId || "").trim();
+  if (!id) throw new Error("Geri yüklenecek materyal kimliği (materialId) zorunludur.");
+  const trashRow = await env.ROTALI_DB.prepare(`SELECT * FROM material_trash WHERE id = ?`).bind(id).first();
+  if (!trashRow || !trashRow.payload_json) {
+    return { status: 404, body: { ok: false, error: "Bu kimliğe ait kurtarılabilir çöp kutusu kaydı bulunamadı.", materialId: id } };
+  }
+  const restoredItem = JSON.parse(trashRow.payload_json);
+  await env.ROTALI_DB.prepare(`DELETE FROM deleted_materials WHERE id = ?`).bind(id).run();
+  const upRes = await upsertMaterialsInD1(env, [restoredItem], { reason: "restore-deleted", versionAction: "restore_deleted", changedBy: "admin" });
+  await env.ROTALI_DB.prepare(`UPDATE material_trash SET restored_at = ? WHERE id = ?`).bind(new Date().toISOString(), id).run();
+  await recordAudit(env, "restore_deleted", "ok", id, `Restored from trash, v${upRes.version}`);
+  return { status: 200, body: { ...upRes, restoredFromTrash: true } };
+}
+
+async function restoreMaterialVersionInD1(env, versionId) {
+  const vid = Number(versionId);
+  if (!Number.isFinite(vid) || vid <= 0) throw new Error("Geçerli bir versionId belirtilmelidir.");
+  const verRow = await env.ROTALI_DB.prepare(`SELECT * FROM material_versions WHERE version_id = ?`).bind(vid).first();
+  if (!verRow || !verRow.payload_json) {
+    return { status: 404, body: { ok: false, error: "Sürüm kaydı bulunamadı.", versionId: vid } };
+  }
+  const restoredItem = JSON.parse(verRow.payload_json);
+  await env.ROTALI_DB.prepare(`DELETE FROM deleted_materials WHERE id = ?`).bind(restoredItem.id).run();
+  const upRes = await upsertMaterialsInD1(env, [restoredItem], { reason: "restore-version", versionAction: "restore_version", changedBy: "admin" });
+  await recordAudit(env, "restore_version", "ok", restoredItem.id, `Restored version #${vid}, v${upRes.version}`);
+  return { status: 200, body: { ...upRes, restoredVersionId: vid } };
+}
+
+async function fullSyncMergeInD1(env, body, options = {}) {
   const incomingMaterials = Array.isArray(body) ? body : (body ? body.materials : null);
   if (!Array.isArray(incomingMaterials)) {
     return { status: 400, body: { ok: false, error: "Geçersiz materials dizisi." } };
   }
   const incomingDeletedIds = (body && Array.isArray(body.deletedIds)) ? body.deletedIds : [];
   const isReplace = Array.isArray(body) ? true : (body && body.replace === true);
-  const confirmBulkDelete = Boolean(body && body.confirmBulkDelete === true);
-  const confirmProtectedDelete = Boolean(body && body.confirmProtectedDelete === true);
+  const isAdmin = Boolean(options && options.isAdmin === true);
+  const confirmExplicitDelete = Boolean(isAdmin && body && body.confirmExplicitDelete === true && body.confirmDelete === true);
+  const confirmBulkDelete = Boolean(confirmExplicitDelete && body && body.confirmBulkDelete === true);
+  const confirmProtectedDelete = Boolean(confirmExplicitDelete && body && body.confirmProtectedDelete === true);
 
   const current = await readAllFromD1(env);
   const allDeletedSet = new Set(current.deletedIds);
-  for (const id of incomingDeletedIds) {
-    if (typeof id === "string" && id.trim().length > 0 && (confirmProtectedDelete || !PROTECTED_IDS.has(id))) {
-      allDeletedSet.add(id.trim());
+  // SIKI KORUMA: Normal senkronizasyon veya site güncellemesi ASLA mevcut içerikleri silemez!
+  if (confirmExplicitDelete) {
+    for (const id of incomingDeletedIds) {
+      if (typeof id === "string" && id.trim().length > 0 && (confirmProtectedDelete || !PROTECTED_IDS.has(id))) {
+        allDeletedSet.add(id.trim());
+      }
     }
   }
   PERMANENTLY_REMOVED_IDS.forEach(pid => allDeletedSet.add(pid));
@@ -1172,9 +1316,15 @@ async function fullSyncMergeInD1(env, body) {
       )
     );
   }
-  for (const dId of newDeletedIds.slice(0, 10)) {
-    stmts.push(env.ROTALI_DB.prepare(`DELETE FROM materials WHERE id = ?`).bind(dId));
-    stmts.push(env.ROTALI_DB.prepare(`INSERT OR IGNORE INTO deleted_materials (id, deleted_at, reason) VALUES (?, ?, 'sync-delete')`).bind(dId, now));
+  if (confirmExplicitDelete) {
+    for (const dId of newDeletedIds.slice(0, 10)) {
+      const prevDel = serverMap.get(dId);
+      if (prevDel) {
+        stmts.push(env.ROTALI_DB.prepare(`INSERT OR REPLACE INTO material_trash (id, title, grade, unit, category, file_url, payload_json, deleted_at, deleted_by, reason, restored_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'admin', 'sync-delete', NULL)`).bind(prevDel.id, prevDel.title || "", prevDel.grade || "", prevDel.unit || "", prevDel.category || "", prevDel.fileUrl || "", JSON.stringify(prevDel), now));
+      }
+      stmts.push(env.ROTALI_DB.prepare(`DELETE FROM materials WHERE id = ?`).bind(dId));
+      stmts.push(env.ROTALI_DB.prepare(`INSERT OR IGNORE INTO deleted_materials (id, deleted_at, reason) VALUES (?, ?, 'sync-delete')`).bind(dId, now));
+    }
   }
   if (stmts.length > 0) await env.ROTALI_DB.batch(stmts);
 
@@ -1222,7 +1372,7 @@ async function handleApi(request, env, ctx, url) {
     // Health & Config Verification Endpoint
     if (route === "health") {
       await ensureSeeded(env);
-      const [matsC, delsC, filesC, backupsC, meta, recentErrs, tubRecsC, tubRevsC, tubMetaC] = await Promise.all([
+      const [matsC, delsC, filesC, backupsC, meta, recentErrs, tubRecsC, tubRevsC, tubMetaC, trashC, versC] = await Promise.all([
         env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM materials`).first(),
         env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM deleted_materials`).first(),
         env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM uploaded_files`).first(),
@@ -1231,22 +1381,28 @@ async function handleApi(request, env, ctx, url) {
         env.ROTALI_DB.prepare(`SELECT action, status, material_id, details, created_at FROM sync_audit_log WHERE status != 'ok' ORDER BY id DESC LIMIT 10`).all(),
         env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM tubitak_records`).first().catch(() => ({ cnt: 0 })),
         env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM tubitak_revisions`).first().catch(() => ({ cnt: 0 })),
-        env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM tubitak_items_meta WHERE meta_group LIKE '%_finalized'`).first().catch(() => ({ cnt: 0 }))
+        env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM tubitak_items_meta WHERE meta_group LIKE '%_finalized'`).first().catch(() => ({ cnt: 0 })),
+        env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM material_trash WHERE restored_at IS NULL`).first().catch(() => ({ cnt: 0 })),
+        env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM material_versions`).first().catch(() => ({ cnt: 0 }))
       ]);
       return jsonResp({
         ok: true,
         service: "rotalifenci-edge",
+        protectionMode: "strict-admin-confirm-soft-delete",
         storage: {
           database: "cloudflare-d1",
           d1Bound: Boolean(env.ROTALI_DB),
           fileStorage: "cloudflare-kv",
           kvBound: Boolean(env.ROTALI_FILES_KV),
+          kvBackupConfigured: Boolean(env.ROTALI_FILES_KV),
           githubBackupConfigured: Boolean(ghToken)
         },
         catalogVersion: meta.version,
         lastUpdatedAt: meta.updatedAt,
         materialsCount: Number(matsC?.cnt || 0),
         deletedCount: Number(delsC?.cnt || 0),
+        trashCount: Number(trashC?.cnt || 0),
+        versionsCount: Number(versC?.cnt || 0),
         uploadedFilesCount: Number(filesC?.cnt || 0),
         backupsCount: Number(backupsC?.cnt || 0),
         tubitak: {
@@ -1305,8 +1461,12 @@ async function handleApi(request, env, ctx, url) {
           const cleanName = sanitizeFileName(requestedName);
           const mime = (file.type && file.type !== "application/octet-stream") ? file.type : getMime(cleanName);
           const bytes = new Uint8Array(await file.arrayBuffer());
+          const isAdminReq = request.headers.get("x-rotali-admin") === "1";
+          const requestedFixedKey = isAdminReq ? String(form.get("fixedKey") || "").trim().replace(/^\/+/, "") : "";
           const rand = crypto.randomUUID().slice(0, 8);
-          const fileKey = `${folder}/${Date.now()}_${rand}_${cleanName}`;
+          const fileKey = (requestedFixedKey && /^[a-z0-9_-]+\/[a-z0-9._-]+$/i.test(requestedFixedKey) && !requestedFixedKey.includes(".."))
+            ? requestedFixedKey
+            : `${folder}/${Date.now()}_${rand}_${cleanName}`;
 
           const stored = await storeBinaryInKv(env, fileKey, bytes, requestedName, mime);
           await recordAudit(env, "upload_file_multipart", "ok", fileKey, `${stored.sizeBytes} bytes (${mime})`);
@@ -1386,40 +1546,81 @@ async function handleApi(request, env, ctx, url) {
           return jsonResp(result, 200);
         }
 
-        // B5. Permanent Delete with Tombstone
+        const isAdminHeader = request.headers.get("x-rotali-admin") === "1";
+
+        // B5. Protected Soft-Delete with Recycle Bin Archive & Explicit Admin Confirmation
         if (body.action === "delete" || body.deleteId || Array.isArray(body.deleteIds)) {
           const toDelete = [];
           if (typeof body.deleteId === "string") toDelete.push(body.deleteId);
           if (Array.isArray(body.deleteIds)) toDelete.push(...body.deleteIds);
           if (Array.isArray(body.deletedIds)) toDelete.push(...body.deletedIds);
-          const delRes = await deleteMaterialsInD1(env, toDelete, Boolean(body.confirmBulkDelete));
+          const delRes = await deleteMaterialsInD1(env, toDelete, {
+            isAdmin: isAdminHeader,
+            confirmDelete: Boolean(body.confirmDelete === true),
+            confirmProtectedDelete: Boolean(body.confirmProtectedDelete === true),
+            confirmBulkDelete: Boolean(body.confirmBulkDelete === true),
+            deletedBy: String(body.deletedBy || "admin"),
+            reason: String(body.reason || "admin-delete")
+          });
           if (delRes.status === 200) ctx.waitUntil(mirrorD1ToGist(env));
           return jsonResp(delRes.body, delRes.status);
         }
 
-        // B6. List / Restore Backups
+        // B6. List / Restore Trash (Çöp Kutusu - Silinen Dosyaları Kurtarma)
+        if (body.action === "list_trash") {
+          const rows = await env.ROTALI_DB.prepare(
+            `SELECT id, title, grade, unit, category, file_url, deleted_at, deleted_by, reason FROM material_trash WHERE restored_at IS NULL ORDER BY deleted_at DESC LIMIT 100`
+          ).all().catch(() => ({ results: [] }));
+          return jsonResp({ ok: true, trash: rows.results || [] });
+        }
+
+        if (body.action === "restore_deleted" && (body.materialId || body.id)) {
+          if (!isAdminHeader) return jsonResp({ ok: false, error: "Geri yükleme için yönetici yetkisi gereklidir." }, 403);
+          const resTrash = await restoreDeletedMaterialInD1(env, body.materialId || body.id);
+          if (resTrash.status === 200) ctx.waitUntil(mirrorD1ToGist(env));
+          return jsonResp(resTrash.body, resTrash.status);
+        }
+
+        // B6b. Per-Material Version History & Restore
+        if (body.action === "list_versions") {
+          const mid = String(body.materialId || "").trim();
+          const rows = mid
+            ? await env.ROTALI_DB.prepare(`SELECT version_id, material_id, action, version_num, changed_by, created_at FROM material_versions WHERE material_id = ? ORDER BY version_id DESC LIMIT 50`).bind(mid).all().catch(() => ({ results: [] }))
+            : await env.ROTALI_DB.prepare(`SELECT version_id, material_id, action, version_num, changed_by, created_at FROM material_versions ORDER BY version_id DESC LIMIT 50`).all().catch(() => ({ results: [] }));
+          return jsonResp({ ok: true, versions: rows.results || [] });
+        }
+
+        if (body.action === "restore_version" && body.versionId) {
+          if (!isAdminHeader) return jsonResp({ ok: false, error: "Sürüm geri yükleme için yönetici yetkisi gereklidir." }, 403);
+          const resVer = await restoreMaterialVersionInD1(env, body.versionId);
+          if (resVer.status === 200) ctx.waitUntil(mirrorD1ToGist(env));
+          return jsonResp(resVer.body, resVer.status);
+        }
+
+        // B6c. List / Restore Full Catalog Backups
         if (body.action === "list_backups") {
           const rows = await env.ROTALI_DB.prepare(
-            `SELECT id, created_at, reason, materials_count, deleted_count FROM material_backups ORDER BY id DESC LIMIT 15`
+            `SELECT id, created_at, reason, materials_count, deleted_count FROM material_backups ORDER BY id DESC LIMIT 40`
           ).all();
           return jsonResp({ ok: true, backups: rows.results || [] });
         }
 
         if (body.action === "restore_backup" && body.backupId) {
+          if (!isAdminHeader) return jsonResp({ ok: false, error: "Yedek geri yükleme için yönetici yetkisi gereklidir." }, 403);
           const snap = await env.ROTALI_DB.prepare(`SELECT * FROM material_backups WHERE id = ?`).bind(Number(body.backupId)).first();
           if (!snap) return jsonResp({ ok: false, error: "Yedek bulunamadı." }, 404);
           const parsed = JSON.parse(snap.payload_json);
           const restoreRes = await fullSyncMergeInD1(env, {
             materials: parsed.materials || [],
-            deletedIds: parsed.deletedIds || [],
+            deletedIds: [],
             replace: false
-          });
+          }, { isAdmin: true });
           ctx.waitUntil(mirrorD1ToGist(env));
           return jsonResp({ ...restoreRes.body, restoredFromBackupId: Number(body.backupId) }, restoreRes.status);
         }
 
-        // B7. Legacy Full-List Safe Sync Merge
-        const syncRes = await fullSyncMergeInD1(env, body);
+        // B7. Legacy Full-List Safe Additive Sync Merge
+        const syncRes = await fullSyncMergeInD1(env, body, { isAdmin: isAdminHeader });
         if (syncRes.status === 200) ctx.waitUntil(mirrorD1ToGist(env));
         return jsonResp(syncRes.body, syncRes.status);
       }

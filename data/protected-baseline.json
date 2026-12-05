@@ -1,6 +1,6 @@
 {
-  "version": "2026-11-11",
-  "minimumMaterialsCount": 156,
+  "version": "2026-12-05",
+  "minimumMaterialsCount": 173,
   "requiredIds": [
     "mat-5-2-sim-dinamometre-laboratuvari",
     "mat-7-oyun-uzay-ekspresi",
@@ -20,7 +20,22 @@
     "mat-840c5044-4b84-4157-b37e-7bc1b99df179",
     "mat-0daf0b71-b420-4e88-9352-41c2334f5a7d",
     "mat-e92bf2be-d134-43a0-bd3e-2106ab3ac003",
-    "mat-99772910-9828-42ee-b630-31381cce5cc3"
+    "mat-99772910-9828-42ee-b630-31381cce5cc3",
+    "mat-5135fa90-a9b1-40d6-b3bc-c314bbdfacb3",
+    "mat-e6bf174f-3a37-4ec9-bdd6-f7a10358e01a",
+    "mat-f370e6be-1181-4bb5-a764-2497c9834fca",
+    "mat-3a14e0b7-7a37-40fd-b791-541992b466f8",
+    "mat-96a2408f-7294-4b5a-a3e0-7b81a4337015",
+    "mat-afa89ec0-6f45-4b55-af70-bbfaa863b877",
+    "mat-2603aa9e-0409-4243-a3e1-80eae57fdc7a",
+    "mat-6265279c-943c-41fb-80e8-df15d1b8c589",
+    "mat-fd3207c6-7641-47f9-be9c-f1e6b852aa43",
+    "mat-22ad5548-cfdf-455c-a532-7c205831cc14",
+    "mat-c7e631f1-9e20-4cc2-8323-aad13aa28d6b",
+    "mat-7-3-sim-sindirim-sistemi-laboratuvari",
+    "mat-7-3-sim-dolasim-sistemi-laboratuvari",
+    "mat-7-3-sim-solunum-sistemi-laboratuvari",
+    "mat-7-3-sim-bosaltim-sistemi-laboratuvari"
   ],
   "groupARestoredIds": [
     "mat-5-2-sim-dinamometre-laboratuvari",
