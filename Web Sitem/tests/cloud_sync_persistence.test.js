@@ -167,3 +167,40 @@ test("9. Cloudflare Worker açık yönetici onayı olmadan silmeyi reddetmeli, �
   }), mockEnv, mockCtx);
   assert.equal(protectedRes.status, 409, "Korumalı sunum ek confirmProtectedDelete onayı olmadan 409 ile engellenmeli");
 });
+
+test("10. Ücretsiz Maksimum Kapasite: /api/quota-status, %80 uyarı, %95 ücret kilidi, SHA-256 tekrar önleme ve TÜBİTAK gizliliği doğrulanmalı", async () => {
+  const tubWorker = fs.readFileSync(path.join(rootDir, "cloudflare", "tubitak.js"), "utf8");
+  assert.equal(tubWorker.includes('patchGistFile("tubitak_cloud_db.json"'), false, "TÜBİTAK öğrenci kayıtları halka açık Gist deposuna yazılmamalı");
+  assert.ok(tubWorker.includes('url.searchParams.get("meta") === "1"'), "TÜBİTAK 1-satır sürüm yoklama (?meta=1) aktif olmalı");
+  assert.ok(workerJs.includes("FREE_QUOTA_LIMITS") && workerJs.includes("sha256Hex") && workerJs.includes("quota-status"), "Worker kota izleme ve SHA-256 tekrar önleme içermeli");
+  assert.ok(appJsWeb.includes("openQuotaDashboardModal") && appJsWeb.includes("checkAdminQuotaWarnings"), "Yönetici panelinde Kota Takip Paneli ve %80 uyarı sistemi bulunmalı");
+
+  const { pathToFileURL } = require("url");
+  const mod = await import(pathToFileURL(path.join(rootDir, "cloudflare", "worker.js")).href);
+  const mockDb = {
+    prepare(sql) {
+      return {
+        bind() { return this; },
+        async first() {
+          if (sql.includes("uploaded_files")) return { cnt: 6, total_bytes: 35293276 };
+          if (sql.includes("quota_usage_daily") && sql.includes("SUM")) return { saved: 0 };
+          if (sql.includes("quota_usage_daily")) return { worker_requests: 120, d1_reads_est: 5000, d1_writes_est: 20, kv_reads: 15, kv_writes: 850, kv_dedup_saved_bytes: 0 };
+          if (sql.includes("COUNT")) return { cnt: 173, pres_cnt: 11, b_bytes: 2000000, t_bytes: 1500000 };
+          return null;
+        },
+        async all() { return { results: [] }; },
+        async run() { return { success: true }; }
+      };
+    },
+    async batch() { return []; }
+  };
+  const res = await mod.default.fetch(new Request("https://rotalifenci.com/api/quota-status"), { ROTALI_DB: mockDb }, { waitUntil() {} });
+  assert.equal(res.status, 200);
+  const q = await res.json();
+  assert.equal(q.ok, true);
+  assert.equal(q.zeroCostProtection.autoUpgradeDisabled, true);
+  assert.equal(q.zeroCostProtection.hardStopPct, 95);
+  assert.equal(q.hasWarning80, true, "850/1000 KV yazma (%85) %80 uyarısını tetiklemeli");
+  assert.ok(q.warnings.some(w => w.key === "kv_daily_writes"), "KV günlük yazma uyarısı listelenmeli");
+  assert.ok(q.limitIncreaseInfo.formUrl.startsWith("https://forms.gle/"), "Resmî Cloudflare limit artırma bağlantısı bulunmalı");
+});

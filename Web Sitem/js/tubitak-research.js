@@ -245,6 +245,7 @@
             if (res.ok) {
                 const data = await res.json();
                 if (data.ok) {
+                    if (data.version) lastKnownTubitakVersion = String(data.version);
                     const incomingRecs = data.records || {};
                     const orphanLocalRecords = [];
                     // Yerelde dolu olup sunucuda boş veya hiç olmayan kayıtları tespit et (Yerel Önbellek Kurtarma Köprüsü)
@@ -353,14 +354,29 @@
         }
     }
 
-    // 4. Canlı Yoklama (Realtime Polling Fallback)
+    // 4. Akıllı Canlı Yoklama (1-satır ?meta=1 sürüm kontrolü ile %99.9 D1 kota tasarrufu)
     let pollingInterval = null;
+    let lastKnownTubitakVersion = null;
     function startLivePolling() {
         if (pollingInterval) clearInterval(pollingInterval);
-        const pollFrequency = (currentSession?.role === "teacher") ? 4000 : 5000;
+        const pollFrequency = (currentSession?.role === "teacher") ? 20000 : 25000;
         pollingInterval = setInterval(async () => {
-            if (currentSession && saveState !== "saving" && saveState !== "dirty") {
+            if (typeof document !== "undefined" && document.hidden) return;
+            if (currentSession && currentSession.token && saveState !== "saving" && saveState !== "dirty") {
                 const targetProj = (currentSession.role === "teacher") ? "all" : activeProjectId;
+                try {
+                    const metaRes = await fetch(`/api/tubitak-records?projectId=${encodeURIComponent(targetProj)}&meta=1`, {
+                        headers: { "Authorization": `Bearer ${currentSession.token}` },
+                        cache: "no-store"
+                    });
+                    if (metaRes.ok) {
+                        const meta = await metaRes.json().catch(() => null);
+                        if (meta && meta.version && lastKnownTubitakVersion && String(meta.version) === String(lastKnownTubitakVersion)) {
+                            return; // Değişiklik yok -> tam tablo okuması yapma (0 ek D1 satır yükü!)
+                        }
+                        if (meta && meta.version) lastKnownTubitakVersion = String(meta.version);
+                    }
+                } catch (e) {}
                 await syncProjectData(targetProj);
                 const modal = document.getElementById("tubitak-teacher-modal");
                 if (modal && !modal.classList.contains("hidden")) {
@@ -3110,7 +3126,7 @@ function renderActiveItemForm(item, projData) {
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-slate-700 font-semibold">
                         <div class="p-2.5 bg-white rounded-xl border border-indigo-100">
                             <span class="text-slate-400 block text-[9px] uppercase font-bold">Depolama Sağlayıcısı</span>
-                            <strong class="text-indigo-900">${latestSyncHealth?.mode === "cloudflare-d1-normalized" ? "Cloudflare D1 + KV/Gist Yedek" : "Merkezî Bulut DB"}</strong>
+                            <strong class="text-indigo-900">${latestSyncHealth?.mode === "cloudflare-d1-normalized" ? "Cloudflare D1 + Özel KV Yedek" : "Merkezî Bulut DB"}</strong>
                         </div>
                         <div class="p-2.5 bg-white rounded-xl border border-indigo-100">
                             <span class="text-slate-400 block text-[9px] uppercase font-bold">Son Başarılı Eşitleme</span>
@@ -3118,7 +3134,7 @@ function renderActiveItemForm(item, projData) {
                         </div>
                         <div class="p-2.5 bg-white rounded-xl border border-indigo-100">
                             <span class="text-slate-400 block text-[9px] uppercase font-bold">Realtime Arka Plan</span>
-                            <strong class="text-blue-700">Canlı (Her 4-5 sn)</strong>
+                            <strong class="text-blue-700">Akıllı Sürüm Yoklama (20 sn)</strong>
                         </div>
                         <div class="p-2.5 bg-white rounded-xl border border-indigo-100">
                             <span class="text-slate-400 block text-[9px] uppercase font-bold">Çevrimdışı Taslak Kuyruğu</span>

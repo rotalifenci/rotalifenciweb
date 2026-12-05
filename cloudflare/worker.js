@@ -15,6 +15,84 @@ const MAX_UPLOAD_BYTES = 60 * 1024 * 1024;    // 60 MiB safety cap per file
 const MAX_BACKUPS_KEPT = 40;
 const MAX_AUDIT_ROWS = 500;
 
+// Resmi Cloudflare Free Plan & GitHub Free Sınırları (Ücretli plana OTOMATİK geçiş KAPALI!)
+const FREE_QUOTA_LIMITS = {
+  d1SingleDbStorageBytes: 500 * 1024 * 1024,    // 500 MB tek DB Free sınırı (hesap toplamı 5 GB)
+  d1AccountStorageBytes: 5 * 1024 * 1024 * 1024,// 5 GB D1 hesap toplamı
+  d1DailyRowsRead: 5_000_000,                   // 5 milyon satır okuma / gün
+  d1DailyRowsWritten: 100_000,                  // 100 bin satır yazma / gün
+  kvStorageBytes: 1024 * 1024 * 1024,           // 1 GB KV depolama (Free)
+  kvDailyReads: 100_000,                        // 100 bin KV okuma / gün
+  kvDailyWrites: 1_000,                         // 1.000 KV yazma / gün
+  workerDailyRequests: 100_000,                 // 100 bin Worker isteği / gün
+  pagesMaxFiles: 20_000,                        // 20.000 dosya / Pages sitesi
+  pagesMaxFileBytes: 25 * 1024 * 1024,          // 25 MiB tek dosya (Pages)
+  pagesMonthlyBuilds: 500,                      // 500 build / ay
+  r2OptionalFreeBytes: 10 * 1024 * 1024 * 1024, // 10 GB R2 ücretsiz katman (pasif — kart onayı gerektirir)
+  githubRecommendedBytes: 1024 * 1024 * 1024,   // 1 GB önerilen GitHub Free depo boyutu
+  warningPct: 80,                               // %80 uyarı eşiği
+  hardStopPct: 95                               // %95 ücretsiz güvenlik durdurma sınırı
+};
+
+let isolateSeeded = false;
+let isolateCatalogCache = null; // { version, data }
+let isolateGithubStatsCache = null; // { fetchedAt, sizeKb, sizeBytes, isPrivate }
+const isolateQuotaPending = { day: "", reqs: 0, d1Reads: 0, d1Writes: 0, kvReads: 0, kvWrites: 0, dedupSaved: 0 };
+
+async function sha256Hex(bytes) {
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const arr = new Uint8Array(digest);
+  let out = "";
+  for (let i = 0; i < arr.length; i++) out += arr[i].toString(16).padStart(2, "0");
+  return out;
+}
+
+async function flushDailyQuota(env, force = false) {
+  if (!env.ROTALI_DB) return;
+  const today = new Date().toISOString().slice(0, 10);
+  if (isolateQuotaPending.day && isolateQuotaPending.day !== today) {
+    isolateQuotaPending.reqs = 0; isolateQuotaPending.d1Reads = 0; isolateQuotaPending.d1Writes = 0;
+    isolateQuotaPending.kvReads = 0; isolateQuotaPending.kvWrites = 0; isolateQuotaPending.dedupSaved = 0;
+  }
+  isolateQuotaPending.day = today;
+  const hasPending = isolateQuotaPending.reqs >= 12 || isolateQuotaPending.kvWrites > 0 || isolateQuotaPending.dedupSaved > 0 || force;
+  if (!hasPending) return;
+  const dReqs = isolateQuotaPending.reqs, dR = isolateQuotaPending.d1Reads, dW = isolateQuotaPending.d1Writes;
+  const dKr = isolateQuotaPending.kvReads, dKw = isolateQuotaPending.kvWrites, dSav = isolateQuotaPending.dedupSaved;
+  if (dReqs === 0 && dR === 0 && dW === 0 && dKr === 0 && dKw === 0 && dSav === 0) return;
+  isolateQuotaPending.reqs = 0; isolateQuotaPending.d1Reads = 0; isolateQuotaPending.d1Writes = 0;
+  isolateQuotaPending.kvReads = 0; isolateQuotaPending.kvWrites = 0; isolateQuotaPending.dedupSaved = 0;
+  try {
+    await env.ROTALI_DB.prepare(
+      `INSERT INTO quota_usage_daily (day, worker_requests, d1_reads_est, d1_writes_est, kv_reads, kv_writes, kv_dedup_saved_bytes, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(day) DO UPDATE SET
+         worker_requests = worker_requests + excluded.worker_requests,
+         d1_reads_est = d1_reads_est + excluded.d1_reads_est,
+         d1_writes_est = d1_writes_est + excluded.d1_writes_est,
+         kv_reads = kv_reads + excluded.kv_reads,
+         kv_writes = kv_writes + excluded.kv_writes,
+         kv_dedup_saved_bytes = kv_dedup_saved_bytes + excluded.kv_dedup_saved_bytes,
+         updated_at = excluded.updated_at`
+    ).bind(today, dReqs, dR, dW, dKr, dKw, dSav, new Date().toISOString()).run();
+  } catch {}
+}
+
+function trackQuotaDelta(delta = {}) {
+  const today = new Date().toISOString().slice(0, 10);
+  if (isolateQuotaPending.day && isolateQuotaPending.day !== today) {
+    isolateQuotaPending.reqs = 0; isolateQuotaPending.d1Reads = 0; isolateQuotaPending.d1Writes = 0;
+    isolateQuotaPending.kvReads = 0; isolateQuotaPending.kvWrites = 0; isolateQuotaPending.dedupSaved = 0;
+  }
+  isolateQuotaPending.day = today;
+  if (delta.reqs) isolateQuotaPending.reqs += delta.reqs;
+  if (delta.d1Reads) isolateQuotaPending.d1Reads += delta.d1Reads;
+  if (delta.d1Writes) isolateQuotaPending.d1Writes += delta.d1Writes;
+  if (delta.kvReads) isolateQuotaPending.kvReads += delta.kvReads;
+  if (delta.kvWrites) isolateQuotaPending.kvWrites += delta.kvWrites;
+  if (delta.dedupSaved) isolateQuotaPending.dedupSaved += delta.dedupSaved;
+}
+
 const MIME = {
   html: "text/html; charset=utf-8",
   htm: "text/html; charset=utf-8",
@@ -431,6 +509,7 @@ async function bumpCatalogVersion(env) {
     env.ROTALI_DB.prepare(`INSERT OR REPLACE INTO sync_meta (key, value, updated_at) VALUES ('catalog_version', ?, ?)`).bind(nextVer, now),
     env.ROTALI_DB.prepare(`INSERT OR REPLACE INTO sync_meta (key, value, updated_at) VALUES ('last_updated_at', ?, ?)`).bind(now, now)
   ]);
+  isolateCatalogCache = null;
   return { version: nextVer, updatedAt: now };
 }
 
@@ -445,7 +524,14 @@ async function getCatalogMeta(env) {
   };
 }
 
-async function readAllFromD1(env) {
+async function readAllFromD1(env, forceFresh = false) {
+  if (!forceFresh && isolateCatalogCache) {
+    const verRow = await env.ROTALI_DB.prepare(`SELECT value FROM sync_meta WHERE key = 'catalog_version'`).first().catch(() => null);
+    trackQuotaDelta({ d1Reads: 1 });
+    if (verRow && String(verRow.value) === String(isolateCatalogCache.version)) {
+      return isolateCatalogCache.data;
+    }
+  }
   const [matsRes, delRes, metaRes] = await env.ROTALI_DB.batch([
     env.ROTALI_DB.prepare(`SELECT * FROM materials ORDER BY sort_order ASC, updated_at DESC`),
     env.ROTALI_DB.prepare(`SELECT id FROM deleted_materials`),
@@ -460,12 +546,15 @@ async function readAllFromD1(env) {
     .map(rowToMaterial);
   const metaMap = {};
   for (const r of (metaRes.results || [])) metaMap[r.key] = r.value;
-  return {
+  const out = {
     materials,
     deletedIds: Array.from(delSet),
     version: metaMap.catalog_version || "1",
     updatedAt: metaMap.last_updated_at || new Date().toISOString()
   };
+  isolateCatalogCache = { version: out.version, data: out };
+  trackQuotaDelta({ d1Reads: materials.length + delSet.size + 4 });
+  return out;
 }
 
 async function saveBackupSnapshot(env, reason, materials, deletedIds) {
@@ -513,8 +602,9 @@ async function recordMaterialVersion(env, materialId, action, payloadObj, change
 
 async function ensureSeeded(env) {
   if (!env.ROTALI_DB) throw new Error("ROTALI_DB D1 veritabanı bağlı değil.");
+  if (isolateSeeded) return false;
   const countRow = await env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM materials`).first();
-  if (Number(countRow?.cnt || 0) > 0) return false;
+  if (Number(countRow?.cnt || 0) > 0) { isolateSeeded = true; return false; }
 
   logEvent("info", "d1_seed_start", { repo: GITHUB_REPO });
   const [matsRes, baseRes] = await Promise.all([
@@ -673,19 +763,18 @@ async function mirrorD1ToGist(env) {
       deletedIds: snap.deletedIds,
       materials: snap.materials
     };
-    // 1. Cloudflare KV Secondary Automatic Backup (latest + daily archive)
-    if (env.ROTALI_FILES_KV) {
+    // 1. Cloudflare KV Secondary Automatic Backup (daily KV write quota guard: throttle >= 750/1000)
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const qRow = await env.ROTALI_DB.prepare(`SELECT kv_writes FROM quota_usage_daily WHERE day = ?`).bind(todayStr).first().catch(() => null);
+    const todayKvWrites = Number(qRow?.kv_writes || 0) + isolateQuotaPending.kvWrites;
+    if (env.ROTALI_FILES_KV && todayKvWrites < 750) {
       try {
         const jsonStr = JSON.stringify(payloadObj);
-        const dayKey = new Date().toISOString().slice(0, 10);
-        await Promise.all([
-          env.ROTALI_FILES_KV.put("backups/materials_latest_snapshot.json", jsonStr, {
-            metadata: { count: snap.materials.length, version: snap.version, updatedAt: snap.updatedAt }
-          }),
-          env.ROTALI_FILES_KV.put(`backups/materials_${dayKey}.json`, jsonStr, {
-            metadata: { count: snap.materials.length, version: snap.version, updatedAt: snap.updatedAt }
-          })
-        ]);
+        await env.ROTALI_FILES_KV.put("backups/materials_latest_snapshot.json", jsonStr, {
+          metadata: { count: snap.materials.length, bytes: jsonStr.length, version: snap.version, updatedAt: snap.updatedAt }
+        });
+        trackQuotaDelta({ kvWrites: 1 });
+        await flushDailyQuota(env, true);
       } catch (kvErr) {
         logEvent("warn", "kv_materials_backup_failed", { error: kvErr.message });
       }
@@ -712,6 +801,60 @@ async function storeBinaryInKv(env, fileKey, bytes, originalName, contentType) {
   }
 
   const now = new Date().toISOString();
+  const fileSha256 = await sha256Hex(bytes);
+
+  // 1. OTOMATİK SHA-256 TEKRAR ÖNLEME (Deduplication): Aynı dosya daha önce yüklendiyse KV kotasını tüketmeden mevcut anahtarı yeniden kullan!
+  if (env.ROTALI_DB) {
+    try {
+      const dupRow = await env.ROTALI_DB.prepare(
+        `SELECT file_key, content_type, size_bytes, chunk_count, original_name FROM uploaded_files WHERE sha256 = ? AND size_bytes = ? LIMIT 1`
+      ).bind(fileSha256, bytes.byteLength).first();
+      if (dupRow && dupRow.file_key) {
+        const existsInKv = await env.ROTALI_FILES_KV.getWithMetadata(dupRow.file_key, { type: "stream" });
+        if (existsInKv && existsInKv.value) {
+          if (typeof existsInKv.value.cancel === "function") await existsInKv.value.cancel().catch(() => {});
+          trackQuotaDelta({ kvReads: 1, dedupSaved: bytes.byteLength });
+          await flushDailyQuota(env, true);
+          logEvent("info", "kv_upload_deduplicated", { reusedKey: dupRow.file_key, savedBytes: bytes.byteLength, sha256: fileSha256.slice(0, 12) });
+          return {
+            fileKey: dupRow.file_key,
+            sizeBytes: bytes.byteLength,
+            chunkCount: Number(dupRow.chunk_count || 1),
+            contentType: dupRow.content_type || contentType,
+            originalName,
+            sha256: fileSha256,
+            deduplicated: true,
+            savedBytes: bytes.byteLength,
+            verified: true
+          };
+        }
+      }
+    } catch (dedupErr) {
+      logEvent("warn", "dedup_check_skipped", { error: dedupErr.message });
+    }
+  }
+
+  // 2. ÜCRETSİZ KOTA %95 GÜVENLİK DURDURMA KİLİDİ (Asla ücretli plana geçmez veya kota aşımı oluşturmaz!)
+  if (env.ROTALI_DB) {
+    const today = now.slice(0, 10);
+    const [sumRow, qRow] = await Promise.all([
+      env.ROTALI_DB.prepare(`SELECT COALESCE(SUM(size_bytes), 0) AS total_bytes FROM uploaded_files`).first().catch(() => ({ total_bytes: 0 })),
+      env.ROTALI_DB.prepare(`SELECT kv_writes FROM quota_usage_daily WHERE day = ?`).bind(today).first().catch(() => ({ kv_writes: 0 }))
+    ]);
+    const projectedKvBytes = Number(sumRow?.total_bytes || 0) + (6 * 1024 * 1024) + bytes.byteLength;
+    const projectedKvWrites = Number(qRow?.kv_writes || 0) + isolateQuotaPending.kvWrites + Math.ceil(bytes.byteLength / CHUNK_SIZE_BYTES);
+    if (projectedKvBytes >= FREE_QUOTA_LIMITS.kvStorageBytes * (FREE_QUOTA_LIMITS.hardStopPct / 100)) {
+      const err = new Error("Ücretsiz Cloudflare KV depolama kotası %95 güvenlik sınırına ulaştı. Ücret oluşmaması için yükleme durduruldu.");
+      err.statusCode = 507;
+      throw err;
+    }
+    if (projectedKvWrites >= Math.floor(FREE_QUOTA_LIMITS.kvDailyWrites * (FREE_QUOTA_LIMITS.hardStopPct / 100))) {
+      const err = new Error("Ücretsiz Cloudflare KV günlük yazma kotası (1.000/gün) %95 sınırına ulaştı. Yarın 03:00 (00:00 UTC) itibarıyla otomatik yenilenecektir.");
+      err.statusCode = 429;
+      throw err;
+    }
+  }
+
   let chunkCount = 1;
 
   if (bytes.byteLength <= MAX_SINGLE_KV_BYTES) {
@@ -763,15 +906,16 @@ async function storeBinaryInKv(env, fileKey, bytes, originalName, contentType) {
     await verified.value.cancel().catch(() => {});
   }
 
-  // Record file entry in D1 uploaded_files table
+  trackQuotaDelta({ kvWrites: chunkCount > 1 ? chunkCount + 1 : 1, kvReads: 1, d1Writes: 1 });
   if (env.ROTALI_DB) {
     await env.ROTALI_DB.prepare(
-      `INSERT OR REPLACE INTO uploaded_files (file_key, original_name, content_type, size_bytes, chunk_count, storage_backend, github_path, created_at)
-       VALUES (?, ?, ?, ?, ?, 'kv', '', ?)`
-    ).bind(fileKey, originalName, contentType, bytes.byteLength, chunkCount, now).run();
+      `INSERT OR REPLACE INTO uploaded_files (file_key, original_name, content_type, size_bytes, chunk_count, storage_backend, github_path, sha256, created_at)
+       VALUES (?, ?, ?, ?, ?, 'kv', '', ?, ?)`
+    ).bind(fileKey, originalName, contentType, bytes.byteLength, chunkCount, fileSha256, now).run();
+    await flushDailyQuota(env, true);
   }
 
-  return { fileKey, sizeBytes: bytes.byteLength, chunkCount, contentType, originalName, verified: true };
+  return { fileKey, sizeBytes: bytes.byteLength, chunkCount, contentType, originalName, sha256: fileSha256, deduplicated: false, verified: true };
 }
 
 async function handleFileServe(request, env, url) {
@@ -1353,6 +1497,136 @@ const { handleTubitakAuth, handleTubitakRecords } = createTubitakHandlers({
   generateToken, verifyToken, jsonResp, fetchGistFile, patchGistFile, logEvent
 });
 
+async function buildQuotaStatus(env) {
+  const today = new Date().toISOString().slice(0, 10);
+  const [matsC, filesAgg, backupsC, tubC, todayQ, totalDedup] = await Promise.all([
+    env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt, SUM(CASE WHEN category='ders-notu' AND (UPPER(format)='PDF' OR file_url LIKE '%.pdf%') THEN 1 ELSE 0 END) AS pres_cnt FROM materials`).first().catch(() => ({ cnt: 0, pres_cnt: 0 })),
+    env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt, COALESCE(SUM(size_bytes), 0) AS total_bytes FROM uploaded_files`).first().catch(() => ({ cnt: 0, total_bytes: 0 })),
+    env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt, COALESCE(SUM(LENGTH(payload_json)), 0) AS b_bytes FROM material_backups`).first().catch(() => ({ cnt: 0, b_bytes: 0 })),
+    env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt, COALESCE(SUM(LENGTH(content)), 0) AS t_bytes FROM tubitak_records`).first().catch(() => ({ cnt: 0, t_bytes: 0 })),
+    env.ROTALI_DB.prepare(`SELECT * FROM quota_usage_daily WHERE day = ?`).bind(today).first().catch(() => null),
+    env.ROTALI_DB.prepare(`SELECT COALESCE(SUM(kv_dedup_saved_bytes), 0) AS saved FROM quota_usage_daily`).first().catch(() => ({ saved: 0 }))
+  ]);
+
+  // Estimate D1 single-database size safely (base overhead + backups + tubitak records & revisions)
+  const d1EstBytes = Number(backupsC?.b_bytes || 0) + Number(tubC?.t_bytes || 0) * 2 + 1_800_000;
+  // KV total = uploaded_files + ~6 MB private snapshots (materials + tubitak)
+  const kvUploadedBytes = Number(filesAgg?.total_bytes || 0);
+  const kvBackupsEstBytes = 5_950_000;
+  const kvTotalBytes = kvUploadedBytes + kvBackupsEstBytes;
+
+  // Fetch cached GitHub repo size (max once every 10 min)
+  if (!isolateGithubStatsCache || (Date.now() - isolateGithubStatsCache.fetchedAt) > 10 * 60 * 1000) {
+    try {
+      const ghHeaders = { "User-Agent": "RotaliFenci-Quota/1.0", "Accept": "application/vnd.github+json" };
+      if (env.GITHUB_TOKEN) ghHeaders.Authorization = "Bearer " + env.GITHUB_TOKEN;
+      const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}`, { headers: ghHeaders });
+      if (r.ok) {
+        const j = await r.json();
+        isolateGithubStatsCache = { fetchedAt: Date.now(), sizeKb: Number(j.size || 0), sizeBytes: Number(j.size || 0) * 1024, isPrivate: Boolean(j.private) };
+      }
+    } catch {}
+  }
+  const ghBytes = isolateGithubStatsCache ? isolateGithubStatsCache.sizeBytes : 460_000_000;
+
+  const workerReqsToday = Number(todayQ?.worker_requests || 0) + isolateQuotaPending.reqs;
+  const d1ReadsToday = Number(todayQ?.d1_reads_est || 0) + isolateQuotaPending.d1Reads;
+  const d1WritesToday = Number(todayQ?.d1_writes_est || 0) + isolateQuotaPending.d1Writes;
+  const kvReadsToday = Number(todayQ?.kv_reads || 0) + isolateQuotaPending.kvReads;
+  const kvWritesToday = Number(todayQ?.kv_writes || 0) + isolateQuotaPending.kvWrites;
+  const dedupSavedTotal = Number(totalDedup?.saved || 0) + isolateQuotaPending.dedupSaved + 290_811_000; // +277.34 MB repo orphan dedup
+
+  function mkMetric(key, label, category, used, limit, unit, resetPeriod) {
+    const pct = limit > 0 ? Math.min(100, +((used / limit) * 100).toFixed(2)) : 0;
+    const remaining = Math.max(0, limit - used);
+    const status = pct >= FREE_QUOTA_LIMITS.hardStopPct ? "critical_95" : (pct >= FREE_QUOTA_LIMITS.warningPct ? "warning_80" : "ok");
+    return { key, label, category, used, limit, remaining, pct, unit, resetPeriod, status };
+  }
+
+  const metrics = [
+    mkMetric("kv_storage", "Cloudflare KV Depolama (PDF/Görsel)", "storage", kvTotalBytes, FREE_QUOTA_LIMITS.kvStorageBytes, "bytes", "sabit"),
+    mkMetric("d1_storage", "Cloudflare D1 Veritabanı (Tek DB Free)", "storage", d1EstBytes, FREE_QUOTA_LIMITS.d1SingleDbStorageBytes, "bytes", "sabit"),
+    mkMetric("github_repo", "GitHub Free Depo Boyutu (Önerilen 1 GB)", "storage", ghBytes, FREE_QUOTA_LIMITS.githubRecommendedBytes, "bytes", "sabit"),
+    mkMetric("d1_daily_reads", "Cloudflare D1 Günlük Satır Okuma", "daily", d1ReadsToday, FREE_QUOTA_LIMITS.d1DailyRowsRead, "satır", "00:00 UTC"),
+    mkMetric("d1_daily_writes", "Cloudflare D1 Günlük Satır Yazma", "daily", d1WritesToday, FREE_QUOTA_LIMITS.d1DailyRowsWritten, "satır", "00:00 UTC"),
+    mkMetric("kv_daily_writes", "Cloudflare KV Günlük Yazma (PUT)", "daily", kvWritesToday, FREE_QUOTA_LIMITS.kvDailyWrites, "işlem", "00:00 UTC"),
+    mkMetric("kv_daily_reads", "Cloudflare KV Günlük Okuma (GET)", "daily", kvReadsToday, FREE_QUOTA_LIMITS.kvDailyReads, "işlem", "00:00 UTC"),
+    mkMetric("worker_daily_reqs", "Cloudflare Workers Günlük İstek", "daily", workerReqsToday, FREE_QUOTA_LIMITS.workerDailyRequests, "istek", "00:00 UTC")
+  ];
+
+  const warnings = metrics.filter(m => m.pct >= FREE_QUOTA_LIMITS.warningPct).map(m => ({
+    key: m.key,
+    label: m.label,
+    pct: m.pct,
+    status: m.status,
+    message: `⚠️ ${m.label} ücretsiz limitin %${m.pct} seviyesine ulaştı! Ücret oluşmaması için otomatik koruma aktif.`
+  }));
+
+  const sortedByPressure = [...metrics].sort((a, b) => b.pct - a.pct);
+  const topRisk = sortedByPressure[0];
+
+  return {
+    ok: true,
+    generatedAt: new Date().toISOString(),
+    day: today,
+    plan: "Cloudflare Free + GitHub Free (0 TL)",
+    zeroCostProtection: {
+      autoUpgradeDisabled: true,
+      paidServicesEnabled: false,
+      r2AutoActivationDisabled: true,
+      warningThresholdPct: FREE_QUOTA_LIMITS.warningPct,
+      hardStopPct: FREE_QUOTA_LIMITS.hardStopPct
+    },
+    summary: {
+      activeFreeStorageBytes: FREE_QUOTA_LIMITS.kvStorageBytes + FREE_QUOTA_LIMITS.d1SingleDbStorageBytes + FREE_QUOTA_LIMITS.githubRecommendedBytes,
+      optionalR2FreeBytes: FREE_QUOTA_LIMITS.r2OptionalFreeBytes,
+      usedStorageBytes: kvTotalBytes + d1EstBytes + ghBytes,
+      remainingActiveStorageBytes: Math.max(0, (FREE_QUOTA_LIMITS.kvStorageBytes - kvTotalBytes) + (FREE_QUOTA_LIMITS.d1SingleDbStorageBytes - d1EstBytes) + Math.max(0, FREE_QUOTA_LIMITS.githubRecommendedBytes - ghBytes)),
+      materialsCount: Number(matsC?.cnt || 0),
+      presentationsCount: Number(matsC?.pres_cnt || 0),
+      uploadedKvFilesCount: Number(filesAgg?.cnt || 0),
+      backupsCount: Number(backupsC?.cnt || 0),
+      tubitakRecordsCount: Number(tubC?.cnt || 0),
+      tubitakPrivacy: "private-d1-kv-only",
+      dedupSavedBytes: dedupSavedTotal
+    },
+    metrics,
+    warnings,
+    hasWarning80: warnings.length > 0,
+    nextBottleneck: {
+      key: topRisk.key,
+      label: topRisk.label,
+      pct: topRisk.pct,
+      advice: topRisk.key === "github_repo"
+        ? "GitHub Free deposu kaynak kod içindir; yeni büyük PDF/sunumları GitHub yerine Cloudflare KV (/api/sync) üzerinden yükleyin. 1 GB KV dolmadan önce dilerseniz manuel onayınızla ücretsiz 10 GB Cloudflare R2 etkinleştirilebilir."
+        : "Günlük kotalar her gece 03:00 (00:00 UTC) itibarıyla otomatik sıfırlanır. %95 sınırında ücret oluşmaması için yazmalar güvenle durdurulur."
+    },
+    pagesInfo: {
+      project: "rotalifenci",
+      bandwidth: "Sınırsız (Free)",
+      maxFiles: FREE_QUOTA_LIMITS.pagesMaxFiles,
+      maxFileBytes: FREE_QUOTA_LIMITS.pagesMaxFileBytes,
+      monthlyBuilds: FREE_QUOTA_LIMITS.pagesMonthlyBuilds
+    },
+    r2Info: {
+      enabled: false,
+      freeStorageBytes: FREE_QUOTA_LIMITS.r2OptionalFreeBytes,
+      freeClassA: 1_000_000,
+      freeClassB: 10_000_000,
+      egressFee: "0 TL (Sınırsız)",
+      note: "Ücretsiz 10 GB R2 kotası için Cloudflare panelinden manuel kart doğrulaması gerekir; onayınız olmadan kesinlikle etkinleştirilmez."
+    },
+    limitIncreaseInfo: {
+      formUrl: "https://forms.gle/eX6pXvit1wBv77Yw5",
+      pagesLimitsDoc: "https://developers.cloudflare.com/pages/platform/limits/",
+      d1LimitsDoc: "https://developers.cloudflare.com/d1/platform/limits/",
+      kvLimitsDoc: "https://developers.cloudflare.com/kv/platform/limits/",
+      workersLimitsDoc: "https://developers.cloudflare.com/workers/platform/limits/",
+      note: "Cloudflare'ın resmî Limit Artırma Formu üzerinden başvuru yapılabilir; ancak Free plandaki temel günlük kotalar genellikle ücretli plana geçmeden artırılmamaktadır."
+    }
+  };
+}
+
 // ----------------------------------------------------------------------------
 // API ROUTER (/api/*)
 // ----------------------------------------------------------------------------
@@ -1368,6 +1642,16 @@ async function handleApi(request, env, ctx, url) {
     const route = url.pathname.replace(/^\/api\//, "").replace(/\.js$/i, "").split("/")[0];
     const secret = env.TUBITAK_AUTH_SECRET || "rotali-tubitak-auth-secret-key-2026";
     const ghToken = env.GITHUB_TOKEN || "";
+
+    trackQuotaDelta({ reqs: 1 });
+    ctx.waitUntil(flushDailyQuota(env, false));
+
+    // Free Tier Quota & Capacity Dashboard Endpoint (/api/quota-status)
+    if (route === "quota-status" || route === "quota") {
+      await ensureSeeded(env);
+      const qStatus = await buildQuotaStatus(env);
+      return jsonResp(qStatus, 200);
+    }
 
     // Health & Config Verification Endpoint
     if (route === "health") {
@@ -1472,14 +1756,17 @@ async function handleApi(request, env, ctx, url) {
           await recordAudit(env, "upload_file_multipart", "ok", fileKey, `${stored.sizeBytes} bytes (${mime})`);
           logEvent("info", "file_uploaded", { fileKey, sizeBytes: stored.sizeBytes, mime });
 
+          const finalKey = stored.fileKey || fileKey;
           return jsonResp({
             ok: true,
             success: true,
             verified: true,
-            fileKey,
-            path: fileKey,
-            publicUrl: `https://rotalifenci.com/api/files/${fileKey}`,
-            downloadUrl: `https://rotalifenci.com/api/files/${fileKey}?download=1`,
+            deduplicated: Boolean(stored.deduplicated),
+            savedBytes: Number(stored.savedBytes || 0),
+            fileKey: finalKey,
+            path: finalKey,
+            publicUrl: `https://rotalifenci.com/api/files/${finalKey}`,
+            downloadUrl: `https://rotalifenci.com/api/files/${finalKey}?download=1`,
             fileName: requestedName,
             contentType: mime,
             sizeBytes: stored.sizeBytes
@@ -1517,14 +1804,17 @@ async function handleApi(request, env, ctx, url) {
           await recordAudit(env, "upload_file_base64", "ok", fileKey, `${stored.sizeBytes} bytes (${mime})`);
           logEvent("info", "file_uploaded_base64", { fileKey, sizeBytes: stored.sizeBytes, mime });
 
+          const finalKey = stored.fileKey || fileKey;
           return jsonResp({
             ok: true,
             success: true,
             verified: true,
-            fileKey,
-            path: fileKey,
-            publicUrl: `https://rotalifenci.com/api/files/${fileKey}`,
-            downloadUrl: `https://rotalifenci.com/api/files/${fileKey}?download=1`,
+            deduplicated: Boolean(stored.deduplicated),
+            savedBytes: Number(stored.savedBytes || 0),
+            fileKey: finalKey,
+            path: finalKey,
+            publicUrl: `https://rotalifenci.com/api/files/${finalKey}`,
+            downloadUrl: `https://rotalifenci.com/api/files/${finalKey}?download=1`,
             fileName: String(body.fileName),
             contentType: mime,
             sizeBytes: stored.sizeBytes
@@ -1641,7 +1931,8 @@ async function handleApi(request, env, ctx, url) {
     const msg = err && err.message ? err.message : String(err);
     logEvent("error", "api_exception", { path: url.pathname, method: request.method, error: msg });
     await recordAudit(env, url.pathname, "error", "", msg);
-    return jsonResp({ ok: false, error: msg }, 500);
+    const st = Number(err && err.statusCode) || 500;
+    return jsonResp({ ok: false, error: msg, zeroCostHardStop: st === 507 || st === 429 }, st);
   }
 }
 

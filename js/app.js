@@ -10478,6 +10478,9 @@ function renderTeacherDashboardPage(container) {
                         <p class="text-xs text-slate-500 mt-0.5">Tüm sınıflarda ve sekmelerde canlı olarak yayında olan içerikleriniz.</p>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
+                        <button onclick="openQuotaDashboardModal()" class="px-3 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-black uppercase rounded-xl transition-all flex items-center gap-1.5 shadow-sm cursor-pointer" title="Ücretsiz Cloudflare & GitHub Kota Takip Paneli">
+                            <i class="fa-solid fa-gauge-high"></i> Kota & Kapasite
+                        </button>
                         <button onclick="openRecoveryCenterModal()" class="px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-black uppercase rounded-xl transition-all flex items-center gap-1.5 shadow-sm cursor-pointer" title="Çöp Kutusu, Sürüm Geçmişi ve Otomatik Yedeklerden Kurtarma">
                             <i class="fa-solid fa-clock-rotate-left"></i> Yedekler & Kurtarma
                         </button>
@@ -11895,6 +11898,9 @@ function updateAdminNavUI() {
                     <button type="button" onclick="if (window.RotaliCloud) RotaliCloud.openSettingsModal()" class="px-3 py-1.5 rounded-xl bg-indigo-900/80 hover:bg-indigo-800 text-indigo-200 font-black text-xs flex items-center gap-1.5 shadow-sm transition-all border border-indigo-700/60 active:scale-95 cursor-pointer" title="☁️ Supabase Bulut Veritabanı ve Depolama Ayarları">
                         <i class="fa-solid fa-cloud"></i> <span class="hidden md:inline">Bulut Ayarları</span>
                     </button>
+                    <button type="button" onclick="openQuotaDashboardModal()" id="admin-quota-nav-btn" class="px-3 py-1.5 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 text-emerald-200 font-black text-xs flex items-center gap-1.5 shadow-sm transition-all border border-emerald-700/60 active:scale-95 cursor-pointer" title="📊 Ücretsiz Depolama ve Kota Takip Paneli (%80 Uyarı Sistemi)">
+                        <i class="fa-solid fa-gauge-high"></i> <span class="hidden md:inline">Kota & Kapasite</span>
+                    </button>
                     <button type="button" onclick="openRecoveryCenterModal()" class="px-3 py-1.5 rounded-xl bg-amber-900/80 hover:bg-amber-800 text-amber-200 font-black text-xs flex items-center gap-1.5 shadow-sm transition-all border border-amber-700/60 active:scale-95 cursor-pointer" title="♻️ Çöp Kutusu, Sürüm Geçmişi ve Otomatik Yedeklerden Geri Yükle">
                         <i class="fa-solid fa-clock-rotate-left"></i> <span class="hidden md:inline">Yedekler</span>
                     </button>
@@ -11910,8 +11916,11 @@ function updateAdminNavUI() {
                     </button>
                 </div>
             `;
+            if (typeof checkAdminQuotaWarnings === "function") checkAdminQuotaWarnings();
         } else {
             topContainer.innerHTML = "";
+            const qb = document.getElementById("rotali-quota-warning-banner");
+            if (qb) qb.remove();
         }
     }
 
@@ -12273,6 +12282,175 @@ async function restoreBackupSnapshotFromUI(backupId) {
 window.openRecoveryCenterModal = openRecoveryCenterModal;
 window.restoreDeletedMaterialFromUI = restoreDeletedMaterialFromUI;
 window.restoreBackupSnapshotFromUI = restoreBackupSnapshotFromUI;
+
+// 📊 ÜCRETSİZ MAKSİMUM KAPASİTE & KOTA TAKİP PANELİ (%80 OTOMATİK UYARI + 0 TL KORUMA)
+function formatQuotaBytes(bytes) {
+    const b = Number(bytes || 0);
+    if (b >= 1073741824) return (b / 1073741824).toFixed(2) + " GB";
+    if (b >= 1048576) return (b / 1048576).toFixed(2) + " MB";
+    if (b >= 1024) return (b / 1024).toFixed(1) + " KB";
+    return b + " B";
+}
+
+function formatQuotaValue(val, unit) {
+    if (unit === "bytes") return formatQuotaBytes(val);
+    return Number(val || 0).toLocaleString("tr-TR") + " " + (unit || "");
+}
+
+let _lastAdminQuotaCheckAt = 0;
+async function checkAdminQuotaWarnings(force = false) {
+    if (localStorage.getItem("rotali_is_admin") !== "true") return;
+    if (!force && (Date.now() - _lastAdminQuotaCheckAt) < 120000) return;
+    _lastAdminQuotaCheckAt = Date.now();
+    try {
+        const res = await fetch("/api/quota-status", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        window._rotaliLastQuotaStatus = data;
+        const navBtn = document.getElementById("admin-quota-nav-btn");
+        if (data && data.hasWarning80 && Array.isArray(data.warnings) && data.warnings.length > 0) {
+            if (navBtn) {
+                navBtn.className = "px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-xs flex items-center gap-1.5 shadow-md animate-pulse cursor-pointer";
+            }
+            let banner = document.getElementById("rotali-quota-warning-banner");
+            if (!banner) {
+                banner = document.createElement("div");
+                banner.id = "rotali-quota-warning-banner";
+                banner.className = "fixed top-16 left-1/2 -translate-x-1/2 z-[99980] max-w-2xl w-[94vw] bg-amber-950/95 text-amber-100 border-2 border-amber-400 rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3";
+                document.body.appendChild(banner);
+            }
+            const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            banner.innerHTML = `
+                <div class="text-xs font-bold leading-snug">
+                    <div class="font-black text-amber-300">⚠️ Ücretsiz Kota %80 Uyarı Sistemi</div>
+                    <div>${data.warnings.map(w => esc(w.message)).join(" • ")}</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="openQuotaDashboardModal()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer">Paneli Aç</button>
+                    <button type="button" onclick="document.getElementById('rotali-quota-warning-banner').remove()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white font-black cursor-pointer">×</button>
+                </div>`;
+        } else {
+            const oldBanner = document.getElementById("rotali-quota-warning-banner");
+            if (oldBanner) oldBanner.remove();
+        }
+    } catch (e) {}
+}
+
+async function openQuotaDashboardModal() {
+    checkAdminAccess(async () => {
+        const existing = document.getElementById("rotali-quota-dashboard-modal");
+        if (existing) existing.remove();
+        const modal = document.createElement("div");
+        modal.id = "rotali-quota-dashboard-modal";
+        modal.className = "fixed inset-0 z-[99996] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto";
+        modal.innerHTML = `
+            <div class="bg-white rounded-3xl max-w-4xl w-full border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
+                <div class="px-6 py-4 bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-lg"><i class="fa-solid fa-gauge-high"></i></span>
+                        <div>
+                            <h3 class="font-black text-base">Ücretsiz Maksimum Kapasite & Kota Yönetim Paneli</h3>
+                            <p class="text-[11px] text-emerald-200/80">0 ₺ Ücretsiz Plan Koruması • %80 Otomatik Uyarı • %95 Ücret Önleyici Kilit</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="document.getElementById('rotali-quota-dashboard-modal').remove()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-red-600 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div id="rotali-quota-modal-body" class="p-6 overflow-y-auto space-y-5 text-xs">
+                    <div class="py-10 text-center text-slate-500 font-bold"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Canlı Cloudflare & GitHub kotaları ölçülüyor...</div>
+                </div>
+            </div>`;
+        modal.addEventListener("click", () => modal.remove());
+        document.body.appendChild(modal);
+
+        const bodyEl = document.getElementById("rotali-quota-modal-body");
+        try {
+            const res = await fetch("/api/quota-status", { cache: "no-store" });
+            const data = await res.json();
+            if (!res.ok || !data.ok) throw new Error(data.error || "Kota verisi okunamadı");
+            const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+            const s = data.summary || {};
+            const li = data.limitIncreaseInfo || {};
+            bodyEl.innerHTML = `
+                ${data.hasWarning80 ? `
+                    <div class="p-4 rounded-2xl bg-red-50 border-2 border-red-300 text-red-900 space-y-1">
+                        <div class="font-black text-sm flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-red-600"></i> %80 Ücretsiz Limit Uyarısı Aktif!</div>
+                        ${data.warnings.map(w => `<div class="font-semibold">${esc(w.message)}</div>`).join("")}
+                    </div>` : `
+                    <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-black"><i class="fa-solid fa-shield-check text-emerald-600 mr-1.5"></i>Tüm ücretsiz kotalar %80 güvenli sınırın altında (0 ₺ ücretli geçiş kilitli).</span>
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-black text-[10px]">TÜBİTAK Gizlilik: Özel D1 + Özel KV</span>
+                    </div>`}
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="text-[10px] font-bold text-slate-500 uppercase">Aktif Ücretsiz Alan</div>
+                        <div class="text-lg font-black text-slate-900 mt-0.5">${formatQuotaBytes(s.activeFreeStorageBytes)}</div>
+                        <div class="text-[10px] text-slate-500">+10 GB opsiyonel R2</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="text-[10px] font-bold text-indigo-600 uppercase">Kullanılan Depolama</div>
+                        <div class="text-lg font-black text-indigo-900 mt-0.5">${formatQuotaBytes(s.usedStorageBytes)}</div>
+                        <div class="text-[10px] text-slate-500">${s.materialsCount || 0} materyal • ${s.presentationsCount || 0} sunum</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="text-[10px] font-bold text-emerald-600 uppercase">Kalan Ücretsiz Alan</div>
+                        <div class="text-lg font-black text-emerald-700 mt-0.5">${formatQuotaBytes(s.remainingActiveStorageBytes)}</div>
+                        <div class="text-[10px] text-slate-500">KV + D1 + GitHub</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="text-[10px] font-bold text-amber-600 uppercase">Tekrar Tasarrufu</div>
+                        <div class="text-lg font-black text-amber-700 mt-0.5">${formatQuotaBytes(s.dedupSavedBytes)}</div>
+                        <div class="text-[10px] text-slate-500">SHA-256 tekrar önleme</div>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5">
+                    <h4 class="font-black text-sm text-slate-900">Hizmet Bazlı Canlı Kota Kullanımı</h4>
+                    ${(data.metrics || []).map(m => {
+                        const barColor = m.pct >= 95 ? "bg-red-600" : (m.pct >= 80 ? "bg-amber-500" : (m.pct >= 50 ? "bg-blue-500" : "bg-emerald-500"));
+                        const badge = m.pct >= 95 ? "bg-red-100 text-red-800" : (m.pct >= 80 ? "bg-amber-100 text-amber-900" : "bg-emerald-50 text-emerald-700");
+                        return `
+                        <div class="p-3 rounded-2xl bg-white border border-slate-200 space-y-1.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-black text-slate-900">${esc(m.label)}</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-slate-600 font-semibold">${formatQuotaValue(m.used, m.unit)} / ${formatQuotaValue(m.limit, m.unit)}</span>
+                                    <span class="px-2 py-0.5 rounded-full font-black text-[10px] ${badge}">%${m.pct}</span>
+                                </div>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full ${barColor} rounded-full transition-all" style="width:${Math.min(100, Math.max(1, m.pct))}%"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] text-slate-500">
+                                <span>Kalan: <strong class="text-slate-800">${formatQuotaValue(m.remaining, m.unit)}</strong></span>
+                                <span>Yenilenme: ${esc(m.resetPeriod)}</span>
+                            </div>
+                        </div>`;
+                    }).join("")}
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200">
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1.5">
+                        <div class="font-black text-indigo-950 flex items-center gap-1.5"><i class="fa-solid fa-box-archive text-indigo-600"></i> Cloudflare R2 Opsiyonel 10 GB Ücretsiz Katman</div>
+                        <p class="text-[11px] text-indigo-900 leading-relaxed">${esc(data.r2Info?.note)}</p>
+                        <div class="text-[10px] font-bold text-indigo-700">Durum: Pasif (Onayınız olmadan etkinleştirilmez)</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-1.5">
+                        <div class="font-black text-amber-950 flex items-center gap-1.5"><i class="fa-solid fa-arrow-up-right-from-square text-amber-600"></i> Cloudflare Resmî Limit Artırma Başvurusu</div>
+                        <p class="text-[11px] text-amber-900 leading-relaxed">${esc(li.note)}</p>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <a href="${esc(li.formUrl || 'https://forms.gle/eX6pXvit1wBv77Yw5')}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-[11px] inline-flex items-center gap-1"><i class="fa-solid fa-file-signature"></i> Resmî Başvuru Formu</a>
+                            <a href="${esc(li.pagesLimitsDoc || 'https://developers.cloudflare.com/pages/platform/limits/')}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-900 font-bold text-[11px]">Resmî Limit Belgeleri</a>
+                        </div>
+                    </div>
+                </div>`;
+        } catch (err) {
+            bodyEl.innerHTML = `<div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 font-bold">Kota bilgisi yüklenemedi: ${err.message || err}</div>`;
+        }
+    });
+}
+window.openQuotaDashboardModal = openQuotaDashboardModal;
+window.checkAdminQuotaWarnings = checkAdminQuotaWarnings;
 
 // 🌟 Admin Paneli İçin Güncel materials.json Dışa Aktarma / Kopyalama Mekanizması
 function exportCurrentMaterialsJson() {

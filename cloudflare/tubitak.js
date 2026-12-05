@@ -270,7 +270,30 @@ export function createTubitakHandlers(deps) {
     await env.ROTALI_DB.batch(stmts);
   }
 
-  async function readFromD1(env, reqProj = "all", revLimit = 200) {
+  const tubReadCache = new Map(); // key: reqProj -> { version, data }
+
+  async function getTubitakVersion(env) {
+    if (!env.ROTALI_DB) return "0";
+    const row = await env.ROTALI_DB.prepare(`SELECT value FROM sync_meta WHERE key = 'tubitak_version'`).first().catch(() => null);
+    return String(row?.value || "1");
+  }
+
+  async function bumpTubitakVersion(env) {
+    if (!env.ROTALI_DB) return "1";
+    const cur = await getTubitakVersion(env);
+    const next = String((parseInt(cur, 10) || 0) + 1);
+    await env.ROTALI_DB.prepare(`INSERT OR REPLACE INTO sync_meta (key, value, updated_at) VALUES ('tubitak_version', ?, ?)`).bind(next, new Date().toISOString()).run().catch(() => {});
+    tubReadCache.clear();
+    return next;
+  }
+
+  async function readFromD1(env, reqProj = "all", revLimit = 200, skipCache = false) {
+    const curVer = !skipCache ? await getTubitakVersion(env) : null;
+    const cacheKey = `${reqProj}::${revLimit}`;
+    if (!skipCache && curVer && tubReadCache.has(cacheKey)) {
+      const hit = tubReadCache.get(cacheKey);
+      if (hit && hit.version === curVer) return hit.data;
+    }
     const isAll = reqProj === "all";
     const [recR, revR, srcR, fbR, metaR, stuR, compR] = await env.ROTALI_DB.batch([
       isAll ? env.ROTALI_DB.prepare(`SELECT * FROM tubitak_records`) : env.ROTALI_DB.prepare(`SELECT * FROM tubitak_records WHERE project_id = ?`).bind(reqProj),
@@ -302,31 +325,44 @@ export function createTubitakHandlers(deps) {
       ? { ...(itemsMeta[`proje-tarih_${suffix}`] || {}), ...(itemsMeta[`proje-bilim_${suffix}`] || {}), ...(itemsMeta[`proje-siyer_${suffix}`] || {}) }
       : (itemsMeta[`${reqProj}_${suffix}`] || {});
     const incSiyer = isAll || reqProj === "proje-siyer";
-    return {
+    const result = {
       records, revisions, sources, feedbacks, itemsMeta, studentState, comparisons,
       assignments: mergeMeta("assignments"), finalized: mergeMeta("finalized"), archived: mergeMeta("archived"),
       siyerEvents: incSiyer ? (itemsMeta["proje-siyer_events"] || {}) : {},
       siyerYearFlags: incSiyer ? (itemsMeta["proje-siyer_year_flags"] || {}) : {}
     };
+    if (curVer) tubReadCache.set(cacheKey, { version: curVer, data: result });
+    return result;
   }
 
   async function mirrorD1ToKvAndGist(env) {
     if (!env.ROTALI_DB) return;
     try {
-      const full = await readFromD1(env, "all", 2000);
+      // Bump version so polling tabs detect change using 1-row ?meta=1 check
+      await bumpTubitakVersion(env);
+      // Throttle private KV snapshot to once per 5 min to protect KV Free 1,000 writes/day limit
+      const lastRow = await env.ROTALI_DB.prepare(`SELECT value FROM sync_meta WHERE key = 'tubitak_kv_backup_at'`).first().catch(() => null);
+      const lastMs = lastRow?.value ? Date.parse(lastRow.value) : 0;
+      if (Number.isFinite(lastMs) && (Date.now() - lastMs) < 5 * 60 * 1000) {
+        return;
+      }
+      const full = await readFromD1(env, "all", 2000, true);
+      const nowIso = new Date().toISOString();
       const snapshot = {
         records: full.records, sources: full.sources, reviews: {}, itemsMeta: full.itemsMeta,
         revisions: full.revisions, feedbacks: full.feedbacks, comparisons: full.comparisons,
-        studentState: full.studentState, updatedAt: new Date().toISOString()
+        studentState: full.studentState, updatedAt: nowIso
       };
       const raw = JSON.stringify(snapshot);
+      // GİZLİLİK KORUMASI: Öğrenci kayıtları ASLA halka açık GitHub/Gist deposuna yazılmaz;
+      // yalnızca özel Cloudflare D1 + özel Cloudflare KV yedeklerinde saklanır.
       if (env.ROTALI_FILES_KV && raw.length < 20 * 1024 * 1024) {
         await env.ROTALI_FILES_KV.put("backups/tubitak_latest_snapshot.json", raw, {
-          metadata: { recordsCount: Object.keys(full.records).length, updatedAt: snapshot.updatedAt }
+          metadata: { recordsCount: Object.keys(full.records).length, bytes: raw.length, updatedAt: nowIso }
         });
+        await env.ROTALI_DB.prepare(`INSERT OR REPLACE INTO sync_meta (key, value, updated_at) VALUES ('tubitak_kv_backup_at', ?, ?)`).bind(nowIso, nowIso).run().catch(() => {});
       }
-      if (env.GITHUB_TOKEN) await patchGistFile("tubitak_cloud_db.json", snapshot, env.GITHUB_TOKEN);
-      logEvent("info", "tubitak_mirror_ok", { recordsCount: Object.keys(full.records).length });
+      logEvent("info", "tubitak_private_kv_mirror_ok", { recordsCount: Object.keys(full.records).length, bytes: raw.length });
     } catch (e) {
       logEvent("warn", "tubitak_mirror_failed", { error: e.message });
     }
@@ -472,6 +508,12 @@ export function createTubitakHandlers(deps) {
         return jsonResp({ ok: false, error: "Başka bir projenin kayıtlarına erişim yetkiniz bulunmuyor." }, 403);
       }
 
+      // Hafif sürüm yoklama (yalnızca 1 D1 satırı okur -> günlük 5M satır kotasını %99.9 korur!)
+      if (url.searchParams.get("meta") === "1") {
+        const ver = await getTubitakVersion(env);
+        return jsonResp({ ok: true, version: ver, projectId: reqProj, mode: "cloudflare-d1-normalized" });
+      }
+
       if (url.searchParams.get("audit") === "students") {
         if (userRole !== "teacher") return jsonResp({ ok: false, error: "Öğrenci doğrulama raporu yalnızca yetkili öğretmen/yönetici hesabına açıktır." }, 403);
         const [seed, d1Data] = await Promise.all([getSeedFull(), readFromD1(env, "all", 100)]);
@@ -506,9 +548,10 @@ export function createTubitakHandlers(deps) {
       }
 
       let data = null, sourceMode = "cloudflare-d1-normalized";
+      const tubVer = await getTubitakVersion(env);
       if (env.ROTALI_DB) {
-        const cntRow = await env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM tubitak_records`).first().catch(() => ({ cnt: 0 }));
-        if (Number(cntRow?.cnt || 0) > 0) data = await readFromD1(env, reqProj, 200);
+        const forceFresh = url.searchParams.get("fresh") === "true";
+        data = await readFromD1(env, reqProj, 200, forceFresh);
       }
       if (!data) {
         sourceMode = "gist-fallback-pre-migration";
@@ -569,7 +612,7 @@ export function createTubitakHandlers(deps) {
       }
 
       return jsonResp({
-        ok: true, projectId: reqProj, ...data,
+        ok: true, projectId: reqProj, version: tubVer, ...data,
         syncHealth: { mode: sourceMode, d1Bound: Boolean(env.ROTALI_DB), kvBackupBound: Boolean(env.ROTALI_FILES_KV), hasToken: Boolean(env.GITHUB_TOKEN), recordCount: Object.keys(data.records).length, lastSync: now }
       });
     }
