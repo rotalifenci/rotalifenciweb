@@ -49,6 +49,7 @@
     let runtimeFeedbacks = [];      // [ { id, itemId, teacherName, message, status, createdAt } ]
     let runtimeAssignments = {};
     let runtimeFinalized = {};
+    let runtimeUnmatchedSources = {};
     let runtimeStudentState = {};
     let lastSavedTimeString = "";
     let teacherFilterStatus = "all";    // { "itemId": { itemId, assignedStudentId, updatedAt, assignedBy } }
@@ -74,6 +75,7 @@
         runtimeFeedbacks = [];
         runtimeAssignments = {};
         runtimeFinalized = {};
+        runtimeUnmatchedSources = {};
         runtimeStudentState = {};
         runtimeSiyerEvents = {};
         runtimeSiyerYearFlags = {};
@@ -106,6 +108,73 @@
         "bilim-01-bircendi": "bircendi",
         "bircendi": "bilim-01-bircendi"
     };
+
+    function getCriterionSourceKey(critKey) {
+        return `${String(critKey || "").trim()}_kaynak`;
+    }
+
+    function isPerCriterionSourceKey(critKey) {
+        const k = String(critKey || "").trim();
+        return k.endsWith("_kaynak") && k !== "c18_kaynak";
+    }
+
+    function getLegacyBulkSourceKey(projectId = activeProjectId) {
+        if (projectId === "proje-tarih") return "c18_kaynak";
+        if (projectId === "proje-bilim") return "c13_kaynakca";
+        return null;
+    }
+
+    function getActiveContentCriteria(projectId = activeProjectId, criteriaList = null) {
+        const list = Array.isArray(criteriaList) ? criteriaList : (seedData?.projects?.[projectId]?.criteriaList || []);
+        const bulkKey = getLegacyBulkSourceKey(projectId);
+        if (!bulkKey) return list;
+        return list.filter(c => c && c.key !== bulkKey);
+    }
+
+    function extractSafeUrls(text) {
+        const s = String(text || "");
+        if (!s.trim()) return [];
+        const matches = s.match(/https?:\/\/[^\s<>"'()]+/gi) || [];
+        const urls = [];
+        const seen = new Set();
+        for (const raw of matches) {
+            let cleaned = raw.replace(/[.,;:!?]+$/, "");
+            const gluedIdx = cleaned.indexOf("http", 8);
+            const parts = gluedIdx > 0 ? [cleaned.slice(0, gluedIdx), cleaned.slice(gluedIdx)] : [cleaned];
+            for (let u of parts) {
+                u = u.replace(/[.,;:!?]+$/, "").trim();
+                if (!/^https?:\/\/[^\s]+$/i.test(u)) continue;
+                if (!seen.has(u)) {
+                    seen.add(u);
+                    urls.push(u);
+                }
+            }
+        }
+        return urls;
+    }
+
+    function renderSourceLinksHtml(rawText) {
+        const urls = extractSafeUrls(rawText);
+        if (!urls.length) return "";
+        return urls.map((u, idx) => {
+            let label = u;
+            try {
+                const parsed = new URL(u);
+                const shortPath = parsed.pathname && parsed.pathname !== "/" ? parsed.pathname.slice(0, 34) + (parsed.pathname.length > 34 ? "…" : "") : "";
+                label = `${parsed.hostname.replace(/^www\./, "")}${shortPath}`;
+            } catch (e) {
+                label = u.length > 48 ? u.slice(0, 48) + "…" : u;
+            }
+            return `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="tubitak-source-link inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 hover:text-blue-900 border border-blue-200/90 text-[11px] font-bold transition-colors max-w-full" title="${escapeHtml(u)}"><i class="fa-solid fa-arrow-up-right-from-square text-[9px] shrink-0"></i><span class="truncate">${escapeHtml(label)}</span></a>`;
+        }).join("");
+    }
+
+    function updateSourceLinksUI(criterionKey, val) {
+        const el = document.getElementById(`source-links-${criterionKey}`);
+        if (el) {
+            el.innerHTML = renderSourceLinksHtml(val);
+        }
+    }
 
     function getRecordWithAliases(itemId, critKey) {
         if (!itemId || !critKey) return null;
@@ -305,6 +374,7 @@
                     runtimeFeedbacks = data.feedbacks || runtimeFeedbacks;
                     runtimeAssignments = { ...(data.assignments || {}) };
                     if (data.finalized) runtimeFinalized = { ...runtimeFinalized, ...data.finalized };
+                    if (data.unmatchedSources) runtimeUnmatchedSources = { ...runtimeUnmatchedSources, ...data.unmatchedSources };
                     if (data.studentState) runtimeStudentState = { ...runtimeStudentState, ...data.studentState };
                     if (data.siyerEvents) runtimeSiyerEvents = { ...data.siyerEvents };
                     if (data.siyerYearFlags) runtimeSiyerYearFlags = { ...data.siyerYearFlags };
@@ -492,7 +562,97 @@
         }, 2000);
     }
 
-    async function executeSave(criterionKey, content, targetItemId = activeItemId) {
+    let pendingConflictState = null;
+
+    function openConflictModal(conflictInfo) {
+        pendingConflictState = conflictInfo;
+        let modal = document.getElementById("tubitak-conflict-modal");
+        if (!modal) {
+            modal = document.createElement("div");
+            modal.id = "tubitak-conflict-modal";
+            modal.className = "fixed inset-0 z-[99995] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6";
+            document.body.appendChild(modal);
+        }
+        modal.innerHTML = `
+        <div class="bg-white rounded-3xl max-w-2xl w-full border-2 border-amber-400 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
+            <div class="px-5 py-4 bg-amber-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-code-merge text-lg"></i>
+                    <div>
+                        <h3 class="font-black text-sm sm:text-base">Eş Zamanlı Düzenleme / Sürüm Çakışması Tespit Edildi</h3>
+                        <p class="text-[11px] text-amber-100">Bu alan başka bir cihazda veya sekmede güncellenmiş (Sunucu Sürümü: v${conflictInfo.serverVersion}).</p>
+                    </div>
+                </div>
+                <button type="button" onclick="document.getElementById('tubitak-conflict-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-amber-700/80 text-white hover:bg-amber-800 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 overflow-y-auto text-xs">
+                <p class="text-slate-700 font-semibold leading-relaxed">
+                    Hiçbir veri kaybolmayacaktır. Hangi sürümün aktif olacağını seçiniz (diğer sürüm her durumda <strong>Geçmiş</strong> bölümünde korunur):
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 space-y-1.5">
+                        <div class="font-black text-blue-900">☁️ Sunucudaki Güncel Sürüm (v${conflictInfo.serverVersion})</div>
+                        <div class="text-[10px] text-blue-700">Son düzenleyen: ${escapeHtml(conflictInfo.serverEditor || 'Diğer Oturum')}</div>
+                        <div class="p-2.5 rounded-xl bg-white border border-blue-100 text-slate-700 whitespace-pre-wrap max-h-40 overflow-y-auto">${escapeHtml(conflictInfo.serverContent || '(Boş)')}</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-1.5">
+                        <div class="font-black text-amber-900">✏️ Bu Cihazdaki Değişikliğiniz</div>
+                        <div class="text-[10px] text-amber-700">Yeni sürüm v${Number(conflictInfo.serverVersion || 1) + 1} olarak kaydedilebilir</div>
+                        <div class="p-2.5 rounded-xl bg-white border border-amber-100 text-slate-700 whitespace-pre-wrap max-h-40 overflow-y-auto">${escapeHtml(conflictInfo.localContent || '(Boş)')}</div>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="window.RotaliTubitak.resolveConflict('use_server')" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs cursor-pointer">
+                        ☁️ Sunucudaki Sürümü Yükle
+                    </button>
+                    <button type="button" onclick="window.RotaliTubitak.resolveConflict('keep_local')" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs cursor-pointer">
+                        💾 Benim Sürümümü Yeni Sürüm Olarak Kaydet
+                    </button>
+                </div>
+            </div>
+        </div>
+        `;
+        modal.classList.remove("hidden");
+    }
+
+    async function resolveConflict(choice) {
+        const info = pendingConflictState;
+        const modal = document.getElementById("tubitak-conflict-modal");
+        if (modal) modal.classList.add("hidden");
+        if (!info) return;
+        pendingConflictState = null;
+
+        const recordKey = `${info.itemId}__${info.criterionKey}`;
+        if (choice === "use_server") {
+            runtimeRecords[recordKey] = {
+                ...(runtimeRecords[recordKey] || {}),
+                id: recordKey,
+                projectId: activeProjectId,
+                itemId: info.itemId,
+                criterionKey: info.criterionKey,
+                content: info.serverContent || "",
+                version: info.serverVersion || 1,
+                updatedAt: info.serverUpdatedAt || new Date().toISOString()
+            };
+            const el = document.getElementById(`input-${info.itemId}__${info.criterionKey}`) || document.getElementById(`input-${info.criterionKey}`);
+            if (el) { el.value = info.serverContent || ""; autoGrowTextarea(el); }
+            updateSourceLinksUI(info.criterionKey, info.serverContent || "");
+            removeFromOfflineQueue(info.itemId, info.criterionKey);
+            updateUIAutosaveBadge("saved", "Sunucu sürümü yüklendi");
+            showNotice("Sunucudaki güncel sürüm başarıyla yüklendi. ✅", "success");
+            return;
+        }
+        if (choice === "keep_local") {
+            await executeSave(info.criterionKey, info.localContent, info.itemId, {
+                forceOverwrite: true,
+                overrideVersion: info.serverVersion
+            });
+        }
+    }
+
+    async function executeSave(criterionKey, content, targetItemId = activeItemId, extraOpts = {}) {
         if (!currentSession || !targetItemId) return;
         const recordKey = `${targetItemId}__${criterionKey}`;
         const existing = runtimeRecords[recordKey] || { version: 0 };
@@ -504,7 +664,8 @@
             itemId: targetItemId,
             criterionKey,
             content,
-            clientVersion: existing.version || 0,
+            clientVersion: extraOpts.overrideVersion !== undefined ? extraOpts.overrideVersion : (existing.version || 0),
+            forceOverwrite: Boolean(extraOpts.forceOverwrite),
             studentName: currentSession.studentName,
             studentId: currentSession.studentId,
             isExplicitEdit: true,
@@ -522,12 +683,32 @@
             });
 
             const data = await res.json().catch(() => ({}));
+            if (res.status === 409 || data.status === "conflict") {
+                updateUIAutosaveBadge("error", "Sürüm çakışması tespit edildi");
+                removeFromOfflineQueue(targetItemId, criterionKey);
+                openConflictModal({
+                    itemId: targetItemId,
+                    criterionKey,
+                    localContent: content,
+                    serverContent: data.currentContent ?? "",
+                    serverVersion: data.currentVersion || (existing.version || 1),
+                    serverEditor: data.currentEditor || "Diğer Oturum",
+                    serverUpdatedAt: data.updatedAt || ""
+                });
+                return;
+            }
             if (res.ok && data.ok && (data.status === "saved" || data.verified === true)) {
+                existing.criterionKey = criterionKey;
+                existing.itemId = targetItemId;
+                existing.projectId = activeProjectId;
                 existing.version = data.version || (existing.version || 0) + 1;
                 existing.updatedAt = data.updatedAt || new Date().toISOString();
                 existing.status = data.record?.status || "draft";
                 if (data.studentName) existing.studentName = data.studentName;
                 runtimeRecords[recordKey] = existing;
+                if (existing.status === "editing" && runtimeFinalized?.[targetItemId]) {
+                    runtimeFinalized[targetItemId].status = "editing";
+                }
                 lastSavedTimeString = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
                 lastSyncError = null;
 
@@ -571,7 +752,7 @@
             delete autoSaveTimers[key];
             if (runtimeRecords[key]) {
                 const actualItemId = runtimeRecords[key].itemId || key.slice(0, key.lastIndexOf("__"));
-                const actualCritKey = key.slice(key.lastIndexOf("__") + 2);
+                const actualCritKey = runtimeRecords[key].criterionKey || key.slice(key.lastIndexOf("__") + 2);
                 promises.push(executeSave(actualCritKey, runtimeRecords[key].content, actualItemId));
             }
         }
@@ -623,6 +804,9 @@
         if (activeProjectId === "proje-siyer" || criterionKey.includes("kok_deger")) {
             updateSiyerRootValueChipsUI(targetItemId, criterionKey, previousVal);
         }
+        if (isPerCriterionSourceKey(criterionKey) || criterionKey.startsWith("c3_kaynakca")) {
+            updateSourceLinksUI(criterionKey, previousVal);
+        }
 
         queueAutoSave(criterionKey, previousVal, targetItemId);
         showNotice("Değişiklik geri alındı ↶", "success");
@@ -669,6 +853,9 @@
 
         if (activeProjectId === "proje-siyer" || criterionKey.includes("kok_deger")) {
             updateSiyerRootValueChipsUI(targetItemId, criterionKey, nextVal);
+        }
+        if (isPerCriterionSourceKey(criterionKey) || criterionKey.startsWith("c3_kaynakca")) {
+            updateSourceLinksUI(criterionKey, nextVal);
         }
 
         queueAutoSave(criterionKey, nextVal, targetItemId);
@@ -744,7 +931,7 @@
 
                 <div class="mt-6 pt-5 border-t border-slate-800 text-center text-[11px] text-slate-400">
                     <i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i>
-                    <span>Tüm araştırmalarınız doğrudan Supabase PostgreSQL bulut veritabanında anlık ve güvenle saklanır.</span>
+                    <span>Tüm araştırmalarınız doğrudan Cloudflare D1 merkezî veritabanında ve özel yedekleme altyapısında güvenle saklanır.</span>
                 </div>
             </div>
         </div>
@@ -920,7 +1107,8 @@
                         ` : items.map((it, idx) => {
                             const isSelected = it.id === activeItemId;
                             const filledCount = countItemFilledCriteria(it.id);
-                            const totalCriteria = projData.criteriaList ? projData.criteriaList.length : (activeProjectId === 'proje-bilim' ? 14 : (activeProjectId === 'proje-siyer' ? 5 : 18));
+                            const activeCriteriaList = getActiveContentCriteria(activeProjectId, projData.criteriaList);
+                            const totalCriteria = activeCriteriaList.length || (activeProjectId === 'proje-bilim' ? 13 : (activeProjectId === 'proje-siyer' ? 5 : 17));
                             const pct = totalCriteria > 0 ? Math.round((filledCount / totalCriteria) * 100) : 0;
                             const status = getItemStatus(it.id);
                             const permanentOrder = getItemPermanentOrder(it);
@@ -1297,28 +1485,30 @@
                     </div>
 
                     <!-- 3. Olay Kaynakçası -->
-                    <div class="space-y-1.5">
+                    <div class="p-3 rounded-xl bg-blue-50/40 border border-blue-200/70 space-y-2">
                         <div class="flex items-center justify-between gap-2">
-                            <label for="input-${ev.kaynakKey}" class="text-xs font-black text-slate-800 flex items-center gap-1.5">
-                                <i class="fa-solid fa-book-bookmark text-blue-600"></i>
-                                <span>Olay Kaynakçası</span>
-                                <span class="text-[10px] font-semibold text-slate-400">(İsteğe bağlı)</span>
+                            <label for="input-${ev.kaynakKey}" class="text-xs font-black uppercase tracking-wider text-blue-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-link text-blue-600"></i>
+                                <span>KAYNAK (Olay Kaynakçası)</span>
+                                <span class="text-[10px] font-semibold normal-case text-slate-400">(İsteğe bağlı)</span>
                             </label>
                             <div class="flex items-center gap-1">
-                                <button type="button" ${!canEditItem ? 'disabled' : ''} onclick="window.RotaliTubitak.handleUndo('${ev.kaynakKey}', '${yearId}')" class="w-6 h-6 rounded-lg bg-slate-50 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 border border-slate-300 flex items-center justify-center text-[11px] transition-colors cursor-pointer" title="Kaynakçayı Geri Al ↶">↶</button>
-                                <button type="button" ${!canEditItem ? 'disabled' : ''} onclick="window.RotaliTubitak.handleRedo('${ev.kaynakKey}', '${yearId}')" class="w-6 h-6 rounded-lg bg-slate-50 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 border border-slate-300 flex items-center justify-center text-[11px] transition-colors cursor-pointer" title="Kaynakçayı İleri Al ↷">↷</button>
+                                <button type="button" ${!canEditItem ? 'disabled' : ''} onclick="window.RotaliTubitak.handleUndo('${ev.kaynakKey}', '${yearId}')" class="w-6 h-6 rounded-lg bg-white hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 border border-slate-300 flex items-center justify-center text-[11px] transition-colors cursor-pointer" title="Kaynakçayı Geri Al ↶">↶</button>
+                                <button type="button" ${!canEditItem ? 'disabled' : ''} onclick="window.RotaliTubitak.handleRedo('${ev.kaynakKey}', '${yearId}')" class="w-6 h-6 rounded-lg bg-white hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 border border-slate-300 flex items-center justify-center text-[11px] transition-colors cursor-pointer" title="Kaynakçayı İleri Al ↷">↷</button>
                             </div>
                         </div>
-                        <input
-                            type="text"
+                        <textarea
                             id="input-${ev.kaynakKey}"
-                            value="${escapeHtml(kaynakMeta.content)}"
+                            rows="2"
+                            data-source-field="1"
                             ${!canEditItem ? 'readonly disabled' : ''}
+                            style="resize: vertical; min-height: 54px;"
                             placeholder="${escapeHtml(ev.kaynakPlaceholder)}"
                             oninput="window.RotaliTubitak.onFieldChange('${ev.kaynakKey}', this.value, this, '${yearId}')"
                             onblur="window.RotaliTubitak.onFieldBlur('${ev.kaynakKey}', this.value, '${yearId}')"
-                            class="tubitak-criterion-textarea w-full px-3.5 py-2 ${canEditItem ? 'bg-white text-slate-800' : 'bg-slate-100 text-slate-500 cursor-not-allowed'} border border-slate-200 rounded-xl text-xs font-medium placeholder-slate-400 focus:outline-none transition-colors"
-                        />
+                            class="tubitak-criterion-textarea tubitak-source-textarea resize-y w-full px-3.5 py-2 ${canEditItem ? 'bg-white text-slate-800' : 'bg-slate-100 text-slate-500 cursor-not-allowed'} border border-blue-200/80 rounded-xl text-xs font-medium placeholder-slate-400 focus:outline-none focus:border-blue-400 transition-colors leading-relaxed"
+                        >${escapeHtml(kaynakMeta.content)}</textarea>
+                        <div id="source-links-${ev.kaynakKey}" class="flex flex-wrap gap-1.5 empty:hidden">${renderSourceLinksHtml(kaynakMeta.content)}</div>
                         <div class="flex items-center justify-between text-[10px] text-slate-400 font-semibold">
                             <span>Sürüm v${kaynakMeta.version} • ${escapeHtml(kaynakMeta.lastEditor)}</span>
                             <span id="char-count-${ev.kaynakKey}">${formatFieldStats(kaynakMeta.content)}</span>
@@ -1365,38 +1555,54 @@
 
         if (itemStatus === "finalized" || itemStatus === "in_review") {
             return `
-            <div class="p-3.5 rounded-2xl bg-teal-50 border border-teal-200 text-teal-950 text-xs font-semibold flex items-center justify-between gap-3 shadow-2xs">
+            <div class="p-3.5 rounded-2xl bg-teal-50 border border-teal-200 text-teal-950 text-xs font-semibold flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
                 <div class="flex items-center gap-2.5">
                     <span class="w-7 h-7 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
                         <i class="fa-solid fa-check-double"></i>
                     </span>
                     <div>
                         <strong class="font-black text-teal-950">Araştırma Kesinleştirildi:</strong>
-                        <span>Bu çalışma başarıyla kesinleştirilmiştir. Yeniden değişiklik yapmak istediğinizde yukarıdaki <strong class="text-amber-900 bg-amber-100 px-1.5 py-0.5 rounded border border-amber-300">DÜZENLE</strong> butonuna basarak dilediğiniz zaman düzenleyebilirsiniz.</span>
+                        <span>Bu çalışma kesinleştirilmiştir ancak düzenleme hakkınız her zaman açıktır. Cevap veya kaynak güncellemek için <strong>Düzenlemeye Devam Et</strong> butonuna basabilirsiniz.</span>
                     </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-xl bg-teal-200/90 text-teal-950 font-black text-[10px] uppercase shrink-0">
-                    Kesinleştirildi 🎓
-                </span>
+                <div class="flex items-center gap-2 shrink-0">
+                    ${isUserAssignedToItem(item) ? `
+                    <button type="button" onclick="window.RotaliTubitak.reopenItemForEdit('${item.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-[11px] transition-all shadow-sm flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>Düzenlemeye Devam Et</span>
+                    </button>
+                    ` : ''}
+                    <span class="px-2.5 py-1 rounded-xl bg-teal-200/90 text-teal-950 font-black text-[10px] uppercase shrink-0">
+                        Kesinleştirildi 🎓
+                    </span>
+                </div>
             </div>
             `;
         }
 
         if (itemStatus === "approved") {
             return `
-            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex items-center justify-between gap-3 shadow-2xs">
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
                 <div class="flex items-center gap-2.5">
                     <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
                         <i class="fa-solid fa-circle-check"></i>
                     </span>
                     <div>
                         <strong class="font-black text-emerald-950">Araştırma Onaylandı:</strong>
-                        <span>Bu çalışma danışman öğretmeniniz tarafından onaylanmıştır. Akademik yayın standartlarına uygundur.</span>
+                        <span>Bu çalışma danışman öğretmeniniz tarafından onaylanmıştır. Gerekli gördüğünüzde <strong>Düzenlemeye Devam Et</strong> butonuna basarak tüm alanları ve kaynakları yeniden güncelleyebilirsiniz.</span>
                     </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-xl bg-emerald-200 text-emerald-950 font-black text-[10px] uppercase shrink-0">
-                    Onaylandı ✅
-                </span>
+                <div class="flex items-center gap-2 shrink-0">
+                    ${isUserAssignedToItem(item) ? `
+                    <button type="button" onclick="window.RotaliTubitak.reopenItemForEdit('${item.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-[11px] transition-all shadow-sm flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>Düzenlemeye Devam Et</span>
+                    </button>
+                    ` : ''}
+                    <span class="px-2.5 py-1 rounded-xl bg-emerald-200 text-emerald-950 font-black text-[10px] uppercase shrink-0">
+                        Onaylandı ✅
+                    </span>
+                </div>
             </div>
             `;
         }
@@ -1460,22 +1666,27 @@
             });
         } else {
             const projData = seedData?.projects?.[activeProjectId] || {};
-            const critList = projData.criteriaList || [];
+            const critList = getActiveContentCriteria(activeProjectId, projData.criteriaList || []);
+            const keysToCollect = [];
             critList.forEach(crit => {
-                const el = document.getElementById(`input-${crit.key}`);
-                const prevRec = getRecordWithAliases(targetItemId, crit.key);
-                const prevVal = prevRec?.content || runtimeRecords[`${targetItemId}__${crit.key}`]?.content || "";
+                keysToCollect.push(crit.key);
+                keysToCollect.push(getCriterionSourceKey(crit.key));
+            });
+            keysToCollect.forEach(k => {
+                const el = document.getElementById(`input-${k}`);
+                const prevRec = getRecordWithAliases(targetItemId, k);
+                const prevVal = prevRec?.content || runtimeRecords[`${targetItemId}__${k}`]?.content || "";
                 let contentVal = el ? el.value : prevVal;
                 if (!String(contentVal || "").trim() && !String(prevVal || "").trim()) return;
                 if (!String(contentVal || "").trim() && String(prevVal || "").trim()) {
                     contentVal = prevVal;
                 }
                 recordsToSave.push({
-                    criterionKey: crit.key,
+                    criterionKey: k,
                     content: contentVal,
                     allowEmpty: false,
                     isExplicitEdit: false,
-                    clientVersion: prevRec?.version || runtimeRecords[`${targetItemId}__${crit.key}`]?.version || 0
+                    clientVersion: prevRec?.version || runtimeRecords[`${targetItemId}__${k}`]?.version || 0
                 });
             });
         }
@@ -1661,22 +1872,27 @@
                     });
                 });
             } else {
-                const critList = projData.criteriaList || [];
+                const critList = getActiveContentCriteria(activeProjectId, projData.criteriaList || []);
+                const keysToCollect = [];
                 critList.forEach(crit => {
-                    const el = document.getElementById(`input-${crit.key}`);
-                    const prevRec = getRecordWithAliases(targetItemId, crit.key);
-                    const prevVal = prevRec?.content || runtimeRecords[`${targetItemId}__${crit.key}`]?.content || "";
+                    keysToCollect.push(crit.key);
+                    keysToCollect.push(getCriterionSourceKey(crit.key));
+                });
+                keysToCollect.forEach(k => {
+                    const el = document.getElementById(`input-${k}`);
+                    const prevRec = getRecordWithAliases(targetItemId, k);
+                    const prevVal = prevRec?.content || runtimeRecords[`${targetItemId}__${k}`]?.content || "";
                     let contentVal = el ? el.value : prevVal;
                     if (!String(contentVal || "").trim() && !String(prevVal || "").trim()) return;
                     if (!String(contentVal || "").trim() && String(prevVal || "").trim()) {
                         contentVal = prevVal;
                     }
                     recordsToSave.push({
-                        criterionKey: crit.key,
+                        criterionKey: k,
                         content: contentVal,
                         allowEmpty: false,
                         isExplicitEdit: false,
-                        clientVersion: prevRec?.version || runtimeRecords[`${targetItemId}__${crit.key}`]?.version || 0
+                        clientVersion: prevRec?.version || runtimeRecords[`${targetItemId}__${k}`]?.version || 0
                     });
                 });
             }
@@ -1803,14 +2019,14 @@ function renderActiveItemForm(item, projData) {
                         <span>KESİNLEŞTİR</span>
                     </button>
 
-                    <!-- ✏️ 3. BUTON: DÜZENLE -->
+                    <!-- ✏️ 3. BUTON: DÜZENLEMEYE DEVAM ET / DÜZENLE -->
                     <button type="button" 
                             id="btn-tubitak-edit"
                             onclick="window.RotaliTubitak.reopenItemForEdit('${item.id}')" 
-                            class="px-3.5 py-2 rounded-xl ${(itemStatus === 'finalized' || itemStatus === 'in_review') ? 'bg-amber-500 hover:bg-amber-600 text-slate-950 font-black shadow-md ring-2 ring-amber-300' : 'bg-amber-100 hover:bg-amber-200 text-amber-900 font-black border border-amber-300'} active:scale-95 text-xs transition-all flex items-center gap-1.5 cursor-pointer" 
-                            title="Kesinleştirilmiş araştırmayı yeniden düzenlemeye açar">
+                            class="px-3.5 py-2 rounded-xl ${(itemStatus === 'finalized' || itemStatus === 'in_review' || itemStatus === 'approved') ? 'bg-amber-500 hover:bg-amber-600 text-slate-950 font-black shadow-md ring-2 ring-amber-300' : 'bg-amber-100 hover:bg-amber-200 text-amber-900 font-black border border-amber-300'} active:scale-95 text-xs transition-all flex items-center gap-1.5 cursor-pointer" 
+                            title="Tamamlanan, kesinleştirilen veya onaylanan araştırmayı dilediğiniz zaman yeniden düzenlemeye açar">
                         <i class="fa-solid fa-pen-to-square"></i>
-                        <span>DÜZENLE</span>
+                        <span>${(itemStatus === 'finalized' || itemStatus === 'in_review' || itemStatus === 'approved') ? 'Düzenlemeye Devam Et' : 'DÜZENLE'}</span>
                     </button>
                     ` : ''}
 
@@ -1900,15 +2116,20 @@ function renderActiveItemForm(item, projData) {
 
         <!-- 📜 ARAŞTIRMA KRİTERLERİ LİSTESİ -->
         <div class="space-y-5">
-            ${activeProjectId === 'proje-siyer' ? renderSiyerActiveYearForm(item, canEditItem) : criteriaList.map((crit, idx) => {
+            ${activeProjectId === 'proje-siyer' ? renderSiyerActiveYearForm(item, canEditItem) : getActiveContentCriteria(activeProjectId, criteriaList).map((crit, idx) => {
                 const recordKey = `${item.id}__${crit.key}`;
                 const saved = getRecordWithAliases(item.id, crit.key);
                 const contentVal = (saved && typeof saved.content === 'string') ? saved.content : (item.criteria?.[crit.key] || ((crit.key === 'c1_bilim_insani_adi' && activeProjectId === 'proje-bilim') ? (item.title || "") : ""));
                 const version = saved ? saved.version : 1;
                 const lastEditor = saved ? (saved.studentName || "Öğrenci") : "Sistem";
 
+                const srcKey = getCriterionSourceKey(crit.key);
+                const savedSrc = getRecordWithAliases(item.id, srcKey);
+                const srcVal = (savedSrc && typeof savedSrc.content === 'string') ? savedSrc.content : "";
+                const srcVersion = savedSrc ? savedSrc.version : 0;
+
                 return `
-                <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90 shadow-2xs space-y-2.5 transition-all focus-within:border-amber-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-amber-400/20">
+                <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90 shadow-2xs space-y-3 transition-all focus-within:border-amber-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-amber-400/20">
                     <div class="flex items-center justify-between gap-2">
                         <label for="input-${crit.key}" class="text-xs sm:text-sm font-black text-slate-800 flex items-center gap-1.5">
                             <span>${escapeHtml(crit.title)}</span>
@@ -1949,7 +2170,7 @@ function renderActiveItemForm(item, projData) {
                     ` : ''}
 
                     <!-- Alt Bilgi: Sürüm, Son Düzenleyen & Sınırsız Karakter/Kelime Sayısı -->
-                    <div class="flex items-center justify-between text-[10px] text-slate-400 font-semibold pt-1">
+                    <div class="flex items-center justify-between text-[10px] text-slate-400 font-semibold pt-0.5">
                         <span class="flex items-center gap-1">
                             <i class="fa-solid fa-code-commit text-amber-500"></i>
                             <span>Sürüm v${version}</span>
@@ -1957,10 +2178,57 @@ function renderActiveItemForm(item, projData) {
                         </span>
                         <span id="char-count-${crit.key}">${formatFieldStats(contentVal)}</span>
                     </div>
+
+                    <!-- 🔗 KRİTERE AİT KAYNAK ALANI -->
+                    <div class="mt-2 p-3 rounded-xl bg-blue-50/45 border border-blue-200/75 space-y-2" data-criterion-source-box="${crit.key}">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="input-${srcKey}" class="text-[11px] font-black uppercase tracking-wider text-blue-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-link text-blue-600"></i>
+                                <span>KAYNAK</span>
+                                ${srcVersion > 0 ? `<span class="text-[10px] font-bold normal-case text-blue-600/80">• v${srcVersion}</span>` : ''}
+                            </label>
+                            <div class="flex items-center gap-1">
+                                <button type="button" ${!canEditItem ? 'disabled' : ''} onclick="window.RotaliTubitak.handleUndo('${srcKey}')" class="w-6 h-6 rounded-lg bg-white hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 border border-slate-300 flex items-center justify-center text-[11px] transition-colors cursor-pointer" title="Kaynağı Geri Al ↶">↶</button>
+                                <button type="button" ${!canEditItem ? 'disabled' : ''} onclick="window.RotaliTubitak.handleRedo('${srcKey}')" class="w-6 h-6 rounded-lg bg-white hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 border border-slate-300 flex items-center justify-center text-[11px] transition-colors cursor-pointer" title="Kaynağı İleri Al ↷">↷</button>
+                            </div>
+                        </div>
+                        <textarea
+                            id="input-${srcKey}"
+                            rows="2"
+                            data-source-field="1"
+                            ${!canEditItem ? 'readonly disabled' : ''}
+                            style="resize: vertical; min-height: 48px;"
+                            placeholder="Bu kriter için yararlandığınız kaynak adresini veya açıklamasını yazınız (yoksa boş bırakınız)..."
+                            oninput="window.RotaliTubitak.onFieldChange('${srcKey}', this.value, this)"
+                            onblur="window.RotaliTubitak.onFieldBlur('${srcKey}', this.value)"
+                            class="tubitak-criterion-textarea tubitak-source-textarea resize-y w-full px-3 py-2 ${canEditItem ? 'bg-white text-slate-800' : 'bg-slate-100 text-slate-500 cursor-not-allowed'} border border-blue-200/80 rounded-xl text-xs font-medium placeholder-slate-400 focus:outline-none focus:border-blue-400 transition-colors leading-relaxed custom-scrollbar"
+                        >${escapeHtml(srcVal)}</textarea>
+                        <div id="source-links-${srcKey}" class="flex flex-wrap gap-1.5 empty:hidden">${renderSourceLinksHtml(srcVal)}</div>
+                    </div>
                 </div>
                 `;
             }).join("")}
         </div>
+
+        ${(activeProjectId !== 'proje-siyer' && runtimeUnmatchedSources?.[item.id]) ? `
+        <!-- 📌 EŞLEŞTİRİLEMEMİŞ ESKİ TOPLU KAYNAK NOTU (KURAL 10 VERİ KORUMA) -->
+        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-300 space-y-2.5 shadow-2xs" data-unmatched-legacy-source="${item.id}">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="text-xs font-black text-amber-950 flex items-center gap-2">
+                    <i class="fa-solid fa-box-archive text-amber-600"></i>
+                    <span>Eski Toplu Kaynak Notu (Otomatik Eşleştirilemedi – Veriniz Korundu)</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-200 text-amber-950">
+                    ${runtimeUnmatchedSources[item.id].reason === 'ambiguous_shifted_numbering_leading_line' ? 'Numaralandırma Kayması (Kontrol Gerekli)' : 'Numarasız Kaynak Listesi'}
+                </span>
+            </div>
+            <p class="text-[11px] text-amber-900 leading-relaxed">
+                Bu çalışmadaki eski toplu kaynak metninde kesin kriter eşleştirmesi yapılamadığı için yanlış kritere aktarım yapılmadı; orijinal kaynak notunuz eksiksiz korunmaktadır. Aşağıdaki bağlantıları inceleyip ilgili kriterlerin altındaki <strong>KAYNAK</strong> alanlarına taşıyabilirsiniz:
+            </p>
+            <div class="p-3 rounded-xl bg-white border border-amber-200 text-xs text-slate-700 font-mono whitespace-pre-wrap max-h-48 overflow-y-auto custom-scrollbar">${escapeHtml(runtimeUnmatchedSources[item.id].originalContent || '')}</div>
+            <div class="flex flex-wrap gap-1.5 empty:hidden">${renderSourceLinksHtml(runtimeUnmatchedSources[item.id].originalContent || '')}</div>
+        </div>
+        ` : ''}
 
         <!-- 📚 İLİŞKİLİ KAYNAKLAR BÖLÜMÜ -->
         <div class="pt-5 border-t border-slate-200">
@@ -2141,7 +2409,8 @@ function renderActiveItemForm(item, projData) {
     function computeStudentStats(stuId, projectId = activeProjectId) {
         const projData = seedData?.projects?.[projectId] || {};
         const items = projData.items || [];
-        const totalCriteria = (projData.criteriaList || []).length || (projectId === "proje-bilim" ? 14 : (projectId === "proje-siyer" ? 5 : 18));
+        const activeCrits = getActiveContentCriteria(projectId, projData.criteriaList || []);
+        const totalCriteria = activeCrits.length || (projectId === "proje-bilim" ? 13 : (projectId === "proje-siyer" ? 5 : 17));
         const assignedItems = items.filter(it => getItemAssignedStudentId(it, projectId) === stuId);
         let startedCount = 0;
         let completedCount = 0;
@@ -2350,7 +2619,7 @@ function renderActiveItemForm(item, projData) {
 
     function countItemFilledCriteria(itemId, projectId = activeProjectId) {
         const projData = seedData?.projects?.[projectId] || {};
-        const criteriaList = projData.criteriaList || [];
+        const criteriaList = getActiveContentCriteria(projectId, projData.criteriaList || []);
         const eventIds = projectId === "proje-siyer" ? getSiyerYearEventIds(itemId) : [itemId];
         let count = 0;
         for (const crit of criteriaList) {
@@ -2611,7 +2880,7 @@ function renderActiveItemForm(item, projData) {
         const projData = seedData?.projects?.["proje-tarih"] || {};
         const items = projData.items || [];
         const students = getProje1Students();
-        const totalCriteria = (projData.criteriaList || []).length || 18;
+        const totalCriteria = getActiveContentCriteria("proje-tarih", projData.criteriaList || []).length || 17;
         const distValid = isProje1DistributionValid();
 
         return `
@@ -2712,7 +2981,7 @@ function renderActiveItemForm(item, projData) {
         const projData = seedData?.projects?.["proje-bilim"] || {};
         const items = projData.items || [];
         const students = getProjectStudents("proje-bilim");
-        const totalCriteria = (projData.criteriaList || []).length || 14;
+        const totalCriteria = getActiveContentCriteria("proje-bilim", projData.criteriaList || []).length || 13;
         const distValid = isProjectDistributionValid("proje-bilim");
 
         return `
@@ -3017,6 +3286,54 @@ function renderActiveItemForm(item, projData) {
         `;
     }
 
+    function renderTeacherUnmatchedSourcesSection() {
+        const list = Object.values(runtimeUnmatchedSources || {}).filter(Boolean);
+        if (list.length === 0) {
+            return `
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900 flex items-center gap-2">
+                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                <span>Eşleştirilemeyen veya belirsiz kaynak kaydı bulunmamaktadır.</span>
+            </div>
+            `;
+        }
+        return `
+        <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-300 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h4 class="font-black text-amber-950 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+                        <span>Yönetici Kontrolü Gerektiren Eski Toplu Kaynaklar (${list.length} Kayıt)</span>
+                    </h4>
+                    <p class="text-[11px] text-amber-900 mt-0.5">Numarasız veya numaralandırma kayması bulunan eski toplu kaynaklar yanlış kritere yerleştirilmemesi için orijinal hâliyle korunmuştur.</p>
+                </div>
+            </div>
+            <div class="space-y-2 max-h-64 overflow-y-auto pr-1 custom-scrollbar">
+                ${list.map(u => {
+                    const reasonLabel = u.reason === 'ambiguous_shifted_numbering_leading_line'
+                        ? 'Numaralandırma kayması (başta numarasız satır + 1–12)'
+                        : 'Numarasız kaynak listesi';
+                    return `
+                    <div class="p-3 rounded-xl bg-white border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-black text-slate-900 text-xs">
+                                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] mr-1">${escapeHtml(u.projectId)}</span>
+                                ${escapeHtml(u.itemId)}
+                                <span class="text-slate-500 font-semibold">• ${escapeHtml(u.studentName || 'Öğrenci')}</span>
+                            </div>
+                            <div class="text-[10px] font-bold text-amber-800 mt-0.5">${escapeHtml(reasonLabel)}</div>
+                            <div class="text-[10px] text-slate-500 truncate max-w-xl mt-0.5 font-mono">${escapeHtml(String(u.originalContent || '').slice(0, 120))}</div>
+                        </div>
+                        <button type="button" onclick="window.RotaliTubitak.switchProject('${escapeHtml(u.projectId)}'); window.RotaliTubitak.openItemInEditor('${escapeHtml(u.itemId)}'); document.getElementById('tubitak-teacher-modal').classList.add('hidden');" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-black text-[10px] shrink-0 cursor-pointer">
+                            İncele
+                        </button>
+                    </div>
+                    `;
+                }).join("")}
+            </div>
+        </div>
+        `;
+    }
+
     function updateTeacherModalDynamicStats() {
         const totalEl = document.getElementById("teacher-stat-total-records");
         const inReviewEl = document.getElementById("teacher-stat-inreview-records");
@@ -3162,6 +3479,9 @@ function renderActiveItemForm(item, projData) {
                 <!-- Öğrenci Veri Bütünlüğü, Doğrulama ve Senkronizasyon Denetim Tablosu -->
                 ${renderTeacherDataIntegrityMatrix()}
 
+                <!-- Eşleştirilemeyen / Belirsiz Eski Kaynaklar Yönetici İnceleme Listesi -->
+                ${renderTeacherUnmatchedSourcesSection()}
+
                 <!-- Proje 1: Öğrenci Araştırma Takibi ve Görev Yönetimi -->
                 ${renderProje1TeacherStudentTracking()}
 
@@ -3259,7 +3579,7 @@ function renderActiveItemForm(item, projData) {
 
     function computeProjectAnalytics(projData) {
         const items = projData.items || [];
-        const criteriaList = projData.criteriaList || [];
+        const criteriaList = getActiveContentCriteria(projData.id || activeProjectId, projData.criteriaList || []);
         const totalCriteria = criteriaList.length || 1;
         const critStats = criteriaList.map(c => ({
             key: c.key,
@@ -5590,6 +5910,9 @@ function renderActiveItemForm(item, projData) {
             if (activeProjectId === "proje-siyer" && criterionKey.includes("kok_deger")) {
                 updateSiyerRootValueChipsUI(effItemId, criterionKey, val);
             }
+            if (isPerCriterionSourceKey(criterionKey) || criterionKey.startsWith("c3_kaynakca")) {
+                updateSourceLinksUI(criterionKey, val);
+            }
             queueAutoSave(criterionKey, val, effItemId);
         },
 
@@ -5605,6 +5928,9 @@ function renderActiveItemForm(item, projData) {
             }
             if (activeProjectId === "proje-siyer" && criterionKey.includes("kok_deger")) {
                 updateSiyerRootValueChipsUI(effItemId, criterionKey, val);
+            }
+            if (isPerCriterionSourceKey(criterionKey) || criterionKey.startsWith("c3_kaynakca")) {
+                updateSourceLinksUI(criterionKey, val);
             }
             await executeSave(criterionKey, val, effItemId);
         },
@@ -5765,11 +6091,11 @@ function renderActiveItemForm(item, projData) {
         saveCurrentItemDraft,
         finalizeCurrentItem,
         reopenItemForEdit,
+        resolveConflict,
 
         onLoginPasswordInput(val) {},
         onLoginStudentSelect(val) {},
 
-        finalizeCurrentItem,
         toggleSiyerRootValue(itemId, criterionKey, valName) {
             const recordKey = `${itemId}__${criterionKey}`;
             const existing = runtimeRecords[recordKey];
@@ -6129,18 +6455,24 @@ function renderActiveItemForm(item, projData) {
         exportAnalysisCSV() {
             const projData = seedData?.projects?.[activeProjectId] || {};
             const stats = computeProjectAnalytics(projData);
-            const criteriaList = projData.criteriaList || [];
+            const criteriaList = getActiveContentCriteria(activeProjectId, projData.criteriaList || []);
             const escCsv = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+
+            const dynamicHeaders = activeProjectId === "proje-siyer"
+                ? criteriaList.map(c => c.title)
+                : criteriaList.flatMap(c => [c.title, `${c.title} – KAYNAK`]);
 
             const headers = [
                 "Sıra", "Eser / Konu Adı", "Kategori", "İlçe / Konum", "Dönem",
                 "Dolu Kriter", "Toplam Kriter", "Kelime Sayısı", "Durum",
-                ...criteriaList.map(c => c.title)
+                ...dynamicHeaders
             ];
 
             const rows = (projData.items || []).map((item, i) => {
                 const rowStat = stats.itemRows[i];
-                const critVals = criteriaList.map(c => getItemFieldValue(item, c.key));
+                const critVals = activeProjectId === "proje-siyer"
+                    ? criteriaList.map(c => getItemFieldValue(item, c.key))
+                    : criteriaList.flatMap(c => [getItemFieldValue(item, c.key), getItemFieldValue(item, getCriterionSourceKey(c.key))]);
                 return [
                     rowStat.order,
                     item.title,
@@ -6186,7 +6518,7 @@ function renderActiveItemForm(item, projData) {
                     delete autoSaveTimers[key];
                     if (runtimeRecords[key] && currentSession?.token) {
                         const actualItemId = runtimeRecords[key].itemId || key.slice(0, key.lastIndexOf("__"));
-                        const actualCritKey = key.slice(key.lastIndexOf("__") + 2);
+                        const actualCritKey = runtimeRecords[key].criterionKey || key.slice(key.lastIndexOf("__") + 2);
                         const payload = {
                             projectId: activeProjectId,
                             itemId: actualItemId,

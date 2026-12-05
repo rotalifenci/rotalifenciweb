@@ -107,19 +107,48 @@ function extractMonumentTextParagraphs(item, criteriaList, recordsMap) {
     const paragraphs = [];
     if (!item || !Array.isArray(criteriaList)) return paragraphs;
 
-    for (const crit of criteriaList) {
+    const bulkKeys = new Set(['c18_kaynak', 'c13_kaynakca']);
+    const contentCriteria = criteriaList.filter(c => c && !bulkKeys.has(c.key));
+    let hasAnyPerCriterionSource = false;
+
+    for (const crit of contentCriteria) {
         const savedContent = getDocxRecordValue(recordsMap, item.id, crit.key);
         const rawText = savedContent && savedContent.trim()
             ? savedContent
             : (item.criteria && typeof item.criteria[crit.key] === 'string' ? item.criteria[crit.key] : (crit.key === 'c1_bilim_insani_adi' ? (item.title || '') : ''));
+        const srcText = getDocxRecordValue(recordsMap, item.id, `${crit.key}_kaynak`);
+        const hasSrc = Boolean(srcText && srcText.trim());
 
-        if (!rawText || !rawText.trim()) continue;
+        if (!String(rawText || '').trim() && !hasSrc) continue;
 
-        const lines = rawText.replace(/\r\n/g, '\n').split('\n');
-        for (const line of lines) {
-            const trimmedLine = line.trim();
-            if (!trimmedLine) continue;
-            paragraphs.push(trimmedLine);
+        if (String(rawText || '').trim()) {
+            const lines = String(rawText).replace(/\r\n/g, '\n').split('\n');
+            for (const line of lines) {
+                const trimmedLine = line.trim();
+                if (!trimmedLine) continue;
+                paragraphs.push(trimmedLine);
+            }
+        }
+        if (hasSrc) {
+            hasAnyPerCriterionSource = true;
+            const srcLines = String(srcText).replace(/\r\n/g, '\n').split('\n').map(l => l.trim()).filter(Boolean);
+            if (srcLines.length === 1) {
+                paragraphs.push(`KAYNAK: ${srcLines[0]}`);
+            } else if (srcLines.length > 1) {
+                paragraphs.push('KAYNAK:');
+                for (const sl of srcLines) paragraphs.push(sl);
+            }
+        }
+    }
+
+    if (!hasAnyPerCriterionSource) {
+        for (const bk of bulkKeys) {
+            const legacy = getDocxRecordValue(recordsMap, item.id, bk);
+            if (legacy && legacy.trim()) {
+                for (const line of legacy.replace(/\r\n/g, '\n').split('\n')) {
+                    if (line.trim()) paragraphs.push(line.trim());
+                }
+            }
         }
     }
 

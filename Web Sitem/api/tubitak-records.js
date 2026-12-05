@@ -948,15 +948,15 @@ module.exports = async function handler(req, res) {
                 existing.studentName && session?.studentName && existing.studentName !== session.studentName
             );
 
-            // Öğretmen istekleri veya sürüm belirtilmemiş genel güncellemeler sürüm çakışmasıyla engellenmez
-            if (userRole !== "teacher" && isDifferentEditor && (isStaleTimestamp || isStaleVersion) && existing.version > 0 && prevContent.trim() !== newContent.trim()) {
+            const forceOverwrite = Boolean(req.body?.forceOverwrite);
+            if (!forceOverwrite && existing.version > 0 && prevContent.trim() !== newContent.trim() && (isStaleVersion || (userRole !== "teacher" && isDifferentEditor && isStaleTimestamp))) {
                 return res.status(409).json({
                     ok: false,
                     status: "conflict",
-                    error: "Bu kayıt başka bir araştırmacı tarafından güncellenmiştir.",
+                    error: "Bu kayıt başka bir cihazda veya oturumda güncellenmiştir.",
                     currentVersion: existing.version,
                     currentContent: existing.content,
-                    currentEditor: existing.studentName || "Diğer Araştırmacı",
+                    currentEditor: existing.studentName || "Diğer Oturum",
                     updatedAt: existing.updatedAt
                 });
             }

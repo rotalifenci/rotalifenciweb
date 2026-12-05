@@ -65,9 +65,9 @@ runTest(6, "2. ve 3. Olay alanları isteğe bağlı mı?", () => {
 
 // 7. Otomatik kayıt ve geri al–ileri al korunuyor mu?
 runTest(7, "Otomatik kayıt ve geri al–ileri al korunuyor mu?", () => {
-  assert.ok(jsCode.includes("handleUndo('${ev.olayKey}')"));
-  assert.ok(jsCode.includes("handleUndo('${ev.kokKey}')"));
-  assert.ok(jsCode.includes("handleUndo('${ev.kaynakKey}')"));
+  assert.ok(jsCode.includes("handleUndo('${ev.olayKey}'"));
+  assert.ok(jsCode.includes("handleUndo('${ev.kokKey}'"));
+  assert.ok(jsCode.includes("handleUndo('${ev.kaynakKey}'"));
 });
 
 // 8. 5 öğrencinin görev dağılımı korunuyor mu?

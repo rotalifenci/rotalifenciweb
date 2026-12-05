@@ -127,18 +127,45 @@ function extractItemParagraphs(item, projId, criteriaList, recordsMap, academicM
       const c = getRecordValueWithAliases(recordsMap, item.id, s.kay) || (s.leg ? getRecordValueWithAliases(recordsMap, s.leg, "c3_kaynakca") : "");
       if (!o.trim() && !k.trim() && !c.trim()) continue;
       if (academicMode) paras.push({ heading: true, text: `${item.year} Yılı – ${s.label}` });
-      for (const blk of [o, k ? `Kök Değerler: ${k}` : "", c ? `Kaynakça: ${c}` : ""]) {
+      for (const blk of [o, k ? `Kök Değerler: ${k}` : "", c ? `KAYNAK: ${c}` : ""]) {
         for (const ln of String(blk || "").replace(/\r\n/g, "\n").split("\n")) if (ln.trim()) paras.push(ln.trim());
       }
     }
     return paras;
   }
-  for (const crit of (criteriaList || [])) {
+  const bulkKey = projId === "proje-tarih" ? "c18_kaynak" : (projId === "proje-bilim" ? "c13_kaynakca" : null);
+  const contentCriteria = (criteriaList || []).filter(c => c && c.key !== bulkKey);
+  let hasAnyPerCriterionSource = false;
+
+  for (const crit of contentCriteria) {
     const val = getRecordValueWithAliases(recordsMap, item.id, crit.key);
     const text = (val && val.trim()) ? val : (item.criteria?.[crit.key] || (crit.key === "c1_bilim_insani_adi" ? (item.title || "") : ""));
-    if (!text || !text.trim()) continue;
+    const srcVal = getRecordValueWithAliases(recordsMap, item.id, `${crit.key}_kaynak`);
+    const hasSrc = Boolean(srcVal && srcVal.trim());
+    if (!String(text || "").trim() && !hasSrc) continue;
     if (academicMode) paras.push({ heading: true, text: crit.title || crit.key });
-    for (const ln of text.replace(/\r\n/g, "\n").split("\n")) if (ln.trim()) paras.push(ln.trim());
+    if (String(text || "").trim()) {
+      for (const ln of String(text).replace(/\r\n/g, "\n").split("\n")) if (ln.trim()) paras.push(ln.trim());
+    }
+    if (hasSrc) {
+      hasAnyPerCriterionSource = true;
+      const srcLines = String(srcVal).replace(/\r\n/g, "\n").split("\n").map(l => l.trim()).filter(Boolean);
+      if (srcLines.length === 1) {
+        paras.push(`KAYNAK: ${srcLines[0]}`);
+      } else if (srcLines.length > 1) {
+        paras.push("KAYNAK:");
+        for (const sl of srcLines) paras.push(sl);
+      }
+    }
+  }
+
+  // Eşleştirilmemiş eski toplu kaynak varsa ve kriter bazlı kaynak henüz girilmemişse Word çıktısında koru
+  if (bulkKey && !hasAnyPerCriterionSource) {
+    const legacyBulk = getRecordValueWithAliases(recordsMap, item.id, bulkKey);
+    if (legacyBulk && legacyBulk.trim()) {
+      if (academicMode) paras.push({ heading: true, text: "KAYNAK (Eski Toplu Kayıt)" });
+      for (const ln of legacyBulk.replace(/\r\n/g, "\n").split("\n")) if (ln.trim()) paras.push(ln.trim());
+    }
   }
   return paras;
 }
@@ -203,12 +230,12 @@ export function createTubitakHandlers(deps) {
     return itemMap[baseId] || null;
   }
 
-  async function checkItemWriteAuth(env, session, projectId, itemId, seedInfo, allowBodyOverride = false) {
+  async function checkItemWriteAuth(env, session, projectId, itemId, seedInfo) {
     if (session.role === "teacher") return null;
     if (session.projectId !== "all" && projectId !== session.projectId) {
       return jsonResp({ ok: false, error: "Bu projeye veri kaydetme yetkiniz yok!" }, 403);
     }
-    if ((projectId === "proje-tarih" || projectId === "proje-bilim") && !allowBodyOverride) {
+    if (projectId === "proje-tarih" || projectId === "proje-bilim" || projectId === "proje-siyer") {
       const sId = resolveSessionStuId(session, seedInfo.students);
       const aId = await getAssignedStuId(env, projectId, itemId, seedInfo.itemMap);
       if (sId && aId && sId !== aId) {
@@ -328,6 +355,7 @@ export function createTubitakHandlers(deps) {
     const result = {
       records, revisions, sources, feedbacks, itemsMeta, studentState, comparisons,
       assignments: mergeMeta("assignments"), finalized: mergeMeta("finalized"), archived: mergeMeta("archived"),
+      unmatchedSources: mergeMeta("unmatched_sources"),
       siyerEvents: incSiyer ? (itemsMeta["proje-siyer_events"] || {}) : {},
       siyerYearFlags: incSiyer ? (itemsMeta["proje-siyer_year_flags"] || {}) : {}
     };
@@ -420,24 +448,25 @@ export function createTubitakHandlers(deps) {
     const { projectId, itemId } = body;
     if (!projectId || !itemId) return jsonResp({ ok: false, error: "Eksik parametreler (projectId, itemId zorunludur)." }, 400);
     const seedInfo = getProjectSeedInfo(await getSeedFull(), projectId);
-    const authErr = await checkItemWriteAuth(env, session, projectId, itemId, seedInfo, Boolean(body.studentId));
+    const authErr = await checkItemWriteAuth(env, session, projectId, itemId, seedInfo);
     if (authErr) return authErr;
     const effStu = await resolveEffectiveStudent(env, session, body, projectId, itemId, seedInfo);
     const metaGroup = `${projectId}_finalized`;
     const prevRow = await env.ROTALI_DB.prepare(`SELECT payload_json FROM tubitak_items_meta WHERE meta_group = ? AND item_id = ?`).bind(metaGroup, itemId).first();
     let prevMeta = {};
     try { if (prevRow?.payload_json) prevMeta = JSON.parse(prevRow.payload_json); } catch {}
-    const updatedMeta = { ...prevMeta, itemId, studentId: effStu.id, studentName: effStu.name, status: "editing", reopenedAt: now };
+    const prevStatus = String(prevMeta.status || "finalized");
+    const updatedMeta = { ...prevMeta, itemId, studentId: effStu.id, studentName: effStu.name, status: "editing", previousStatus: prevStatus, reopenedAt: now };
     await env.ROTALI_DB.batch([
       env.ROTALI_DB.prepare(`UPDATE tubitak_records SET status = 'editing', updated_at = ? WHERE project_id = ? AND (item_id = ? OR item_id LIKE ?)`).bind(now, projectId, itemId, `${itemId}__ev_%`),
       env.ROTALI_DB.prepare(`INSERT OR REPLACE INTO tubitak_items_meta (meta_group, item_id, payload_json, updated_at) VALUES (?,?,?,?)`).bind(metaGroup, itemId, JSON.stringify(updatedMeta), now),
-      env.ROTALI_DB.prepare(`INSERT OR IGNORE INTO tubitak_revisions (id, record_key, project_id, item_id, criterion_key, prev_content, new_content, student_id, student_name, version, status, created_at) VALUES (?,?,?,?,'editing','finalized','[Yeniden Düzenlemeye Açıldı]',?,?,1,'editing',?)`).bind(`rev-edit-${Date.now()}-${Math.floor(Math.random() * 10000)}`, `${itemId}__editing`, projectId, itemId, effStu.id, effStu.name, now)
+      env.ROTALI_DB.prepare(`INSERT OR IGNORE INTO tubitak_revisions (id, record_key, project_id, item_id, criterion_key, prev_content, new_content, student_id, student_name, version, status, created_at) VALUES (?,?,?,?,'editing',?,'[Düzenlemeye Devam Et - Yeniden Açıldı]',?,?,1,'editing',?)`).bind(`rev-edit-${Date.now()}-${Math.floor(Math.random() * 10000)}`, `${itemId}__editing`, projectId, itemId, prevStatus, effStu.id, effStu.name, now)
     ]);
     const verify = await env.ROTALI_DB.prepare(`SELECT payload_json FROM tubitak_items_meta WHERE meta_group = ? AND item_id = ?`).bind(metaGroup, itemId).first();
     if (!verify) return jsonResp({ ok: false, error: "Yeniden düzenleme durumu doğrulanamadı." }, 500);
-    await recordAuditT(env, "reopen_item_edit", projectId, itemId, effStu.id, "ok", "Reopened");
+    await recordAuditT(env, "reopen_item_edit", projectId, itemId, effStu.id, "ok", `Reopened from ${prevStatus}`);
     ctx.waitUntil(mirrorD1ToKvAndGist(env));
-    return jsonResp({ ok: true, verified: true, status: "editing", message: "Araştırma yeniden düzenlemeye açıldı.", updatedAt: now });
+    return jsonResp({ ok: true, verified: true, status: "editing", previousStatus: prevStatus, message: "Araştırma yeniden düzenlemeye açıldı.", updatedAt: now });
   }
 
   async function handleComparison(env, ctx, session, body, action, now) {
@@ -519,17 +548,29 @@ export function createTubitakHandlers(deps) {
         const [seed, d1Data] = await Promise.all([getSeedFull(), readFromD1(env, "all", 100)]);
         const report = [];
         for (const pid of ["proje-tarih", "proje-bilim", "proje-siyer"]) {
-          const proj = seed?.projects?.[pid] || {}, items = proj.items || [], crits = proj.criteriaList || [];
+          const proj = seed?.projects?.[pid] || {}, items = proj.items || [];
+          const bulkKey = pid === "proje-tarih" ? "c18_kaynak" : (pid === "proje-bilim" ? "c13_kaynakca" : null);
+          const crits = (proj.criteriaList || []).filter(c => c && c.key !== bulkKey);
           const assigns = d1Data.itemsMeta[`${pid}_assignments`] || {}, fins = d1Data.itemsMeta[`${pid}_finalized`] || {};
+          const unmatchedMap = d1Data.itemsMeta[`${pid}_unmatched_sources`] || {};
           const flags = pid === "proje-siyer" ? (d1Data.itemsMeta["proje-siyer_year_flags"] || {}) : {};
           for (const stu of (proj.studentTeam || [])) {
             const stuItems = items.filter(it => (assigns[it.id]?.assignedStudentId || it.assignedStudentId) === stu.id);
-            let itemsWithData = 0, finalizedCount = 0, filledCriteria = 0, totalRecs = 0, lastUpdatedAt = null;
+            let itemsWithData = 0, finalizedCount = 0, filledCriteria = 0, totalRecs = 0, perCriterionSourcesCount = 0, unmatchedSourcesCount = 0, lastUpdatedAt = null;
             for (const it of stuItems) {
               const itemRecs = Object.values(d1Data.records).filter(r => r && r.projectId === pid && (r.itemId === it.id || (pid === "proje-siyer" && String(r.itemId || "").startsWith(`${it.id}__ev_`))) && String(r.content || "").trim().length > 0);
               totalRecs += itemRecs.length;
               let filled = 0;
-              for (const c of crits) if (getRecordValueWithAliases(d1Data.records, it.id, c.key).trim().length > 0) filled++;
+              for (const c of crits) {
+                if (getRecordValueWithAliases(d1Data.records, it.id, c.key).trim().length > 0) filled++;
+                if (pid !== "proje-siyer" && getRecordValueWithAliases(d1Data.records, it.id, `${c.key}_kaynak`).trim().length > 0) perCriterionSourcesCount++;
+              }
+              if (pid === "proje-siyer") {
+                for (const sk of ["c3_kaynakca", "c3_kaynakca_2", "c3_kaynakca_3"]) {
+                  if (getRecordValueWithAliases(d1Data.records, it.id, sk).trim().length > 0) perCriterionSourcesCount++;
+                }
+              }
+              if (unmatchedMap[it.id]) unmatchedSourcesCount++;
               filledCriteria += filled;
               if (filled > 0 || itemRecs.length > 0 || flags[it.id]?.status === "no_event_found") itemsWithData++;
               const f = fins[it.id];
@@ -540,6 +581,7 @@ export function createTubitakHandlers(deps) {
               projectId: pid, projectTitle: proj.title || pid, studentId: stu.id, studentName: stu.name, groupLabel: stu.groupLabel || "",
               assignedItemsCount: stuItems.length, itemsWithDataCount: itemsWithData, finalizedItemsCount: finalizedCount,
               nonEmptyRecordsCount: totalRecs, filledCriteriaCount: filledCriteria, totalCriteriaPossible: stuItems.length * crits.length,
+              perCriterionSourcesCount, unmatchedSourcesCount,
               lastUpdatedAt, status: itemsWithData === stuItems.length ? "verified_complete" : (itemsWithData > 0 ? "verified_partial" : "no_records_found")
             });
           }
@@ -733,7 +775,7 @@ export function createTubitakHandlers(deps) {
         const { projectId, itemId, records = [], clientTimestamp } = body;
         if (!projectId || !itemId) return jsonResp({ ok: false, error: "Eksik parametreler (projectId, itemId zorunludur)." }, 400);
         const seedInfo = getProjectSeedInfo(await getSeedFull(), projectId);
-        const authErr = await checkItemWriteAuth(env, session, projectId, itemId, seedInfo, isFinal && Boolean(body.studentId));
+        const authErr = await checkItemWriteAuth(env, session, projectId, itemId, seedInfo);
         if (authErr) return authErr;
 
         const exRows = await env.ROTALI_DB.prepare(`SELECT * FROM tubitak_records WHERE project_id = ? AND (item_id = ? OR item_id LIKE ?)`).bind(projectId, itemId, `${itemId}__ev_%`).all();
@@ -757,7 +799,7 @@ export function createTubitakHandlers(deps) {
           }
           if (isFinal || prev.trim() !== nextVal.trim() || ex.version === 0) {
             const newVer = (ex.version || 0) + (prev.trim() !== nextVal.trim() || ex.version === 0 ? 1 : 0);
-            const nextStatus = isFinal ? "in_review" : (ex.status === "approved" ? "in_review" : (ex.status || "draft"));
+            const nextStatus = isFinal ? "in_review" : ((ex.status === "approved" || ex.status === "finalized" || ex.status === "in_review") ? "editing" : (ex.status || "draft"));
             toUpsert.push({ record_key: recKey, project_id: projectId, item_id: recItemId, criterion_key: critKey, content: nextVal, student_id: effStu.id, student_name: effStu.name, version: newVer || 1, status: nextStatus, explicit_delete: false, updated_at: now });
             if (!isFinal) toRev.push({ id: `rev-${Date.now()}-${Math.floor(Math.random() * 100000)}`, record_key: recKey, project_id: projectId, item_id: recItemId, criterion_key: critKey, prev_content: prev, new_content: nextVal, student_id: effStu.id, student_name: effStu.name, version: newVer || 1, status: nextStatus, created_at: now });
             savedRecords[recKey] = { id: recKey, projectId, itemId: recItemId, criterionKey: critKey, content: nextVal, studentId: effStu.id, studentName: effStu.name, version: newVer || 1, status: nextStatus, updatedAt: now };
@@ -767,6 +809,14 @@ export function createTubitakHandlers(deps) {
 
         if (toUpsert.length) await batchUpsertRecords(env, toUpsert, false);
         if (toRev.length) await batchInsertRevisions(env, toRev);
+        if (!isFinal && savedCount > 0 && toUpsert.some(r => r.status === "editing")) {
+          const prevF = await env.ROTALI_DB.prepare(`SELECT payload_json FROM tubitak_items_meta WHERE meta_group = ? AND item_id = ?`).bind(`${projectId}_finalized`, itemId).first();
+          let pm = {}; try { if (prevF?.payload_json) pm = JSON.parse(prevF.payload_json); } catch {}
+          if (pm.status === "approved" || pm.status === "finalized" || pm.status === "in_review") {
+            await env.ROTALI_DB.prepare(`INSERT OR REPLACE INTO tubitak_items_meta (meta_group, item_id, payload_json, updated_at) VALUES (?,?,?,?)`)
+              .bind(`${projectId}_finalized`, itemId, JSON.stringify({ ...pm, itemId, studentId: effStu.id, studentName: effStu.name, status: "editing", previousStatus: pm.status, reopenedAt: now }), now).run();
+          }
+        }
 
         if (isFinal) {
           const metaGroup = `${projectId}_finalized`, fPayload = { itemId, studentId: effStu.id, studentName: effStu.name, status: "in_review", finalizedAt: now };
@@ -802,7 +852,7 @@ export function createTubitakHandlers(deps) {
         return jsonResp({ ok: false, error: "Siyer projesinde her yıl için en fazla 3 olay düzenlenebilir." }, 400);
       }
       const seedInfo = getProjectSeedInfo(await getSeedFull(), projectId);
-      const authErr = await checkItemWriteAuth(env, session, projectId, itemId, seedInfo, false);
+      const authErr = await checkItemWriteAuth(env, session, projectId, itemId, seedInfo);
       if (authErr) return authErr;
 
       const recordKey = body.recordKey || `${itemId}__${criterionKey}`;
@@ -815,22 +865,28 @@ export function createTubitakHandlers(deps) {
       if (prev.trim() === content.trim() && ex.version > 0) {
         return jsonResp({ ok: true, status: "saved", verified: true, message: "Değişiklik yok, mevcut kayıt korundu.", version: ex.version, updatedAt: ex.updatedAt, recordKey, record: ex });
       }
-      const clientVer = body.clientVersion ?? null;
+      const clientVer = typeof body.clientVersion === "number" ? body.clientVersion : (body.clientVersion ? Number(body.clientVersion) : null);
+      const forceOverwrite = Boolean(body.forceOverwrite);
       const isDiff = Boolean(ex.studentId && userStudentId && ex.studentId !== userStudentId && ex.studentName && session.studentName && ex.studentName !== session.studentName && ex.studentName !== "Öğrenci Araştırmacı" && session.studentName !== "Öğrenci Araştırmacı");
-      const isStale = (body.clientTimestamp && ex.updatedAt && new Date(body.clientTimestamp) < new Date(ex.updatedAt)) || (typeof clientVer === "number" && clientVer > 0 && ex.version && clientVer < ex.version);
-      if (userRole !== "teacher" && isDiff && isStale && ex.version > 0) {
-        return jsonResp({ ok: false, status: "conflict", error: "Bu kayıt başka bir araştırmacı tarafından güncellenmiştir.", currentVersion: ex.version, currentContent: ex.content, currentEditor: ex.studentName || "Diğer Araştırmacı", updatedAt: ex.updatedAt }, 409);
+      const isVersionStale = Boolean(typeof clientVer === "number" && clientVer > 0 && ex.version && clientVer < ex.version);
+      const isTimeStale = Boolean(body.clientTimestamp && ex.updatedAt && new Date(body.clientTimestamp) < new Date(ex.updatedAt));
+      if (!forceOverwrite && ex.version > 0 && (isVersionStale || (userRole !== "teacher" && isDiff && isTimeStale))) {
+        return jsonResp({ ok: false, status: "conflict", error: "Bu kayıt başka bir cihazda veya oturumda güncellenmiştir.", currentVersion: ex.version, currentContent: ex.content, currentEditor: ex.studentName || "Diğer Oturum", updatedAt: ex.updatedAt, recordKey }, 409);
       }
 
       const effStu = await resolveEffectiveStudent(env, session, body, projectId, itemId, seedInfo);
       const newVer = Math.max(ex.version || 0, Number(clientVer) || 0) + 1;
-      const nextStatus = ex.status === "approved" ? "in_review" : (ex.status || "draft");
+      const nextStatus = (ex.status === "approved" || ex.status === "finalized" || ex.status === "in_review") ? "editing" : (ex.status || "draft");
       const expDel = !content.trim() && prev.trim().length > 0;
-      await env.ROTALI_DB.batch([
+      const writeStmts = [
         env.ROTALI_DB.prepare(`INSERT OR REPLACE INTO tubitak_records (record_key, project_id, item_id, criterion_key, content, student_id, student_name, version, status, explicit_delete, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)`).bind(recordKey, projectId, itemId, criterionKey, content, effStu.id, effStu.name, newVer, nextStatus, expDel ? 1 : 0, now),
         env.ROTALI_DB.prepare(`INSERT OR IGNORE INTO tubitak_revisions (id, record_key, project_id, item_id, criterion_key, prev_content, new_content, student_id, student_name, version, status, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).bind(`rev-${Date.now()}-${Math.floor(Math.random() * 100000)}`, recordKey, projectId, itemId, criterionKey, prev, content, effStu.id, effStu.name, newVer, nextStatus, now),
         env.ROTALI_DB.prepare(`INSERT OR REPLACE INTO tubitak_student_state (student_id, project_id, item_id, student_name, updated_at) VALUES (?,?,?,?,?)`).bind(effStu.id, projectId, itemId, effStu.name, now)
-      ]);
+      ];
+      if (ex.status === "approved" || ex.status === "finalized" || ex.status === "in_review") {
+        writeStmts.push(env.ROTALI_DB.prepare(`INSERT OR REPLACE INTO tubitak_items_meta (meta_group, item_id, payload_json, updated_at) VALUES (?,?,?,?)`).bind(`${projectId}_finalized`, itemId, JSON.stringify({ itemId, studentId: effStu.id, studentName: effStu.name, status: "editing", previousStatus: ex.status, reopenedAt: now }), now));
+      }
+      await env.ROTALI_DB.batch(writeStmts);
       const chk = await env.ROTALI_DB.prepare(`SELECT * FROM tubitak_records WHERE record_key = ?`).bind(recordKey).first();
       if (!chk || Number(chk.version) !== newVer) return jsonResp({ ok: false, status: "error", error: "Kayıt yazıldı ancak veritabanı doğrulaması başarısız oldu." }, 500);
       ctx.waitUntil(mirrorD1ToKvAndGist(env));
@@ -848,12 +904,14 @@ export function createTubitakHandlers(deps) {
       if (action === "restore_revision") {
         const rev = await env.ROTALI_DB.prepare(`SELECT * FROM tubitak_revisions WHERE id = ?`).bind(String(revisionId || "")).first();
         if (!rev) return jsonResp({ ok: false, error: "Geri yüklenecek sürüm bulunamadı." }, 404);
-        if (userRole !== "teacher" && userProjectId !== "all" && rev.project_id !== userProjectId) return jsonResp({ ok: false, error: "Yetkisiz proje." }, 403);
+        const revSeedInfo = getProjectSeedInfo(await getSeedFull(), rev.project_id);
+        const revAuthErr = await checkItemWriteAuth(env, session, rev.project_id, rev.item_id, revSeedInfo);
+        if (revAuthErr) return revAuthErr;
         const ex = await env.ROTALI_DB.prepare(`SELECT * FROM tubitak_records WHERE record_key = ?`).bind(rev.record_key).first();
         const nextVer = Number(ex?.version || 0) + 1, rName = `${session.studentName || "Kullanıcı"} (Geri Yükleme v${rev.version})`;
         await env.ROTALI_DB.batch([
-          env.ROTALI_DB.prepare(`INSERT OR REPLACE INTO tubitak_records (record_key, project_id, item_id, criterion_key, content, student_id, student_name, version, status, explicit_delete, updated_at) VALUES (?,?,?,?,?,?,?,?, 'draft', 0, ?)`).bind(rev.record_key, rev.project_id, rev.item_id, rev.criterion_key, rev.new_content, userStudentId || "", rName, nextVer, now),
-          env.ROTALI_DB.prepare(`INSERT OR IGNORE INTO tubitak_revisions (id, record_key, project_id, item_id, criterion_key, prev_content, new_content, student_id, student_name, version, status, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,'draft',?)`).bind(`rev-${Date.now()}-${Math.floor(Math.random() * 10000)}`, rev.record_key, rev.project_id, rev.item_id, rev.criterion_key, ex?.content || "", rev.new_content, userStudentId || "", rName, nextVer, now)
+          env.ROTALI_DB.prepare(`INSERT OR REPLACE INTO tubitak_records (record_key, project_id, item_id, criterion_key, content, student_id, student_name, version, status, explicit_delete, updated_at) VALUES (?,?,?,?,?,?,?,?, 'editing', 0, ?)`).bind(rev.record_key, rev.project_id, rev.item_id, rev.criterion_key, rev.new_content, userStudentId || "", rName, nextVer, now),
+          env.ROTALI_DB.prepare(`INSERT OR IGNORE INTO tubitak_revisions (id, record_key, project_id, item_id, criterion_key, prev_content, new_content, student_id, student_name, version, status, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,'editing',?)`).bind(`rev-${Date.now()}-${Math.floor(Math.random() * 10000)}`, rev.record_key, rev.project_id, rev.item_id, rev.criterion_key, ex?.content || "", rev.new_content, userStudentId || "", rName, nextVer, now)
         ]);
         const chk = await env.ROTALI_DB.prepare(`SELECT * FROM tubitak_records WHERE record_key = ?`).bind(rev.record_key).first();
         ctx.waitUntil(mirrorD1ToKvAndGist(env));
@@ -960,9 +1018,11 @@ export function createTubitakHandlers(deps) {
     if (request.method === "DELETE") {
       const sourceId = String(url.searchParams.get("sourceId") || "").trim();
       if (!sourceId) return jsonResp({ ok: false, error: "Silinecek kaynak ID belirtilmedi." }, 400);
-      const ex = await env.ROTALI_DB.prepare(`SELECT id, project_id FROM tubitak_sources WHERE id = ?`).bind(sourceId).first();
+      const ex = await env.ROTALI_DB.prepare(`SELECT id, project_id, item_id FROM tubitak_sources WHERE id = ?`).bind(sourceId).first();
       if (!ex) return jsonResp({ ok: false, error: "Silinecek kaynak bulunamadı." }, 404);
-      if (userRole !== "teacher" && userProjectId !== "all" && ex.project_id !== userProjectId) return jsonResp({ ok: false, error: "Başka bir projenin kaynağını silemezsiniz." }, 403);
+      const delSeedInfo = getProjectSeedInfo(await getSeedFull(), ex.project_id);
+      const delAuthErr = await checkItemWriteAuth(env, session, ex.project_id, ex.item_id, delSeedInfo);
+      if (delAuthErr) return delAuthErr;
       await env.ROTALI_DB.prepare(`DELETE FROM tubitak_sources WHERE id = ?`).bind(sourceId).run();
       ctx.waitUntil(mirrorD1ToKvAndGist(env));
       return jsonResp({ ok: true, verified: true, message: "Kaynak başarıyla silindi.", deletedId: sourceId });
