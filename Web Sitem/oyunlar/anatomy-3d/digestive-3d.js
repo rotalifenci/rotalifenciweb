@@ -342,7 +342,7 @@
       parent.add(base);
 
       for (let vx = -1.1; vx <= 1.1; vx += 0.55) {
-        const finger = new THREE.Mesh(new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.18, 0.85, 10, 16) : new THREE.CylinderGeometry(0.18, 0.18, 1.0, 16), villusMat);
+        const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 1.0, 16), villusMat);
         finger.position.set(vx, -0.25, 0);
         parent.add(finger);
 
