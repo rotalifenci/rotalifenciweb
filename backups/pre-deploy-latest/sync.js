@@ -66,6 +66,21 @@ const PROTECTED_IDS = new Set([
     "mat-1789315860991",
     "mat-5-1-sim-dunyanin-5-katmani", "mat-5-1-oyun-gunesi-kesfediyorum-3d", "mat-5-1-oyun-ayin-evreleri-3d", "mat-5-1-oyun-kozmik-kasif-3d", "mat-5-1-oyun-kozmik-kosu-3d",
     "mat-5-2-sim-dinamometre-laboratuvari",
+    "mat-5135fa90-a9b1-40d6-b3bc-c314bbdfacb3",
+    "mat-e6bf174f-3a37-4ec9-bdd6-f7a10358e01a",
+    "mat-f370e6be-1181-4bb5-a764-2497c9834fca",
+    "mat-3a14e0b7-7a37-40fd-b791-541992b466f8",
+    "mat-96a2408f-7294-4b5a-a3e0-7b81a4337015",
+    "mat-afa89ec0-6f45-4b55-af70-bbfaa863b877",
+    "mat-2603aa9e-0409-4243-a3e1-80eae57fdc7a",
+    "mat-6265279c-943c-41fb-80e8-df15d1b8c589",
+    "mat-fd3207c6-7641-47f9-be9c-f1e6b852aa43",
+    "mat-22ad5548-cfdf-455c-a532-7c205831cc14",
+    "mat-c7e631f1-9e20-4cc2-8323-aad13aa28d6b",
+    "mat-7-3-sim-sindirim-sistemi-laboratuvari",
+    "mat-7-3-sim-dolasim-sistemi-laboratuvari",
+    "mat-7-3-sim-solunum-sistemi-laboratuvari",
+    "mat-7-3-sim-bosaltim-sistemi-laboratuvari",
     "mat-6-2-sim-kuvvet-laboratuvari", "mat-7-1-sim-yildiz-laboratuvari", "mat-7-2-sim-is-laboratuvari", "mat-7-1-oyun-uzaydan-kacis-3d",
     "mat-7-oyun-uzay-ekspresi",
     "oyun-6-uzay-ekspresi", "mat-6-oyun-uzay-ekspresi", 
@@ -329,13 +344,13 @@ module.exports = async function handler(req, res) {
         try {
             const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
 
-            // 1. Direct GitHub Upload Authorization for Large Files (> 3MB, up to 100MB) from Admin Panel
+            // 1. Safe Upload Config (NEVER expose GITHUB_TOKEN to browsers)
             if (body && body.action === "get_upload_config") {
                 return res.status(200).json({
+                    ok: true,
                     success: true,
-                    repo: GITHUB_REPO,
-                    branch: "main",
-                    token: GITHUB_TOKEN
+                    mode: "server-upload",
+                    uploadEndpoint: "/api/sync"
                 });
             }
 
@@ -474,6 +489,13 @@ module.exports = async function handler(req, res) {
 
             if (!Array.isArray(incomingMaterials)) {
                 return res.status(400).json({ error: "Invalid materials array" });
+            }
+            const forbiddenLocal = incomingMaterials.find(m => m && (
+                (typeof m.fileUrl === "string" && /^(blob:|file:|[a-z]:[\\/])/i.test(m.fileUrl.trim())) ||
+                (typeof m.imageUrl === "string" && /^(blob:|file:|[a-z]:[\\/])/i.test(m.imageUrl.trim()))
+            ));
+            if (forbiddenLocal) {
+                return res.status(400).json({ error: "Geçici tarayıcı bağlantısı (blob:/file:) yayınlanamaz.", materialId: forbiddenLocal.id });
             }
 
             let existingMaterials = [];
