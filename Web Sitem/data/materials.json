@@ -5363,8 +5363,8 @@
     "desc": "7. Sınıf 3. Ünite: Ağızdan anüse besinin yolculuğu, çiğnemenin etkisi, fiziksel & kimyasal sindirim, mide laboratuvarı, safra–yağ deneyi, ince bağırsakta villus emilimi, kalın bağırsak, organ keşfi, deney defteri ve 10 soruluk değerlendirme!",
     "fileName": "sindirim-sistemi-laboratuvari.html",
     "fileUrl": "oyunlar/sindirim-sistemi-laboratuvari.html",
-    "imageUrl": "assets/sindirim-sistemi-laboratuvari-kapak.svg",
-    "kapakResmi": "assets/sindirim-sistemi-laboratuvari-kapak.svg",
+    "imageUrl": "assets/sindirim-sistemi-laboratuvari-kapak.png",
+    "kapakResmi": "assets/sindirim-sistemi-laboratuvari-kapak.png",
     "format": "SANAL LABORATUVAR",
     "hasBlob": false,
     "tags": [
@@ -5395,8 +5395,8 @@
     "badge": "❤️ 8 Etkileşimli Deney",
     "desc": "7. Sınıf 3. Ünite (FB.7.3.3–7.3.5): Çalışan kalp ve nabız (60–140 BPM), küçük ve büyük kan dolaşımı, İbnü'n Nefîs, damarlar, kan mikroskobu, egzersiz-nabız grafiği, O₂/CO₂ yolculuğu, sanal nabız ölçümü, deney defteri, 10 görev ve 12 soruluk test!",
     "fileUrl": "oyunlar/dolasim-sistemi-laboratuvari.html",
-    "imageUrl": "assets/dolasim-sistemi-laboratuvari-kapak.svg",
-    "kapakResmi": "assets/dolasim-sistemi-laboratuvari-kapak.svg",
+    "imageUrl": "assets/dolasim-sistemi-laboratuvari-kapak.png",
+    "kapakResmi": "assets/dolasim-sistemi-laboratuvari-kapak.png",
     "createdAt": "2026-11-28T21:05:00.000Z"
   },
   {
@@ -5411,8 +5411,8 @@
     "badge": "🫁 8 Etkileşimli Deney",
     "desc": "7. Sınıf 3. Ünite (FB.7.3.6–7.3.7): Solunum organları keşfi, soluk alma–verme, etkileşimli şişe-balon diyafram modeli, alveollerde gaz alışverişi, solunan–verilen hava, egzersiz-solunum grafiği, 8–40 soluk/dk hız kontrolü, deney defteri, 12 görev ve 12 soruluk test!",
     "fileUrl": "oyunlar/solunum-sistemi-laboratuvari.html",
-    "imageUrl": "assets/solunum-sistemi-laboratuvari-kapak.svg",
-    "kapakResmi": "assets/solunum-sistemi-laboratuvari-kapak.svg",
+    "imageUrl": "assets/solunum-sistemi-laboratuvari-kapak.png",
+    "kapakResmi": "assets/solunum-sistemi-laboratuvari-kapak.png",
     "createdAt": "2026-11-28T21:20:00.000Z"
   },
   {
@@ -5427,8 +5427,8 @@
     "badge": "🫘 8 Etkileşimli Deney",
     "desc": "7. Sınıf 3. Ünite (FB.7.3.8–7.3.9): Boşaltım organları keşfi, kanın böbrekte süzülmesi ve geri emilim, nefron keşif alanı, idrarın yolculuğu ve mesane, su tüketimi, terleme ve su dengesi, yardımcı organlar, deney defteri, 12 görev ve 12 soruluk test!",
     "fileUrl": "oyunlar/bosaltim-sistemi-laboratuvari.html",
-    "imageUrl": "assets/bosaltim-sistemi-laboratuvari-kapak.svg",
-    "kapakResmi": "assets/bosaltim-sistemi-laboratuvari-kapak.svg",
+    "imageUrl": "assets/bosaltim-sistemi-laboratuvari-kapak.png",
+    "kapakResmi": "assets/bosaltim-sistemi-laboratuvari-kapak.png",
     "createdAt": "2026-11-28T21:35:00.000Z"
   },
   {

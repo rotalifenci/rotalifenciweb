@@ -5863,7 +5863,7 @@ function getBuiltinUnitGamesMap() {
                     format: "SANAL LABORATUVAR",
                     badge: "🌟 3. Ünite Başyapıtı",
                     fileUrl: "oyunlar/sindirim-sistemi-laboratuvari.html",
-                    kapakResmi: "assets/sindirim-sistemi-laboratuvari-kapak.svg"
+                    kapakResmi: "assets/sindirim-sistemi-laboratuvari-kapak.png"
                 },
                 {
                     id: "mat-7-3-sim-dolasim-sistemi-laboratuvari",
@@ -5874,7 +5874,7 @@ function getBuiltinUnitGamesMap() {
                     format: "SANAL LABORATUVAR",
                     badge: "❤️ 8 Etkileşimli Deney",
                     fileUrl: "oyunlar/dolasim-sistemi-laboratuvari.html",
-                    kapakResmi: "assets/dolasim-sistemi-laboratuvari-kapak.svg"
+                    kapakResmi: "assets/dolasim-sistemi-laboratuvari-kapak.png"
                 },
                 {
                     id: "mat-7-3-sim-solunum-sistemi-laboratuvari",
@@ -5885,7 +5885,7 @@ function getBuiltinUnitGamesMap() {
                     format: "SANAL LABORATUVAR",
                     badge: "🫁 8 Etkileşimli Deney",
                     fileUrl: "oyunlar/solunum-sistemi-laboratuvari.html",
-                    kapakResmi: "assets/solunum-sistemi-laboratuvari-kapak.svg"
+                    kapakResmi: "assets/solunum-sistemi-laboratuvari-kapak.png"
                 },
                 {
                     id: "mat-7-3-sim-bosaltim-sistemi-laboratuvari",
@@ -5896,7 +5896,7 @@ function getBuiltinUnitGamesMap() {
                     format: "SANAL LABORATUVAR",
                     badge: "🫘 8 Etkileşimli Deney",
                     fileUrl: "oyunlar/bosaltim-sistemi-laboratuvari.html",
-                    kapakResmi: "assets/bosaltim-sistemi-laboratuvari-kapak.svg"
+                    kapakResmi: "assets/bosaltim-sistemi-laboratuvari-kapak.png"
                 }
             ]
         },
