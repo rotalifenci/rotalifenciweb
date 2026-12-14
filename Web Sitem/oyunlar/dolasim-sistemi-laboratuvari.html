@@ -538,7 +538,7 @@
       if (hb) hb.textContent = b + ' atım/dk';
       syncBeatTiming();
       renderLiveBpmChart();
-      completeCircMission('m1');
+      completeCircMission(2);
     }
 
     function renderLiveBpmChart() {
@@ -770,16 +770,15 @@
       { pos: [280, 95],  col: '#0ea5e9', txt: '2. Aşama (Akciğerler): Kandan CO₂ dışarı verilir, akciğerlerden kana O₂ geçer!' },
       { pos: [415, 250], col: '#dc2626', txt: '3. Aşama: Oksijen bakımından zenginleşen kan kalbe geri döner!' }
     ];
-    function startSmallCirc() { CircState.smallStep = 0; renderSmallCirc(); completeCircMission(3); }
-    function stepSmallCirc() { CircState.smallStep = (CircState.smallStep + 1) % 3; renderSmallCirc(); if (CircState.smallStep >= 1) completeCircMission(5); if (CircState.smallStep === 2) completeCircMission(3); }
     function renderSmallCirc() {
       const st = SMALL_STAGES[CircState.smallStep];
       const box = document.getElementById('small-stage-card');
-      if (box) box.innerHTML = '<strong>Aşama ' + (CircState.smallStep + 1) + '/' + SMALL_STAGES.length + ' (' + st.title + '):</strong> ' + st.desc;
+      if (box) box.innerHTML = '<strong>Aşama ' + (CircState.smallStep + 1) + '/' + SMALL_STAGES.length + ':</strong> ' + st.txt;
       if (Circ3D) {
         Circ3D.viewer.selectOrgan(CircState.smallStep === 0 ? 'right-ventricle' : (CircState.smallStep === 1 ? 'lungs' : 'left-atrium'));
       }
-      completeCircMission('m2');
+      completeCircMission(3);
+      if (CircState.smallStep >= 1) completeCircMission(5);
     }
     function startSmallCirc() { CircState.smallStep = 0; playSim(); renderSmallCirc(); }
     function stepSmallCirc() { CircState.smallStep = (CircState.smallStep + 1) % SMALL_STAGES.length; renderSmallCirc(); }
@@ -799,7 +798,7 @@
       if (Circ3D) Circ3D.focusLargeRegion(r);
       renderLargeCirc();
     }
-    function stepLargeCirc() { CircState.largeStep = (CircState.largeStep + 1) % 3; renderLargeCirc(); completeCircMission('m3'); }
+    function stepLargeCirc() { CircState.largeStep = (CircState.largeStep + 1) % 3; renderLargeCirc(); completeCircMission(4); }
     function renderLargeCirc() {
       const reg = LARGE_REGIONS[CircState.largeRegion];
       const stages = [
@@ -826,8 +825,8 @@
       document.getElementById('vessel-info-panel').innerHTML =
         '<div class="text-sm font-black text-[#0f294a]">' + d.title + '</div>' +
         '<div><strong>Duvar Yapısı:</strong> ' + d.wall + '</div>' +
-        '<div><strong>Hız ve Basınç:</strong> ' + d.speed + '</div>' +
-        '<div><strong>Özel Yapı:</strong> ' + d.valve + '</div>';
+        '<div><strong>Görevi &amp; Yönü:</strong> ' + d.dir + '</div>';
+      completeCircMission(6);
       if (Circ3D) Circ3D.focusVessel(k);
     }
 
@@ -854,7 +853,7 @@
     function checkVesselMatch(exp, got) {
       if (exp === got) {
         CircState.vesselMatched.add(exp);
-        if (CircState.vesselMatched.size >= 3) completeCircMission('m4');
+        if (CircState.vesselMatched.size >= 3) completeCircMission(6);
         renderVesselMatch();
       } else {
         alert('Tekrar düşün: Bu görev hangi damar türünün temel özelliği?');
@@ -874,33 +873,13 @@
     ];
     function selectBloodComp(k) {
       CircState.bloodComp = k;
-      document.querySelectorAll('.bc-btn').forEach(b => {
-        const act = b.getAttribute('data-bc') === k;
-        b.className = act ? 'bc-btn py-2.5 px-3 rounded-xl bg-red-600 text-white font-black text-sm cursor-pointer' : 'bc-btn py-2.5 px-3 rounded-xl bg-white border-2 border-slate-200 font-bold text-sm cursor-pointer';
-      });
-      const c = BLOOD_COMPS[k];
-      document.getElementById('blood-comp-info').innerHTML = `<div class="text-lg font-black mb-1">${c.name}</div><p>${c.desc}</p>`;
-      const svg = document.getElementById('blood-microscope-svg');
-      if (svg) {
-        svg.innerHTML = `
-          <text x="270" y="42" fill="#0c4a6e" font-size="14" font-weight="900" text-anchor="middle">Sanal Kan Damlası Mikroskobu (${c.name})</text>
-          ${[120,210,330,410,170,360].map((x,i)=>`<ellipse onclick="selectBloodComp('rbc')" cx="${x}" cy="${120+(i%3)*70}" rx="28" ry="18" fill="#ef4444" stroke="${k==='rbc'?'#0f172a':'#991b1b'}" stroke-width="${k==='rbc'?4:2}" style="cursor:pointer"/>`).join('')}
-          <circle onclick="selectBloodComp('wbc')" cx="270" cy="180" r="34" fill="#ffffff" stroke="${k==='wbc'?'#0284c7':'#64748b'}" stroke-width="${k==='wbc'?5:3}" style="cursor:pointer"/>
-          <circle cx="270" cy="180" r="14" fill="#8b5cf6" opacity="0.7"/>
-          ${[150,290,390].map((x,i)=>`<polygon onclick="selectBloodComp('platelet')" points="${x},${260-i*20} ${x+14},${275-i*20} ${x-10},${282-i*20}" fill="#f59e0b" stroke="${k==='platelet'?'#0f172a':'#92400e'}" stroke-width="2.5" style="cursor:pointer"/>`).join('')}
-          <text x="270" y="330" fill="#92400e" font-size="12" font-weight="900" text-anchor="middle">Sarı sıvı zemin = Kan Plazması | Hücrelere tıklayarak incele</text>
-        `;
-      }
-      if (k === 'rbc') completeCircMission(7);
-    }
-    function selectBloodComp(k) {
-      CircState.bloodComp = k;
       document.querySelectorAll('.bc-btn').forEach((b) => {
         const act = b.getAttribute('data-bc') === k;
         b.className = 'bc-btn py-2 px-2 rounded-xl font-black cursor-pointer ' + (act ? 'bg-red-600 text-white' : 'bg-white border border-slate-300 text-slate-800');
       });
-      document.getElementById('blood-comp-info').innerHTML = BLOOD_COMPS[k];
-      completeCircMission('m5');
+      const c = BLOOD_COMPS[k];
+      document.getElementById('blood-comp-info').innerHTML = '<div class="font-black text-[#0f294a] mb-0.5">' + c.name + '</div><p>' + c.desc + '</p>';
+      if (k === 'rbc') completeCircMission(7);
     }
     function renderBloodMini() {
       const m = BLOOD_MINI[CircState.bloodMiniIdx % BLOOD_MINI.length];
@@ -943,7 +922,7 @@
       document.getElementById('ex-char-desc').textContent = d.desc;
       if (Circ3D) Circ3D.setExerciseAct(act);
       renderExerciseGraph();
-      completeCircMission('m6');
+      completeCircMission(8);
     }
     function renderExerciseGraph() {
       const svg = document.getElementById('exercise-graph-svg');
@@ -965,7 +944,7 @@
       const arr = getCircNb();
       arr.unshift({ name: 'Egzersiz ve Nabız Deneyi', act: d.title, pred: CircState.bpm, meas: d.bpm, obs: d.desc, res: 'Kas ihtiyacı: ' + d.o2 });
       setCircNb(arr);
-      completeCircMission('m10');
+      completeCircMission(1);
       switchTab('notebook');
     }
 
@@ -977,7 +956,7 @@
       if (Circ3D) Circ3D.setGasMode(m);
       renderGasJourney();
     }
-    function stepGasJourney() { CircState.gasStep = (CircState.gasStep + 1) % 3; renderGasJourney(); completeCircMission('m7'); }
+    function stepGasJourney() { CircState.gasStep = (CircState.gasStep + 1) % 3; renderGasJourney(); completeCircMission(9); }
     function renderGasJourney() {
       const isO2 = CircState.gasMode === 'o2';
       const steps = isO2
@@ -1009,7 +988,7 @@
           const mult = 60 / CircState.pulseDur;
           const calcBpm = Math.round(CircState.pulseCount * mult);
           document.getElementById('pulse-result-box').innerHTML = '✅ Süre bitti! Sayılan <strong>' + CircState.pulseCount + '</strong> atış × ' + mult + ' = <strong>' + calcBpm + ' atım/dk</strong>.';
-          completeCircMission('m8');
+          completeCircMission(1);
         }
       }, 1000);
     }
@@ -1029,7 +1008,7 @@
       fb.textContent = ok
         ? '✅ Doğru! Gönüllü kan bağışı Türk Kızılayı güvencesiyle hayat kurtarır ve toplumsal dayanışmayı güçlendirir.'
         : '❌ Kanın tek kaynağı sağlıklı gönüllü insanlardır; düzenli ve gönüllü bağış hayat kurtarır.';
-      if (ok) completeCircMission('m9');
+      if (ok) completeCircMission(10);
     }
 
     const HEALTH_CHOICES = [
@@ -1042,15 +1021,15 @@
     ];
     function renderHealthChoices() {
       document.getElementById('health-choices-grid').innerHTML = HEALTH_CHOICES.map((c) =>
-        '<button type="button" onclick="selectHealthChoice(\'' + c.id + '\')" class="p-2.5 rounded-xl bg-white border border-slate-200 hover:border-sky-400 text-left font-bold text-slate-800 cursor-pointer">' + c.txt + '</button>'
+        '<button type="button" onclick="selectHealthChoice(\'' + c.id + '\')" class="p-2.5 rounded-xl bg-white border border-slate-200 hover:border-sky-400 text-left font-bold text-slate-800 cursor-pointer">' + c.label + '</button>'
       ).join('');
     }
     function selectHealthChoice(id) {
       const c = HEALTH_CHOICES.find((x) => x.id === id);
       const b = document.getElementById('health-feedback-box');
       b.className = 'p-3 rounded-xl border font-bold ' + (c.good ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-amber-50 border-amber-300 text-amber-950');
-      b.textContent = (c.good ? '✅ ' : '⚠️ ') + c.msg;
-      completeCircMission('m9');
+      b.textContent = c.fb;
+      completeCircMission(10);
     }
 
     function getCircNb() { try { return JSON.parse(localStorage.getItem(CNB_KEY) || '[]'); } catch { return []; } }
@@ -1070,7 +1049,7 @@
       document.getElementById('cnb-obs').value = '';
       document.getElementById('cnb-res').value = '';
       renderCircNotebook();
-      completeCircMission('m10');
+      completeCircMission(1);
     }
     function toggleNbChartType() {
       CircState.nbChartType = CircState.nbChartType === 'bar' ? 'line' : 'bar';
@@ -1138,7 +1117,7 @@
       box.innerHTML = CIRC_MISSIONS.map((m) => {
         const done = CircState.completedMissions.has(m.id);
         return '<div class="p-2.5 rounded-xl border ' + (done ? 'bg-emerald-50 border-emerald-400' : 'bg-slate-50 border-slate-200') + ' flex items-center justify-between gap-2">' +
-          '<div><div class="font-black text-[#0f294a]">' + (done ? '✅ ' : '⬜ ') + m.title + '</div><div class="text-[11px] font-semibold text-slate-600">' + m.desc + '</div></div>' +
+          '<div><div class="font-black text-[#0f294a]">' + (done ? '✅ ' : '⬜ ') + 'Görev ' + m.id + ': ' + m.t + '</div></div>' +
           '<button type="button" onclick="switchTab(\'' + m.tab + '\')" class="px-2 py-1 rounded bg-sky-600 text-white font-black cursor-pointer shrink-0">Git</button>' +
         '</div>';
       }).join('');

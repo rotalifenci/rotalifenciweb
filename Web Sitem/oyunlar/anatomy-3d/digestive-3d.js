@@ -381,11 +381,14 @@
         ];
 
         for (const it of items) {
-          if (onProgress) onProgress(it.onP, ORGANS_META[it.id].title + ' yükleniyor...');
+          const meta = ORGANS_META[it.id] || ORGANS_META.smallIntestine;
+          if (onProgress) onProgress(it.onP, meta.title + ' yükleniyor...');
           const mesh = await viewer.loadGLB(GLB_BASE + it.file, { targetSize: it.targetSize, tintColor: it.tint, roughness: 0.38 });
           mesh.position.copy(it.pos);
           MODE_GROUPS.main.add(mesh);
-          viewer.registerOrgan(it.id, mesh, ORGANS_META[it.id]);
+          if (it.id !== 'intestines') {
+            viewer.registerOrgan(it.id, mesh, meta);
+          }
           if (it.id === 'stomach') refs.stomachGroup = mesh;
           if (it.id === 'intestines') {
             // İnce ve kalın bağırsak birlikte seçilebilir bölge ekleri
