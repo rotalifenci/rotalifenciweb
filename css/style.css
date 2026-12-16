@@ -254,8 +254,8 @@ body {
    AKILLI TAHTA / DERS MODU (CLASSROOM / SMARTBOARD MODE)
    ========================================================= */
 body.smartboard-mode {
-    background-color: #0b1120 !important;
-    color: #f8fafc !important;
+    background-color: var(--rf-bg-page, #f8fafc) !important;
+    color: var(--rf-text-primary, #0f172a) !important;
 }
 
 body.smartboard-mode header,

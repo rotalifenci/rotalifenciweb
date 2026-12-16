@@ -185,7 +185,7 @@ test("5.2, 6.2, 7.1 (ROTALI FENCİ – UZAY ÇAĞI) ve 7.2 simülasyonları eksi
   const appJs = fs.readFileSync(path.join(webDir, "js", "app.js"), "utf8");
   assert.ok(appJs.includes('id: "mat-5-2-sim-dinamometre-laboratuvari"'), "builtinUnitGamesMap 5.2 Dinamometre içermeli");
   assert.ok(appJs.includes("isPhysicsUnit2Sim"), "2. Ünite simülasyonları lab sekmesine sapmamalı");
-  assert.ok(appJs.includes('normSubTab === "egitsel-oyunlar" ? "all" : "1"') || appJs.includes('tabName === "egitsel-oyunlar") ? "all" : "1"'), "Eğitsel Oyunlar varsayılan görünümü 2. üniteyi de göstermeli");
+  assert.ok(!appJs.includes('>Tüm Üniteler<') && appJs.includes('const defaultUnitChoice = "1";'), "Simülasyonlar sekmesinde Tüm Üniteler butonu olmamalı ve her ünite ayrı ayrı görüntülenmeli");
 
   const tubitakJs = fs.readFileSync(path.join(webDir, "js", "tubitak-research.js"), "utf8");
   assert.equal(/1\. PROJE EKİBİ|2\. PROJE EKİBİ|3\. PROJE EKİBİ|Üç Proje/.test(tubitakJs), false, "TÜBİTAK giriş ekranında proje bilgileri ve proje ekipleri kesinlikle bulunmamalı");

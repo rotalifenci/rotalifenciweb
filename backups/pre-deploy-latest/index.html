@@ -114,12 +114,34 @@
     <!-- Font Awesome & Custom Style -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="css/style.css?v=20261205_1250">
+    <link rel="stylesheet" href="css/appearance-system.css?v=20261216_2345">
+    <link rel="stylesheet" href="css/project-center.css?v=20261216_2345">
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem("rotali_appearance_prefs_v1");
+          var p = raw ? JSON.parse(raw) : {};
+          var scaleMap = { normal: 1, large: 1.15, xlarge: 1.3 };
+          var sc = (p.scale && scaleMap[p.scale]) ? scaleMap[p.scale] : (p.smartboard ? 1.18 : 1);
+          var sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var th = (p.theme === "light" || p.theme === "dark") ? p.theme : (sysDark ? "dark" : "light");
+          var rm = p.reducedMotion || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+          var r = document.documentElement;
+          r.style.setProperty("--rf-scale", String(sc));
+          r.setAttribute("data-rf-theme", p.theme || "system");
+          r.setAttribute("data-rf-theme-resolved", th);
+          r.setAttribute("data-rf-contrast", p.highContrast ? "high" : "normal");
+          r.setAttribute("data-rf-motion", rm ? "reduce" : "normal");
+          r.setAttribute("data-rf-smartboard", p.smartboard ? "on" : "off");
+        } catch (e) {}
+      })();
+    </script>
     <!-- Alpine.js & Collapse Plugin (Sabit sürüm: tüm cihazlarda aynı Alpine çalışsın) -->
     <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.17.4/dist/cdn.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.17.4/dist/cdn.min.js"></script>
 
     <script>
-        window.ROTALI_BUILD = "20261214_2300";
+        window.ROTALI_BUILD = "20261215_0050";
         // Eski önbellekten kalan sürüm uyarı bandı varsa otomatik temizle
         document.addEventListener("DOMContentLoaded", function () {
             var oldBanner = document.getElementById("rf-update-banner");
@@ -135,11 +157,17 @@
     <div id="reading-progress"></div>
 
     <!-- Yüzen Akıllı Tahta Çıkış Çubuğu -->
-    <div id="smartboard-exit-bar" class="hidden items-center gap-3 bg-slate-900/90 border border-slate-700 px-4 py-2 rounded-2xl shadow-2xl backdrop-blur-md">
+    <div id="smartboard-exit-bar" class="hidden items-center gap-2 bg-slate-900/95 text-white border border-slate-700 px-3.5 py-2 rounded-2xl shadow-2xl backdrop-blur-md">
         <span class="text-xs font-black text-amber-400 tracking-wider flex items-center gap-1.5">
             <i class="fa-solid fa-chalkboard-user"></i> AKILLI TAHTA MODU
         </span>
-        <button onclick="toggleSmartboardMode()" class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl transition-all">
+        <button type="button" onclick="window.RotaliAppearance && window.RotaliAppearance.togglePanel()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs rounded-xl transition-all cursor-pointer" title="Görünüm ve Ölçek Ayarları">
+            <i class="fa-solid fa-sliders text-sky-300"></i> Görünüm
+        </button>
+        <button type="button" onclick="window.RotaliAppearance && window.RotaliAppearance.toggleFullscreen()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs rounded-xl transition-all cursor-pointer" title="Tam Ekran Aç/Kapat">
+            <i class="fa-solid fa-expand"></i> Tam Ekran
+        </button>
+        <button type="button" onclick="toggleSmartboardMode()" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl transition-all cursor-pointer">
             <i class="fa-solid fa-xmark"></i> Çıkış (ESC)
         </button>
     </div>
@@ -255,6 +283,15 @@
                     <a href="#search" class="p-2.5 sm:p-3 text-slate-600 hover:text-red-600 hover:bg-slate-100 rounded-2xl transition-colors shrink-0 border border-slate-200/80 shadow-2xs" title="Portalda Ara">
                         <i class="fa-solid fa-magnifying-glass text-lg sm:text-xl"></i>
                     </a>
+
+                    <!-- 🌓 Görünüm ve Erişilebilirlik Ayarları -->
+                    <button id="rf-appearance-trigger" type="button" onclick="window.RotaliAppearance && window.RotaliAppearance.togglePanel()" aria-haspopup="dialog" aria-expanded="false" aria-controls="rf-appearance-panel" aria-label="Görünüm ve Erişilebilirlik Ayarları" title="Görünüm ve Erişilebilirlik Ayarları">
+                        <svg class="rf-trigger-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"></circle>
+                            <path d="M12 2.5A9.5 9.5 0 0 0 12 21.5Z" fill="currentColor"></path>
+                        </svg>
+                        <span class="hidden xl:inline">Görünüm</span>
+                    </button>
 
                     <!-- 🖥️ Akıllı Tahta Butonu (Masaüstü) -->
                     <button onclick="toggleSmartboardMode()" class="hidden sm:flex px-3.5 py-2.5 bg-slate-900 hover:bg-red-600 text-white font-black text-xs sm:text-sm rounded-2xl shadow-sm transition-all items-center gap-1.5 shrink-0" title="Akıllı Tahta Modu">
@@ -430,12 +467,14 @@
     <script src="js/cloud-config.js?v=20261205_1315"></script>
     <script src="js/data.js?v=20261205_1315"></script>
     <script src="js/curriculum-data.js?v=20261205_1315"></script>
-    <script src="js/app.js?v=20261214_2300"></script>
+    <script src="js/appearance-system.js?v=20261216_2345"></script>
+    <script src="js/project-center.js?v=20261216_2345"></script>
+    <script src="js/app.js?v=20261216_2355"></script>
     <script src="js/tubitak-data.js?v=20261205_1315"></script>
     <script src="js/tubitak-comparison-data.js?v=20261205_1315"></script>
     <script src="js/tubitak-research.js?v=20261205_1315"></script>
     <!-- 🐞 Sabit Hata & Eksik Bildir Butonu (Tüm Sayfalarda Sağ Altta) -->
-    <button type="button" onclick="openIssueReportModal()" class="fixed bottom-18 sm:bottom-5 right-3.5 sm:right-5 z-40 px-4 py-2.5 bg-slate-900/90 hover:bg-red-600 text-white font-black text-xs uppercase tracking-wider rounded-2xl shadow-2xl backdrop-blur-md border border-slate-700/80 hover:border-red-500 transition-all flex items-center gap-2 group hover:scale-105 transform cursor-pointer" title="Sayfadaki eksikleri veya açılmayanları bildirin">
+    <button type="button" onclick="openIssueReportModal()" class="fixed bottom-20 sm:bottom-5 right-3.5 sm:right-5 z-40 px-4 py-2.5 bg-slate-900/90 hover:bg-red-600 text-white font-black text-xs uppercase tracking-wider rounded-2xl shadow-2xl backdrop-blur-md border border-slate-700/80 hover:border-red-500 transition-all flex items-center gap-2 group hover:scale-105 transform cursor-pointer" title="Sayfadaki eksikleri veya açılmayanları bildirin">
         <i class="fa-solid fa-bug text-red-500 group-hover:text-white transition-colors text-sm"></i>
         <span>Hata & Eksik Bildir</span>
     </button>

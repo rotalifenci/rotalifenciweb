@@ -2807,7 +2807,9 @@ function renderCustomMaterialsSection(gradeNumber = "all", subTab = "all") {
                                 <!-- Rozetler -->
                                 <div class="flex items-center justify-between gap-2 mb-3">
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[10px] sm:text-xs font-black uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200/80">
-                                        ${item.grade === 'all' ? 'Tüm Sınıflar' : item.grade + '. Sınıf'} • ${item.category === 'videolar' ? 'Video' : (item.category === 'egitsel-oyunlar' ? 'Simülasyonlar' : (isTestItem ? 'Soru Hazırlama' : 'Ders Notu'))}
+                                        ${item.grade === 'projeler'
+                                            ? ('Proje Merkezi • ' + ((window.RotaliProjectCenter && window.RotaliProjectCenter.getCategoryById(item.projectCategory) && window.RotaliProjectCenter.getCategoryById(item.projectCategory).shortName) || item.projectSubcategory || 'Genel'))
+                                            : ((item.grade === 'all' ? 'Tüm Sınıflar' : item.grade + '. Sınıf') + ' • ' + (item.category === 'videolar' ? 'Video' : (item.category === 'egitsel-oyunlar' ? 'Simülasyonlar' : (isTestItem ? 'Soru Hazırlama' : 'Ders Notu'))))}
                                     </span>
                                     <span class="px-2.5 py-0.5 rounded-lg text-[10.5px] font-black uppercase tracking-wider border shrink-0 ${trueTypeBadgeClass}">
                                         ${trueTypeBadge}
@@ -2816,7 +2818,7 @@ function renderCustomMaterialsSection(gradeNumber = "all", subTab = "all") {
 
                                 <!-- Başlık -->
                                 <h4 class="uppercase tracking-tight text-sm sm:text-base font-black text-slate-900 mb-2 leading-snug break-words">
-                                    ${String(item.title || '').toLocaleUpperCase('tr-TR')}
+                                    ${String((item.grade === 'projeler' && window.RotaliProjectCenter) ? window.RotaliProjectCenter.cleanMaterialTitle(item.title, item.fileName) : (item.title || '')).toLocaleUpperCase('tr-TR')}
                                 </h4>
 
                                 <!-- Görsel: Yatay 16:9 alanı tam kaplayan kapak görseli -->
@@ -3161,6 +3163,11 @@ function updateUserInterface() {
 // AKILLI TAHTA / DERS MODU YÖNETİCİSİ
 // -------------------------------------------------------------
 function toggleSmartboardMode(forceState) {
+    if (window.RotaliAppearance && typeof window.RotaliAppearance.setSmartboard === "function") {
+        const next = window.RotaliAppearance.setSmartboard(typeof forceState === "boolean" ? forceState : undefined);
+        AppState.isSmartboardMode = next;
+        return;
+    }
     if (typeof forceState === "boolean") {
         AppState.isSmartboardMode = forceState;
     } else {
@@ -3623,10 +3630,10 @@ function renderRecentMaterialsPage(container, filterGrade = "all", filterCat = "
                                     <!-- Üst Rozet & Sınıf -->
                                     <div class="p-5 pb-3 flex items-center justify-between border-b border-slate-100">
                                         <div class="flex items-center gap-2">
-                                            <span class="px-3 py-1 rounded-full ${item.grade === '5' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : item.grade === '6' ? 'bg-blue-50 text-blue-700 border-blue-200' : item.grade === '7' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-red-50 text-red-700 border-red-200'} border text-[11px] font-black uppercase">
-                                                ${item.grade}. Sınıf
+                                            <span class="px-3 py-1 rounded-full ${item.grade === '5' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : item.grade === '6' ? 'bg-blue-50 text-blue-700 border-blue-200' : item.grade === '7' ? 'bg-amber-50 text-amber-700 border-amber-200' : (item.grade === 'projeler' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-red-50 text-red-700 border-red-200')} border text-[11px] font-black uppercase">
+                                                ${item.grade === 'projeler' ? 'Proje Merkezi' : (item.grade + '. Sınıf')}
                                             </span>
-                                            <span class="text-[11px] font-bold text-slate-400">• ${item.unit || 'Müfredat'}</span>
+                                            <span class="text-[11px] font-bold text-slate-400">• ${item.grade === 'projeler' ? ((window.RotaliProjectCenter && window.RotaliProjectCenter.getCategoryById(item.projectCategory) && window.RotaliProjectCenter.getCategoryById(item.projectCategory).shortName) || item.unit || 'Proje Materyali') : (item.unit || 'Müfredat')}</span>
                                         </div>
                                         <span class="text-[11px] font-bold text-slate-400">${item.createdAt || 'Yeni'}</span>
                                     </div>
@@ -5143,7 +5150,7 @@ function switchGradeSubTab(gradeId, tabName, event) {
             sessionStorage.setItem('rotali_active_ders_notu_unit', "kitap");
         } catch(e) {}
     } else {
-        const defaultUnitChoice = (tabName === "egitsel-oyunlar") ? "all" : "1";
+        const defaultUnitChoice = "1";
         try {
             localStorage.setItem(`rotali_active_hub_unit_${gClean}_${tabName}`, defaultUnitChoice);
             sessionStorage.setItem(`rotali_active_hub_unit_${gClean}_${tabName}`, defaultUnitChoice);
@@ -6065,10 +6072,10 @@ function renderGradeUnitBasedHub(grade, subData, subTab) {
                        localStorage.getItem(`rotali_active_hub_unit_${grade.number}`) ||
                        sessionStorage.getItem(`rotali_active_hub_unit_${grade.number}`);
     } catch(e) {}
-    const defaultUnitChoice = (normSubTab === "egitsel-oyunlar") ? "all" : "1";
-    const activeHubUnit = savedHubUnit || defaultUnitChoice;
+    const defaultUnitChoice = "1";
+    const normalizedSavedUnit = (savedHubUnit === "all") ? null : savedHubUnit;
+    const activeHubUnit = normalizedSavedUnit || defaultUnitChoice;
     const isLabActive = (activeHubUnit === "lab");
-    const isAllActive = (activeHubUnit === "all");
 
     // Her ünite için içerik listesini önceden hesapla (sayı rozeti ve "Tümü" görünümü için)
     const computedUnitsData = unitList.map((uTitle, idx) => {
@@ -6116,12 +6123,6 @@ function renderGradeUnitBasedHub(grade, subData, subTab) {
             <!-- 1. HIZLI ÜNİTE SIRALAMASI -->
             <div class="bg-white/90 backdrop-blur-md border border-slate-200/90 rounded-3xl p-2 sm:p-3 mb-6 shadow-sm">
                 <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-flow-col lg:auto-cols-fr gap-1 sm:gap-1.5 w-full">
-                    ${normSubTab === "egitsel-oyunlar" ? `
-                    <button type="button" onclick="filterUnitHubSection('${containerId}', 'all', '${grade.number}', '${normSubTab}')" data-unit="all" data-active="${isAllActive ? 'true' : 'false'}" class="unit-filter-btn w-full min-w-0 px-1.5 sm:px-2 py-2 sm:py-2.5 lg:py-3 rounded-xl sm:rounded-2xl text-center transition-all flex flex-col justify-center items-center gap-0.5 ${isAllActive ? 'shadow-md bg-slate-900 text-white ring-2 ring-slate-900/20' : 'bg-indigo-50 text-indigo-900 hover:bg-indigo-100 border border-indigo-200 shadow-sm'} active:scale-95 cursor-pointer">
-                        <span class="text-[11px] sm:text-xs font-black uppercase tracking-wider truncate w-full ${isAllActive ? 'text-white' : 'text-indigo-900'}">Tüm Üniteler</span>
-                        <span class="text-[9px] sm:text-[10px] font-semibold ${isAllActive ? 'text-slate-300' : 'text-indigo-700/80'} truncate w-full">${computedUnitsData.reduce((acc, u) => acc + u.totalItems.length, 0)} Simülasyon</span>
-                    </button>
-                    ` : ''}
                     ${computedUnitsData.map(({ uTitle, unitNum: num, totalItems }) => {
                         const uName = uTitle.includes(":") ? uTitle.split(":")[1].trim() : uTitle;
                         const isActive = (String(num) === String(activeHubUnit));
@@ -6147,7 +6148,7 @@ function renderGradeUnitBasedHub(grade, subData, subTab) {
 
                         <!-- 🌟 1. ÜNİTE ÖNE ÇIKAN BAŞYAPIT OYUNU -->
             ${normSubTab === 'egitsel-oyunlar' && (gNum === "6" || gNum === "7") ? `
-            <div id="featured-unit1-banner-${containerId}" class="${(activeHubUnit === '1' || activeHubUnit === 'all') ? '' : 'hidden'} relative bg-gradient-to-br from-slate-950 via-slate-900 to-amber-950/40 border-2 border-amber-400/90 rounded-3xl p-5 sm:p-7 lg:p-8 mb-6 shadow-2xl overflow-hidden text-white group hover:border-amber-400 transition-all">
+            <div id="featured-unit1-banner-${containerId}" class="${activeHubUnit === '1' ? '' : 'hidden'} relative bg-gradient-to-br from-slate-950 via-slate-900 to-amber-950/40 border-2 border-amber-400/90 rounded-3xl p-5 sm:p-7 lg:p-8 mb-6 shadow-2xl overflow-hidden text-white group hover:border-amber-400 transition-all">
                 <div class="absolute -right-16 -bottom-16 w-80 h-80 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
                 <div class="absolute -left-16 -top-16 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
                 
@@ -6218,7 +6219,7 @@ function renderGradeUnitBasedHub(grade, subData, subTab) {
                 ${computedUnitsData.map(({ uTitle, unitNum, unitCustoms, unitBuiltinGames, totalItems }) => {
                     const accordionId = `${containerId}-unit-${unitNum}`;
                     const hasAnyItems = totalItems.length > 0;
-                    const isOpenInitial = (activeHubUnit === "all") ? hasAnyItems : (String(unitNum) === String(activeHubUnit));
+                    const isOpenInitial = (String(unitNum) === String(activeHubUnit));
 
                     return `
                         <div data-unit="${unitNum}" data-has-items="${hasAnyItems ? 'true' : 'false'}" class="unit-accordion-card ${isOpenInitial ? '' : 'hidden'} border border-slate-200 rounded-3xl bg-white shadow-sm overflow-hidden transition-all duration-200 hover:border-slate-300 hover:shadow-md">
@@ -6789,6 +6790,7 @@ window.filterDersNotuUnits = function(unitIndex) {
 window.filterUnitHubSection = function(containerId, unitIndex, gradeNum, subTabKey) {
     const container = document.getElementById(containerId);
     if (!container) return;
+    if (String(unitIndex) === "all") unitIndex = "1";
 
     // Aktif ünite seçimini anında localStorage ve sessionStorage içine kaydet
     try {
@@ -8835,6 +8837,10 @@ function renderTubitakPage(container, activeHash = "tubitak") {
 window.renderTubitakPage = renderTubitakPage;
 
 function renderProjectsPage(container, activeHash = "projects") {
+    if (window.RotaliProjectCenter && typeof window.RotaliProjectCenter.render === "function") {
+        window.RotaliProjectCenter.render(container, activeHash);
+        return;
+    }
     const isAdmin = localStorage.getItem("rotali_is_admin") === "true";
     const initialTab = activeHash === "projects/guides" ? "guides" : "codeweek";
 
@@ -11788,7 +11794,7 @@ function openAdminLoginModal(onSuccessCallback = null) {
     if (!modal) {
         modal = document.createElement("div");
         modal.id = "admin-login-modal";
-        modal.className = "fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 transition-all duration-300";
+        modal.className = "fixed inset-0 z-[9995] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 transition-all duration-300";
         modal.onclick = function(e) {
             if (e.target === this) closeAdminLoginModal();
         };
@@ -11836,6 +11842,7 @@ function openAdminLoginModal(onSuccessCallback = null) {
         if (input) input.focus();
     }, 100);
 }
+window.openAdminLoginModal = openAdminLoginModal;
 
 function closeAdminLoginModal() {
     const modal = document.getElementById("admin-login-modal");
@@ -13413,7 +13420,7 @@ async function openDigitalBookModal(options = {}) {
                 <div class="min-w-0">
                     <h3 id="book-modal-title" class="text-xs sm:text-sm font-black truncate max-w-[120px] sm:max-w-xs md:max-w-md text-white uppercase tracking-wide">${String(bookTitle || '').toLocaleUpperCase('tr-TR')}</h3>
                     <div class="flex items-center gap-1.5 text-[10px] text-slate-400 font-bold">
-                        <span class="px-1.5 py-0.2 rounded bg-slate-800 text-red-400 border border-slate-700">${grade}. SINIF MEB</span>
+                        <span class="px-1.5 py-0.2 rounded bg-slate-800 text-red-400 border border-slate-700">${String(grade).toLowerCase() === 'projeler' ? 'PROJE MERKEZİ' : grade + '. SINIF MEB'}</span>
                         <span id="book-modal-status" class="text-slate-400 hidden sm:inline">Dikey Akış Açılıyor...</span>
                     </div>
                 </div>

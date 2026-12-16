@@ -128,6 +128,13 @@
       sharedBumpTex = createOrganicBumpTexture();
       setupLights();
       bindInteractions();
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => resize());
+        ro.observe(containerEl);
+        containerEl.__rfResizeObs = ro;
+      }
+      window.addEventListener('resize', resize);
+      window.addEventListener('orientationchange', resize);
       return true;
     }
 
