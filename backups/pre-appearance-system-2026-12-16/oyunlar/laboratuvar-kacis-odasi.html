@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="tr" class="h-full bg-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Astronotun Kaçış Odası: 10 Kapılı Bilim Labirenti</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        lab: {
+                            base: '#f8fafc',
+                            card: '#ffffff',
+                            accent: '#0284c7',
+                            glow: '#16a34a',
+                            danger: '#dc2626',
+                            gold: '#d97706'
+                        }
+                    },
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        rajdhani: ['Rajdhani', 'sans-serif'],
+                        poppins: ['Poppins', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Poppins:wght@400;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        html, body {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            overscroll-behavior: none;
+            -webkit-overflow-scrolling: auto;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            font-family: 'Poppins', sans-serif;
+            background-color: #f1f5f9;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        .safe-bottom {
+            padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+        }
+        .safe-top {
+            padding-top: max(0.25rem, env(safe-area-inset-top));
+        }
+        .d-btn-light {
+            background: #ffffff;
+            border: 2px solid #94a3b8;
+            border-radius: 1.1rem;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.08s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+            cursor: pointer;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .d-btn-light:active {
+            transform: scale(0.92);
+            background: #fef3c7;
+            border-color: #d97706;
+            color: #d97706;
+        }
+        .num-btn {
+            background: #1e293b;
+            border: 2px solid #334155;
+            color: #f8fafc;
+            border-radius: 0.85rem;
+            font-size: 1.25rem;
+            font-weight: 800;
+            font-family: 'Orbitron', sans-serif;
+            padding: 0.65rem 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: all 0.08s ease;
+            touch-action: none;
+        }
+        .num-btn:active {
+            transform: scale(0.92);
+            background: #38bdf8;
+            color: #0f172a;
+            border-color: #7dd3fc;
+        }
+        .num-btn-red {
+            background: #881337;
+            border: 2px solid #be123c;
+            color: #fecdd3;
+            border-radius: 0.85rem;
+            font-size: 1rem;
+            padding: 0.65rem 0;
+            cursor: pointer;
+            touch-action: none;
+        }
+        .num-btn-red:active {
+            transform: scale(0.92);
+            background: #e11d48;
+            color: #fff;
+        }
+        .num-btn-green {
+            background: #064e3b;
+            border: 2px solid #059669;
+            color: #a7f3d0;
+            border-radius: 0.85rem;
+            font-size: 1.15rem;
+            padding: 0.65rem 0;
+            cursor: pointer;
+            touch-action: none;
+        }
+        .num-btn-green:active {
+            transform: scale(0.92);
+            background: #10b981;
+            color: #0f172a;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 h-dvh w-screen flex flex-col overflow-hidden select-none">
+
+    <!-- 🔝 ÜST BAŞLIK (Header - Açık Renk, Rotalı Fenci Logolu) -->
+    <header class="h-12 bg-white/95 border-b-2 border-slate-200 px-2 sm:px-4 flex items-center justify-between shrink-0 z-30 safe-top shadow-sm">
+        <!-- Sol: Web Sitesine D?n & Logo & Ba?l?k -->
+        <div class="flex items-center gap-2 shrink-0">
+            <a href="../index.html#grade/grade-5/egitsel-oyunlar" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border border-slate-300 shadow-sm" title="Rotal? Fenci Sitesine Geri D?n">
+                <i class="fa-solid fa-arrow-left text-xs"></i>
+                <span class="hidden sm:inline">Siteye D?n</span>
+            </a>
+            <img src="rotali-fenci-logo.png" alt="Rotal? Fenci Logo" class="w-8 h-8 sm:w-9 sm:h-9 object-contain drop-shadow">
+            <div class="flex flex-col">
+                <span class="font-orbitron font-black text-xs sm:text-sm text-red-600 leading-tight">ROTALI FENC?</span>
+                <span class="text-[9px] text-blue-700 font-bold leading-none hidden md:inline">Rotam?z Fen ? Ka??? Labirenti</span>
+            </div>
+        </div>
+
+        <!-- Orta: S?re, Kalan Can Haklar?, Kap? ve Canl? Skor Rozetleri -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5 bg-slate-50 px-2 sm:px-3 py-1 rounded-xl border-2 border-slate-200 text-xs sm:text-sm">
+            <!-- S?re -->
+            <div class="flex items-center gap-1 font-bold text-amber-700" title="Kalan S?re">
+                <i class="fa-regular fa-clock text-amber-600"></i>
+                <span id="timer" class="font-orbitron font-bold">10:00</span>
+            </div>
+            <div class="h-4 w-px bg-slate-300"></div>
+            <!-- Can Haklar? (3 Yanl??ta Oyun Biter) -->
+            <div class="flex items-center gap-1 font-bold text-rose-600" title="Kalan Hak">
+                <span id="header-lives" class="flex gap-0.5 text-xs sm:text-sm">???</span>
+            </div>
+            <div class="h-4 w-px bg-slate-300"></div>
+            <!-- Kap? Durumu -->
+            <div class="flex items-center gap-1 font-bold text-emerald-700" title="A??lan Kap?lar">
+                <i class="fa-solid fa-door-open text-emerald-600"></i>
+                <span id="doors-stat" class="font-orbitron font-bold">0/4</span>
+            </div>
+            <div class="h-4 w-px bg-slate-300"></div>
+            <!-- Dinamik Skor (10.000 ?zerinden) -->
+            <div class="flex items-center gap-1 font-bold text-blue-700" title="Maksimum 10.000 Skordan D??er">
+                <i class="fa-solid fa-star text-amber-500 text-xs"></i>
+                <span id="score-stat" class="font-orbitron font-bold text-xs sm:text-sm">10000</span>
+            </div>
+        </div>
+
+        <!-- Sağ: Aksiyon Butonları -->
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <!-- Tam Ekran -->
+            <button onclick="toggleFullScreen()" id="btn-fullscreen" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-emerald-600 border border-slate-300 flex items-center justify-center text-xs cursor-pointer shadow-sm" title="Tam Ekran Aç / Kapat">
+                <i class="fa-solid fa-expand"></i>
+            </button>
+            <!-- Ses Aç/Kapa -->
+            <button onclick="toggleSound()" id="btn-sound" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-yellow-600 border border-slate-300 flex items-center justify-center text-xs cursor-pointer shadow-sm" title="Ses Aç/Kapat">
+                <i class="fa-solid fa-volume-high"></i>
+            </button>
+            <!-- Yardım -->
+            <button onclick="openHelpModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-blue-600 border border-slate-300 flex items-center justify-center text-xs cursor-pointer shadow-sm" title="Nasıl Oynanır?">
+                <i class="fa-solid fa-circle-question"></i>
+            </button>
+            <!-- Yeniden Başlat -->
+            <button onclick="resetGame(true)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-100 text-rose-600 border border-slate-300 flex items-center justify-center text-xs cursor-pointer shadow-sm" title="Soruları & Kapıları Değiştirerek Yeniden Başlat">
+                <i class="fa-solid fa-rotate-right"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 🕹️ ANA GÖVDE (Açık Renk Zemin & Tam Ekran Tuval) -->
+    <main class="flex-1 w-full min-h-0 flex flex-col md:flex-row items-center justify-center bg-slate-100 overflow-hidden relative">
+        
+        <!-- LABİRENT TUVAL KAPSAYICISI -->
+        <div id="canvas-wrapper" class="flex-1 w-full h-full min-h-0 min-w-0 flex items-center justify-center relative p-1 sm:p-2 overflow-hidden">
+            <canvas id="maze-canvas" class="block bg-white shadow-xl cursor-default rounded-2xl touch-none border-2 border-slate-300"></canvas>
+            
+            <!-- Açık Renkli, Şık HUD Rozeti -->
+            <div id="mission-hud" class="absolute top-2 left-2 bg-white/95 backdrop-blur rounded-full px-3 py-1 border-2 border-slate-300 shadow-md pointer-events-none z-10 flex items-center gap-1.5 transition-all">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="hud-hint" class="text-[11px] sm:text-xs text-slate-800 font-bold leading-tight">
+                    Rotalı Fenci Görevi: En az 4 kapı açarak çıkışa (🏁) ulaş!
+                </span>
+            </div>
+        </div>
+
+        <!-- 🖥️ MASAÜSTÜ & AKILLI TAHTA YAN PANELİ -->
+        <aside id="desktop-sidebar" class="hidden md:flex flex-col items-center justify-between h-full py-3 px-3 z-20 shrink-0 border-l-2 border-slate-200 bg-white/95 w-56 shadow-sm">
+            <!-- Radar Mini Harita -->
+            <div class="bg-slate-50 rounded-2xl p-2.5 border-2 border-slate-200 shadow-sm flex flex-col items-center w-full">
+                <div class="text-[10px] font-orbitron font-black text-slate-700 mb-1.5 flex items-center justify-between w-full">
+                    <span>RADAR (10 KAPI)</span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                </div>
+                <canvas id="minimap-canvas" width="132" height="132" class="rounded-xl bg-white border-2 border-slate-200"></canvas>
+            </div>
+
+            <!-- Akıllı Tahta & Masaüstü Büyük Yön Tuşları -->
+            <div id="desktop-dpad" class="flex flex-col items-center gap-1.5 select-none bg-slate-50 p-3 rounded-3xl border-2 border-slate-300 shadow-md">
+                <button id="btn-desk-up" class="d-btn-light w-14 h-14 lg:w-16 lg:h-16" title="Yukarı">
+                    <i class="fa-solid fa-chevron-up text-2xl text-slate-800"></i>
+                </button>
+                <div class="flex items-center gap-1.5">
+                    <button id="btn-desk-left" class="d-btn-light w-14 h-14 lg:w-16 lg:h-16" title="Sol">
+                        <i class="fa-solid fa-chevron-left text-2xl text-slate-800"></i>
+                    </button>
+                    <button onclick="interactCurrentTile()" class="d-btn-light w-14 h-14 lg:w-16 lg:h-16 bg-amber-500 border-amber-600 text-white font-black shadow-md" title="Kapıyı Aç">
+                        <i class="fa-solid fa-key text-xl"></i>
+                    </button>
+                    <button id="btn-desk-right" class="d-btn-light w-14 h-14 lg:w-16 lg:h-16" title="Sağ">
+                        <i class="fa-solid fa-chevron-right text-2xl text-slate-800"></i>
+                    </button>
+                </div>
+                <button id="btn-desk-down" class="d-btn-light w-14 h-14 lg:w-16 lg:h-16" title="Aşağı">
+                    <i class="fa-solid fa-chevron-down text-2xl text-slate-800"></i>
+                </button>
+            </div>
+
+            <!-- Klavye & Dokunma Bilgisi -->
+            <div class="text-[10px] text-slate-500 text-center leading-tight">
+                <i class="fa-solid fa-compass text-amber-500"></i> <strong>W-A-S-D / Yön Tuşları</strong><br>
+                <span class="text-blue-600 font-bold text-[9px]">Kareye Dokunarak Yürü</span>
+            </div>
+        </aside>
+    </main>
+
+    <!-- 📱 MOBİL & DOKUNMATİK AKILLI TAHTA KONTROL ÇUBUĞU -->
+    <nav id="mobile-control-bar" class="md:hidden shrink-0 w-full bg-white/95 border-t-2 border-slate-200 px-3 py-2 flex items-center justify-between z-30 safe-bottom shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        <!-- 4 Yönlü Büyük D-Pad -->
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl border-2 border-slate-300 shadow-inner">
+            <button id="btn-move-left" class="d-btn-light w-13 h-13 sm:w-15 sm:h-15 active:scale-90" title="Sol">
+                <i class="fa-solid fa-chevron-left text-2xl text-slate-800"></i>
+            </button>
+            <div class="flex flex-col gap-1.5">
+                <button id="btn-move-up" class="d-btn-light w-13 h-13 sm:w-15 sm:h-15 active:scale-90" title="Yukarı">
+                    <i class="fa-solid fa-chevron-up text-2xl text-slate-800"></i>
+                </button>
+                <button id="btn-move-down" class="d-btn-light w-13 h-13 sm:w-15 sm:h-15 active:scale-90" title="Aşağı">
+                    <i class="fa-solid fa-chevron-down text-2xl text-slate-800"></i>
+                </button>
+            </div>
+            <button id="btn-move-right" class="d-btn-light w-13 h-13 sm:w-15 sm:h-15 active:scale-90" title="Sağ">
+                <i class="fa-solid fa-chevron-right text-2xl text-slate-800"></i>
+            </button>
+        </div>
+
+        <!-- Orta: Dokunmatik Bilgilendirme -->
+        <div class="text-center px-1">
+            <span class="text-[9px] text-slate-500 block font-bold leading-tight">DOKUNARAK YÜRÜ</span>
+            <span class="text-[11px] text-blue-600 font-black">Kareye Tıkla</span>
+        </div>
+
+        <!-- Sağ: Büyük Kapı Açma Butonu -->
+        <button id="btn-mobile-door" onclick="interactCurrentTile()" class="h-14 sm:h-16 px-4 sm:px-5 bg-gradient-to-tr from-emerald-500 via-teal-500 to-green-500 border-2 border-emerald-400 text-white font-black rounded-2xl shadow-lg active:scale-90 flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+            <i class="fa-solid fa-door-open text-xl sm:text-2xl"></i>
+            <span class="text-[10px] sm:text-xs uppercase font-black tracking-wider leading-none">KAPIYI AÇ</span>
+        </button>
+    </nav>
+
+    <!-- 🚪 KAPI ŞİFRE ÇÖZÜCÜ VE NUMPAD MODAL (3 SORU + DİJİTAL ŞİFRE KONSOLU) -->
+    <div id="modal-door-puzzle" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 hidden flex-col items-center justify-between p-2.5 sm:p-5 overflow-y-auto animate-in fade-in duration-200">
+        
+        <!-- Üst Başlık & Süre, Can ve Şifre Slotları -->
+        <div class="bg-white w-full max-w-4xl rounded-2xl p-2.5 sm:p-4 flex flex-wrap items-center justify-between gap-2 sm:gap-3 shrink-0 mb-2 sm:mb-3 border-2 border-slate-300 shadow-xl">
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center text-base sm:text-xl font-black shadow-md shrink-0">
+                    <i class="fa-solid fa-door-closed"></i>
+                </div>
+                <div>
+                    <span id="puzzle-badge" class="text-[10px] sm:text-xs font-black uppercase text-amber-600 tracking-wider">Güvenlik Protokolü</span>
+                    <h2 id="puzzle-door-title" class="text-sm sm:text-base font-orbitron font-black text-slate-800">1. GÜVENLİK KAPISI</h2>
+                </div>
+            </div>
+
+            <!-- ⏱️ 15 SANİYE GERİ SAYIM SAYACI & CAN HAKLARI (KULLANICI İSTEĞİ) -->
+            <div class="flex items-center gap-2">
+                <!-- 15s Sayaç -->
+                <div class="flex items-center gap-1.5 bg-amber-50 border-2 border-amber-400 px-2.5 sm:px-3 py-1.5 rounded-xl shadow-xs" title="Soru Süresi: 15 Saniyeden Geriye Sayar">
+                    <i class="fa-solid fa-stopwatch text-amber-600 text-xs sm:text-sm animate-pulse"></i>
+                    <span id="door-q-timer-text" class="text-amber-700 font-orbitron font-black text-xs sm:text-sm min-w-[24px] text-center">15s</span>
+                </div>
+                <!-- Can Hakları -->
+                <div class="flex items-center gap-1 bg-rose-50 border-2 border-rose-300 px-2.5 sm:px-3 py-1.5 rounded-xl shadow-xs" title="Kalan Can Hakları (3 Yanlışta Oyun Biter)">
+                    <span class="text-xs text-rose-700 font-bold hidden sm:inline">Can:</span>
+                    <span id="modal-lives-icons" class="text-sm sm:text-base tracking-wider">❤️❤️❤️</span>
+                </div>
+            </div>
+
+            <!-- Şifre Slotları -->
+            <div class="flex items-center gap-1.5 sm:gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-300">
+                <span class="text-slate-600 text-[10px] sm:text-xs font-bold hidden sm:inline">Şifre:</span>
+                <div id="door-code-slots" class="flex gap-1.5">
+                    <!-- JS Dolduracak -->
+                </div>
+            </div>
+
+            <button type="button" onclick="closeDoorPuzzle()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-black transition-all cursor-pointer border border-slate-300" title="Labirente Dön">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+        </div>
+
+        <!-- Aktif Soru / Görev Kutusu -->
+        <div id="door-question-box" class="w-full max-w-3xl bg-white border-2 border-amber-400 rounded-2xl p-3 sm:p-5 mb-2.5 sm:mb-3 text-center shadow-lg relative transition-all shrink-0">
+            <div class="absolute -top-3.5 left-1/2 transform -translate-x-1/2 bg-amber-500 text-white px-3.5 py-0.5 rounded-full font-black text-[10px] sm:text-xs uppercase tracking-wider shadow">
+                <i class="fa-solid fa-crosshairs mr-1"></i> <span id="door-q-counter">GÖREV 1 / 3</span>
+            </div>
+            <h3 id="door-question-text" class="text-sm sm:text-base md:text-lg font-bold text-slate-900 leading-relaxed mt-1">
+                Soru yükleniyor...
+            </h3>
+            <p id="door-question-sub" class="text-xs text-amber-600 font-bold mt-1">
+                Doğru seçeneğe tıklayarak şifre kodunu ortaya çıkarın:
+            </p>
+            <!-- 15s Soru Süresi İlerleme Çubuğu -->
+            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden mt-3 shadow-inner">
+                <div id="door-q-timer-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-400 transition-all duration-1000 ease-linear shadow-[0_0_10px_rgba(16,185,129,0.8)]" style="width: 100%;"></div>
+            </div>
+        </div>
+
+        <!-- 🎴 SEÇENEK KARTLARI / ŞİFRE GİRME KONSOLU (2 ÜSTTE 2 ALTTA 2x2 IZGARA) -->
+        <div class="w-full max-w-2xl my-auto px-1 flex justify-center">
+            <div id="cards-container" class="grid grid-cols-2 gap-3.5 sm:gap-5 w-full">
+                <!-- JS enjekte edecek (2 Üstte 2 Altta) -->
+            </div>
+        </div>
+
+        <!-- Alt Referans Çubuğu -->
+        <div class="mt-2 flex items-center justify-between w-full max-w-2xl text-[11px] text-slate-200 shrink-0 px-2 safe-bottom">
+            <button onclick="toggleFullPosterModal()" class="text-sky-300 hover:text-white underline font-bold flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-image"></i>
+                <span>Referans Afişi Görüntüle</span>
+            </button>
+            <span class="text-slate-300">Doğru cevaplar şifre hanelerini açar, ardından şifreyi girerek geçersiniz.</span>
+        </div>
+    </div>
+
+    <!-- 🖼️ TAM AFİŞ İNCELEME MODALI -->
+    <div id="modal-full-poster" class="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-[65] hidden flex-col items-center justify-center p-3 sm:p-6 animate-in zoom-in-95 duration-200">
+        <div class="flex items-center justify-between w-full max-w-2xl mb-2">
+            <h3 class="text-xs sm:text-base font-orbitron font-bold text-amber-400">LABORATUVAR REFERANS AFİŞİ</h3>
+            <button onclick="toggleFullPosterModal()" class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center text-sm cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="max-w-2xl max-h-[80vh] overflow-y-auto rounded-2xl border-2 border-slate-300 bg-white">
+            <img id="ref-poster-img" src="afis-malzemeler.png" class="w-full h-auto block" alt="Referans Afiş">
+        </div>
+    </div>
+
+    <!-- 💀 OYUN BİTTİ (CANLAR TÜKENDİ) MODALI (KULLANICI İSTEĞİ) -->
+    <div id="modal-gameover" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[85] hidden flex-col items-center justify-center p-4 text-center animate-in zoom-in-95 duration-300">
+        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-tr from-rose-500 to-red-700 text-white flex items-center justify-center text-4xl sm:text-5xl mb-3 sm:mb-4 shadow-[0_0_50px_rgba(239,68,68,0.6)] animate-pulse">
+            <i class="fa-solid fa-skull-crossbones"></i>
+        </div>
+        <h2 class="text-2xl sm:text-4xl md:text-5xl font-orbitron font-black text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-red-500 to-orange-500 mb-2 tracking-wider">
+            OYUN BİTTİ!
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-200 max-w-lg mb-5 leading-relaxed">
+            Laboratuvarda can haklarınız tükendi ve güvenlik kapıları kilitlendi! Tekrar deneyerek tüm şifreleri çözebilir ve kaçışı tamamlayabilirsiniz.
+        </p>
+
+        <div class="grid grid-cols-2 gap-3 max-w-xs w-full mb-6 text-xs">
+            <div class="bg-white/10 backdrop-blur border border-white/20 p-3 rounded-2xl text-center text-white">
+                <span class="text-slate-300 block text-[10px] mb-0.5">Açılan Kapı</span>
+                <strong id="gameover-doors" class="text-amber-400 font-orbitron text-base sm:text-lg">0 / 4</strong>
+            </div>
+            <div class="bg-white/10 backdrop-blur border border-white/20 p-3 rounded-2xl text-center text-white">
+                <span class="text-slate-300 block text-[10px] mb-0.5">Kazanılan Skor</span>
+                <strong id="gameover-score" class="text-rose-400 font-orbitron text-base sm:text-lg">0</strong>
+            </div>
+        </div>
+
+        <button onclick="handleReplayGame()" class="px-8 sm:px-10 py-3.5 bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 text-white font-black rounded-2xl text-xs sm:text-sm shadow-2xl transition-all transform hover:scale-105 active:scale-95 flex items-center gap-2.5 cursor-pointer border-2 border-red-400">
+            <i class="fa-solid fa-rotate-right text-lg"></i>
+            <span>Yeniden Başlat ve Kaç</span>
+        </button>
+    </div>
+
+    <!-- 🏆 ZAFER & KAÇIŞ TAMAMLANDI MODALI (KUSURSUZ ÇALIŞAN YENİLEME BUTONLU) -->
+    <div id="modal-victory" class="fixed inset-0 bg-slate-900/95 backdrop-blur-md z-[80] hidden flex-col items-center justify-center p-4 text-center animate-in zoom-in-95 duration-300">
+        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-tr from-amber-400 to-orange-500 text-white flex items-center justify-center text-4xl sm:text-5xl mb-3 sm:mb-4 shadow-[0_0_50px_rgba(245,158,11,0.6)] animate-bounce">
+            <i class="fa-solid fa-trophy"></i>
+        </div>
+        <h2 class="text-2xl sm:text-4xl md:text-5xl font-orbitron font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-emerald-400 to-teal-400 mb-2 tracking-wider">
+            LABİRENTTEN KAÇTIN!
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-200 max-w-lg mb-5 leading-relaxed">
+            Güvenlik kapılarının şifrelerini çözdün, laboratuvar kurallarını ve malzemelerini eksiksiz uygulayarak büyük çıkış portalına ulaştın. Harika bir fen araştırmacısısın!
+        </p>
+
+        <div class="grid grid-cols-3 gap-2.5 max-w-md w-full mb-5 text-xs">
+            <div class="bg-white/10 backdrop-blur border border-white/20 p-2.5 rounded-xl text-center text-white">
+                <span class="text-slate-300 block text-[9px] mb-0.5">Kalan Süre</span>
+                <strong id="victory-time" class="text-emerald-400 font-orbitron text-sm sm:text-base">08:42</strong>
+            </div>
+            <div class="bg-white/10 backdrop-blur border border-white/20 p-2.5 rounded-xl text-center text-white">
+                <span class="text-slate-300 block text-[9px] mb-0.5">Açılan Kapı</span>
+                <strong id="victory-doors" class="text-amber-400 font-orbitron text-sm sm:text-base">4 / 10</strong>
+            </div>
+            <div class="bg-white/10 backdrop-blur border border-white/20 p-2.5 rounded-xl text-center text-white">
+                <span class="text-slate-300 block text-[9px] mb-0.5">Toplam Skor</span>
+                <strong id="victory-score" class="text-blue-400 font-orbitron text-sm sm:text-base">1450</strong>
+            </div>
+        </div>
+
+        <button onclick="handleReplayGame()" class="px-6 sm:px-8 py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black rounded-xl text-xs sm:text-sm shadow-xl transition-all transform hover:scale-105 active:scale-95 flex items-center gap-2 cursor-pointer border-2 border-amber-300">
+            <i class="fa-solid fa-rotate-right text-base"></i>
+            <span>Yeni Sorularla Yeniden Oyna</span>
+        </button>
+    </div>
+
+    <!-- ❓ NASIL OYNANIR REHBERİ -->
+    <div id="modal-help" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[75] hidden items-center justify-center p-3 sm:p-4">
+        <div class="bg-white border-2 border-slate-300 rounded-3xl p-5 max-w-md w-full shadow-2xl">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-200">
+                <h3 class="text-sm sm:text-base font-orbitron font-bold text-amber-600 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-question"></i> Nasıl Oynanır?
+                </h3>
+                <button onclick="closeHelpModal()" class="text-slate-400 hover:text-slate-700 w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-xs cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="space-y-2.5 text-xs text-slate-700 leading-relaxed">
+                <div class="flex items-start gap-2">
+                    <div class="w-5 h-5 rounded bg-amber-100 text-amber-700 font-bold flex items-center justify-center shrink-0 text-[10px]">1</div>
+                    <p><strong class="text-slate-900">Hareket:</strong> W-A-S-D, ekrandaki ok tuşları, parmağınızı kaydırarak veya <strong>labirentte gitmek istediğiniz kareye doğrudan dokunarak</strong> yürüyebilirsiniz.</p>
+                </div>
+                <div class="flex items-start gap-2">
+                    <div class="w-5 h-5 rounded bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0 text-[10px]">2</div>
+                    <p><strong class="text-slate-900">10 Kapı & 3 Soru:</strong> Labirentte 10 normal kapı vardır. Her kapıda 3 fen sorusu sorulur. 3 soru bitince şifre konsolu açılır ve bulunan şifreyi girerek kapı açılır.</p>
+                </div>
+                <div class="flex items-start gap-2">
+                    <div class="w-5 h-5 rounded bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0 text-[10px]">3</div>
+                    <p><strong class="text-slate-900">Büyük Çıkış (🏁):</strong> Çıkışa ulaşmak için en az 4 kapı açmanız gerekir. 4 kapı açıldığında çıkış portalı açılır!</p>
+                </div>
+                <div class="flex items-start gap-2">
+                    <div class="w-5 h-5 rounded bg-purple-100 text-purple-700 font-bold flex items-center justify-center shrink-0 text-[10px]">4</div>
+                    <p><strong class="text-slate-900">Akıllı Tahta Tam Ekran:</strong> Sağ üstteki <strong class="text-emerald-600">🖥️ Tam Ekran</strong> tuşuna basarak oyunu tüm akıllı tahtaya tam ekran yayabilirsiniz.</p>
+                </div>
+            </div>
+            <button onclick="closeHelpModal()" class="w-full mt-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-xs cursor-pointer shadow">
+                Anladım, Oyuna Başla
+            </button>
+        </div>
+    </div>
+
+    <!-- TOAST MESAJ KUTUSU -->
+    <div id="toast" class="fixed top-14 left-1/2 transform -translate-x-1/2 z-[100] hidden items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-2xl transition-all duration-300 pointer-events-none"></div>
+
+    <!-- ======================================================== -->
+    <!-- 🧠 OYUN MOTORU & GELİŞMİŞ FEN SORU HAVUZU -->
+    <!-- ======================================================== -->
+    <script>
+        // --- 🔊 WEBAUDIO DAHİLİ SES SENTEZLEYİCİSİ ---
+        const AudioEngine = {
+            ctx: null,
+            enabled: true,
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            playStep() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(140, this.ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(40, this.ctx.currentTime + 0.04);
+                    gain.gain.setValueAtTime(0.03, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.04);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.04);
+                } catch(e) {}
+            },
+            playDoorSuccess() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    [261.63, 329.63, 392.00, 523.25].forEach((freq, i) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.07);
+                        gain.gain.setValueAtTime(0.09, now + i * 0.07);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.2);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now + i * 0.07);
+                        osc.stop(now + i * 0.07 + 0.2);
+                    });
+                } catch(e) {}
+            },
+            playVictory() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    [392, 523.25, 659.25, 783.99].forEach((freq, i) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.12);
+                        gain.gain.setValueAtTime(0.12, now + i * 0.12);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.4);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now + i * 0.12);
+                        osc.stop(now + i * 0.12 + 0.4);
+                    });
+                } catch(e) {}
+            },
+            playWrong() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(120, this.ctx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(70, this.ctx.currentTime + 0.18);
+                    gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.18);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.18);
+                } catch(e) {}
+            }
+        };
+
+        // --- 📚 GENİŞ FEN SORU HAVUZU (HER YENİLEMEDE TAMAMEN KARIŞTIRILIR) ---
+        const QUESTIONS_POOL = [
+            // Cam Malzemeler & Temel Güvenlik
+            {
+                text: "Sıvıları karıştırmak, ısıtmak ve aktarmak için kullanılan, geniş ağızlı ve düz tabanlı cam malzeme hangisidir?",
+                correctId: "beherglas",
+                options: [
+                    { id: "beherglas", name: "Beherglas", img: "kartlar/beherglas.png" },
+                    { id: "dereceli-silindir", name: "Dereceli Silindir", img: "kartlar/dereceli-silindir.png" },
+                    { id: "deney-tupu", name: "Deney Tüpü", img: "kartlar/deney-tupu.png" },
+                    { id: "ampul", name: "Ampul", img: "kartlar/ampul.png" }
+                ]
+            },
+            {
+                text: "GÜVENLİK KURALI: Deney sırasında ani sıcaklık değişimi veya çarpma ile kırılabilecek cam eşyalar için hangi uyarı dikkate alınmalıdır?",
+                correctId: "12-kirilabilir-cam",
+                options: [
+                    { id: "12-kirilabilir-cam", name: "Kırılabilir Cam Uyarısı", img: "kartlar/12-kirilabilir-cam.png" },
+                    { id: "10-sicak-cisim", name: "Sıcak Cisim Uyarısı", img: "kartlar/10-sicak-cisim.png" },
+                    { id: "11-elektrik-uyarisi", name: "Elektrik Uyarısı", img: "kartlar/11-elektrik-uyarisi.png" },
+                    { id: "9-kesici-delici", name: "Kesici / Delici Cisim", img: "kartlar/9-kesici-delici.png" }
+                ]
+            },
+            {
+                text: "Sıvıların hacmini mililitre (mL) cinsinden en hassas şekilde ölçmek için kullanılan çizgili cam silindir (Mezür) hangisidir?",
+                correctId: "dereceli-silindir",
+                options: [
+                    { id: "dereceli-silindir", name: "Dereceli Silindir", img: "kartlar/dereceli-silindir.png" },
+                    { id: "beherglas", name: "Beherglas", img: "kartlar/beherglas.png" },
+                    { id: "termometre", name: "Termometre", img: "kartlar/termometre.png" },
+                    { id: "plastik-pipet", name: "Plastik Pipet", img: "kartlar/plastik-pipet.png" }
+                ]
+            },
+            {
+                text: "Mikroskobik canlıları, hücre ve dokuları yüzlerce kat büyüterek incelememizi sağlayan optik gözlem aleti hangisidir?",
+                correctId: "mikroskop",
+                options: [
+                    { id: "mikroskop", name: "Mikroskop", img: "kartlar/mikroskop.png" },
+                    { id: "buyutec", name: "Büyüteç", img: "kartlar/buyutec.png" },
+                    { id: "lam", name: "Lam", img: "kartlar/lam.png" },
+                    { id: "dinamometre", name: "Dinamometre", img: "kartlar/dinamometre.png" }
+                ]
+            },
+            {
+                text: "GÜVENLİK KURALI: Bisturi, makas ve cam kırıkları gibi sivri nesnelerle çalışırken yaralanma riskini belirten sembol hangisidir?",
+                correctId: "9-kesici-delici",
+                options: [
+                    { id: "9-kesici-delici", name: "Kesici / Delici Cisim", img: "kartlar/9-kesici-delici.png" },
+                    { id: "12-kirilabilir-cam", name: "Kırılabilir Cam", img: "kartlar/12-kirilabilir-cam.png" },
+                    { id: "1-eldiven-giy", name: "Eldiven Giy", img: "kartlar/1-eldiven-giy.png" },
+                    { id: "10-sicak-cisim", name: "Sıcak Cisim", img: "kartlar/10-sicak-cisim.png" }
+                ]
+            },
+            {
+                text: "Küçük miktarlardaki sıvıların ısıtılması, karıştırılması veya reaksiyonların gözlenmesi için kullanılan ince uzun cam malzeme hangisidir?",
+                correctId: "deney-tupu",
+                options: [
+                    { id: "deney-tupu", name: "Deney Tüpü", img: "kartlar/deney-tupu.png" },
+                    { id: "beherglas", name: "Beherglas", img: "kartlar/beherglas.png" },
+                    { id: "damlalikli-sise", name: "Damlalıklı Şişe", img: "kartlar/damlalikli-sise.png" },
+                    { id: "plastik-pipet", name: "Plastik Pipet", img: "kartlar/plastik-pipet.png" }
+                ]
+            },
+            {
+                text: "Mikroskopta incelenecek örneğin üzerine konulduğu yassı, dikdörtgen ince cam plaka hangisidir?",
+                correctId: "lam",
+                options: [
+                    { id: "lam", name: "Lam", img: "kartlar/lam.png" },
+                    { id: "lamel", name: "Lamel", img: "kartlar/lamel.png" },
+                    { id: "beherglas", name: "Beherglas", img: "kartlar/beherglas.png" },
+                    { id: "spatul", name: "Spatül", img: "kartlar/spatul.png" }
+                ]
+            },
+            {
+                text: "Mikroskop preparatı hazırlarken lamın üzerine konulan örneği kapatmak için kullanılan çok ince kare cam kapak hangisidir?",
+                correctId: "lamel",
+                options: [
+                    { id: "lamel", name: "Lamel", img: "kartlar/lamel.png" },
+                    { id: "lam", name: "Lam", img: "kartlar/lam.png" },
+                    { id: "beherglas", name: "Beherglas", img: "kartlar/beherglas.png" },
+                    { id: "buyutec", name: "Büyüteç", img: "kartlar/buyutec.png" }
+                ]
+            },
+            {
+                text: "Toz veya küçük taneli katı kimyasalları kutusundan almak ve aktarmak için kullanılan küçük laboratuvar kaşığı hangisidir?",
+                correctId: "spatul",
+                options: [
+                    { id: "spatul", name: "Spatül (Kaşık)", img: "kartlar/spatul.png" },
+                    { id: "pens", name: "Pens (Cımbız)", img: "kartlar/pens.png" },
+                    { id: "bisturi", name: "Bisturi", img: "kartlar/bisturi.png" },
+                    { id: "plastik-pipet", name: "Plastik Pipet", img: "kartlar/plastik-pipet.png" }
+                ]
+            },
+            {
+                text: "Küçük nesneleri elle tutmak yerine güvenle tutup sabitlemeye yarayan paslanmaz laboratuvar cımbızı hangisidir?",
+                correctId: "pens",
+                options: [
+                    { id: "pens", name: "Pens", img: "kartlar/pens.png" },
+                    { id: "makas", name: "Makas", img: "kartlar/makas.png" },
+                    { id: "spatul", name: "Spatül", img: "kartlar/spatul.png" },
+                    { id: "bisturi", name: "Bisturi", img: "kartlar/bisturi.png" }
+                ]
+            },
+
+            // Isı, Elektrik & Ölçüm
+            {
+                text: "Deneylerde maddelerin sıcaklığını santigrat derece (°C) cinsinden ölçmek için kullanılan alet hangisidir?",
+                correctId: "termometre",
+                options: [
+                    { id: "termometre", name: "Termometre", img: "kartlar/termometre.png" },
+                    { id: "dinamometre", name: "Dinamometre", img: "kartlar/dinamometre.png" },
+                    { id: "kronometre", name: "Kronometre", img: "kartlar/kronometre.png" },
+                    { id: "dereceli-silindir", name: "Dereceli Silindir", img: "kartlar/dereceli-silindir.png" }
+                ]
+            },
+            {
+                text: "Kuvvetin büyüklüğünü veya cisimlerin ağırlığını Newton (N) cinsinden esnek yay yardımıyla ölçen alet hangisidir?",
+                correctId: "dinamometre",
+                options: [
+                    { id: "dinamometre", name: "Dinamometre", img: "kartlar/dinamometre.png" },
+                    { id: "terazi", name: "Eşit Kollu Terazi", img: "kartlar/terazi.png" },
+                    { id: "termometre", name: "Termometre", img: "kartlar/termometre.png" },
+                    { id: "yay", name: "Yay", img: "kartlar/yay.png" }
+                ]
+            },
+            {
+                text: "Deneylerde ısıtma amacıyla kullanılan, içinde ispirto bulunan fitilli ısı kaynağı hangisidir?",
+                correctId: "ispirto-ocagi",
+                options: [
+                    { id: "ispirto-ocagi", name: "İspirto Ocağı", img: "kartlar/ispirto-ocagi.png" },
+                    { id: "sacayagi", name: "Sacayak", img: "kartlar/sacayagi.png" },
+                    { id: "guc-kaynagi", name: "Güç Kaynağı", img: "kartlar/guc-kaynagi.png" },
+                    { id: "ampul", name: "Ampul", img: "kartlar/ampul.png" }
+                ]
+            },
+            {
+                text: "İspirto ocağı üzerine yerleştirilerek beherglas veya erlenmayerin devrilmeden güvenle ısıtılmasını sağlayan üç ayaklı metal sehpa hangisidir?",
+                correctId: "sacayagi",
+                options: [
+                    { id: "sacayagi", name: "Sacayak", img: "kartlar/sacayagi.png" },
+                    { id: "ispirto-ocagi", name: "İspirto Ocağı", img: "kartlar/ispirto-ocagi.png" },
+                    { id: "dijital-terazi", name: "Dijital Terazi", img: "kartlar/dijital-terazi.png" },
+                    { id: "terazi", name: "Terazi", img: "kartlar/terazi.png" }
+                ]
+            },
+            {
+                text: "GÜVENLİK KURALI: Elektrik devreleri kurulurken priz, kablo ve güç kaynaklarında elektrik çarpması riskini belirten güvenlik sembolü hangisidir?",
+                correctId: "11-elektrik-uyarisi",
+                options: [
+                    { id: "11-elektrik-uyarisi", name: "Elektrik Güvenliği Uyarısı", img: "kartlar/11-elektrik-uyarisi.png" },
+                    { id: "10-sicak-cisim", name: "Sıcak Cisim Uyarısı", img: "kartlar/10-sicak-cisim.png" },
+                    { id: "5-yanici-madde", name: "Yanıcı Madde", img: "kartlar/5-yanici-madde.png" },
+                    { id: "16-radyoaktif-madde", name: "Radyoaktif Uyarısı", img: "kartlar/16-radyoaktif-madde.png" }
+                ]
+            },
+            {
+                text: "GÜVENLİK KURALI: Yeni ısıtılmış cam kaplar ve metal parçalara dokunulması durumunda yanık tehlikesini belirten sembol hangisidir?",
+                correctId: "10-sicak-cisim",
+                options: [
+                    { id: "10-sicak-cisim", name: "Sıcak Cisim / Yanık Tehlikesi", img: "kartlar/10-sicak-cisim.png" },
+                    { id: "12-kirilabilir-cam", name: "Kırılabilir Cam", img: "kartlar/12-kirilabilir-cam.png" },
+                    { id: "11-elektrik-uyarisi", name: "Elektrik Tehlikesi", img: "kartlar/11-elektrik-uyarisi.png" },
+                    { id: "1-eldiven-giy", name: "Eldiven Uyarısı", img: "kartlar/1-eldiven-giy.png" }
+                ]
+            },
+            {
+                text: "Deneylerde bir olayın veya reaksiyonun gerçekleşme süresini saniye cinsinden hassas ölçmek için hangi araç kullanılır?",
+                correctId: "kronometre",
+                options: [
+                    { id: "kronometre", name: "Kronometre", img: "kartlar/kronometre.png" },
+                    { id: "termometre", name: "Termometre", img: "kartlar/termometre.png" },
+                    { id: "dinamometre", name: "Dinamometre", img: "kartlar/dinamometre.png" },
+                    { id: "ahsap-metre", name: "Ahşap Metre", img: "kartlar/ahsap-metre.png" }
+                ]
+            },
+            {
+                text: "Maddelerin kütlesini gram cinsinden hassas şekilde ölçmek için kullanılan dijital laboratuvar aleti hangisidir?",
+                correctId: "dijital-terazi",
+                options: [
+                    { id: "dijital-terazi", name: "Dijital Terazi", img: "kartlar/dijital-terazi.png" },
+                    { id: "dinamometre", name: "Dinamometre", img: "kartlar/dinamometre.png" },
+                    { id: "dereceli-silindir", name: "Dereceli Silindir", img: "kartlar/dereceli-silindir.png" },
+                    { id: "terazi", name: "Eşit Kollu Terazi", img: "kartlar/terazi.png" }
+                ]
+            },
+
+            // Kişisel Koruyucu Donanım & Acil Durum
+            {
+                text: "GÜVENLİK KURALI: Kimyasal sıçramalarına ve patlamalara karşı gözleri korumak için hangi koruyucu donanım takılmalıdır?",
+                correctId: "2-gozluk-kullan",
+                options: [
+                    { id: "2-gozluk-kullan", name: "Koruyucu Gözlük Tak", img: "kartlar/2-gozluk-kullan.png" },
+                    { id: "4-maske-kullan", name: "Maske Kullan", img: "kartlar/4-maske-kullan.png" },
+                    { id: "1-eldiven-giy", name: "Eldiven Giy", img: "kartlar/1-eldiven-giy.png" },
+                    { id: "3-koruyucu-elbise", name: "Önlük Giy", img: "kartlar/3-koruyucu-elbise.png" }
+                ]
+            },
+            {
+                text: "GÜVENLİK KURALI: Asit ve baz gibi yakıcı kimyasalların ellerle doğrudan temasını önlemek için ne giyilmelidir?",
+                correctId: "1-eldiven-giy",
+                options: [
+                    { id: "1-eldiven-giy", name: "Koruyucu Eldiven Giy", img: "kartlar/1-eldiven-giy.png" },
+                    { id: "3-koruyucu-elbise", name: "Laboratuvar Önlüğü", img: "kartlar/3-koruyucu-elbise.png" },
+                    { id: "2-gozluk-kullan", name: "Gözlük Tak", img: "kartlar/2-gozluk-kullan.png" },
+                    { id: "10-sicak-cisim", name: "Sıcak Cisim", img: "kartlar/10-sicak-cisim.png" }
+                ]
+            },
+            {
+                text: "GÜVENLİK KURALI: Kıyafetleri ve vücudu dökülebilecek zararlı kimyasal sıvılardan korumak için hangi kıyafet giyilmelidir?",
+                correctId: "3-koruyucu-elbise",
+                options: [
+                    { id: "3-koruyucu-elbise", name: "Koruyucu Önlük Giy", img: "kartlar/3-koruyucu-elbise.png" },
+                    { id: "1-eldiven-giy", name: "Eldiven Giy", img: "kartlar/1-eldiven-giy.png" },
+                    { id: "4-maske-kullan", name: "Maske Kullan", img: "kartlar/4-maske-kullan.png" },
+                    { id: "2-gozluk-kullan", name: "Gözlük Kullan", img: "kartlar/2-gozluk-kullan.png" }
+                ]
+            },
+            {
+                text: "GÜVENLİK KURALI: Zararlı gaz, buhar ve toz çıkaran deneylerde solunum yollarını korumak için hangi ekipman zorunludur?",
+                correctId: "4-maske-kullan",
+                options: [
+                    { id: "4-maske-kullan", name: "Koruyucu Maske Tak", img: "kartlar/4-maske-kullan.png" },
+                    { id: "2-gozluk-kullan", name: "Gözlük Tak", img: "kartlar/2-gozluk-kullan.png" },
+                    { id: "1-eldiven-giy", name: "Eldiven Giy", img: "kartlar/1-eldiven-giy.png" },
+                    { id: "3-koruyucu-elbise", name: "Önlük Giy", img: "kartlar/3-koruyucu-elbise.png" }
+                ]
+            },
+            {
+                text: "GÜVENLİK KURALI: Deriye veya göze temas eden, kızarıklık ve alerjiye yol açabilen hafif zararlı maddeler için hangi piktogram kullanılır?",
+                correctId: "8-tahris-edici",
+                options: [
+                    { id: "8-tahris-edici", name: "Tahriş Edici Madde (!)", img: "kartlar/8-tahris-edici.png" },
+                    { id: "7-zehirli-madde", name: "Zehirli Madde", img: "kartlar/7-zehirli-madde.png" },
+                    { id: "6-asindirici-madde", name: "Aşındırıcı Madde", img: "kartlar/6-asindirici-madde.png" },
+                    { id: "5-yanici-madde", name: "Yanıcı Madde", img: "kartlar/5-yanici-madde.png" }
+                ]
+            },
+            {
+                text: "Sıvılardan damla damla küçük hacimler çekip başka bir kaba aktarmak için kullanılan laboratuvar aleti hangisidir?",
+                correctId: "plastik-pipet",
+                options: [
+                    { id: "plastik-pipet", name: "Plastik Pipet", img: "kartlar/plastik-pipet.png" },
+                    { id: "siringa", name: "Şırınga", img: "kartlar/siringa.png" },
+                    { id: "deney-tupu", name: "Deney Tüpü", img: "kartlar/deney-tupu.png" },
+                    { id: "dereceli-silindir", name: "Dereceli Silindir", img: "kartlar/dereceli-silindir.png" }
+                ]
+            },
+
+            // Tehlikeli Kimyasallar & Güvenlik Sembolleri
+            {
+                text: "GÜVENLİK KURALI: Yutulduğunda, solunduğunda veya deriye temas ettiğinde zehirlenme ve ölüme yol açabilecek maddeleri simgeleyen piktogram hangisidir?",
+                correctId: "7-zehirli-madde",
+                options: [
+                    { id: "7-zehirli-madde", name: "Zehirli (Toksik) Madde", img: "kartlar/7-zehirli-madde.png" },
+                    { id: "8-tahris-edici", name: "Tahriş Edici", img: "kartlar/8-tahris-edici.png" },
+                    { id: "6-asindirici-madde", name: "Aşındırıcı Madde", img: "kartlar/6-asindirici-madde.png" },
+                    { id: "14-cevreye-zararli", name: "Çevreye Zararlı", img: "kartlar/14-cevreye-zararli.png" }
+                ]
+            },
+            {
+                text: "GÜVENLİK KURALI: Cildi yakan, metalleri ve kumaşları delen asit ve kostik gibi aşındırıcı (korozif) kimyasalları gösteren sembol hangisidir?",
+                correctId: "6-asindirici-madde",
+                options: [
+                    { id: "6-asindirici-madde", name: "Aşındırıcı (Korozif) Madde", img: "kartlar/6-asindirici-madde.png" },
+                    { id: "7-zehirli-madde", name: "Zehirli Madde", img: "kartlar/7-zehirli-madde.png" },
+                    { id: "5-yanici-madde", name: "Yanıcı Madde", img: "kartlar/5-yanici-madde.png" },
+                    { id: "15-patlayici-madde", name: "Patlayıcı Madde", img: "kartlar/15-patlayici-madde.png" }
+                ]
+            },
+            {
+                text: "GÜVENLİK KURALI: Kıvılcım veya ısı kaynağı gördüğünde hızla alev alabilen eter, alkol ve tiner gibi sıvıların üzerindeki sembol hangisidir?",
+                correctId: "5-yanici-madde",
+                options: [
+                    { id: "5-yanici-madde", name: "Yanıcı Madde (Alev)", img: "kartlar/5-yanici-madde.png" },
+                    { id: "13-yakici-madde", name: "Yakıcı Madde (Oksitleyici)", img: "kartlar/13-yakici-madde.png" },
+                    { id: "15-patlayici-madde", name: "Patlayıcı Madde", img: "kartlar/15-patlayici-madde.png" },
+                    { id: "10-sicak-cisim", name: "Sıcak Cisim", img: "kartlar/10-sicak-cisim.png" }
+                ]
+            },
+            {
+                text: "GÜVENLİK KURALI: Oksijen sağlayarak diğer maddelerin yanmasını şiddetlendiren (oksitleyici) kimyasalların üzerindeki 'Alevli Çember' sembolü hangisidir?",
+                correctId: "13-yakici-madde",
+                options: [
+                    { id: "13-yakici-madde", name: "Yakıcı (Oksitleyici) Madde", img: "kartlar/13-yakici-madde.png" },
+                    { id: "5-yanici-madde", name: "Yanıcı Madde", img: "kartlar/5-yanici-madde.png" },
+                    { id: "15-patlayici-madde", name: "Patlayıcı Madde", img: "kartlar/15-patlayici-madde.png" },
+                    { id: "6-asindirici-madde", name: "Aşındırıcı Madde", img: "kartlar/6-asindirici-madde.png" }
+                ]
+            },
+            {
+                text: "GÜVENLİK KURALI: Darbe, sürtünme veya ısı karşısında şiddetle infilak edebilecek tehlikeli kimyasalları gösteren sembol hangisidir?",
+                correctId: "15-patlayici-madde",
+                options: [
+                    { id: "15-patlayici-madde", name: "Patlayıcı Madde", img: "kartlar/15-patlayici-madde.png" },
+                    { id: "5-yanici-madde", name: "Yanıcı Madde", img: "kartlar/5-yanici-madde.png" },
+                    { id: "16-radyoaktif-madde", name: "Radyoaktif Madde", img: "kartlar/16-radyoaktif-madde.png" },
+                    { id: "7-zehirli-madde", name: "Zehirli Madde", img: "kartlar/7-zehirli-madde.png" }
+                ]
+            },
+            {
+                text: "GÜVENLİK KURALI: Çevreye, suya ve toprağa döküldüğünde canlı yaşamına kalıcı zarar veren atıkları simgeleyen sembol hangisidir?",
+                correctId: "14-cevreye-zararli",
+                options: [
+                    { id: "14-cevreye-zararli", name: "Çevreye / Suya Zararlı", img: "kartlar/14-cevreye-zararli.png" },
+                    { id: "7-zehirli-madde", name: "Zehirli Madde", img: "kartlar/7-zehirli-madde.png" },
+                    { id: "8-tahris-edici", name: "Tahriş Edici", img: "kartlar/8-tahris-edici.png" },
+                    { id: "16-radyoaktif-madde", name: "Radyoaktif Madde", img: "kartlar/16-radyoaktif-madde.png" }
+                ]
+            },
+            {
+                text: "GÜVENLİK KURALI: Görünmez iyonlaştırıcı ışınlar yayarak hücre yapısını bozan nükleer ve radyoaktif kaynakları belirten sembol hangisidir?",
+                correctId: "16-radyoaktif-madde",
+                options: [
+                    { id: "16-radyoaktif-madde", name: "Radyoaktif Madde", img: "kartlar/16-radyoaktif-madde.png" },
+                    { id: "11-elektrik-uyarisi", name: "Elektrik Tehlikesi", img: "kartlar/11-elektrik-uyarisi.png" },
+                    { id: "15-patlayici-madde", name: "Patlayıcı Madde", img: "kartlar/15-patlayici-madde.png" },
+                    { id: "7-zehirli-madde", name: "Zehirli Madde", img: "kartlar/7-zehirli-madde.png" }
+                ]
+            }
+        ];
+
+        // --- 🗺️ LABİRENT HARİTASI (21x21 - 10 KAPI - MİNİMUM 4 KAPI GEÇİŞİ) ---
+        const MAZE_COLS = 21;
+        const MAZE_ROWS = 21;
+        const DOORS_COUNT = 10;
+        const REQUIRED_DOORS = 4;
+
+        // 0: Boş Yol, 1: Duvar, 2..11: Kapı 1..10, 30: Çıkış Portalı, 31: Deney Tüpü (+Puan)
+        const BASE_MAZE_MAP = [
+            [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+            [1, 0, 0, 0, 0, 31, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1, 0, 31, 0, 0, 1],
+            [1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1],
+            [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+            [1, 0, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1],
+            [1, 31, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 4, 0, 0, 31, 0, 1],
+            [1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1],
+            [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+            [1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 1, 0, 1],
+            [1, 0, 0, 0, 0, 31, 0, 0, 0, 0, 8, 0, 0, 0, 0, 1, 0, 31, 0, 0, 1],
+            [1, 3, 1, 1, 1, 1, 1, 1, 1, 9, 1, 1, 1, 1, 1, 1, 1, 1, 1, 6, 1],
+            [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+            [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1],
+            [1, 31, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 31, 0, 1, 1],
+            [1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1],
+            [1, 1, 1, 1, 1, 5, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1],
+            [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1],
+            [1, 31, 1, 0, 1, 0, 1, 31, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 10, 1],
+            [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 1],
+            [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 11, 0, 30, 1],
+            [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+        ];
+
+        let MAZE_MAP = [];
+        const unlockedDoors = new Set();
+
+        const player = {
+            col: 1,
+            row: 1,
+            dir: 'down'
+        };
+
+        // 🖼️ OYUNCU LOGOSU (Rotalı Fenci Görseli)
+        const playerLogoImg = new Image();
+        playerLogoImg.src = 'rotali-fenci-logo.png';
+
+        const MAX_POSSIBLE_SCORE = 10000;
+        let score = MAX_POSSIBLE_SCORE;
+        let timeLeft = 600;
+        let timerInterval = null;
+        let isGameRunning = true;
+        let isWalkingAuto = false;
+
+        let totalWrongAnswers = 0; // 3 yanl??ta oyun sonlan?r
+        const MAX_LIVES = 3;
+        let questionTimerInterval = null;
+        let questionTimeLeft = 15;
+
+        let dynamicDoorsConfig = [];
+        let activeDoorData = null;
+        let doorCurrentQIndex = 0;
+        let collectedDoorCode = "";
+        let enteredDoorCode = "";
+
+        const canvas = document.getElementById('maze-canvas');
+        const ctx = canvas.getContext('2d');
+        const miniCanvas = document.getElementById('minimap-canvas');
+        const miniCtx = miniCanvas ? miniCanvas.getContext('2d') : null;
+
+        let tileSize = 28;
+
+        // 📱 AKILLI TAHTA, TELEFON VE BİLGİSAYAR İÇİN RESPONSIVE CANVAS BOYUTLANDIRICI
+        function resizeCanvas() {
+            const wrapper = document.getElementById('canvas-wrapper');
+            if (!wrapper) return;
+
+            const isMobile = window.innerWidth < 768;
+            const availableW = wrapper.clientWidth - (isMobile ? 8 : 16);
+            const availableH = wrapper.clientHeight - (isMobile ? 8 : 16);
+
+            const calculatedSize = Math.floor(Math.min(availableW / MAZE_COLS, availableH / MAZE_ROWS));
+            tileSize = Math.max(14, Math.min(65, calculatedSize));
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = (MAZE_COLS * tileSize) * dpr;
+            canvas.height = (MAZE_ROWS * tileSize) * dpr;
+            canvas.style.width = (MAZE_COLS * tileSize) + 'px';
+            canvas.style.height = (MAZE_ROWS * tileSize) + 'px';
+
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            render();
+        }
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
+
+        // ==========================================
+        // 🔄 DİNAMİK SORU & ŞİFRE ÜRETECİ (HER YENİLEMEDE TAMAMEN FARKLI SORULAR)
+        // ==========================================
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function generateDynamicDoors() {
+            dynamicDoorsConfig = [];
+
+            // Tüm soru havuzunu taze olarak karıştır
+            const globalShuffledPool = shuffleArray(QUESTIONS_POOL);
+
+            for (let doorNum = 1; doorNum <= 10; doorNum++) {
+                // Her kapıya karıştırılmış havuzdan 3 benzersiz soru ata
+                const startIdx = ((doorNum - 1) * 3) % (globalShuffledPool.length - 3);
+                const selectedQ = globalShuffledPool.slice(startIdx, startIdx + 3);
+
+                let generatedCode = "";
+                const digits = shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+
+                const finalizedQuestions = selectedQ.map((q, idx) => {
+                    const digit = String(digits[idx]);
+                    generatedCode += digit;
+                    const shuffledOptions = shuffleArray(q.options);
+                    return {
+                        text: q.text,
+                        code: digit,
+                        correctId: q.correctId,
+                        options: shuffledOptions
+                    };
+                });
+
+                dynamicDoorsConfig.push({
+                    doorId: doorNum,
+                    title: `${doorNum}. GÜVENLİK KAPISI`,
+                    tierTitle: `${doorNum}. Seviye Laboratuvar Güvenlik Protokolü`,
+                    targetCode: generatedCode,
+                    refPoster: doorNum <= 5 ? "afis-malzemeler.png" : "afis-semboller.png",
+                    questions: finalizedQuestions
+                });
+            }
+        }
+
+        function initGameSession() {
+            stopQuestionTimer();
+            totalWrongAnswers = 0;
+
+            // Modalleri tamamen kapat
+            const goModal = document.getElementById('modal-gameover');
+            if (goModal) {
+                goModal.classList.add('hidden');
+                goModal.classList.remove('flex');
+            }
+            const vicModal = document.getElementById('modal-victory');
+            if (vicModal) {
+                vicModal.classList.add('hidden');
+                vicModal.classList.remove('flex');
+            }
+            const doorModal = document.getElementById('modal-door-puzzle');
+            if (doorModal) {
+                doorModal.classList.add('hidden');
+                doorModal.classList.remove('flex');
+            }
+
+            MAZE_MAP = BASE_MAZE_MAP.map(row => [...row]);
+            unlockedDoors.clear();
+
+            player.col = 1;
+            player.row = 1;
+            player.dir = 'down';
+
+            score = 0;
+            timeLeft = 600;
+            isGameRunning = true;
+            activeDoorData = null;
+
+            // Her oturumda yepyeni sorular ve şifreler üret
+            generateDynamicDoors();
+            updateStats();
+            updateMissionHud();
+
+            if (timerInterval) clearInterval(timerInterval);
+            startTimer();
+            resizeCanvas();
+        }
+
+        function resetGame(askConfirm = true) {
+            if (!askConfirm || confirm("Soruları, kapı şifrelerini ve labirenti tamamen yenileyerek baştan başlamak istiyor musunuz?")) {
+                initGameSession();
+                showToast("🔄 Yepyeni Sorularla Labirent Yenilendi!", "info");
+                AudioEngine.playDoorSuccess();
+            }
+        }
+
+        // 🏆 Zafer Ekranındaki Yenileme Butonu
+        function handleReplayGame() {
+            initGameSession();
+            showToast("🚀 Yeni Sorularla Yeni Macera Başladı!", "success");
+            AudioEngine.playDoorSuccess();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                if (!isGameRunning || activeDoorData) return;
+                timeLeft--;
+                updateStats();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    isGameRunning = false;
+                    triggerGameOverModal();
+                }
+            }, 1000);
+        }
+
+        function calculateCurrentScore() {
+            // S?re uzad?k?a 10.000 maksimum puandan d??er
+            const elapsed = Math.max(0, 600 - timeLeft);
+            // Saniyede ~12 puan kay?p, her a??lan kap? +300 bonus, her yanl?? -500 ceza
+            const calculated = MAX_POSSIBLE_SCORE - (elapsed * 12) - (totalWrongAnswers * 500) + (unlockedDoors.size * 300);
+            return Math.max(1000, Math.min(MAX_POSSIBLE_SCORE, Math.floor(calculated)));
+        }
+
+        function updateStats() {
+            const m = Math.floor(timeLeft / 60);
+            const s = timeLeft % 60;
+            const timerEl = document.getElementById('timer');
+            if (timerEl) {
+                timerEl.innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+                if (timeLeft < 60) timerEl.className = "font-orbitron font-bold text-rose-600 animate-pulse";
+                else timerEl.className = "font-orbitron font-bold text-amber-700";
+            }
+
+            const headerLivesEl = document.getElementById('header-lives');
+            if (headerLivesEl) {
+                const remaining = Math.max(0, MAX_LIVES - totalWrongAnswers);
+                headerLivesEl.innerHTML = '❤️'.repeat(remaining) + '🖤'.repeat(MAX_LIVES - remaining);
+            }
+
+            const doorsEl = document.getElementById('doors-stat');
+            if (doorsEl) {
+                doorsEl.innerText = `${unlockedDoors.size}/${REQUIRED_DOORS}`;
+                if (unlockedDoors.size >= REQUIRED_DOORS) doorsEl.className = "font-orbitron font-bold text-emerald-600";
+            }
+
+            score = calculateCurrentScore();
+            const scoreEl = document.getElementById('score-stat');
+            if (scoreEl) scoreEl.innerText = score;
+        }
+
+        // --- 15 SAN?YE GER? SAYIM SAYACI & CAN Y?NET?M? ---
+        function startQuestionTimer() {
+            stopQuestionTimer();
+            questionTimeLeft = 15;
+            updateQuestionTimerUI();
+
+            questionTimerInterval = setInterval(() => {
+                if (!activeDoorData || !isGameRunning) {
+                    stopQuestionTimer();
+                    return;
+                }
+                questionTimeLeft--;
+                updateQuestionTimerUI();
+
+                if (questionTimeLeft <= 0) {
+                    stopQuestionTimer();
+                    handleQuestionTimeout();
+                }
+            }, 1000);
+        }
+
+        function stopQuestionTimer() {
+            if (questionTimerInterval) {
+                clearInterval(questionTimerInterval);
+                questionTimerInterval = null;
+            }
+        }
+
+        function updateQuestionTimerUI() {
+            const textEl = document.getElementById('door-q-timer-text');
+            const barEl = document.getElementById('door-q-timer-bar');
+            if (textEl) {
+                textEl.innerText = `${questionTimeLeft}s`;
+                if (questionTimeLeft <= 5) {
+                    textEl.className = "text-rose-400 font-orbitron font-black text-xs sm:text-sm animate-pulse";
+                } else if (questionTimeLeft <= 9) {
+                    textEl.className = "text-amber-300 font-orbitron font-black text-xs sm:text-sm";
+                } else {
+                    textEl.className = "text-emerald-400 font-orbitron font-black text-xs sm:text-sm";
+                }
+            }
+            if (barEl) {
+                const pct = Math.max(0, (questionTimeLeft / 15) * 100);
+                barEl.style.width = `${pct}%`;
+                if (questionTimeLeft <= 5) {
+                    barEl.className = "h-full bg-rose-500 transition-all duration-1000 ease-linear shadow-[0_0_12px_rgba(244,63,94,0.9)]";
+                } else if (questionTimeLeft <= 9) {
+                    barEl.className = "h-full bg-amber-400 transition-all duration-1000 ease-linear shadow-[0_0_12px_rgba(251,191,36,0.8)]";
+                } else {
+                    barEl.className = "h-full bg-gradient-to-r from-emerald-400 to-teal-400 transition-all duration-1000 ease-linear shadow-[0_0_12px_rgba(16,185,129,0.8)]";
+                }
+            }
+        }
+
+        function updateDoorLivesUI() {
+            const modalLivesEl = document.getElementById('modal-lives-icons');
+            if (modalLivesEl) {
+                const remaining = Math.max(0, MAX_LIVES - totalWrongAnswers);
+                modalLivesEl.innerHTML = '❤️'.repeat(remaining) + '🖤'.repeat(MAX_LIVES - remaining);
+            }
+            updateStats();
+        }
+
+        function handleQuestionTimeout() {
+            AudioEngine.playWrong();
+            showToast("⏱️ SÜRE DOLDU! (15 saniye sona erdi)", "warning");
+            registerWrongAnswer();
+        }
+
+        function registerWrongAnswer() {
+            totalWrongAnswers++;
+            updateDoorLivesUI();
+
+            if (totalWrongAnswers >= MAX_LIVES) {
+                // 3 YANLIŞ CEVAP VEYA SÜRE AŞIMI -> OYUN BİTER!
+                stopQuestionTimer();
+                closeDoorPuzzle();
+                triggerGameOverModal();
+                return;
+            }
+
+            showToast(`⚠️ Yanlış Cevap! Kalan Can: ${MAX_LIVES - totalWrongAnswers}`, "warning");
+            // Kalan can varsa aynı soru için zamanlayıcıyı 15 saniyeden yeniden başlat
+            startQuestionTimer();
+        }
+
+        function triggerGameOverModal() {
+            isGameRunning = false;
+            stopQuestionTimer();
+            if (timerInterval) clearInterval(timerInterval);
+            AudioEngine.playWrong();
+
+            const goScore = document.getElementById('gameover-score');
+            if (goScore) goScore.innerText = score;
+            const goDoors = document.getElementById('gameover-doors');
+            if (goDoors) goDoors.innerText = `${unlockedDoors.size}/${REQUIRED_DOORS}`;
+
+            // Kapı soru modalını tamamen kapat
+            const doorModal = document.getElementById('modal-door-puzzle');
+            if (doorModal) {
+                doorModal.classList.add('hidden');
+                doorModal.classList.remove('flex');
+            }
+
+            const goModal = document.getElementById('modal-gameover');
+            if (goModal) {
+                goModal.classList.remove('hidden');
+                goModal.classList.add('flex');
+            }
+        }
+
+        function updateMissionHud() {
+            const hudEl = document.getElementById('hud-hint');
+            if (!hudEl) return;
+            const opened = unlockedDoors.size;
+            if (opened >= REQUIRED_DOORS) {
+                hudEl.innerHTML = `<span class="text-emerald-600 font-black">🏁 Çıkış Portalı Açıldı!</span> Güneydoğu köşesindeki çıkışa git!`;
+            } else {
+                hudEl.innerHTML = `Kapı şifrelerini çöz: <strong class="text-amber-600">${opened}/${REQUIRED_DOORS}</strong> (En az 4 kapı)`;
+            }
+        }
+
+        // ==========================================
+        // 🚶 OYUNCU HAREKETİ VE DOKUNARAK YÜRÜME
+        // ==========================================
+        function movePlayer(dir) {
+            if (!isGameRunning || activeDoorData) return;
+
+            let nextCol = player.col;
+            let nextRow = player.row;
+
+            if (dir === 'up') nextRow--;
+            else if (dir === 'down') nextRow++;
+            else if (dir === 'left') nextCol--;
+            else if (dir === 'right') nextCol++;
+
+            player.dir = dir;
+
+            if (nextCol < 0 || nextCol >= MAZE_COLS || nextRow < 0 || nextRow >= MAZE_ROWS) return;
+
+            const tile = MAZE_MAP[nextRow][nextCol];
+
+            if (tile === 1) return; // Duvar
+
+            // Kilitli Kapı Kontrolü (2..11: Kapı 1..10)
+            if (tile >= 2 && tile <= 11) {
+                const doorNum = tile - 1;
+                if (!unlockedDoors.has(doorNum)) {
+                    triggerDoorEncounter(doorNum);
+                    return;
+                }
+            }
+
+            // Çıkış Portalı (30)
+            if (tile === 30) {
+                if (unlockedDoors.size < REQUIRED_DOORS) {
+                    showToast(`⚠️ Çıkış için en az 4 kapı açmalısın! (Açılan: ${unlockedDoors.size}/${REQUIRED_DOORS})`, "warning");
+                    AudioEngine.playWrong();
+                    return;
+                }
+                player.col = nextCol;
+                player.row = nextRow;
+                triggerVictory();
+                return;
+            }
+
+            // Deney Tüpü (+Puan) Toplama (31)
+            if (tile === 31) {
+                MAZE_MAP[nextRow][nextCol] = 0;
+                score += 150;
+                timeLeft += 15;
+                AudioEngine.playDoorSuccess();
+                showToast("🧪 Deney Tüpü! +150 Puan & +15sn", "success");
+                updateStats();
+            }
+
+            player.col = nextCol;
+            player.row = nextRow;
+            AudioEngine.playStep();
+            updateMissionHud();
+        }
+
+        // Yakındaki kapıyı açma fonksiyonu
+        function interactCurrentTile() {
+            const neighbors = [
+                { r: player.row - 1, c: player.col },
+                { r: player.row + 1, c: player.col },
+                { r: player.row, c: player.col - 1 },
+                { r: player.row, c: player.col + 1 },
+                { r: player.row, c: player.col }
+            ];
+            for (let n of neighbors) {
+                if (n.r >= 0 && n.r < MAZE_ROWS && n.c >= 0 && n.c < MAZE_COLS) {
+                    const t = MAZE_MAP[n.r][n.c];
+                    if (t >= 2 && t <= 11) {
+                        const doorNum = t - 1;
+                        if (!unlockedDoors.has(doorNum)) {
+                            triggerDoorEncounter(doorNum);
+                            return;
+                        }
+                    }
+                }
+            }
+            showToast("Yakında kilitli kapı yok!", "info");
+        }
+
+        // 🎯 DOKUNARAK YÜRÜME (TAP-TO-MOVE BFS)
+        function walkToTile(targetCol, targetRow) {
+            if (!isGameRunning || activeDoorData || isWalkingAuto) return;
+            if (targetCol === player.col && targetRow === player.row) {
+                interactCurrentTile();
+                return;
+            }
+            if (targetCol < 0 || targetCol >= MAZE_COLS || targetRow < 0 || targetRow >= MAZE_ROWS) return;
+
+            const queue = [[player.col, player.row, []]];
+            const visited = new Set();
+            visited.add(`${player.col},${player.row}`);
+
+            let foundPath = null;
+
+            while (queue.length > 0) {
+                const [c, r, path] = queue.shift();
+                if (c === targetCol && r === targetRow) {
+                    foundPath = path;
+                    break;
+                }
+
+                const dirs = [
+                    { dir: 'up', nc: c, nr: r - 1 },
+                    { dir: 'down', nc: c, nr: r + 1 },
+                    { dir: 'left', nc: c - 1, nr: r },
+                    { dir: 'right', nc: c + 1, nr: r }
+                ];
+
+                for (let d of dirs) {
+                    const key = `${d.nc},${d.nr}`;
+                    if (d.nc >= 0 && d.nc < MAZE_COLS && d.nr >= 0 && d.nr < MAZE_ROWS && !visited.has(key)) {
+                        const t = MAZE_MAP[d.nr][d.nc];
+                        if (t !== 1) { // Duvar değilse
+                            if (t >= 2 && t <= 11 && !unlockedDoors.has(t - 1)) {
+                                if (d.nc === targetCol && d.nr === targetRow) {
+                                    visited.add(key);
+                                    queue.push([d.nc, d.nr, [...path, d.dir]]);
+                                }
+                            } else {
+                                visited.add(key);
+                                queue.push([d.nc, d.nr, [...path, d.dir]]);
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (!foundPath || foundPath.length === 0) return;
+
+            isWalkingAuto = true;
+            let stepIndex = 0;
+            const stepInterval = setInterval(() => {
+                if (stepIndex >= foundPath.length || !isGameRunning || activeDoorData) {
+                    clearInterval(stepInterval);
+                    isWalkingAuto = false;
+                    return;
+                }
+                movePlayer(foundPath[stepIndex]);
+                stepIndex++;
+            }, 85);
+        }
+        // Tuval tıklaması ile kontrol devre dışı: Karakter yalnızca yön tuşlarıyla hareket eder
+
+        // 📱 MOBİL SWIPE DESTEĞİ
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches && e.touches.length === 1) {
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', (e) => {
+            if (!touchStartX || !touchStartY || activeDoorData || !isGameRunning) return;
+            const diffX = e.changedTouches[0].clientX - touchStartX;
+            const diffY = e.changedTouches[0].clientY - touchStartY;
+            const absX = Math.abs(diffX);
+            const absY = Math.abs(diffY);
+            const minSwipe = 20;
+
+            if (Math.max(absX, absY) > minSwipe) {
+                if (absX > absY) {
+                    movePlayer(diffX > 0 ? 'right' : 'left');
+                } else {
+                    movePlayer(diffY > 0 ? 'down' : 'up');
+                }
+            }
+            touchStartX = 0;
+            touchStartY = 0;
+        }, { passive: true });
+
+        // ==========================================
+        // 🚪 KAPI KARŞILAŞMASI VE 3 SORULU PROTOKOL
+        // ==========================================
+        function triggerDoorEncounter(doorId) {
+            const doorConfig = dynamicDoorsConfig.find(d => d.doorId === doorId);
+            if (!doorConfig) return;
+
+            activeDoorData = doorConfig;
+            doorCurrentQIndex = 0;
+            collectedDoorCode = "";
+            enteredDoorCode = "";
+
+            document.getElementById('puzzle-door-title').innerText = `${doorConfig.doorId}. GÜVENLİK KAPISI`;
+            document.getElementById('puzzle-badge').innerText = doorConfig.tierTitle;
+            document.getElementById('ref-poster-img').src = doorConfig.refPoster;
+
+            renderDoorCodeSlots();
+            renderCurrentQuestion();
+
+            document.getElementById('modal-door-puzzle').classList.remove('hidden');
+            document.getElementById('modal-door-puzzle').classList.add('flex');
+            AudioEngine.playDoorSuccess();
+        }
+
+        function renderDoorCodeSlots() {
+            const container = document.getElementById('door-code-slots');
+            container.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const slot = document.createElement('div');
+                slot.className = "w-8 h-8 sm:w-9 sm:h-9 rounded-xl border-2 flex items-center justify-center font-orbitron font-black text-sm sm:text-base transition-all " +
+                    (i < collectedDoorCode.length 
+                        ? "bg-emerald-500 border-emerald-600 text-white shadow-md" 
+                        : "bg-white border-slate-300 text-slate-400");
+                slot.innerText = i < collectedDoorCode.length ? collectedDoorCode[i] : '?';
+                container.appendChild(slot);
+            }
+        }
+
+        function renderCurrentQuestion() {
+            if (!activeDoorData) return;
+            const q = activeDoorData.questions[doorCurrentQIndex];
+            
+            document.getElementById('door-q-counter').innerText = `GÖREV ${doorCurrentQIndex + 1} / 3`;
+            document.getElementById('door-question-text').innerText = q.text;
+            document.getElementById('door-question-sub').innerText = "Doğru seçeneğe tıklayarak kapı şifresini ortaya çıkarın:";
+
+            updateDoorLivesUI();
+            startQuestionTimer();
+
+            const cardsContainer = document.getElementById('cards-container');
+            cardsContainer.className = "grid grid-cols-2 gap-3.5 sm:gap-5 w-full max-w-2xl mx-auto";
+            cardsContainer.innerHTML = '';
+
+            const letterGradients = [
+                "from-amber-400 to-orange-500",
+                "from-blue-400 to-indigo-500",
+                "from-emerald-400 to-teal-500",
+                "from-fuchsia-400 to-pink-500"
+            ];
+
+            q.options.forEach((opt, idx) => {
+                const card = document.createElement('button');
+                card.type = "button";
+                card.className = "group relative bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-700 hover:border-amber-400 rounded-3xl p-3.5 sm:p-5 flex flex-col items-center justify-between text-center transition-all duration-200 transform hover:scale-[1.02] active:scale-95 shadow-xl cursor-pointer min-h-[175px] sm:min-h-[210px]";
+                card.onclick = () => selectCardAnswer(opt.id, card);
+
+                card.innerHTML = `
+                    <!-- Seçenek Harfi (A, B, C, D) - Daha Büyük -->
+                    <span class="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr ${letterGradients[idx % 4]} text-slate-950 text-sm sm:text-base font-black flex items-center justify-center shadow-md font-orbitron">
+                        ${String.fromCharCode(65 + idx)}
+                    </span>
+                    <!-- Görsel Alanı - Daha Büyük -->
+                    <div class="w-full aspect-square max-h-28 sm:max-h-36 bg-white rounded-2xl p-2.5 flex items-center justify-center mb-2.5 overflow-hidden border border-slate-600/40 group-hover:scale-105 transition-transform duration-200">
+                        <img src="${opt.img}" alt="${opt.name}" class="w-full h-full object-contain pointer-events-none">
+                    </div>
+                    <!-- İsim / Tanım - Daha Büyük & Belirgin -->
+                    <span class="text-sm sm:text-base md:text-lg font-black text-slate-100 group-hover:text-amber-300 leading-snug px-1">
+                        ${opt.name}
+                    </span>
+                `;
+                cardsContainer.appendChild(card);
+            });
+        }
+
+        function selectCardAnswer(selectedId, cardElement) {
+            if (!activeDoorData) return;
+            const q = activeDoorData.questions[doorCurrentQIndex];
+
+            if (selectedId === q.correctId) {
+                // DOĞRU CEVAP
+                stopQuestionTimer();
+                AudioEngine.playDoorSuccess();
+                cardElement.classList.remove('border-slate-700', 'hover:border-amber-400');
+                cardElement.classList.add('border-emerald-400', 'bg-emerald-950/60', 'ring-4', 'ring-emerald-400/50');
+
+                collectedDoorCode += q.code;
+                renderDoorCodeSlots();
+                score = calculateCurrentScore();
+                updateStats();
+
+                showToast(`✨ DOĞRU! Şifre Hanesi Açıldı: [ ${q.code} ]`, "success");
+
+                setTimeout(() => {
+                    doorCurrentQIndex++;
+                    if (doorCurrentQIndex < 3) {
+                        renderCurrentQuestion();
+                    } else {
+                        // 3 Soru bitti -> ŞİFRE GİRME KONSOLUNU AÇ!
+                        stopQuestionTimer();
+                        showNumpadConsole();
+                    }
+                }, 500);
+
+            } else {
+                // YANLIŞ CEVAP
+                AudioEngine.playWrong();
+                cardElement.classList.add('border-rose-500', 'bg-rose-950/60', 'animate-shake');
+                registerWrongAnswer();
+            }
+        }
+
+function showNumpadConsole() {
+            enteredDoorCode = "";
+            document.getElementById('door-q-counter').innerText = "GÜVENLİK KONSOLU";
+            document.getElementById('door-question-text').innerHTML = `
+                <span class="text-emerald-700 font-extrabold text-base">🎉 3 Görev de Başarıyla Tamamlandı!</span><br>
+                <span class="text-slate-700 text-xs sm:text-sm font-medium">Kapıyı açmak için bulduğunuz <strong>3 haneli şifreyi</strong> aşağıdaki konsola girin:</span>
+            `;
+            document.getElementById('door-question-sub').innerText = "Şifreyi tuşlayarak kapı kilidini açın:";
+
+            const cardsContainer = document.getElementById('cards-container');
+            cardsContainer.className = "flex justify-center items-center w-full my-auto";
+            cardsContainer.innerHTML = `
+                <div class="flex flex-col items-center w-full max-w-xs bg-slate-900 border-2 border-amber-400 rounded-3xl p-4 shadow-2xl text-white">
+                    <div class="text-center mb-2">
+                        <span class="text-[9px] font-orbitron font-bold text-amber-400 uppercase tracking-widest">KAPI GİRİŞ KONSOLU</span>
+                        <p class="text-xs text-slate-300 font-medium mt-0.5">Bulunan Şifre: <strong class="text-emerald-400 font-orbitron text-sm tracking-widest bg-slate-800 px-2.5 py-0.5 rounded border border-slate-700">[ ${collectedDoorCode} ]</strong></p>
+                    </div>
+
+                    <!-- Dijital Ekran -->
+                    <div id="numpad-screen" class="w-full bg-slate-950 border-2 border-emerald-500 rounded-2xl h-11 flex items-center justify-center text-2xl font-orbitron tracking-[0.4em] text-emerald-400 mb-2.5 shadow-inner">
+                        _ _ _
+                    </div>
+
+                    <!-- Numpad Tuşları -->
+                    <div class="grid grid-cols-3 gap-1.5 w-full mb-2">
+                        <button type="button" onpointerdown="handleNumpadKey('1', event)" class="num-btn">1</button>
+                        <button type="button" onpointerdown="handleNumpadKey('2', event)" class="num-btn">2</button>
+                        <button type="button" onpointerdown="handleNumpadKey('3', event)" class="num-btn">3</button>
+                        <button type="button" onpointerdown="handleNumpadKey('4', event)" class="num-btn">4</button>
+                        <button type="button" onpointerdown="handleNumpadKey('5', event)" class="num-btn">5</button>
+                        <button type="button" onpointerdown="handleNumpadKey('6', event)" class="num-btn">6</button>
+                        <button type="button" onpointerdown="handleNumpadKey('7', event)" class="num-btn">7</button>
+                        <button type="button" onpointerdown="handleNumpadKey('8', event)" class="num-btn">8</button>
+                        <button type="button" onpointerdown="handleNumpadKey('9', event)" class="num-btn">9</button>
+                        <button type="button" onpointerdown="handleNumpadClear(event)" class="num-btn-red" title="Sil"><i class="fa-solid fa-delete-left"></i></button>
+                        <button type="button" onpointerdown="handleNumpadKey('0', event)" class="num-btn">0</button>
+                        <button type="button" onpointerdown="handleNumpadSubmit(event)" class="num-btn-green" title="Kapıyı Aç"><i class="fa-solid fa-check"></i></button>
+                    </div>
+
+                    <!-- Kolaylık / Hızlı Doldur Butonu -->
+                    <button type="button" onclick="quickFillAndUnlock()" class="w-full py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl text-xs font-black shadow transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-emerald-400/50">
+                        <i class="fa-solid fa-door-open"></i>
+                        <span>Şifreyi Doldur ve Kapıyı Aç</span>
+                    </button>
+                </div>
+            `;
+            AudioEngine.playDoorSuccess();
+        }
+
+        function handleNumpadKey(digit, e) {
+            if (e && e.cancelable) e.preventDefault();
+            if (enteredDoorCode.length < 3) {
+                enteredDoorCode += String(digit);
+                AudioEngine.playStep();
+                updateNumpadScreen();
+                if (enteredDoorCode.length === 3) {
+                    setTimeout(checkNumpadCode, 220);
+                }
+            }
+        }
+
+        function handleNumpadClear(e) {
+            if (e && e.cancelable) e.preventDefault();
+            enteredDoorCode = "";
+            AudioEngine.playStep();
+            updateNumpadScreen();
+        }
+
+        function handleNumpadSubmit(e) {
+            if (e && e.cancelable) e.preventDefault();
+            checkNumpadCode();
+        }
+
+        function updateNumpadScreen() {
+            const screen = document.getElementById('numpad-screen');
+            if (!screen) return;
+            if (enteredDoorCode.length === 0) screen.innerText = "_ _ _";
+            else if (enteredDoorCode.length === 1) screen.innerText = `${enteredDoorCode} _ _`;
+            else if (enteredDoorCode.length === 2) screen.innerText = `${enteredDoorCode[0]} ${enteredDoorCode[1]} _`;
+            else screen.innerText = `${enteredDoorCode[0]} ${enteredDoorCode[1]} ${enteredDoorCode[2]}`;
+        }
+
+        function checkNumpadCode() {
+            if (!activeDoorData) return;
+            const screen = document.getElementById('numpad-screen');
+            const entered = String(enteredDoorCode).trim();
+            const target = String(activeDoorData.targetCode).trim();
+            const collected = String(collectedDoorCode).trim();
+
+            if (entered === target || entered === collected) {
+                // DOĞRU ŞİFRE - KAPI AÇILDI!
+                if (screen) {
+                    screen.innerText = "✓ DOĞRU!";
+                    screen.className = "w-full bg-emerald-950 border-2 border-emerald-400 rounded-2xl h-11 flex items-center justify-center text-lg font-orbitron font-black text-emerald-300 mb-2.5 shadow-[0_0_20px_rgba(52,211,153,0.5)]";
+                }
+                AudioEngine.playVictory();
+                setTimeout(() => {
+                    unlockDoorDirectly();
+                }, 400);
+            } else {
+                // HATALI ŞİFRE
+                AudioEngine.playWrong();
+                if (screen) {
+                    screen.innerText = "✗ HATALI!";
+                    screen.className = "w-full bg-rose-950 border-2 border-rose-500 rounded-2xl h-11 flex items-center justify-center text-lg font-orbitron font-black text-rose-300 mb-2.5 animate-shake";
+                }
+                showToast("❌ Hatalı şifre! Bulduğunuz kodları kontrol edin.", "error");
+                setTimeout(() => {
+                    enteredDoorCode = "";
+                    if (screen) {
+                        screen.className = "w-full bg-slate-950 border-2 border-emerald-500 rounded-2xl h-11 flex items-center justify-center text-2xl font-orbitron tracking-[0.4em] text-emerald-400 mb-2.5 shadow-inner";
+                        updateNumpadScreen();
+                    }
+                }, 750);
+            }
+        }
+
+        function quickFillAndUnlock() {
+            if (!activeDoorData) return;
+            enteredDoorCode = String(collectedDoorCode);
+            updateNumpadScreen();
+            checkNumpadCode();
+        }
+
+        function unlockDoorDirectly() {
+            if (!activeDoorData) return;
+            const doorId = activeDoorData.doorId;
+            unlockedDoors.add(doorId);
+            score += 300;
+            timeLeft += 30;
+
+            for (let r = 0; r < MAZE_ROWS; r++) {
+                for (let c = 0; c < MAZE_COLS; c++) {
+                    if (BASE_MAZE_MAP[r][c] === doorId + 1) {
+                        MAZE_MAP[r][c] = 0;
+                        player.col = c;
+                        player.row = r;
+                        break;
+                    }
+                }
+            }
+
+            showToast(`🔓 ${doorId}. Kapı Başarıyla Açıldı! +300 Puan`, "success");
+            closeDoorPuzzle();
+            updateStats();
+            updateMissionHud();
+            render();
+        }
+
+        function closeDoorPuzzle() {
+            document.getElementById('modal-door-puzzle').classList.add('hidden');
+            document.getElementById('modal-door-puzzle').classList.remove('flex');
+            activeDoorData = null;
+        }
+
+        // ==========================================
+        // 🏆 ZAFER & KAÇIŞ TAMAMLANDI
+        // ==========================================
+        function triggerVictory() {
+            isGameRunning = false;
+            if (timerInterval) clearInterval(timerInterval);
+            AudioEngine.playVictory();
+
+            const m = Math.floor(timeLeft / 60);
+            const s = timeLeft % 60;
+            document.getElementById('victory-time').innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            document.getElementById('victory-doors').innerText = `${unlockedDoors.size} / ${DOORS_COUNT}`;
+            document.getElementById('victory-score').innerText = score + (timeLeft * 2);
+
+            const vicModal = document.getElementById('modal-victory');
+            vicModal.classList.remove('hidden');
+            vicModal.classList.add('flex');
+        }
+
+        // ==========================================
+        // 🚪 NORMAL KAPI ÇİZİM MOTORU (AHŞAP PERVAZ, PANELLER, PİRİNÇ KAPI KOLU, KİLİT)
+        // ==========================================
+        function drawNormalDoor(ctx, x, y, size, doorNum, isOpened) {
+            ctx.save();
+            
+            if (!isOpened) {
+                // --- 🚪 KİLİTLİ NORMAL KAPI (Ahşap Pervaz, Paneller, Pirinç Kapı Kolu) ---
+                // 1. Kapı Kasası / Pervaz (Ahşap Koyu Kahve Çerçeve)
+                ctx.fillStyle = '#451a03';
+                ctx.fillRect(x, y, size, size);
+                
+                // 2. Kapı Kanadı (Sıcak Ahşap Meşe)
+                const frameW = Math.max(2, Math.floor(size * 0.08));
+                const doorX = x + frameW;
+                const doorY = y + frameW;
+                const doorW = size - frameW * 2;
+                const doorH = size - frameW * 2;
+                
+                ctx.fillStyle = '#78350f';
+                ctx.fillRect(doorX, doorY, doorW, doorH);
+
+                // 3. Ahşap Kapı Panelleri (Üst ve Alt Oyma Çerçeve)
+                const padX = Math.max(2, Math.floor(doorW * 0.12));
+                const panelW = doorW - padX * 2;
+                const panelH = Math.floor(doorH * 0.34);
+                
+                // Üst panel
+                ctx.fillStyle = '#92400e';
+                ctx.fillRect(doorX + padX, doorY + Math.floor(doorH * 0.1), panelW, panelH);
+                ctx.strokeStyle = '#451a03';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(doorX + padX, doorY + Math.floor(doorH * 0.1), panelW, panelH);
+                
+                // Alt panel
+                ctx.fillStyle = '#92400e';
+                ctx.fillRect(doorX + padX, doorY + Math.floor(doorH * 0.54), panelW, panelH);
+                ctx.strokeStyle = '#451a03';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(doorX + padX, doorY + Math.floor(doorH * 0.54), panelW, panelH);
+
+                // 4. Parlak Pirinç Kapı Kolu ve Rozeti (Sağ Kenar)
+                const knobX = doorX + doorW - Math.max(4, Math.floor(doorW * 0.22));
+                const knobY = doorY + Math.floor(doorH * 0.5);
+                
+                ctx.fillStyle = '#d97706';
+                ctx.beginPath();
+                ctx.arc(knobX, knobY, Math.max(2, size * 0.08), 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillRect(knobX - Math.max(3, size * 0.12), knobY - 1.5, Math.max(4, size * 0.14), 3);
+
+                // 5. Kapı Numarası Plakası (Pirinç Tabela)
+                const plaqueW = Math.max(14, Math.floor(doorW * 0.65));
+                const plaqueH = Math.max(10, Math.floor(doorH * 0.22));
+                const plaqueX = doorX + (doorW - plaqueW) / 2;
+                const plaqueY = doorY + Math.floor(doorH * 0.16);
+
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(plaqueX, plaqueY, plaqueW, plaqueH);
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(plaqueX, plaqueY, plaqueW, plaqueH);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = `bold ${Math.max(8, Math.floor(size * 0.24))}px Orbitron, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`K${doorNum}`, plaqueX + plaqueW / 2, plaqueY + plaqueH / 2);
+
+                // Küçük Kilit Sembolü
+                ctx.fillStyle = '#ef4444';
+                ctx.font = `${Math.max(7, Math.floor(size * 0.18))}px sans-serif`;
+                ctx.fillText('🔒', doorX + doorW / 2, doorY + Math.floor(doorH * 0.72));
+
+            } else {
+                // --- 🚪 AÇIK NORMAL KAPI (Açık Ahşap Kanat & Yeşil Geçit) ---
+                ctx.fillStyle = '#ecfdf5';
+                ctx.fillRect(x, y, size, size);
+
+                // Ahşap Pervaz
+                ctx.strokeStyle = '#78350f';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x + 1, y + 1, size - 2, size - 2);
+
+                // Yana Açılmış Ahşap Kanat
+                ctx.fillStyle = '#b45309';
+                ctx.fillRect(x + 2, y + 2, Math.max(4, Math.floor(size * 0.22)), size - 4);
+                ctx.strokeStyle = '#451a03';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(x + 2, y + 2, Math.max(4, Math.floor(size * 0.22)), size - 4);
+
+                // Açık Kapı Numarası ve Tik
+                ctx.fillStyle = '#16a34a';
+                ctx.font = `bold ${Math.max(8, Math.floor(size * 0.26))}px Orbitron, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`K${doorNum}`, x + size * 0.62, y + size * 0.42);
+
+                ctx.font = `${Math.max(8, Math.floor(size * 0.24))}px sans-serif`;
+                ctx.fillText('✓', x + size * 0.62, y + size * 0.72);
+            }
+
+            ctx.restore();
+        }
+
+        // ==========================================
+        // 🎨 ÇİZİM DÖNGÜSÜ (CANVAS RENDER - ROTALI FENCİ LOGOSU & NORMAL KAPILAR)
+        // ==========================================
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 1. Zemin
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 2. Karo Çizimleri
+            for (let r = 0; r < MAZE_ROWS; r++) {
+                for (let c = 0; c < MAZE_COLS; c++) {
+                    const tile = MAZE_MAP[r][c];
+                    const x = c * tileSize;
+                    const y = r * tileSize;
+
+                    if (tile === 1) {
+                        // DUVAR BLOKLARI (Koyu lacivert, net kenarlı, 15:1 kontrastlı belirgin kutular)
+                        ctx.fillStyle = '#1e293b';
+                        ctx.fillRect(x, y, tileSize, tileSize);
+                        
+                        ctx.strokeStyle = '#334155';
+                        ctx.lineWidth = 1.5;
+                        ctx.strokeRect(x + 1, y + 1, tileSize - 2, tileSize - 2);
+                    } else {
+                        // YÜRÜME YOLLARI (Temiz beyaz zemin + hafif kare ızgara çizgisi)
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(x, y, tileSize, tileSize);
+                        ctx.strokeStyle = '#e2e8f0';
+                        ctx.lineWidth = 0.5;
+                        ctx.strokeRect(x, y, tileSize, tileSize);
+
+                        // Deney Tüpü (+Puan) (31)
+                        if (tile === 31) {
+                            ctx.fillStyle = '#e0f2fe';
+                            ctx.beginPath();
+                            ctx.arc(x + tileSize / 2, y + tileSize / 2, tileSize * 0.32, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.strokeStyle = '#0284c7';
+                            ctx.lineWidth = 1;
+                            ctx.stroke();
+
+                            ctx.font = `bold ${Math.max(10, Math.floor(tileSize * 0.42))}px sans-serif`;
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText('🧪', x + tileSize / 2, y + tileSize / 2);
+                        }
+
+                        // 🚪 NORMAL KAPILAR (2..11: Kapı 1..10)
+                        if (tile >= 2 && tile <= 11) {
+                            const doorNum = tile - 1;
+                            const isOpened = unlockedDoors.has(doorNum);
+                            drawNormalDoor(ctx, x, y, tileSize, doorNum, isOpened);
+                        }
+
+                        // Çıkış Portalı (30)
+                        if (tile === 30) {
+                            const canExit = unlockedDoors.size >= REQUIRED_DOORS;
+                            ctx.fillStyle = canExit ? '#dcfce7' : '#f1f5f9';
+                            ctx.fillRect(x + 1, y + 1, tileSize - 2, tileSize - 2);
+                            ctx.strokeStyle = canExit ? '#16a34a' : '#94a3b8';
+                            ctx.lineWidth = 2.5;
+                            ctx.strokeRect(x + 1, y + 1, tileSize - 2, tileSize - 2);
+
+                            ctx.font = `bold ${Math.max(12, Math.floor(tileSize * 0.55))}px sans-serif`;
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(canExit ? '🏁' : '🔒', x + tileSize / 2, y + tileSize / 2);
+                        }
+                    }
+                }
+            }
+
+            // 3. Oyuncu Karakteri (ROTALI FENCİ LOGOSU - DÜMEN & ÖĞRETMEN)
+            const px = player.col * tileSize + tileSize / 2;
+            const py = player.row * tileSize + tileSize / 2;
+            const charRadius = tileSize * 0.46;
+
+            ctx.save();
+            // Dış Altın/Mavi Halka
+            ctx.beginPath();
+            ctx.arc(px, py, charRadius + 1.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#d97706';
+            ctx.stroke();
+
+            // Rotalı Fenci Logosu
+            if (playerLogoImg.complete && playerLogoImg.naturalWidth > 0) {
+                ctx.beginPath();
+                ctx.arc(px, py, charRadius, 0, Math.PI * 2);
+                ctx.clip();
+                ctx.drawImage(playerLogoImg, px - charRadius, py - charRadius, charRadius * 2, charRadius * 2);
+            } else {
+                ctx.fillStyle = '#d97706';
+                ctx.font = `${Math.floor(tileSize * 0.65)}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🧭', px, py);
+            }
+            ctx.restore();
+
+            // 4. Mini Harita Çizimi
+            renderMiniMap();
+
+            requestAnimationFrame(render);
+        }
+
+        // Radar Mini Harita
+        function renderMiniMap() {
+            if (!miniCtx) return;
+            miniCtx.clearRect(0, 0, miniCanvas.width, miniCanvas.height);
+            const mw = miniCanvas.width / MAZE_COLS;
+            const mh = miniCanvas.height / MAZE_ROWS;
+
+            for (let r = 0; r < MAZE_ROWS; r++) {
+                for (let c = 0; c < MAZE_COLS; c++) {
+                    const t = MAZE_MAP[r][c];
+                    if (t === 1) {
+                        miniCtx.fillStyle = '#1e293b';
+                        miniCtx.fillRect(c * mw, r * mh, mw, mh);
+                    } else if (t >= 2 && t <= 11) {
+                        miniCtx.fillStyle = unlockedDoors.has(t - 1) ? '#16a34a' : '#78350f';
+                        miniCtx.fillRect(c * mw, r * mh, mw, mh);
+                    } else if (t === 30) {
+                        miniCtx.fillStyle = unlockedDoors.size >= REQUIRED_DOORS ? '#16a34a' : '#94a3b8';
+                        miniCtx.fillRect(c * mw, r * mh, mw, mh);
+                    }
+                }
+            }
+
+            // Oyuncu konumu (Altın Nokta)
+            miniCtx.fillStyle = '#d97706';
+            miniCtx.beginPath();
+            miniCtx.arc(player.col * mw + mw / 2, player.row * mh + mh / 2, mw * 0.9, 0, Math.PI * 2);
+            miniCtx.fill();
+        }
+
+        // ==========================================
+        // ⌨️ KONTROLLER VE KLAVYE DİNLEYİCİSİ
+        // ==========================================
+        window.addEventListener('keydown', (e) => {
+            if (activeDoorData) {
+                if (doorCurrentQIndex >= 3) {
+                    if (e.key >= '0' && e.key <= '9') {
+                        handleNumpadKey(e.key, e);
+                    } else if (e.key === 'Backspace') {
+                        handleNumpadClear(e);
+                    } else if (e.key === 'Enter') {
+                        handleNumpadSubmit(e);
+                    } else if (e.key === 'Escape') {
+                        closeDoorPuzzle();
+                    }
+                } else if (e.key === 'Escape') {
+                    closeDoorPuzzle();
+                }
+                return;
+            }
+
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+                e.preventDefault();
+                movePlayer('up');
+            } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+                e.preventDefault();
+                movePlayer('down');
+            } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                e.preventDefault();
+                movePlayer('left');
+            } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                e.preventDefault();
+                movePlayer('right');
+            } else if (e.key === ' ' || e.key === 'e' || e.key === 'E') {
+                e.preventDefault();
+                interactCurrentTile();
+            }
+        });
+
+        // Buton Dinleyicileri (Pointerdown ile anında tepki)
+        function bindDirectionButton(id, dir) {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            const trigger = (e) => {
+                if (e.cancelable) e.preventDefault();
+                e.stopPropagation();
+                movePlayer(dir);
+            };
+            btn.addEventListener('pointerdown', trigger, { passive: false });
+            btn.addEventListener('click', (e) => e.preventDefault());
+        }
+
+        bindDirectionButton('btn-desk-up', 'up');
+        bindDirectionButton('btn-desk-down', 'down');
+        bindDirectionButton('btn-desk-left', 'left');
+        bindDirectionButton('btn-desk-right', 'right');
+
+        bindDirectionButton('btn-move-up', 'up');
+        bindDirectionButton('btn-move-down', 'down');
+        bindDirectionButton('btn-move-left', 'left');
+        bindDirectionButton('btn-move-right', 'right');
+
+        // Yardım ve Afiş Modalleri
+        function openHelpModal() { document.getElementById('modal-help').classList.remove('hidden'); document.getElementById('modal-help').classList.add('flex'); }
+        function closeHelpModal() { document.getElementById('modal-help').classList.add('hidden'); document.getElementById('modal-help').classList.remove('flex'); }
+        function toggleFullPosterModal() {
+            const modal = document.getElementById('modal-full-poster');
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        // Tam Ekran
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+            setTimeout(resizeCanvas, 200);
+        }
+
+        // Ses Aç/Kapa
+        function toggleSound() {
+            AudioEngine.enabled = !AudioEngine.enabled;
+            const icon = document.getElementById('btn-sound').querySelector('i');
+            if (AudioEngine.enabled) {
+                icon.className = "fa-solid fa-volume-high";
+                showToast("🔊 Sesler Açıldı", "info");
+            } else {
+                icon.className = "fa-solid fa-volume-xmark";
+                showToast("🔇 Sesler Kapatıldı", "info");
+            }
+        }
+
+        // Toast Bildirimi
+        let toastTimeout = null;
+        function showToast(msg, type = "info") {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.innerText = msg;
+            toast.className = "fixed top-14 left-1/2 transform -translate-x-1/2 z-[100] flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-2xl transition-all duration-300 pointer-events-none " +
+                (type === 'success' ? 'bg-emerald-600 text-white' : (type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-800 text-white'));
+            
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2500);
+        }
+
+        // BAŞLATMA
+        window.addEventListener('load', () => {
+            initGameSession();
+            render();
+        });
+
+        // Modal kapatıldığında veya sekmeden çıkıldığında tam temizlik
+        window.addEventListener('message', (e) => {
+            if (e.data && e.data.type === 'STOP_GAME_CLEANUP') {
+                isGameRunning = false;
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                if (questionTimerInterval) {
+                    clearInterval(questionTimerInterval);
+                    questionTimerInterval = null;
+                }
+                if (toastTimeout) {
+                    clearTimeout(toastTimeout);
+                    toastTimeout = null;
+                }
+            }
+        });
+
+        window.addEventListener('beforeunload', () => {
+            isGameRunning = false;
+            if (timerInterval) clearInterval(timerInterval);
+            if (questionTimerInterval) clearInterval(questionTimerInterval);
+        });
+
+        window.addEventListener('pagehide', () => {
+            isGameRunning = false;
+            if (timerInterval) clearInterval(timerInterval);
+            if (questionTimerInterval) clearInterval(questionTimerInterval);
+        });
+    </script>
+</body>
+</html>

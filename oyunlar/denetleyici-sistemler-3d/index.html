@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0" />
+  <title>Rotalı Fenci – 3B Denetleyici ve Düzenleyici Sistemler Laboratuvarı (6. Sınıf)</title>
+  <link rel="icon" type="image/jpeg" href="../../assets/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="css/denetleyici-lab.css?v=20261220_1600" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('rotali_appearance_prefs_v1');
+        var p = raw ? JSON.parse(raw) : {};
+        var m = { normal: 1, large: 1.12, xlarge: 1.24 };
+        var sc = (p.scale && m[p.scale]) ? m[p.scale] : (p.smartboard ? 1.14 : 1);
+        document.documentElement.style.setProperty('--dl-scale', String(sc));
+        document.documentElement.setAttribute('data-dl-theme', p.theme === 'dark' ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="dl-shell" id="dl-shell">
+    <!-- Corporate Header -->
+    <header class="dl-topbar">
+      <div class="dl-brand" id="dl-home-btn" role="button" tabindex="0" title="Ana Ekran">
+        <img src="../../assets/logo.jpg" onerror="this.onerror=null;this.src='assets/logo.jpg'" alt="Rotalı Fenci Logo" class="dl-brand-logo" />
+        <div style="min-width:0;">
+          <div class="dl-brand-title">3B İnsan Vücudu Laboratuvarı</div>
+          <div class="dl-brand-sub">Rotalı Fenci · Denetleyici ve Düzenleyici Sistemler</div>
+        </div>
+      </div>
+      <div class="dl-top-actions">
+        <button type="button" class="dl-chip-btn active" id="dl-mode-student"><i class="fa-solid fa-user-graduate"></i> Öğrenci</button>
+        <button type="button" class="dl-chip-btn mode-teacher" id="dl-mode-teacher"><i class="fa-solid fa-chalkboard-user"></i> Öğretmen</button>
+        <button type="button" class="dl-chip-btn" id="dl-theme-btn" title="Açık / Koyu Tema"><i class="fa-solid fa-circle-half-stroke"></i></button>
+        <select class="dl-quality-select" id="dl-quality" aria-label="3B Grafik Kalitesi">
+          <option value="low">Kalite: Düşük</option>
+          <option value="medium" selected>Kalite: Orta</option>
+          <option value="high">Kalite: Yüksek</option>
+        </select>
+        <button type="button" class="dl-chip-btn" id="dl-fullscreen-btn" title="Tam Ekran (Akıllı Tahta)"><i class="fa-solid fa-expand"></i></button>
+      </div>
+    </header>
+
+    <!-- Teacher Smartboard Ribbon -->
+    <div class="dl-teacher-bar" id="dl-teacher-bar">
+      <span><i class="fa-solid fa-chalkboard-user"></i> Öğretmen / Akıllı Tahta Modu</span>
+      <div class="dl-teacher-actions">
+        <button type="button" class="dl-ctrl-btn" id="dl-t-labels"><i class="fa-solid fa-tags"></i> Etiketleri Gizle/Göster</button>
+        <button type="button" class="dl-ctrl-btn" id="dl-t-prev"><i class="fa-solid fa-backward-step"></i> Önceki Adım</button>
+        <button type="button" class="dl-ctrl-btn" id="dl-t-next"><i class="fa-solid fa-forward-step"></i> Sonraki Adım</button>
+        <select class="dl-t-select" id="dl-t-jump" aria-label="Hızlı Modül Seçici">
+          <option value="home">Hızlı Geçiş: Ana Ekran</option>
+          <option value="mod1">1. Sinir Sistemi</option>
+          <option value="mod2">2. Refleks Laboratuvarı</option>
+          <option value="mod3">3. İç Salgı Bezleri</option>
+          <option value="mod4">4. Hormon Simülasyonu</option>
+          <option value="mod5">5. Sistemler Birlikte</option>
+          <option value="quiz">Bilgini Test Et</option>
+        </select>
+        <button type="button" class="dl-ctrl-btn" id="dl-t-reveal"><i class="fa-solid fa-eye-slash"></i> Cevapları Göster</button>
+        <button type="button" class="dl-ctrl-btn" id="dl-t-summary"><i class="fa-solid fa-chart-simple"></i> Etkinlik Sonuçları</button>
+      </div>
+    </div>
+
+    <!-- Module Ribbon -->
+    <nav class="dl-module-nav" id="dl-module-nav" aria-label="Modül Geçişi"></nav>
+
+    <!-- Home Screen (3 Exploration Areas + Assessment Hub) -->
+    <section class="dl-home" id="dl-home-view">
+      <div class="dl-home-hero">
+        <div>
+          <div class="dl-hero-kicker">TÜRKİYE YÜZYILI MAARİF MODELİ · 6. SINIF · 3. ÜNİTE · FB.6.3.6 – FB.6.3.7</div>
+          <h1>3B İnsan Vücudu Laboratuvarı</h1>
+          <p>Rotalı Fenci · Denetleyici ve Düzenleyici Sistemler — Sinir sistemini, refleksleri, iç salgı bezlerini ve hormonları gerçek 3B modeller üzerinde döndürerek, kesit alarak ve deney yaparak keşfet!</p>
+        </div>
+        <div class="dl-progress-chip" id="dl-home-progress">İlerleme yükleniyor…</div>
+      </div>
+      <div class="dl-home-grid" id="dl-home-grid"></div>
+      <div class="dl-home-note">
+        <i class="fa-solid fa-circle-info"></i>
+        <span><b>Eğitsel Model Notu:</b> Bu laboratuvardaki 3B yapılar ve grafik değerleri ortaokul 6. sınıf düzeyine uygun <b>temsili eğitim modelleri</b>dir; fotogerçekçi tıbbi tarama veya klinik veri içermez. Kişisel bilgi ya da sağlık verisi istenmez.</span>
+      </div>
+    </section>
+
+    <!-- Main 3D Lab Workspace -->
+    <main class="dl-main" id="dl-workspace" style="display:none;">
+      <section class="dl-stage-card">
+        <div class="dl-stage-header">
+          <div class="dl-stage-title" id="dl-stage-title">3B Model</div>
+          <div class="dl-stage-extra" id="dl-stage-extra"></div>
+        </div>
+        <div class="dl-stage-wrap">
+          <div id="dl-webgl-container"></div>
+          <div class="dl-loader hidden" id="dl-loader">
+            <div style="font-size:.82rem;">3B anatomik model hazırlanıyor…</div>
+            <div class="dl-loader-bar"><div class="dl-loader-fill" id="dl-loader-fill"></div></div>
+          </div>
+          <div class="dl-info-card hidden" id="dl-info-card">
+            <h4>
+              <span id="dl-info-title">Yapı</span>
+              <button type="button" id="dl-info-close" class="dl-icon-x" aria-label="Kapat">✕</button>
+            </h4>
+            <div id="dl-info-body"></div>
+          </div>
+          <div class="dl-find-banner hidden" id="dl-find-banner"></div>
+          <div class="dl-cam-hud">
+            <button type="button" class="dl-hud-btn" id="dl-zoom-in" title="Yakınlaş">+</button>
+            <button type="button" class="dl-hud-btn" id="dl-zoom-out" title="Uzaklaş">−</button>
+            <button type="button" class="dl-hud-btn" id="dl-isolate-btn" title="Seçili Yapıyı Yalıt / Tümünü Göster"><i class="fa-solid fa-crosshairs"></i></button>
+            <button type="button" class="dl-hud-btn" id="dl-cam-reset" title="Görünümü Sıfırla"><i class="fa-solid fa-rotate-left"></i></button>
+          </div>
+        </div>
+        <div class="dl-dock">
+          <div class="dl-timeline-row">
+            <button type="button" class="dl-ctrl-btn primary" id="dl-play-btn" title="Başlat / Durdur"><i class="fa-solid fa-pause"></i></button>
+            <button type="button" class="dl-ctrl-btn" id="dl-prev-stage" title="Önceki Aşama"><i class="fa-solid fa-backward-step"></i></button>
+            <input type="range" id="dl-timeline" min="0" max="100" value="0" aria-label="Animasyon Zaman Çubuğu" />
+            <button type="button" class="dl-ctrl-btn" id="dl-next-stage" title="Sonraki Aşama"><i class="fa-solid fa-forward-step"></i></button>
+            <span class="dl-stage-pill" id="dl-stage-pill">Aşama 1</span>
+          </div>
+          <div class="dl-dock-row">
+            <label class="dl-slider-grp">Hız
+              <select id="dl-speed" class="dl-mini-select">
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2×</option>
+              </select>
+            </label>
+            <button type="button" class="dl-ctrl-btn" id="dl-clip-btn"><i class="fa-solid fa-scissors"></i> Kesit</button>
+            <button type="button" class="dl-ctrl-btn active" id="dl-label-btn"><i class="fa-solid fa-tag"></i> Etiketler</button>
+            <label class="dl-slider-grp">Saydamlık
+              <input type="range" id="dl-opacity" min="5" max="100" value="28" aria-label="Vücut Saydamlık Ayarı" />
+            </label>
+            <button type="button" class="dl-ctrl-btn" id="dl-solo-btn"><i class="fa-solid fa-cube"></i> Yalıt</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="dl-side-card">
+        <div class="dl-subtabs" role="tablist">
+          <button type="button" class="dl-subtab active" data-tab="model"><i class="fa-solid fa-cube"></i> Model &amp; Senaryo</button>
+          <button type="button" class="dl-subtab" data-tab="sim"><i class="fa-solid fa-flask"></i> Simülasyon</button>
+          <button type="button" class="dl-subtab" data-tab="activity"><i class="fa-solid fa-puzzle-piece"></i> Etkinlik</button>
+        </div>
+        <div class="dl-side-body" id="dl-side-body"></div>
+      </aside>
+    </main>
+
+    <!-- Dedicated Assessment & Games Hub (Separate from 3D exploration screens) -->
+    <section class="dl-quiz-hub" id="dl-quiz-hub" style="display:none;"></section>
+  </div>
+
+  <!-- Summary Modal for Teacher Mode -->
+  <div class="dl-modal hidden" id="dl-summary-modal">
+    <div class="dl-modal-card">
+      <div class="dl-modal-head">
+        <h3><i class="fa-solid fa-chart-simple"></i> Etkinlik ve İlerleme Özeti (Yerel)</h3>
+        <button type="button" id="dl-summary-close" class="dl-icon-x" aria-label="Kapat">✕</button>
+      </div>
+      <div id="dl-summary-body"></div>
+    </div>
+  </div>
+
+  <script src="js/denetleyici-viewer-core.js?v=20261220_1600"></script>
+  <script src="js/mod1-sinir-sistemi.js?v=20261220_1600"></script>
+  <script src="js/mod2-refleks-lab.js?v=20261220_1600"></script>
+  <script src="js/mod3-ic-salgi-bezleri.js?v=20261220_1600"></script>
+  <script src="js/mod4-hormon-simulasyon.js?v=20261220_1600"></script>
+  <script src="js/mod5-sistemler-birlikte.js?v=20261220_1600"></script>
+  <script src="js/denetleyici-assessments.js?v=20261220_1600"></script>
+  <script src="js/denetleyici-app.js?v=20261220_1600"></script>
+</body>
+</html>

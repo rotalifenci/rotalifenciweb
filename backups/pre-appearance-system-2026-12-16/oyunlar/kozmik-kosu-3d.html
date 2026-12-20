@@ -1,0 +1,2691 @@
+<!DOCTYPE html>
+<html lang="tr" class="h-full bg-slate-950">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Kozmik Koşu: Ay Evresi Avı | 5. Sınıf 3D Sonsuz Koşu Oyunu</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cosmic: {
+                            purple: '#7c3aed',
+                            pink: '#ec4899',
+                            cyan: '#06b6d4',
+                            amber: '#f59e0b',
+                            blue: '#3b82f6',
+                            dark: '#030712'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts & Font Awesome CDN -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Canvas Confetti CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            height: 100svh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            position: fixed;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #030712;
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        #game-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
+        }
+
+        /* Neon Glows */
+        .glow-cyan {
+            text-shadow: 0 0 10px rgba(6, 182, 212, 0.8), 0 0 20px rgba(6, 182, 212, 0.4);
+        }
+        .glow-amber {
+            text-shadow: 0 0 10px rgba(245, 158, 11, 0.8), 0 0 20px rgba(245, 158, 11, 0.4);
+        }
+        .glow-pink {
+            text-shadow: 0 0 10px rgba(236, 72, 153, 0.8), 0 0 20px rgba(236, 72, 153, 0.4);
+        }
+
+        /* Hit & Damage Flash */
+        @keyframes damageFlash {
+            0% { background-color: rgba(239, 68, 68, 0.5); }
+            100% { background-color: transparent; }
+        }
+        .damage-effect {
+            animation: damageFlash 0.35s ease-out;
+        }
+
+        /* Floating Animation */
+        @keyframes floatingPulse {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .floating-ui {
+            animation: floatingPulse 2.5s infinite ease-in-out;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #a855f7;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="w-full h-full h-[100dvh] h-[100svh] flex flex-col justify-between bg-slate-950 overflow-hidden fixed inset-0 select-none">
+
+    <!-- 🌟 1. OYUN İÇİ ÜST KONTROL & BİLGİ PANELİ (HUD - Ultra Kompakt) -->
+    <header id="game-hud" class="absolute top-0 left-0 right-0 z-30 px-2 sm:px-4 py-1.5 flex items-center justify-between pointer-events-none transition-all duration-300">
+        
+        <!-- Sol: Çıkış & Canlar & Seviye -->
+        <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+            <button onclick="exitGame()" class="px-2 sm:px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-[11px] sm:text-xs flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer border border-rose-500/50" title="Oyundan Çık">
+                <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                <span class="hidden xs:inline">Çıkış</span>
+            </button>
+
+            <!-- Can Göstergesi (3 Kalp) -->
+            <div class="flex items-center gap-1 bg-slate-900/80 backdrop-blur-md px-2 py-1 rounded-lg border border-slate-700 shadow-sm" id="lives-container">
+                <i class="fa-solid fa-heart text-rose-500 text-xs sm:text-sm" id="heart-1"></i>
+                <i class="fa-solid fa-heart text-rose-500 text-xs sm:text-sm" id="heart-2"></i>
+                <i class="fa-solid fa-heart text-rose-500 text-xs sm:text-sm" id="heart-3"></i>
+            </div>
+
+            <!-- Bölüm Rozeti -->
+            <div class="bg-indigo-950/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-indigo-500/40 text-[10px] sm:text-[11px] font-mono text-indigo-300 font-bold hidden sm:flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                <span id="hud-level-name">BÖLÜM 1: GÜNEŞ TÜNELİ</span>
+            </div>
+        </div>
+
+        <!-- Orta: Bilim Puanı & Yıldız Sayacı -->
+        <div class="flex items-center gap-2 sm:gap-3 bg-slate-950/85 backdrop-blur-md px-3 py-1 rounded-xl border border-cyan-500/40 shadow-lg pointer-events-auto">
+            <!-- Skor -->
+            <div class="flex items-center gap-1">
+                <span class="text-[10px] text-slate-400 font-mono uppercase">SKOR:</span>
+                <span class="text-sm sm:text-base font-black font-orbitron text-amber-300 glow-amber" id="hud-score">0</span>
+            </div>
+            <!-- Yıldızlar -->
+            <div class="flex items-center gap-1 text-amber-400 font-bold text-xs sm:text-sm">
+                <i class="fa-solid fa-star text-xs"></i>
+                <span id="hud-stars">0</span>
+            </div>
+            <!-- Mesafe (Metre) -->
+            <div class="text-[11px] font-mono text-cyan-300 hidden md:inline">
+                <span id="hud-distance">0</span>m
+            </div>
+        </div>
+
+        <!-- Sağ: Aktif Bonus Göstergeleri, Duraklat, Ses, Öğretmen -->
+        <div class="flex items-center gap-1 sm:gap-1.5 pointer-events-auto">
+            <!-- Aktif Bonus Rozeti -->
+            <div id="active-bonus-badge" class="px-2 py-0.5 rounded-lg bg-cyan-500/20 border border-cyan-400/60 text-cyan-300 text-[10px] font-bold font-mono hidden items-center gap-1">
+                <i class="fa-solid fa-rocket" id="bonus-icon"></i>
+                <span id="bonus-timer">5s</span>
+            </div>
+
+            <!-- Ses Aç/Kapa -->
+            <button onclick="toggleAudio()" class="w-7 h-7 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-cyan-400 border border-slate-700 flex items-center justify-center text-xs transition-all cursor-pointer">
+                <i id="audio-icon" class="fa-solid fa-volume-high"></i>
+            </button>
+
+            <!-- Duraklat (Pause) -->
+            <button onclick="togglePauseGame()" class="w-7 h-7 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-amber-400 border border-slate-700 flex items-center justify-center text-xs transition-all cursor-pointer" title="Duraklat (P)">
+                <i id="pause-icon" class="fa-solid fa-pause"></i>
+            </button>
+
+            <!-- Öğretmen Modu -->
+            <button onclick="openTeacherModal()" class="px-2 py-1 rounded-lg bg-indigo-900/80 hover:bg-indigo-800 text-indigo-300 border border-indigo-500/50 text-[10px] font-black uppercase transition-all shadow cursor-pointer hidden xs:flex items-center gap-1">
+                <i class="fa-solid fa-chalkboard-user"></i>
+                <span class="hidden sm:inline">Öğretmen</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 🌌 2. ANA ORTA BÖLÜM: 3D THREE.JS ENDLESS RUNNER OYUN ALANI -->
+    <main class="flex-1 w-full h-full relative overflow-hidden bg-black">
+        <!-- Three.js Canvas -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Hasar Kırmızı Flaş Efekti -->
+        <div id="damage-overlay" class="absolute inset-0 pointer-events-none"></div>
+
+        
+        <!-- 🧠 10 SANİYELİK DÜŞÜNME VE CEVAP BEKLEME MODALI -->
+        <div id="question-think-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden flex-col items-center justify-center p-4 transition-all duration-300">
+            <div class="max-w-xl w-full bg-slate-900/95 border-2 border-cyan-400 rounded-3xl p-5 sm:p-7 shadow-[0_0_50px_rgba(6,182,212,0.35)] text-center space-y-5 animate-in zoom-in-95">
+                <!-- Üst Başlık & Rozet -->
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-3 h-3 rounded-full bg-cyan-400 animate-ping"></span>
+                        <span class="text-xs font-black font-orbitron uppercase text-cyan-300" id="think-q-badge">5. Sınıf Fen Bilimleri • Ay'ın Evreleri</span>
+                    </div>
+                    <div class="flex items-center space-x-1.5 bg-amber-500/20 border border-amber-500/40 px-3 py-1 rounded-full text-xs font-black text-amber-300 font-orbitron">
+                        <i class="fa-solid fa-hourglass-half animate-spin" style="animation-duration: 4s;"></i>
+                        <span id="think-countdown-text">10 sn</span>
+                    </div>
+                </div>
+
+                <!-- Soru Metni -->
+                <div class="py-2">
+                    <h2 id="think-question-text" class="text-base sm:text-xl font-black text-white leading-relaxed">
+                        Soru yükleniyor...
+                    </h2>
+                </div>
+
+                <!-- 2 Kapı Şıkları Önizlemesi -->
+                <div class="grid grid-cols-2 gap-3 sm:gap-4 text-left">
+                    <!-- Sol Kapı (A) -->
+                    <div class="p-3.5 sm:p-4 rounded-2xl border-2 border-cyan-500/50 bg-cyan-950/40 flex items-center space-x-3">
+                        <div class="w-8 h-8 rounded-xl bg-cyan-500 text-slate-950 font-black flex items-center justify-center text-sm font-orbitron shrink-0 shadow-md">
+                            A
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-cyan-400 font-bold uppercase tracking-wider block">Sol Kapı</span>
+                            <p id="think-opt-a" class="text-xs sm:text-sm font-black text-white">Seçenek A</p>
+                        </div>
+                    </div>
+
+                    <!-- Sağ Kapı (B) -->
+                    <div class="p-3.5 sm:p-4 rounded-2xl border-2 border-pink-500/50 bg-pink-950/40 flex items-center space-x-3">
+                        <div class="w-8 h-8 rounded-xl bg-pink-500 text-slate-950 font-black flex items-center justify-center text-sm font-orbitron shrink-0 shadow-md">
+                            B
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-pink-400 font-bold uppercase tracking-wider block">Sağ Kapı</span>
+                            <p id="think-opt-b" class="text-xs sm:text-sm font-black text-white">Seçenek B</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 10 Saniye İlerleme Çubuğu ve Hemen Başla Butonu -->
+                <div class="space-y-3 pt-2">
+                    <!-- Geri Sayım İlerleme Çubuğu -->
+                    <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                        <div id="think-progress-bar" class="bg-gradient-to-r from-amber-400 via-orange-500 to-cyan-400 h-full transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] text-slate-400 font-medium">
+                            🧠 Doğru kapıyı seç ve koşuya hazırlan!
+                        </span>
+                        <button onclick="skipQuestionThinkingTime()" class="px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-black text-xs uppercase rounded-xl shadow-lg transition-all flex items-center space-x-1.5 cursor-pointer active:scale-95">
+                            <span>Hemen Koş</span>
+                            <i class="fa-solid fa-play text-[10px]"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ❓ 3D BİLİMSEL SORU GEÇİDİ ÜST BANNER (OYUNU DURDURMAZ, KOŞARAK SEÇİLİR) -->
+        <div id="live-question-banner" class="fixed top-12 sm:top-14 left-1/2 -translate-x-1/2 z-40 w-[95vw] max-w-xl transition-all duration-300 pointer-events-none opacity-0 -translate-y-4">
+            <div class="bg-slate-950/92 backdrop-blur-md border-2 border-cyan-400/80 rounded-2xl p-2.5 sm:p-3.5 shadow-[0_0_30px_rgba(6,182,212,0.4)] text-white text-center">
+                <div class="flex items-center justify-between gap-2 border-b border-cyan-500/30 pb-1.5 mb-1.5">
+                    <span class="text-[9px] sm:text-[10px] font-orbitron font-extrabold text-cyan-300 uppercase tracking-widest flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrows-split-up-and-left text-amber-400"></i> BİLİMSEL KAPI GEÇİDİ — DOĞRU KAPIDAN GEÇ!
+                    </span>
+                    <span class="text-[9px] font-mono text-slate-300 bg-slate-900 px-2 py-0.5 rounded-full border border-slate-700" id="live-q-badge">Soru 1 / 50</span>
+                </div>
+                <h3 class="text-xs sm:text-sm md:text-base font-black text-white leading-snug mb-2" id="live-q-text">
+                    Soru yükleniyor...
+                </h3>
+                <!-- 2 Kapı İpucu Şeritleri -->
+                <div class="grid grid-cols-2 gap-2 text-left">
+                    <div class="p-1.5 sm:p-2 rounded-xl bg-cyan-950/80 border border-cyan-400/60 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-cyan-500 text-slate-950 font-orbitron font-black text-xs flex items-center justify-center shrink-0">A</span>
+                        <div class="min-w-0">
+                            <span class="text-[9px] text-cyan-300 font-bold block uppercase tracking-wider">⬅️ SOL KAPI</span>
+                            <span class="text-xs font-black text-white truncate block" id="live-opt-a-text">Seçenek A</span>
+                        </div>
+                    </div>
+                    <div class="p-1.5 sm:p-2 rounded-xl bg-amber-950/80 border border-amber-400/60 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-amber-500 text-slate-950 font-orbitron font-black text-xs flex items-center justify-center shrink-0">B</span>
+                        <div class="min-w-0">
+                            <span class="text-[9px] text-amber-300 font-bold block uppercase tracking-wider">SAĞ KAPI ➡️</span>
+                            <span class="text-xs font-black text-white truncate block" id="live-opt-b-text">Seçenek B</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 💡 Bilimsel Açıklama / Geri Bildirim Toastı (Geçitten sonra) -->
+        <div id="feedback-toast" class="absolute bottom-16 sm:bottom-20 left-4 right-4 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-md z-30 p-3 rounded-2xl backdrop-blur-md shadow-2xl text-center text-xs font-bold transition-all duration-300 opacity-0 pointer-events-none transform translate-y-4">
+            <div id="feedback-toast-content">Tebrikler! Güneş bir orta büyüklükte yıldızdır.</div>
+        </div>
+
+        <!-- 📱 DOKUNMATİK EKRAN KONTROLLERİ (Telefon ve Tabletler İçin Sanal Yön Tuşları) -->
+        <div id="touch-controls" class="absolute bottom-2 left-2 right-2 z-20 flex items-center justify-between pointer-events-none opacity-85">
+            <!-- Sol / Sağ Şerit Değiştirme Butonları -->
+            <div class="flex items-center gap-2 pointer-events-auto">
+                <button ontouchstart="handleTouchLaneChange(-1)" onclick="handleTouchLaneChange(-1)" class="w-12 h-12 rounded-2xl bg-slate-900/80 hover:bg-cyan-900/90 active:scale-90 border border-cyan-500/50 text-cyan-300 flex items-center justify-center text-xl shadow-lg backdrop-blur-sm cursor-pointer">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <button ontouchstart="handleTouchLaneChange(1)" onclick="handleTouchLaneChange(1)" class="w-12 h-12 rounded-2xl bg-slate-900/80 hover:bg-cyan-900/90 active:scale-90 border border-cyan-500/50 text-cyan-300 flex items-center justify-center text-xl shadow-lg backdrop-blur-sm cursor-pointer">
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <!-- Zıpla / Kay Butonları -->
+            <div class="flex items-center gap-2 pointer-events-auto">
+                <button ontouchstart="handleTouchAction('jump')" onclick="handleTouchAction('jump')" class="w-12 h-12 rounded-2xl bg-slate-900/80 hover:bg-amber-900/90 active:scale-90 border border-amber-500/50 text-amber-300 flex items-center justify-center text-xl shadow-lg backdrop-blur-sm cursor-pointer" title="Zıpla">
+                    <i class="fa-solid fa-arrow-up"></i>
+                </button>
+                <button ontouchstart="handleTouchAction('slide')" onclick="handleTouchAction('slide')" class="w-12 h-12 rounded-2xl bg-slate-900/80 hover:bg-pink-900/90 active:scale-90 border border-pink-500/50 text-pink-300 flex items-center justify-center text-xl shadow-lg backdrop-blur-sm cursor-pointer" title="Kay">
+                    <i class="fa-solid fa-arrow-down"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <!-- MODALLAR & MENÜLER: ANA MENÜ, OYUN BİTTİ, BÖLÜM GEÇİŞİ, ÖĞRETMEN -->
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+
+        <!-- 🚀 A. ANA MENÜ EKRANI -->
+        <div id="screen-main-menu" class="absolute inset-0 z-40 bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-between p-4 sm:p-6 text-white">
+            <!-- Üst Başlık & Logo -->
+            <div class="flex flex-col items-center text-center mt-2">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-7 h-7 rounded-lg bg-gradient-to-tr from-amber-400 via-orange-500 to-red-600 text-slate-950 flex items-center justify-center text-xs font-black shadow-md">
+                        <i class="fa-solid fa-sun"></i>
+                    </span>
+                    <span class="text-xs font-black font-orbitron tracking-widest uppercase text-cyan-400">ROTALI FENCİ EĞİTİM</span>
+                </div>
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-black font-orbitron tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-pink-400 to-cyan-400 drop-shadow-lg">
+                    KOZMİK KOŞU
+                </h1>
+                <div class="text-xs sm:text-sm font-extrabold text-cyan-300 font-mono tracking-widest uppercase mt-0.5">
+                    AY EVRESİ AVI (3D)
+                </div>
+                <p class="text-xs text-slate-400 mt-1 max-w-sm">5. Sınıf Fen Bilimleri 1. Ünite • Koş, zıpla, yıldızları topla, gökyüzünü keşfet!</p>
+            </div>
+
+            <!-- Menü Butonları Grubu -->
+            <div class="w-full max-w-xs flex flex-col gap-2.5 my-auto">
+                <!-- OYNA (Hikâye Modu) -->
+                <button onclick="startGameMode('story')" class="w-full py-3.5 bg-gradient-to-r from-amber-400 via-orange-500 to-amber-400 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black font-orbitron text-sm sm:text-base rounded-2xl shadow-[0_0_25px_rgba(245,158,11,0.5)] active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer border-2 border-amber-300">
+                    <i class="fa-solid fa-play"></i> HİKÂYE MODU (5 BÖLÜM)
+                </button>
+
+                <!-- SONSUZ KOŞU -->
+                <button onclick="startGameMode('endless')" class="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black font-orbitron text-xs sm:text-sm rounded-2xl shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer border border-cyan-400/50">
+                    <i class="fa-solid fa-infinity"></i> SONSUZ KOŞU (REKOR KIR)
+                </button>
+
+                <!-- SINIF YARIŞMASI (AKILLI TAHTA) -->
+                <button onclick="startGameMode('class')" class="w-full py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-black font-orbitron text-xs sm:text-sm rounded-2xl shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer border border-purple-400/50">
+                    <i class="fa-solid fa-trophy"></i> SINIF YARIŞMASI (TAHTA)
+                </button>
+
+                <!-- BÖLÜM SEÇİMİ & REHBER -->
+                <div class="grid grid-cols-2 gap-2 mt-1">
+                    <button onclick="openLevelSelectModal()" class="py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold transition-all active:scale-95">
+                        <i class="fa-solid fa-list-ol mr-1 text-cyan-400"></i> Bölümler
+                    </button>
+                    <button onclick="openHowToPlayModal()" class="py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold transition-all active:scale-95">
+                        <i class="fa-solid fa-circle-question mr-1 text-amber-400"></i> Nasıl Oynanır?
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alt Markalama & Kontroller Bilgisi -->
+            <div class="text-center text-[11px] text-slate-400 flex flex-col items-center gap-1">
+                <div class="flex items-center gap-2 font-mono text-[10px] text-slate-300">
+                    <span>⌨️ A/D veya ◀/▶: Şerit</span> • 
+                    <span>W veya ▲: Zıpla</span> • 
+                    <span>S veya ▼: Kay</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-cyan-400 font-bold">
+                    <i class="fa-brands fa-instagram"></i> @rotalifenci • Türkiye Yüzyılı Maarif Modeli
+                </div>
+            </div>
+        </div>
+
+        <!-- 🏆 B. OYUN BİTTİ (GAME OVER) EKRANI -->
+        <div id="screen-game-over" class="absolute inset-0 z-40 bg-black/85 backdrop-blur-md flex flex-col items-center justify-center p-4 text-white hidden">
+            <div class="bg-slate-900 border-2 border-rose-500/80 rounded-3xl p-5 sm:p-7 max-w-sm w-full text-center flex flex-col items-center shadow-[0_0_40px_rgba(244,63,94,0.5)]">
+                <div class="w-16 h-16 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center text-3xl mb-2">
+                    <i class="fa-solid fa-heart-crack"></i>
+                </div>
+                <h2 class="text-2xl font-black font-orbitron text-rose-400 mb-1">GÖREV BİTTİ!</h2>
+                <p class="text-xs text-slate-300 mb-4">Uzay aracına dönüyorsun. Tekrar dene ve rekorunu kır!</p>
+
+                <!-- Skor Tablosu -->
+                <div class="grid grid-cols-3 gap-2 w-full mb-4">
+                    <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                        <div class="text-[9px] text-slate-400 font-mono">SKOR</div>
+                        <div class="text-base font-black font-orbitron text-amber-300" id="gameover-score">0</div>
+                    </div>
+                    <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                        <div class="text-[9px] text-slate-400 font-mono">YILDIZ</div>
+                        <div class="text-base font-black font-orbitron text-cyan-300" id="gameover-stars">0</div>
+                    </div>
+                    <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                        <div class="text-[9px] text-slate-400 font-mono">DOĞRU</div>
+                        <div class="text-base font-black font-orbitron text-emerald-400" id="gameover-correct">0</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2 w-full">
+                    <button onclick="restartCurrentLevel()" class="w-full py-3 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black font-orbitron text-xs uppercase rounded-xl shadow active:scale-95 transition-all">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> TEKRAR DENE
+                    </button>
+                    <button onclick="returnToMainMenu()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs uppercase rounded-xl transition-all">
+                        ANA MENÜYE DÖN
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🎉 C. BÖLÜM TAMAMLANDI / ZAFER EKRANI -->
+        <div id="screen-victory" class="absolute inset-0 z-40 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4 text-white hidden">
+            <div class="bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-400 rounded-3xl p-5 sm:p-7 max-w-sm w-full text-center flex flex-col items-center shadow-[0_0_50px_rgba(245,158,11,0.6)]">
+                <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-300 text-slate-950 flex items-center justify-center text-3xl mb-2 shadow-lg">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h2 class="text-2xl font-black font-orbitron text-amber-300 mb-1" id="victory-title">BÖLÜM TAMAMLANDI!</h2>
+                <p class="text-xs text-slate-300 mb-4" id="victory-desc">Tebrikler araştırmacı! Bir sonraki uzay rotasına geçmeye hazırsın.</p>
+
+                <!-- Puanlar -->
+                <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800 w-full mb-4 flex items-center justify-around">
+                    <div>
+                        <span class="text-[10px] text-slate-400 font-mono block">BÖLÜM PUANI</span>
+                        <span class="text-xl font-black font-orbitron text-amber-300" id="victory-score">500</span>
+                    </div>
+                    <div class="h-8 w-px bg-slate-800"></div>
+                    <div>
+                        <span class="text-[10px] text-slate-400 font-mono block">TOPLANAN YILDIZ</span>
+                        <span class="text-xl font-black font-orbitron text-cyan-300" id="victory-stars">12</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2 w-full">
+                    <button onclick="advanceNextLevel()" id="btn-next-level" class="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black font-orbitron text-xs uppercase rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.5)] active:scale-95 transition-all">
+                        SONRAKİ BÖLÜME GEÇ ▶
+                    </button>
+                    <button onclick="returnToMainMenu()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs uppercase rounded-xl transition-all">
+                        ANA MENÜ
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 📖 D. NASIL OYNANIR & KONTROLLER MODALI -->
+        <div id="modal-how-to-play" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 hidden" onclick="if(event.target===this) closeHowToPlayModal()">
+            <div class="bg-slate-900 border-2 border-cyan-400/80 rounded-2xl p-4 sm:p-6 w-full max-w-md shadow-2xl text-white flex flex-col gap-3">
+                <div class="flex items-center justify-between border-b border-cyan-900/60 pb-2">
+                    <h3 class="text-sm sm:text-base font-black font-orbitron text-cyan-300">NASIL OYNANIR?</h3>
+                    <button onclick="closeHowToPlayModal()" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-rose-600 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="space-y-2 text-xs text-slate-300 leading-relaxed max-h-72 overflow-y-auto pr-1">
+                    <div class="p-2 rounded-xl bg-slate-950 border border-slate-800">
+                        <strong class="text-cyan-400">🏃 3 Şeritli Koşu:</strong> Astronot otomatik ileri koşar. Sol/Sağ ok tuşlarıyla (veya ekranda sola/sağa kaydırarak) şerit değiştir.
+                    </div>
+                    <div class="p-2 rounded-xl bg-slate-950 border border-slate-800">
+                        <strong class="text-amber-400">⬆ Zıplama & ⬇ Kayma:</strong> Alçak engellerin üzerinden zıpla, yüksek lazerlerin altından kayarak geç!
+                    </div>
+                    <div class="p-2 rounded-xl bg-slate-950 border border-slate-800">
+                        <strong class="text-pink-400">🚀 Bonuslar:</strong> Jetpack ile havaya uç, Mıknatıs ile yıldızları çek, Kalkan ile darbelerden korun!
+                    </div>
+                    <div class="p-2 rounded-xl bg-slate-950 border border-slate-800">
+                        <strong class="text-emerald-400">❓ Bilimsel Geçitler:</strong> Soru belirdiğinde oyun yavaşlar. Doğru cevabın olduğu şeritten geçerek +100 puan kazan!
+                    </div>
+                </div>
+                <button onclick="closeHowToPlayModal()" class="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-black text-xs uppercase">ANLADIM, BAŞLA</button>
+            </div>
+        </div>
+
+        <!-- 👨‍🏫 E. ÖĞRETMEN & SINIF KONTROL PANELİ -->
+        <div id="modal-teacher" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 hidden" onclick="if(event.target===this) closeTeacherModal()">
+            <div class="bg-slate-900 border-2 border-indigo-500/80 rounded-2xl p-4 sm:p-6 w-full max-w-lg text-white flex flex-col gap-3 max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-indigo-900/60 pb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-indigo-600/30 text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-chalkboard-user"></i></span>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-black font-orbitron text-indigo-300">ÖĞRETMEN VE AKILLI TAHTA MODU</h3>
+                            <span class="text-[10px] text-slate-400">Hız, seviye ve sınıf yarışması ayarları</span>
+                        </div>
+                    </div>
+                    <button onclick="closeTeacherModal()" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-rose-600 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <!-- Zorluk ve Hız Ayarı -->
+                <div>
+                    <label class="text-xs font-bold text-slate-300 block mb-1">Koşu Hızı & Zorluk:</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="setDifficulty('easy')" id="diff-easy-btn" class="py-2 rounded-xl bg-emerald-600 text-slate-950 font-black text-xs">KOLAY (Yavaş)</button>
+                        <button onclick="setDifficulty('normal')" id="diff-norm-btn" class="py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">ORTA</button>
+                        <button onclick="setDifficulty('hard')" id="diff-hard-btn" class="py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">ZOR (Hızlı)</button>
+                    </div>
+                </div>
+
+                <!-- Bölüm Atlama -->
+                <div>
+                    <label class="text-xs font-bold text-slate-300 block mb-1">Doğrudan Bölüme Geç:</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs">
+                        <button onclick="teacherJumpLevel(1)" class="p-2 rounded-lg bg-slate-800 hover:bg-indigo-600 text-left font-bold border border-slate-700">1. Güneş Tüneli</button>
+                        <button onclick="teacherJumpLevel(2)" class="p-2 rounded-lg bg-slate-800 hover:bg-indigo-600 text-left font-bold border border-slate-700">2. Ay Kraterleri</button>
+                        <button onclick="teacherJumpLevel(3)" class="p-2 rounded-lg bg-slate-800 hover:bg-indigo-600 text-left font-bold border border-slate-700">3. Ay Evresi Avı</button>
+                        <button onclick="teacherJumpLevel(4)" class="p-2 rounded-lg bg-slate-800 hover:bg-indigo-600 text-left font-bold border border-slate-700">4. Yörünge Yarışı</button>
+                        <button onclick="teacherJumpLevel(5)" class="p-2 rounded-lg bg-slate-800 hover:bg-indigo-600 text-left font-bold border border-slate-700">5. Kozmik Final</button>
+                    </div>
+                </div>
+
+                <!-- Sınıf Yarışması Süresi -->
+                <div>
+                    <label class="text-xs font-bold text-slate-300 block mb-1">Sınıf Yarışması Süresi:</label>
+                    <div class="flex gap-2">
+                        <button onclick="setClassTimer(60)" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-700 text-xs font-mono font-bold">60 sn</button>
+                        <button onclick="setClassTimer(120)" class="flex-1 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-mono font-black">120 sn</button>
+                        <button onclick="setClassTimer(180)" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-700 text-xs font-mono font-bold">180 sn</button>
+                    </div>
+                </div>
+
+                <button onclick="closeTeacherModal()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs uppercase mt-1">AYARLARI UYGULA & DÖN</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- JAVASCRIPT: THREE.JS 3D ENDLESS RUNNER MOTORU, SORU HAVUZU -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <script>
+        // -----------------------------------------------------------------
+        // 1. SES SENTEZLEYİCİ (Web Audio API - Gecikmesiz & Harici Dosyasız)
+        // -----------------------------------------------------------------
+        let audioCtx = null;
+        let isAudioEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!isAudioEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const t = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'meteor_impact') {
+                // Derin meteor patlama ve çarpışma gürlemesi
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(140, t);
+                osc.frequency.exponentialRampToValueAtTime(35, t + 0.45);
+                gain.gain.setValueAtTime(0.35, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+                osc.start(t);
+                osc.stop(t + 0.5);
+
+                // Ekstra düşük frekanslı sarsıntı tonu
+                try {
+                    const subOsc = audioCtx.createOscillator();
+                    const subGain = audioCtx.createGain();
+                    subOsc.type = 'sine';
+                    subOsc.frequency.setValueAtTime(80, t);
+                    subOsc.frequency.exponentialRampToValueAtTime(25, t + 0.6);
+                    subGain.gain.setValueAtTime(0.4, t);
+                    subGain.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+                    subOsc.connect(subGain);
+                    subGain.connect(audioCtx.destination);
+                    subOsc.start(t);
+                    subOsc.stop(t + 0.6);
+                } catch(e) {}
+                return;
+            } else if (type === 'timer_tick') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, t);
+                gain.gain.setValueAtTime(0.08, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+                osc.start(t);
+                osc.stop(t + 0.05);
+                return;
+            }
+
+            if (type === 'step') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(120, t);
+                gain.gain.setValueAtTime(0.05, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+                osc.start(t);
+                osc.stop(t + 0.05);
+            } else if (type === 'jump') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(220, t);
+                osc.frequency.exponentialRampToValueAtTime(600, t + 0.25);
+                gain.gain.setValueAtTime(0.2, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+                osc.start(t);
+                osc.stop(t + 0.25);
+            } else if (type === 'slide') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(280, t);
+                osc.frequency.exponentialRampToValueAtTime(100, t + 0.25);
+                gain.gain.setValueAtTime(0.15, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+                osc.start(t);
+                osc.stop(t + 0.25);
+            } else if (type === 'star') {
+                // Yıldız toplama sevimli tınısı
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(987.77, t); // B5
+                osc.frequency.setValueAtTime(1318.51, t + 0.08); // E6
+                gain.gain.setValueAtTime(0.2, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+                osc.start(t);
+                osc.stop(t + 0.25);
+            } else if (type === 'bonus') {
+                // Jetpack / Kalkan / Mıknatıs bonus tınısı
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, t);
+                osc.frequency.exponentialRampToValueAtTime(880, t + 0.3);
+                gain.gain.setValueAtTime(0.25, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+                osc.start(t);
+                osc.stop(t + 0.4);
+            } else if (type === 'correct') {
+                // Doğru cevap melodisi
+                [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.connect(g);
+                    g.connect(audioCtx.destination);
+                    o.type = 'sine';
+                    o.frequency.setValueAtTime(freq, t + i * 0.08);
+                    g.gain.setValueAtTime(0.2, t + i * 0.08);
+                    g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.3);
+                    o.start(t + i * 0.08);
+                    o.stop(t + i * 0.08 + 0.3);
+                });
+            } else if (type === 'hit') {
+                // Darbe / Can kaybı sesi
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(160, t);
+                osc.frequency.exponentialRampToValueAtTime(50, t + 0.25);
+                gain.gain.setValueAtTime(0.3, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+                osc.start(t);
+                osc.stop(t + 0.3);
+            } else if (type === 'victory') {
+                // Zafer Fanfarı
+                [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((freq, i) => {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.connect(g);
+                    g.connect(audioCtx.destination);
+                    o.type = 'triangle';
+                    o.frequency.setValueAtTime(freq, t + i * 0.1);
+                    g.gain.setValueAtTime(0.25, t + i * 0.1);
+                    g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.1 + 0.4);
+                    o.start(t + i * 0.1);
+                    o.stop(t + i * 0.1 + 0.4);
+                });
+            }
+        }
+
+        function toggleAudio() {
+            isAudioEnabled = !isAudioEnabled;
+            const icon = document.getElementById('audio-icon');
+            if (isAudioEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-cyan-400';
+                playSound('star');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-500';
+            }
+        }
+
+        // -----------------------------------------------------------------
+        
+        // -----------------------------------------------------------------
+        // 2. 50 SORULUK BİLİMSEL AY'IN EVRELERİ SORU HAVUZU (2 ŞIKLI & KARIŞIK)
+        // -----------------------------------------------------------------
+        const QUESTIONS_POOL_50 = [
+            { q: "Ay, ışığını hangi gök cisminden alır?", ans: "Güneş", dist: "Dünya", fact: "Ay kendi ışığını üretemez; ayna gibi Güneş'ten aldığı ışığı yansıtır." },
+            { q: "Ay'ın kendine ait ışığı var mıdır?", ans: "Hayır (Işık Kaynağı Değildir)", dist: "Evet (Kendi Işığı Vardır)", fact: "Ay bir ışık kaynağı değildir, sadece Güneş ışığını yansıtır." },
+            { q: "Ay'ın Dünya etrafında dolanması sonucunda ne oluşur?", ans: "Ay'ın Evreleri", dist: "Mevsimler", fact: "Ay Dünya çevresinde dolandıkça Güneş ışığı alan aydınlık kısmının görünümü değişir ve evreler oluşur." },
+            { q: "Ay'ın kaç ana evresi vardır?", ans: "4 Ana Evre", dist: "8 Ana Evre", fact: "Ay'ın 4 ana evresi (Yeni Ay, İlk Dördün, Dolunay, Son Dördün) ve 4 ara evresi (Hilal, Şişkin Ay) vardır." },
+            { q: "Ay'ın ana evrelerinden biri hangisidir?", ans: "Dolunay (Ana Evre)", dist: "Hilal (Ara Evre)", fact: "Yeni Ay, İlk Dördün, Dolunay ve Son Dördün ana evrelerdir. Hilal ise ara evredir." },
+            { q: "Ay'ın ara evrelerinden biri hangisidir?", ans: "Hilal (Ara Evre)", dist: "İlk Dördün (Ana Evre)", fact: "Hilal ve Şişkin Ay ara evre; İlk Dördün ve Son Dördün ana evredir." },
+            { q: "Ay'ın Dünya'dan görünmediği evrenin adı nedir?", ans: "Yeni Ay", dist: "Dolunay", fact: "Yeni Ay evresinde Ay'ın aydınlık yüzü Güneş'e, karanlık yüzü Dünya'ya dönüktür." },
+            { q: "Ay'ın tamamen aydınlık ve yuvarlak göründüğü evre hangisidir?", ans: "Dolunay", dist: "Son Dördün", fact: "Dolunay evresinde Dünya Güneş ile Ay arasındadır ve Ay tam bir daire gibi parlar." },
+            { q: "Ay'ın sağ yarısının aydınlık göründüğü (D harfi) ana evre hangisidir?", ans: "İlk Dördün (D Harfi)", dist: "Son Dördün (Ters D)", fact: "İlk dördün evresinde Ay'ın sağ yarısı aydınlıktır ve düz 'D' harfine benzer." },
+            { q: "Ay'ın sol yarısının aydınlık göründüğü (ters D) ana evre hangisidir?", ans: "Son Dördün (Ters D)", dist: "İlk Dördün (D Harfi)", fact: "Son dördün evresinde Ay'ın sol yarısı aydınlıktır ve ters 'D' harfine benzer." },
+            { q: "Yeni ay evresinden sonra hangi ara evre görülür?", ans: "Hilal", dist: "Şişkin Ay", fact: "Yeni ay ile ilk dördün arasında ince yay biçiminde Hilal görülür." },
+            { q: "İlk dördün evresinden sonra hangi ara evre görülür?", ans: "Şişkin Ay", dist: "Hilal", fact: "İlk dördün ile dolunay arasında yarısından fazlası aydınlık Şişkin Ay görülür." },
+            { q: "Dolunay evresinden sonra hangi ara evre görülür?", ans: "Şişkin Ay", dist: "Yeni Ay", fact: "Dolunaydan son dördüne geçerken Ay küçülen şişkin ay evresindedir." },
+            { q: "Son dördün evresinden sonra hangi ara evre görülür?", ans: "Hilal", dist: "Dolunay", fact: "Son dördünden yeni aya geçerken Ay ince bir hilal halini alır." },
+            { q: "Ay'ın ince, yay şeklinde göründüğü evreye ne denir?", ans: "Hilal", dist: "Şişkin Ay", fact: "Hilal evresinde Ay gökyüzünde ince bir yay veya 'C' harfi şeklinde ışıldar." },
+            { q: "Ay'ın yarısından fazlasının aydınlık göründüğü ara evre hangisidir?", ans: "Şişkin Ay", dist: "Hilal", fact: "Yarıdan fazlası aydınlık ancak tam dolunay olmayan ara evre Şişkin Ay'dır." },
+            { q: "Ay'ın iki ana evresi arasında yaklaşık kaç gün vardır?", ans: "7 Gün (1 Hafta)", dist: "14 Gün (2 Hafta)", fact: "Her ana evre arasında yaklaşık 1 haftalık (7 gün) bir süre geçer." },
+            { q: "Ay'ın evreleri yaklaşık kaç günde tamamlanır?", ans: "29,5 Gün (Yaklaşık 1 Ay)", dist: "365 Gün (1 Yıl)", fact: "Yeni Ay'dan bir sonraki Yeni Ay'a kadar evre döngüsü 29,5 günde tamamlanır." },
+            { q: "Bir ay içinde yaklaşık kaç kez dolunay görülür?", ans: "Genellikle 1 Kez", dist: "Genellikle 4 Kez", fact: "Evre döngüsü 29,5 gün olduğu için bir takvim ayında kural olarak 1 kez dolunay yaşanır." },
+            { q: "Ay'ın evrelerinin oluşmasına neden olan Ay hareketi hangisidir?", ans: "Dünya Çevresinde Dolanma", dist: "Kendi Ekseninde Dönme", fact: "Ay Dünya çevresinde dolandığı için Güneş ışığını gören kısmı farklı açılardan izlenir." },
+            { q: "Yeni ay evresinden yaklaşık bir hafta sonra hangi evre görülür?", ans: "İlk Dördün", dist: "Dolunay", fact: "Yeni Ay'dan 1 hafta sonra sağ tarafı aydınlık İlk Dördün oluşur." },
+            { q: "Yeni ay evresinden yaklaşık iki hafta sonra hangi evre görülür?", ans: "Dolunay", dist: "Son Dördün", fact: "Yeni Ay'dan 14 gün sonra Ay Güneş'in tam karşısına geçerek Dolunay olur." },
+            { q: "Yeni ay evresinden yaklaşık üç hafta sonra hangi evre görülür?", ans: "Son Dördün", dist: "İlk Dördün", fact: "Yeni Ay ➔ İlk Dördün (1. hafta) ➔ Dolunay (2. hafta) ➔ Son Dördün (3. hafta)." },
+            { q: "Dolunaydan yaklaşık bir hafta sonra hangi ana evre görülür?", ans: "Son Dördün", dist: "Yeni Ay", fact: "Dolunaydan 7 gün sonra sol tarafı aydınlık olan Son Dördün evresi gelir." },
+            { q: "İlk dördünden yaklaşık bir hafta sonra hangi evre görülür?", ans: "Dolunay", dist: "Yeni Ay", fact: "İlk Dördün'den 1 hafta sonra Ay'ın aydınlık yüzü büyüyerek Dolunay'a ulaşır." },
+            { q: "Son dördünden yaklaşık bir hafta sonra hangi evre görülür?", ans: "Yeni Ay", dist: "Dolunay", fact: "Son Dördün'den 1 hafta sonra döngü başa döner ve Yeni Ay oluşur." },
+            { q: "İlk dördün ile dolunay arasında hangi ara evre bulunur?", ans: "Şişkin Ay", dist: "Hilal", fact: "İlk Dördün ve Dolunay arasındaki ara evre büyüyen Şişkin Ay'dır." },
+            { q: "Dolunay ile son dördün arasında hangi ara evre bulunur?", ans: "Şişkin Ay", dist: "Hilal", fact: "Dolunaydan sonra Ay yavaşça küçülen Şişkin Ay evresine geçer." },
+            { q: "Yeni ay ile ilk dördün arasında hangi ara evre bulunur?", ans: "Hilal", dist: "Şişkin Ay", fact: "Yeni Ay'dan hemen sonra Ay ince bir Hilal şeklinde parlamaya başlar." },
+            { q: "Son dördün ile yeni ay arasında hangi ara evre bulunur?", ans: "Hilal", dist: "Şişkin Ay", fact: "Son Dördün'den Yeni Ay'a giderken gökyüzünde son olarak Hilal izlenir." },
+            { q: "Ay'ın aydınlık görünen kısmının giderek büyümesine ne denir?", ans: "Büyüyen Ay", dist: "Küçülen Ay", fact: "Yeni Ay'dan Dolunay'a doğru aydınlık kısım artar, buna Büyüyen Ay denir." },
+            { q: "Ay'ın aydınlık görünen kısmının giderek küçülmesine ne denir?", ans: "Küçülen Ay", dist: "Büyüyen Ay", fact: "Dolunay'dan Yeni Ay'a doğru aydınlık kısım azalır, buna Küçülen Ay denir." },
+            { q: "Ay'ın hangi ana evresinde aydınlık görünen kısmı en fazladır?", ans: "Dolunay", dist: "Yeni Ay", fact: "Dolunay evresinde Ay'ın Dünya'ya bakan yüzünün tamamı (%100) aydınlıktır." },
+            { q: "Ay'ın hangi ana evresinde aydınlık görünen kısmı en azdır?", ans: "Yeni Ay", dist: "Dolunay", fact: "Yeni Ay evresinde Dünya'ya bakan yüzü hiç ışık almadığı için %0 görünür." },
+            { q: "İlk dördün evresinde Ay'ın görünen yüzünün ne kadarı aydınlıktır?", ans: "Yarısı (%50)", dist: "Tamamı (%100)", fact: "İlk dördünde Ay'ın sağ yarısı aydınlık görünür." },
+            { q: "Son dördün evresinde Ay'ın görünen yüzünün ne kadarı aydınlıktır?", ans: "Yarısı (%50)", dist: "Çeyreği (%25)", fact: "Son dördünde Ay'ın sol yarısı aydınlık görünür." },
+            { q: "Ay'ın evreleri Dünya'nın gölgesinden mi kaynaklanır?", ans: "Hayır (Gölgeden Değildir)", dist: "Evet (Dünya Gölgesidir)", fact: "Büyük kavram yanılgısı! Evreler gölge değil, Ay dolanırken bakış açımızın değişmesidir." },
+            { q: "Ay'ın evreleri Dünya'nın hangi hareketi nedeniyle oluşmaz?", ans: "Dünya'nın Kendi Ekseninde Dönmesi", dist: "Dünya'nın Güneş Çevresinde Dolanması", fact: "Dünya'nın kendi ekseninde dönmesi gece-gündüzü oluşturur, Ay evrelerine etkisi yoktur." },
+            { q: "Dünya'nın kuzey kutbu üzerinden bakıldığında Ay'ın dolanma yönü nedir?", ans: "Saat Yönünün Tersi", dist: "Saat Yönünde", fact: "Güneş, Dünya ve Ay'ın dönme ve dolanma yönleri saat yönünün tersinedir (Batıdan Doğuya)." },
+            { q: "Ay'ın dört ana evresi arasında toplam kaç ara evre geçişi bulunur?", ans: "4 (İki Hilal, İki Şişkin Ay)", dist: "2 (Sadece İki Hilal)", fact: "Ana evreler arasında iki hilal ve iki şişkin ay olmak üzere 4 ara evre yer alır." },
+            { q: "Güneş, Ay ve Dünya aynı doğrultudayken Ay'ın hangi iki evresi oluşur?", ans: "Yeni Ay ve Dolunay", dist: "İlk Dördün ve Son Dördün", fact: "Aynı doğrultuda Yeni Ay ve Dolunay; dik açıda ise Dördünler oluşur." },
+            { q: "Yeni ay evresinde Ay, Dünya ile Güneş'in neresinde bulunur?", ans: "Güneş ile Dünya'nın Arasında", dist: "Dünya'nın Arkasında", fact: "Güneş ➔ Ay ➔ Dünya dizilimi Yeni Ay evresini oluşturur." },
+            { q: "Dolunay evresinde Dünya, hangi iki gök cisminin yaklaşık arasında bulunur?", ans: "Güneş ve Ay'ın Arasında", dist: "Ay ve Mars'ın Arasında", fact: "Güneş ➔ Dünya ➔ Ay diziliminde Ay tamamen aydınlanır (Dolunay)." },
+            { q: "Ay'ın Dünya'ya dönük yüzünün tamamına yakınının aydınlık olduğu evre hangisidir?", ans: "Dolunay", dist: "Yeni Ay", fact: "Dünya'ya dönük küre yüzeyinin tamamı Güneş ışığıyla parlar." },
+            { q: "İlk dördün evresinden dört gün sonra Ay hangi ara evrede olabilir?", ans: "Şişkin Ay", dist: "Hilal", fact: "İlk dördünden sonra Ay dolunaya doğru büyür ve şişkin ay evresindedir." },
+            { q: "Dolunaydan dört gün sonra Ay hangi ara evrede olabilir?", ans: "Şişkin Ay", dist: "Hilal", fact: "Dolunaydan sonra Ay son dördüne doğru küçülürken yine şişkin aydır." },
+            { q: "Ay'ın aydınlık görünen kısmı artarken dolunaydan hemen önce hangi evre yaşanır?", ans: "Şişkin Ay", dist: "Hilal", fact: "Dolunaydan önceki son ara evre büyüyen Şişkin Ay'dır." },
+            { q: "Ay'ın aydınlık görünen kısmı azalırken yeni aydan hemen önce hangi evre yaşanır?", ans: "Hilal", dist: "Şişkin Ay", fact: "Yeni Ay'dan önceki son ara evre küçülen Hilal'dir." },
+            { q: "Ay neden Dünya'nın her yerinden aynı anda gözlemlenemez?", ans: "Dünya'nın Küresel Şekli ve Dönmesi", dist: "Ay'ın Işığının Yetersiz Olması", fact: "Dünya küreseldir ve döner; bir taraf gündüz iken diğer taraf geceyi yaşar." },
+            { q: "Ay'ın dolanma süresi ile evre döngüsünün süresi aynı mıdır?", ans: "Hayır (27,3 Gün ve 29,5 Gün)", dist: "Evet (Her İkisi de 30 Gün)", fact: "Dünya da Güneş etrafında ilerlediği için evre döngüsü (29.5 gün) dolanma süresinden (27.3 gün) biraz uzundur." }
+        ];
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // -----------------------------------------------------------------
+        // 3. OYUN DURUMU & DEĞİŞKENLER
+        // -----------------------------------------------------------------
+        const GAME = {
+            state: 'menu', // 'menu', 'playing', 'paused', 'gameover', 'victory', 'question_pause'
+            mode: 'story', // 'story', 'endless', 'class'
+            level: 1,
+            score: 0,
+            stars: 0,
+            lives: 3,
+            distance: 0,
+            speed: 18,
+            baseSpeed: 18,
+            difficulty: 'easy',
+            correctAnswersCount: 0,
+            streak: 0,
+
+            // Karakter Pozisyonu & Hareketi
+            lane: 0, // -1: Sol, 0: Orta, 1: Sağ
+            laneX: 0,
+            targetLaneX: 0,
+            laneWidth: 2.2,
+            playerY: 0,
+            playerVY: 0,
+            isJumping: false,
+            jumpTimer: 0, // Zıplama havada asılı kalma önleme zamanlayıcısı
+            isSliding: false,
+            slideTimer: 0,
+            isInvulnerable: false,
+            invulnerableTimer: 0,
+
+            // Bonuslar
+            activeBonus: null, // 'jetpack', 'magnet', 'shield', 'double'
+            bonusTimer: 0,
+            hasShield: false,
+
+            // 50 Soruluk Karışık Havuz Mekaniği
+            isQuestionActive: false,
+            isPausedForQuestion: false,
+            currentQuestion: null,
+            nextQuestionDistance: 240,
+            shuffledQuestions: [],
+            questionPoolIndex: 0,
+            questionTimer: 10,
+            questionInterval: null,
+            activeQuestionOptions: [],
+            questionAnswered: false,
+
+            // Sınıf Modu Sayacı
+            classTimer: 120,
+            classRemainingSeconds: 120,
+            classInterval: null
+        };
+
+        // Meteor Çarpma ve Krater Sistemi Değişkenleri
+        let activeMeteor = null;
+        let meteorNextDistance = 90;
+        let cameraShakeTimer = 0;
+        let meteorWarningMesh = null;
+
+        // -----------------------------------------------------------------
+        // 4. THREE.JS 3D GRAFİK MOTORU
+        // -----------------------------------------------------------------
+        let scene, camera, renderer;
+        let playerGroup, playerTorso, playerHead, playerLeftArm, playerRightArm, playerLeftLeg, playerRightLeg, jetpackMesh, shieldMesh;
+        let trackSegments = [];
+        let sceneryGroup, environmentGroup;
+        let activeObstacles = [];
+        let activeStars = [];
+        let activeBonusItems = [];
+        let activeGateGroup = null;
+
+        const SEGMENT_LENGTH = 40;
+        const NUM_SEGMENTS = 6;
+        let runCycle = 0;
+
+        function initThreeJS() {
+            const canvas = document.getElementById('game-canvas');
+            const w = canvas.parentElement.clientWidth;
+            const h = canvas.parentElement.clientHeight;
+
+            // Sahne
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x030712);
+            scene.fog = new THREE.FogExp2(0x030712, 0.015);
+
+            // Kamera (3. Şahıs Koşucu Kamerası)
+            camera = new THREE.PerspectiveCamera(60, w / h, 0.1, 200);
+            camera.position.set(0, 3.8, 6.5);
+            camera.lookAt(0, 1.4, -4);
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+            // Işıklandırma
+            setupLighting();
+
+            // Uzay Ortamı ve Arka Plan (Güneş, Ay, Dünya)
+            environmentGroup = new THREE.Group();
+            scene.add(environmentGroup);
+            createCosmicBackdrop();
+
+            // Pist Segmentleri Grubu
+            sceneryGroup = new THREE.Group();
+            scene.add(sceneryGroup);
+            buildTrackSegments();
+
+            // 3D Astronot Karakteri
+            buildAstronautCharacter();
+
+            // Event Listeners
+            window.addEventListener('resize', onWindowResize);
+            setupInputControls();
+
+            // Render Döngüsü
+            animate();
+        }
+
+        function setupLighting() {
+            const ambient = new THREE.AmbientLight(0xffffff, 0.85);
+            scene.add(ambient);
+
+            const dirLight = new THREE.DirectionalLight(0x38bdf8, 1.5);
+            dirLight.position.set(5, 12, 8);
+            scene.add(dirLight);
+
+            const sunLight = new THREE.PointLight(0xf59e0b, 2.5, 50);
+            sunLight.position.set(-15, 10, -20);
+            scene.add(sunLight);
+        }
+
+        function createCosmicBackdrop() {
+            // Yıldız alanı parçacıkları
+            const starsGeo = new THREE.BufferGeometry();
+            const count = 1000;
+            const pos = new Float32Array(count * 3);
+            for (let i = 0; i < count * 3; i += 3) {
+                pos[i] = (Math.random() - 0.5) * 120;
+                pos[i + 1] = Math.random() * 40 + 2;
+                pos[i + 2] = -Math.random() * 90;
+            }
+            starsGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            const starMat = new THREE.PointsMaterial({ color: 0x93c5fd, size: 0.35 });
+            const starField = new THREE.Points(starsGeo, starMat);
+            environmentGroup.add(starField);
+
+            // Seviyeye Göre Gök Cisimleri (Güneş, Ay, Dünya)
+            // Dev 3D Güneş (Bölüm 1 Teması)
+            const sunGeo = new THREE.SphereGeometry(14, 32, 32);
+            const sunMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+            window.bgSunMesh = new THREE.Mesh(sunGeo, sunMat);
+            window.bgSunMesh.position.set(-25, 18, -60);
+            environmentGroup.add(window.bgSunMesh);
+
+            // Dev 3D Ay (Bölüm 2 & 3 Teması)
+            const moonGeo = new THREE.SphereGeometry(8, 32, 32);
+            const moonMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.8 });
+            window.bgMoonMesh = new THREE.Mesh(moonGeo, moonMat);
+            window.bgMoonMesh.position.set(22, 14, -55);
+            environmentGroup.add(window.bgMoonMesh);
+
+            // 3D Dünya (Bölüm 4 Teması)
+            const earthGeo = new THREE.SphereGeometry(10, 32, 32);
+            const earthMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 });
+            window.bgEarthMesh = new THREE.Mesh(earthGeo, earthMat);
+            window.bgEarthMesh.position.set(0, 22, -70);
+            environmentGroup.add(window.bgEarthMesh);
+        }
+
+        function buildTrackSegments() {
+            // 3 Şeritli Pist Parçaları (Modüler Döngü)
+            for (let i = 0; i < NUM_SEGMENTS; i++) {
+                const seg = createTrackSegmentMesh(i * -SEGMENT_LENGTH);
+                trackSegments.push(seg);
+                sceneryGroup.add(seg);
+            }
+        }
+
+        function createTrackSegmentMesh(zPos) {
+            const segGroup = new THREE.Group();
+            segGroup.position.z = zPos;
+
+            // Zemin Paneli (3 Şerit Genişliği: 7.5 birim)
+            const floorGeo = new THREE.PlaneGeometry(7.6, SEGMENT_LENGTH);
+            const floorMat = new THREE.MeshStandardMaterial({
+                color: 0x090d16,
+                roughness: 0.4,
+                metalness: 0.6
+            });
+            const floor = new THREE.Mesh(floorGeo, floorMat);
+            floor.rotation.x = -Math.PI / 2;
+            segGroup.add(floor);
+
+            // Şerit Ayırıcı Neon Çizgiler (Sol ve Sağ şerit araları: x = -1.1 ve x = 1.1)
+            [-1.1, 1.1].forEach(x => {
+                const lineGeo = new THREE.BoxGeometry(0.06, 0.02, SEGMENT_LENGTH);
+                const lineMat = new THREE.MeshBasicMaterial({ color: 0x06b6d4 });
+                const line = new THREE.Mesh(lineGeo, lineMat);
+                line.position.set(x, 0.01, 0);
+                segGroup.add(line);
+            });
+
+            // Dış Işıltılı Neon Bariyerler
+            [-3.8, 3.8].forEach(x => {
+                const railGeo = new THREE.BoxGeometry(0.15, 0.4, SEGMENT_LENGTH);
+                const railMat = new THREE.MeshStandardMaterial({ color: 0xec4899, emissive: 0xa855f7 });
+                const rail = new THREE.Mesh(railGeo, railMat);
+                rail.position.set(x, 0.2, 0);
+                segGroup.add(rail);
+            });
+
+            // Yan Süsleme Işık Ribleri
+            for (let z = -SEGMENT_LENGTH / 2 + 5; z < SEGMENT_LENGTH / 2; z += 10) {
+                const archGeo = new THREE.BoxGeometry(8.2, 0.1, 0.2);
+                const arch = new THREE.Mesh(archGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                arch.position.set(0, 0.05, z);
+                segGroup.add(arch);
+            }
+
+            return segGroup;
+        }
+
+        // 3D Astronot Karakteri Modeli
+        
+        let FLAG_CIRCLE_TEX = null;
+        let FLAG_RECT_TEX = null;
+
+        function createTurkishFlagTexture(isCircle = true) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+
+            if (isCircle) {
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.arc(64, 64, 60, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.lineWidth = 5;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+            } else {
+                ctx.fillStyle = '#dc2626';
+                ctx.fillRect(0, 0, 128, 128);
+                ctx.lineWidth = 6;
+                ctx.strokeStyle = '#ffffff';
+                ctx.strokeRect(0, 0, 128, 128);
+            }
+
+            // Hilal Dış Çember (Beyaz)
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(52, 64, 30, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Hilal İç Çember (Kırmızı)
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.arc(60, 64, 24, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 5 Köşeli Yıldız
+            ctx.fillStyle = '#ffffff';
+            const cx = 82, cy = 64, outerR = 12, innerR = 5.2;
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+                const r = (i % 2 === 0) ? outerR : innerR;
+                const angle = (i * Math.PI / 5) - Math.PI / 2;
+                const x = cx + r * Math.cos(angle);
+                const y = cy + r * Math.sin(angle);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        function getFlagCircleTex() {
+            if (!FLAG_CIRCLE_TEX) FLAG_CIRCLE_TEX = createTurkishFlagTexture(true);
+            return FLAG_CIRCLE_TEX;
+        }
+
+        function getFlagRectTex() {
+            if (!FLAG_RECT_TEX) FLAG_RECT_TEX = createTurkishFlagTexture(false);
+            return FLAG_RECT_TEX;
+        }
+
+        function buildAstronautCharacter() {
+            playerGroup = new THREE.Group();
+            scene.add(playerGroup);
+
+            // Akıllı tahtalarda 60 FPS garantili hafif ve pürüzsüz materyaller
+            const suitWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.1 });
+            const redAccentMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 }); // Canlı Türk Kırmızısı
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });       // Koyu antrasit / füme
+            const skinMat = new THREE.MeshStandardMaterial({ color: 0xfad3b8, roughness: 0.6 });       // Sevimli çocuk ten rengi
+            const hairMat = new THREE.MeshStandardMaterial({ color: 0x45220c, roughness: 0.8 });       // Dalgalı kahverengi saç
+            const soleMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.4 });       // Bot altı kırmızı taban
+            const visorGlassMat = new THREE.MeshStandardMaterial({ 
+                color: 0x38bdf8, 
+                metalness: 0.9, 
+                roughness: 0.1, 
+                transparent: true, 
+                opacity: 0.85 
+            });
+
+            const flagBadgeCircleMat = new THREE.MeshBasicMaterial({ map: getFlagCircleTex(), transparent: true });
+            const flagBadgeRectMat = new THREE.MeshBasicMaterial({ map: getFlagRectTex(), transparent: true });
+
+            // 1. GÖVDE (Beyaz Tulum & Kırmızı Göğüs Robası & Kemer)
+            const bodyGroup = new THREE.Group();
+
+            const torsoGeo = new THREE.CylinderGeometry(0.38, 0.34, 0.82, 12);
+            playerTorso = new THREE.Mesh(torsoGeo, suitWhiteMat);
+            playerTorso.position.y = 0.88;
+            bodyGroup.add(playerTorso);
+
+            // Kırmızı Göğüs/Omuz Roba Şeridi (Görsel 2'deki gibi)
+            const redChestGeo = new THREE.CylinderGeometry(0.39, 0.38, 0.18, 12);
+            const redChest = new THREE.Mesh(redChestGeo, redAccentMat);
+            redChest.position.y = 1.15;
+            bodyGroup.add(redChest);
+
+            // Koyu Renk Bel Kemeri
+            const beltGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.11, 12);
+            const belt = new THREE.Mesh(beltGeo, darkMat);
+            belt.position.y = 0.52;
+            bodyGroup.add(belt);
+
+            // Kemer Üstü Kırmızı Toka / Klips
+            const beltBoxGeo = new THREE.BoxGeometry(0.14, 0.10, 0.12);
+            const beltBox = new THREE.Mesh(beltBoxGeo, redAccentMat);
+            beltBox.position.set(0, 0.52, 0.34);
+            bodyGroup.add(beltBox);
+
+            // 2. SIRT YAŞAM DESTEK ÜNİTESİ & JETPACK (Ay-Yıldızlı Çanta)
+            const packGroup = new THREE.Group();
+            packGroup.position.set(0, 0.96, -0.30);
+
+            // Ana Beyaz Çanta Kasası
+            const packGeo = new THREE.BoxGeometry(0.58, 0.72, 0.26);
+            jetpackMesh = new THREE.Mesh(packGeo, suitWhiteMat);
+            packGroup.add(jetpackMesh);
+
+            // Çanta Üstü 2 Adet Kırmızı Batarya Başlığı
+            const topCanisterGeo = new THREE.BoxGeometry(0.14, 0.16, 0.20);
+            const canL = new THREE.Mesh(topCanisterGeo, redAccentMat);
+            canL.position.set(-0.16, 0.40, 0.02);
+            const canR = new THREE.Mesh(topCanisterGeo, redAccentMat);
+            canR.position.set(0.16, 0.40, 0.02);
+            packGroup.add(canL);
+            packGroup.add(canR);
+
+            // Çanta Yan Kırmızı Kilitleri
+            const latchGeo = new THREE.BoxGeometry(0.06, 0.26, 0.10);
+            const latchL = new THREE.Mesh(latchGeo, redAccentMat);
+            latchL.position.set(-0.31, 0.06, 0);
+            const latchR = new THREE.Mesh(latchGeo, redAccentMat);
+            latchR.position.set(0.31, 0.06, 0);
+            packGroup.add(latchL);
+            packGroup.add(latchR);
+
+            // Çanta Arkasındaki BÜYÜK AY-YILDIZ ARMASI
+            const packEmblemRimGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.03, 20);
+            const packEmblemRim = new THREE.Mesh(packEmblemRimGeo, suitWhiteMat);
+            packEmblemRim.position.set(0, 0.06, -0.14);
+            packEmblemRim.rotation.x = Math.PI / 2;
+            packGroup.add(packEmblemRim);
+
+            const packFlagGeo = new THREE.CircleGeometry(0.17, 20);
+            const packFlag = new THREE.Mesh(packFlagGeo, flagBadgeCircleMat);
+            packFlag.position.set(0, 0.06, -0.16);
+            packFlag.rotation.y = Math.PI; // Kameraya bakar
+            packGroup.add(packFlag);
+
+            // İtici Nozzle ve Alevler
+            [-0.16, 0.16].forEach(x => {
+                const noz = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.14, 8), new THREE.MeshBasicMaterial({ color: 0x06b6d4 }));
+                noz.position.set(x, -0.42, 0.02);
+                packGroup.add(noz);
+            });
+
+            bodyGroup.add(packGroup);
+
+            // 3. KASK VE SEVİMLİ ASTRONOT YÜZÜ
+            const headGroup = new THREE.Group();
+            headGroup.position.set(0, 1.48, 0);
+
+            // Baş
+            const boyHeadGeo = new THREE.SphereGeometry(0.26, 14, 14);
+            const boyHead = new THREE.Mesh(boyHeadGeo, skinMat);
+            headGroup.add(boyHead);
+
+            // Kahverengi Saç
+            const hairCapGeo = new THREE.SphereGeometry(0.28, 12, 12);
+            const hairCap = new THREE.Mesh(hairCapGeo, hairMat);
+            hairCap.position.set(0, 0.04, -0.04);
+            headGroup.add(hairCap);
+
+            // Kask Beyaz Dış Kabuğu (Görsel 2)
+            const helmetShellGeo = new THREE.SphereGeometry(0.38, 16, 16);
+            playerHead = new THREE.Mesh(helmetShellGeo, suitWhiteMat);
+            headGroup.add(playerHead);
+
+            // Vizör Dome
+            const visorDomeGeo = new THREE.SphereGeometry(0.35, 16, 16, 0, Math.PI);
+            const visorDome = new THREE.Mesh(visorDomeGeo, visorGlassMat);
+            visorDome.position.set(0, 0, 0.06);
+            visorDome.rotation.y = -Math.PI / 2;
+            headGroup.add(visorDome);
+
+            // Kask Yan Kulaklıkları (Ay-Yıldızlı Rozetler)
+            [-0.38, 0.38].forEach((ex) => {
+                const earGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.08, 14);
+                const ear = new THREE.Mesh(earGeo, suitWhiteMat);
+                ear.position.set(ex, 0, 0);
+                ear.rotation.z = Math.PI / 2;
+                headGroup.add(ear);
+
+                const earBadgeGeo = new THREE.CircleGeometry(0.11, 14);
+                const earBadge = new THREE.Mesh(earBadgeGeo, flagBadgeCircleMat);
+                earBadge.position.set(ex > 0 ? ex + 0.05 : ex - 0.05, 0, 0);
+                earBadge.rotation.y = ex > 0 ? Math.PI / 2 : -Math.PI / 2;
+                headGroup.add(earBadge);
+            });
+
+            bodyGroup.add(headGroup);
+            playerGroup.add(bodyGroup);
+
+            // 4. BACAKLAR VE KIRMIZI TABANLI BOTLAR (Animasyon İçin Pivotlu)
+            function buildLeg(isLeft) {
+                const legGroup = new THREE.Group();
+                const sign = isLeft ? -1 : 1;
+                legGroup.position.set(sign * 0.20, 0.50, 0);
+
+                // Üst Bacak
+                const thighGeo = new THREE.CylinderGeometry(0.14, 0.13, 0.28, 10);
+                const thigh = new THREE.Mesh(thighGeo, suitWhiteMat);
+                thigh.position.y = -0.14;
+                legGroup.add(thigh);
+
+                // Kırmızı Diz Şeridi (Görsel 2'deki gibi)
+                const kneeGeo = new THREE.CylinderGeometry(0.15, 0.15, 0.08, 12);
+                const knee = new THREE.Mesh(kneeGeo, redAccentMat);
+                knee.position.y = -0.27;
+                legGroup.add(knee);
+
+                // Alt Bacak
+                const shinGeo = new THREE.CylinderGeometry(0.13, 0.14, 0.24, 10);
+                const shin = new THREE.Mesh(shinGeo, suitWhiteMat);
+                shin.position.y = -0.39;
+                legGroup.add(shin);
+
+                // Bot Gövdesi
+                const bootBodyGeo = new THREE.BoxGeometry(0.20, 0.14, 0.32);
+                const bootBody = new THREE.Mesh(bootBodyGeo, suitWhiteMat);
+                bootBody.position.set(0, -0.49, 0.04);
+                legGroup.add(bootBody);
+
+                // Kırmızı Tırtıklı Kalın Taban
+                const bootSoleGeo = new THREE.BoxGeometry(0.22, 0.06, 0.34);
+                const bootSole = new THREE.Mesh(bootSoleGeo, soleMat);
+                bootSole.position.set(0, -0.57, 0.04);
+                legGroup.add(bootSole);
+
+                return legGroup;
+            }
+
+            playerLeftLeg = buildLeg(true);
+            playerRightLeg = buildLeg(false);
+            playerGroup.add(playerLeftLeg);
+            playerGroup.add(playerRightLeg);
+
+            // 5. KOLLAR VE KIRMIZI PAZUBENTLER (Animasyon İçin Pivotlu)
+            function buildArm(isLeft) {
+                const armGroup = new THREE.Group();
+                const sign = isLeft ? -1 : 1;
+                armGroup.position.set(sign * 0.42, 1.15, 0);
+
+                // Omuz ve Üst Kol
+                const shoulderGeo = new THREE.CylinderGeometry(0.12, 0.11, 0.28, 10);
+                const shoulder = new THREE.Mesh(shoulderGeo, suitWhiteMat);
+                shoulder.position.y = -0.14;
+                armGroup.add(shoulder);
+
+                // Koldaki Kırmızı Şerit (Pazubent)
+                const armBandGeo = new THREE.CylinderGeometry(0.13, 0.13, 0.08, 12);
+                const armBand = new THREE.Mesh(armBandGeo, redAccentMat);
+                armBand.position.y = -0.16;
+                armGroup.add(armBand);
+
+                // Kol Bayrağı
+                const flagMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.10, 0.07), flagBadgeRectMat);
+                flagMesh.position.set(sign * 0.14, -0.16, 0);
+                flagMesh.rotation.y = sign > 0 ? Math.PI / 2 : -Math.PI / 2;
+                armGroup.add(flagMesh);
+
+                // Ön Kol & Eldiven
+                const armLowGeo = new THREE.CylinderGeometry(0.10, 0.10, 0.24, 10);
+                const armLow = new THREE.Mesh(armLowGeo, suitWhiteMat);
+                armLow.position.y = -0.32;
+                armGroup.add(armLow);
+
+                const gloveGeo = new THREE.SphereGeometry(0.11, 10, 10);
+                const glove = new THREE.Mesh(gloveGeo, suitWhiteMat);
+                glove.position.y = -0.44;
+                armGroup.add(glove);
+
+                return armGroup;
+            }
+
+            playerLeftArm = buildArm(true);
+            playerRightArm = buildArm(false);
+            playerGroup.add(playerLeftArm);
+            playerGroup.add(playerRightArm);
+
+            // Koruma Kalkanı (Transparan Küre)
+            const shieldGeo = new THREE.SphereGeometry(1.2, 24, 24);
+            const shieldMaterial = new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.35, wireframe: true });
+            shieldMesh = new THREE.Mesh(shieldGeo, shieldMaterial);
+            shieldMesh.position.set(0, 0.9, 0);
+            shieldMesh.visible = false;
+            playerGroup.add(shieldMesh);
+        }
+
+        // -----------------------------------------------------------------
+        // 5. OYUN DÖNGÜSÜ & NESNE YÖNETİMİ (SPAWNER)
+        // -----------------------------------------------------------------
+        let lastSpawnZ = -30;
+
+        function updateGameLoop(delta) {
+            // Soru beklemesinde veya menüde koşuyu durdur
+            if (GAME.state !== 'playing' || GAME.isPausedForQuestion) {
+                if (GAME.playerY > 0) {
+                    GAME.playerY = 0;
+                    playerGroup.position.y = 0;
+                    GAME.isJumping = false;
+                    GAME.jumpTimer = 0;
+                }
+                // Kamera sarsıntısı varsa sonlandır
+                if (cameraShakeTimer > 0) {
+                    cameraShakeTimer = 0;
+                    camera.position.set(0, 3.8, 6.2);
+                }
+                return;
+            }
+
+            // Koşu İlerlemesi ve Mesafe
+            const moveDist = GAME.speed * delta;
+            GAME.distance += moveDist;
+            document.getElementById('hud-distance').textContent = Math.floor(GAME.distance);
+
+            // Karakter Şerit Hareketi (Yumuşak Geçiş / Lerp)
+            GAME.targetLaneX = GAME.lane * GAME.laneWidth;
+            GAME.laneX += (GAME.targetLaneX - GAME.laneX) * 0.22;
+            playerGroup.position.x = GAME.laneX;
+
+            // 🛡️ KESİN PARABOLİK ZIPLAMA VE YERÇEKİMİ (Havada Asılı Kalmayı %100 Önleyen Matematiksel Kesinlik)
+            const JUMP_DURATION = 0.68; // 0.68 saniye tam zıplama
+            const JUMP_MAX_HEIGHT = 2.4; // 2.4m zıplama tepe noktası
+
+            if (GAME.isJumping && GAME.activeBonus !== 'jetpack') {
+                GAME.jumpTimer += delta;
+                if (GAME.jumpTimer >= JUMP_DURATION) {
+                    GAME.isJumping = false;
+                    GAME.jumpTimer = 0;
+                    GAME.playerY = 0;
+                } else {
+                    const progress = GAME.jumpTimer / JUMP_DURATION; // 0.0 -> 1.0
+                    // Doğal ve pürüzsüz parabolik zıplama eğrisi: y(t) = 4 * H * p * (1 - p)
+                    GAME.playerY = 4 * JUMP_MAX_HEIGHT * progress * (1 - progress);
+                }
+            } else if (GAME.activeBonus === 'jetpack') {
+                GAME.playerY += (2.5 - GAME.playerY) * 0.15;
+            } else {
+                GAME.playerY = 0;
+                GAME.isJumping = false;
+                GAME.jumpTimer = 0;
+            }
+            playerGroup.position.y = GAME.playerY;
+
+            // ☄️ DİNAMİK METEOR ÇARPMA VE KRATER OLUŞTURMA MOTORU
+            updateMeteorSystem(delta, moveDist);
+
+            // Kayma (Slide) Zamanlayıcısı
+            if (GAME.isSliding) {
+                GAME.slideTimer -= delta;
+                playerGroup.scale.set(1, 0.55, 1);
+                if (GAME.slideTimer <= 0) {
+                    GAME.isSliding = false;
+                    playerGroup.scale.set(1, 1, 1);
+                }
+            }
+
+            // Doğal Koşma Animasyonu (Bacaklar & Kollar)
+            if (!GAME.isJumping && !GAME.isSliding) {
+                runCycle += delta * GAME.speed * 1.2;
+                playerLeftLeg.rotation.x = Math.sin(runCycle) * 0.65;
+                playerRightLeg.rotation.x = -Math.sin(runCycle) * 0.65;
+                playerLeftArm.rotation.x = -Math.sin(runCycle) * 0.55;
+                playerRightArm.rotation.x = Math.sin(runCycle) * 0.55;
+
+                // Ayak sesi efekti
+                if (Math.sin(runCycle) > 0.95) playSound('step');
+            } else if (GAME.isJumping) {
+                playerLeftLeg.rotation.x = -0.4;
+                playerRightLeg.rotation.x = 0.3;
+                playerLeftArm.rotation.x = 0.8;
+                playerRightArm.rotation.x = 0.8;
+            }
+
+            // Bonus Zamanlayıcısı
+            if (GAME.bonusTimer > 0) {
+                GAME.bonusTimer -= delta;
+                document.getElementById('bonus-timer').textContent = `${Math.ceil(GAME.bonusTimer)}s`;
+                if (GAME.bonusTimer <= 0) {
+                    deactivateBonus();
+                }
+            }
+
+            // Hasar Dokunulmazlığı Yanıp Sönmesi
+            if (GAME.isInvulnerable) {
+                GAME.invulnerableTimer -= delta;
+                playerGroup.visible = Math.floor(GAME.invulnerableTimer * 10) % 2 === 0;
+                if (GAME.invulnerableTimer <= 0) {
+                    GAME.isInvulnerable = false;
+                    playerGroup.visible = true;
+                }
+            }
+
+            // Pist Segmentlerini İleri Kaydırma (Endless Loop)
+            trackSegments.forEach(seg => {
+                seg.position.z += moveDist;
+                if (seg.position.z > SEGMENT_LENGTH) {
+                    seg.position.z -= NUM_SEGMENTS * SEGMENT_LENGTH;
+                }
+            });
+
+            // Engelleri ve Yıldızları İleri Kaydırma
+            updateWorldObjects(moveDist, delta);
+
+            // Yeni Engel / Yıldız Spawner
+            spawnWorldObjects();
+
+            // Bilimsel Soru Geçidi Kontrolü
+            checkQuestionGateTriggers();
+        }
+
+        function updateWorldObjects(moveDist, delta) {
+            // Yıldızları hareket ettir ve topla
+            for (let i = activeStars.length - 1; i >= 0; i--) {
+                const star = activeStars[i];
+                star.position.z += moveDist;
+                star.rotation.y += delta * 3;
+
+                // Mıknatıs Çekim Efekti
+                if (GAME.activeBonus === 'magnet' && Math.abs(star.position.z) < 16) {
+                    star.position.x += (playerGroup.position.x - star.position.x) * 0.18;
+                    star.position.y += (playerGroup.position.y + 0.9 - star.position.y) * 0.18;
+                }
+
+                // Çarpışma / Toplama Algılama
+                const dx = Math.abs(star.position.x - playerGroup.position.x);
+                const dy = Math.abs(star.position.y - (playerGroup.position.y + 0.9));
+                const dz = Math.abs(star.position.z - playerGroup.position.z);
+
+                if (dx < 0.9 && dy < 1.4 && dz < 1.2) {
+                    collectStar(star, i);
+                } else if (star.position.z > 8) {
+                    scene.remove(star);
+                    activeStars.splice(i, 1);
+                }
+            }
+
+            // Bonus Öğeleri
+            for (let i = activeBonusItems.length - 1; i >= 0; i--) {
+                const item = activeBonusItems[i];
+                item.position.z += moveDist;
+                item.rotation.y += delta * 2;
+
+                const dx = Math.abs(item.position.x - playerGroup.position.x);
+                const dy = Math.abs(item.position.y - (playerGroup.position.y + 0.9));
+                const dz = Math.abs(item.position.z - playerGroup.position.z);
+
+                if (dx < 1.0 && dy < 1.4 && dz < 1.2) {
+                    collectBonus(item.userData.type, item, i);
+                } else if (item.position.z > 8) {
+                    scene.remove(item);
+                    activeBonusItems.splice(i, 1);
+                }
+            }
+
+            // Engeller
+            for (let i = activeObstacles.length - 1; i >= 0; i--) {
+                const obs = activeObstacles[i];
+                obs.position.z += moveDist;
+
+                // Çarpışma Testi
+                if (!GAME.isInvulnerable && GAME.activeBonus !== 'jetpack') {
+                    const dx = Math.abs(obs.position.x - playerGroup.position.x);
+                    const dz = Math.abs(obs.position.z - playerGroup.position.z);
+                    const obsType = obs.userData.type;
+
+                    let hit = false;
+                    if (obsType === 'low' && dx < 0.9 && dz < 0.9) {
+                        // Alçak engel: Zıplanmadıysa çarpar
+                        if (GAME.playerY < 0.8) hit = true;
+                    } else if (obsType === 'crater' && dx < 0.95 && dz < 1.0) {
+                        // 🌑 Ay Krateri: Üzerinden zıplanmadıysa krater çukuruna takılır!
+                        if (GAME.playerY < 0.75) hit = true;
+                    } else if (obsType === 'high' && dx < 0.9 && dz < 0.9) {
+                        // Yüksek engel: Kayılmadıysa çarpar
+                        if (!GAME.isSliding) hit = true;
+                    } else if (obsType === 'barrier' && dx < 0.9 && dz < 0.9) {
+                        hit = true;
+                    }
+
+                    if (hit) {
+                        handlePlayerCollision(obs);
+                    }
+                }
+
+                if (obs.position.z > 8) {
+                    scene.remove(obs);
+                    activeObstacles.splice(i, 1);
+                }
+            }
+
+            // Aktif Soru Geçidi Hareketi
+            if (activeGateGroup) {
+                activeGateGroup.position.z += moveDist;
+
+                // Geçit tam astronot hizasına geldiğinde şerit cevabını kontrol et
+                if (activeGateGroup.position.z > -1.5 && activeGateGroup.position.z < 2.5 && GAME.isQuestionActive) {
+                    evaluateGateAnswer(GAME.lane);
+                }
+
+                if (activeGateGroup.position.z > 14) {
+                    scene.remove(activeGateGroup);
+                    activeGateGroup = null;
+                    hideLiveQuestionBanner();
+                }
+            }
+        }
+
+        // Engel ve Yıldız Üretimi (Spawner)
+        function spawnWorldObjects() {
+            if (GAME.isQuestionActive) return; // Soru esnasında engel koyma
+
+            if (lastSpawnZ > -25) {
+                lastSpawnZ = -55;
+                const lanePick = Math.floor(Math.random() * 3) - 1; // -1, 0, 1
+                const typeRand = Math.random();
+
+                if (typeRand < 0.65) {
+                    // Engel Oluştur (krater, alçak bariyer, yüksek tabela)
+                    const r = Math.random();
+                    const obsType = r < 0.38 ? 'crater' : (r < 0.70 ? 'low' : 'high');
+                    spawnObstacle(lanePick, -55, obsType);
+                } else if (typeRand < 0.88) {
+                    // Yıldız Dizisi Oluştur
+                    spawnStarRow(lanePick, -55);
+                } else {
+                    // Güçlendirici Bonus Kapsülü Oluştur
+                    const bonusTypes = ['jetpack', 'magnet', 'shield', 'double'];
+                    const pickedBonus = bonusTypes[Math.floor(Math.random() * bonusTypes.length)];
+                    spawnBonusItem(lanePick, -55, pickedBonus);
+                }
+            } else {
+                lastSpawnZ += GAME.speed * 0.016;
+            }
+        }
+
+        function spawnObstacle(lane, z, type) {
+            const obsGroup = new THREE.Group();
+            obsGroup.position.set(lane * GAME.laneWidth, 0, z);
+            obsGroup.userData = { type: type };
+
+            if (type === 'low') {
+                // Alçak Engel (Zıplanacak lazer bariyeri)
+                const barGeo = new THREE.BoxGeometry(1.8, 0.5, 0.4);
+                const barMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xb91c1c });
+                const bar = new THREE.Mesh(barGeo, barMat);
+                bar.position.y = 0.25;
+                obsGroup.add(bar);
+            } else if (type === 'crater') {
+                // 🌑 AY KRATERİ ÇUKURU (Derin regolit çukuru, yükseltilmiş taşlı kenar ve tehlike ikazı)
+                const rimGeo = new THREE.TorusGeometry(0.85, 0.22, 12, 24);
+                rimGeo.rotateX(Math.PI / 2);
+                const rimMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.95 });
+                const rim = new THREE.Mesh(rimGeo, rimMat);
+                rim.position.y = 0.12;
+                obsGroup.add(rim);
+
+                // Kraterin derin iç karanlığı
+                const pitGeo = new THREE.CircleGeometry(0.82, 24);
+                pitGeo.rotateX(-Math.PI / 2);
+                const pitMat = new THREE.MeshBasicMaterial({ color: 0x020617 });
+                const pit = new THREE.Mesh(pitGeo, pitMat);
+                pit.position.y = 0.02;
+                obsGroup.add(pit);
+
+                // Krater kenarında 2 tehlike uyarı lazer çubuğu
+                const beaconGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.5, 8);
+                const beaconMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706 });
+                [-0.85, 0.85].forEach(bx => {
+                    const beacon = new THREE.Mesh(beaconGeo, beaconMat);
+                    beacon.position.set(bx, 0.25, 0);
+                    obsGroup.add(beacon);
+                });
+            } else {
+                // Yüksek Engel (Kayarak geçilecek asılı enerji tabelası)
+                const postMat = new THREE.MeshStandardMaterial({ color: 0x475569 });
+                [-0.85, 0.85].forEach(x => {
+                    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.2, 8), postMat);
+                    post.position.set(x, 1.1, 0);
+                    obsGroup.add(post);
+                });
+                const signGeo = new THREE.BoxGeometry(1.8, 0.7, 0.2);
+                const signMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0369a1 });
+                const sign = new THREE.Mesh(signGeo, signMat);
+                sign.position.y = 1.7;
+                obsGroup.add(sign);
+            }
+
+            scene.add(obsGroup);
+            activeObstacles.push(obsGroup);
+        }
+
+        function spawnStarRow(lane, startZ) {
+            for (let i = 0; i < 4; i++) {
+                const starGeo = new THREE.OctahedronGeometry(0.28);
+                const starMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, roughness: 0.2 });
+                const star = new THREE.Mesh(starGeo, starMat);
+                star.position.set(lane * GAME.laneWidth, 0.8, startZ - (i * 3));
+                scene.add(star);
+                activeStars.push(star);
+            }
+        }
+
+        function spawnBonusItem(lane, z, bonusType) {
+            const itemGroup = new THREE.Group();
+            itemGroup.position.set(lane * GAME.laneWidth, 1.0, z);
+            itemGroup.userData = { type: bonusType };
+
+            const boxGeo = new THREE.DodecahedronGeometry(0.35);
+            let boxColor = 0x06b6d4;
+            if (bonusType === 'jetpack') boxColor = 0xf59e0b;
+            if (bonusType === 'magnet') boxColor = 0xec4899;
+            if (bonusType === 'double') boxColor = 0x10b981;
+
+            const boxMat = new THREE.MeshStandardMaterial({ color: boxColor, emissive: boxColor, roughness: 0.1 });
+            const boxMesh = new THREE.Mesh(boxGeo, boxMat);
+            itemGroup.add(boxMesh);
+
+            scene.add(itemGroup);
+            activeBonusItems.push(itemGroup);
+        }
+
+        // Yıldız Toplama
+        function collectStar(starMesh, index) {
+            scene.remove(starMesh);
+            activeStars.splice(index, 1);
+            playSound('star');
+
+            const pts = (GAME.activeBonus === 'double') ? 20 : 10;
+            GAME.score += pts;
+            GAME.stars += 1;
+            document.getElementById('hud-score').textContent = GAME.score;
+            document.getElementById('hud-stars').textContent = GAME.stars;
+        }
+
+        // Bonus Alma
+        function collectBonus(type, itemMesh, index) {
+            scene.remove(itemMesh);
+            activeBonusItems.splice(index, 1);
+            playSound('bonus');
+
+            GAME.activeBonus = type;
+            GAME.bonusTimer = (type === 'jetpack') ? 6 : 9;
+
+            const badge = document.getElementById('active-bonus-badge');
+            const icon = document.getElementById('bonus-icon');
+            badge.classList.remove('hidden');
+            badge.classList.add('flex');
+
+            if (type === 'shield') {
+                GAME.hasShield = true;
+                shieldMesh.visible = true;
+                icon.className = 'fa-solid fa-shield-halved';
+            } else if (type === 'jetpack') {
+                icon.className = 'fa-solid fa-rocket';
+            } else if (type === 'magnet') {
+                icon.className = 'fa-solid fa-magnet';
+            } else if (type === 'double') {
+                icon.className = 'fa-solid fa-bolt';
+            }
+        }
+
+        function deactivateBonus() {
+            GAME.activeBonus = null;
+            shieldMesh.visible = false;
+            document.getElementById('active-bonus-badge').classList.add('hidden');
+            document.getElementById('active-bonus-badge').classList.remove('flex');
+        }
+
+        // Darbe / Can Kaybı
+        function handlePlayerCollision(obs) {
+            if (GAME.hasShield) {
+                // Kalkan darbeyi emer
+                GAME.hasShield = false;
+                shieldMesh.visible = false;
+                deactivateBonus();
+                playSound('hit');
+                return;
+            }
+
+            playSound('hit');
+            triggerDamageFlash();
+            GAME.lives -= 1;
+            updateLivesHUD();
+
+            GAME.isInvulnerable = true;
+            GAME.invulnerableTimer = 1.6;
+
+            if (GAME.lives <= 0) {
+                triggerGameOver();
+            }
+        }
+
+        function triggerDamageFlash() {
+            const overlay = document.getElementById('damage-overlay');
+            overlay.className = 'absolute inset-0 pointer-events-none damage-effect';
+            setTimeout(() => {
+                overlay.className = 'absolute inset-0 pointer-events-none';
+            }, 350);
+        }
+
+        function updateLivesHUD() {
+            for (let i = 1; i <= 3; i++) {
+                const heart = document.getElementById(`heart-${i}`);
+                if (i <= GAME.lives) {
+                    heart.className = 'fa-solid fa-heart text-rose-500 text-xs sm:text-sm';
+                } else {
+                    heart.className = 'fa-regular fa-heart text-slate-600 text-xs sm:text-sm';
+                }
+            }
+        }
+
+        
+        // -----------------------------------------------------------------
+        // ☄️ PARKURA METEOR DÜŞME VE KRATER OLUŞTURMA SİSTEMİ
+        // -----------------------------------------------------------------
+        function updateMeteorSystem(delta, moveDist) {
+            // Mesafe kontrolü: Periyodik olarak parkura yeni meteor düşür
+            if (!activeMeteor && GAME.distance >= meteorNextDistance && !GAME.isQuestionActive && !GAME.isPausedForQuestion) {
+                meteorNextDistance = GAME.distance + 110 + Math.random() * 90;
+                triggerMeteorStrike();
+            }
+
+            // Aktif Düşen Meteor Hareketi
+            if (activeMeteor) {
+                // Meteor yere doğru hızla dalış yapar
+                activeMeteor.mesh.position.y -= 42 * delta;
+                activeMeteor.mesh.position.x += (activeMeteor.targetX - activeMeteor.mesh.position.x) * 0.15;
+                activeMeteor.mesh.position.z += moveDist * 0.6; // Parkur hareketine göre yaklaşır
+                activeMeteor.mesh.rotation.x += 10 * delta;
+                activeMeteor.mesh.rotation.y += 12 * delta;
+
+                // Uyarı hologramı parkurla birlikte yaklaşır
+                if (activeMeteor.warningMesh) {
+                    activeMeteor.warningMesh.position.z += moveDist;
+                    activeMeteor.warningMesh.material.opacity = 0.5 + Math.sin(Date.now() * 0.02) * 0.4;
+                }
+
+                // Yere Çarpma Anı (Impact!)
+                if (activeMeteor.mesh.position.y <= 0.2) {
+                    executeMeteorImpact();
+                }
+            }
+
+            // Kamera Sarsıntısı Efekti
+            if (cameraShakeTimer > 0) {
+                cameraShakeTimer -= delta;
+                const shakeIntensity = 0.18 * (cameraShakeTimer / 0.28);
+                camera.position.x = (Math.random() - 0.5) * shakeIntensity;
+                camera.position.y = 3.8 + (Math.random() - 0.5) * shakeIntensity;
+                if (cameraShakeTimer <= 0) {
+                    camera.position.set(0, 3.8, 6.2);
+                }
+            }
+        }
+
+        function triggerMeteorStrike() {
+            // Rastgele şerit seç (-1: Sol, 0: Orta, 1: Sağ)
+            const targetLane = Math.floor(Math.random() * 3) - 1;
+            const targetX = targetLane * GAME.laneWidth;
+            const targetZ = -46;
+
+            // 1. Parkurda Uyarı Hedef Dairesi (Kırmızı Parlayan Hologram)
+            const warnGeo = new THREE.RingGeometry(0.5, 1.25, 24);
+            warnGeo.rotateX(-Math.PI / 2);
+            const warnMat = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.8, side: THREE.DoubleSide });
+            const warnMesh = new THREE.Mesh(warnGeo, warnMat);
+            warnMesh.position.set(targetX, 0.06, targetZ);
+            scene.add(warnMesh);
+
+            // 2. Gökyüzünden Düşen 3D Alevli Meteor Taşı
+            const meteorGeo = new THREE.DodecahedronGeometry(0.85, 1);
+            // Köşeleri rastgele deforme ederek gerçekçi gök taşı şekli ver
+            const posAttr = meteorGeo.attributes.position;
+            for (let i = 0; i < posAttr.count; i++) {
+                const vx = posAttr.getX(i) * (0.8 + Math.random() * 0.4);
+                const vy = posAttr.getY(i) * (0.8 + Math.random() * 0.4);
+                const vz = posAttr.getZ(i) * (0.8 + Math.random() * 0.4);
+                posAttr.setXYZ(i, vx, vy, vz);
+            }
+            meteorGeo.computeVertexNormals();
+
+            const meteorMat = new THREE.MeshStandardMaterial({
+                color: 0x1c1917,
+                emissive: 0xea580c,
+                emissiveIntensity: 0.85,
+                roughness: 0.95
+            });
+            const meteorMesh = new THREE.Mesh(meteorGeo, meteorMat);
+
+            // Alevli Plazma Hale Katmanı
+            const glowGeo = new THREE.SphereGeometry(1.2, 12, 12);
+            const glowMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.55 });
+            const glowMesh = new THREE.Mesh(glowGeo, glowMat);
+            meteorMesh.add(glowMesh);
+
+            // Dinamik Meteor Işığı
+            const light = new THREE.PointLight(0xf97316, 3, 25);
+            meteorMesh.add(light);
+
+            // Başlangıç: Gökyüzünde yüksekte ve uzakta
+            meteorMesh.position.set(targetX + (Math.random() - 0.5) * 4, 28, targetZ - 18);
+            scene.add(meteorMesh);
+
+            activeMeteor = {
+                mesh: meteorMesh,
+                warningMesh: warnMesh,
+                targetLane: targetLane,
+                targetX: targetX,
+                targetZ: targetZ
+            };
+        }
+
+        function executeMeteorImpact() {
+            if (!activeMeteor) return;
+
+            const impactX = activeMeteor.targetX;
+            const impactZ = activeMeteor.warningMesh ? activeMeteor.warningMesh.position.z : -46;
+
+            // Sahneden düşen meteoru ve uyarı işaretini temizle
+            scene.remove(activeMeteor.mesh);
+            if (activeMeteor.warningMesh) scene.remove(activeMeteor.warningMesh);
+
+            // 1. Patlama Sesi ve Kamera Sarsıntısı
+            playSound('meteor_impact');
+            cameraShakeTimer = 0.28;
+
+            // 2. Patlama Şok Dalgası Görseli (Genişleyen Halka)
+            const shockGeo = new THREE.RingGeometry(0.2, 0.6, 24);
+            shockGeo.rotateX(-Math.PI / 2);
+            const shockMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.95, side: THREE.DoubleSide });
+            const shockwave = new THREE.Mesh(shockGeo, shockMat);
+            shockwave.position.set(impactX, 0.08, impactZ);
+            scene.add(shockwave);
+
+            // Şok dalgası genişleyip kaybolsun
+            let shockScale = 1;
+            const shockInterval = setInterval(() => {
+                shockScale += 0.35;
+                shockwave.scale.set(shockScale, shockScale, 1);
+                shockMat.opacity -= 0.12;
+                if (shockMat.opacity <= 0) {
+                    clearInterval(shockInterval);
+                    scene.remove(shockwave);
+                }
+            }, 30);
+
+            // 3. 🌑 YERDE YENİ AY KRATERİ OLUŞTUR VE ENGELLERE EKLE
+            spawnDynamicCrater(impactX, impactZ);
+
+            activeMeteor = null;
+        }
+
+        function spawnDynamicCrater(x, z) {
+            const obsGroup = new THREE.Group();
+            obsGroup.position.set(x, 0, z);
+            obsGroup.userData = { type: 'crater' };
+
+            // Yükseltilmiş Krater Kenarı (Regolit Torus Halkası)
+            const rimGeo = new THREE.TorusGeometry(0.95, 0.26, 12, 28);
+            rimGeo.rotateX(Math.PI / 2);
+            const rimMat = new THREE.MeshStandardMaterial({
+                color: 0x475569,
+                roughness: 0.98,
+                emissive: 0x7c2d12,
+                emissiveIntensity: 0.35
+            });
+            const rim = new THREE.Mesh(rimGeo, rimMat);
+            rim.position.y = 0.14;
+            obsGroup.add(rim);
+
+            // Kraterin derin koyu çukuru
+            const pitGeo = new THREE.CircleGeometry(0.88, 24);
+            pitGeo.rotateX(-Math.PI / 2);
+            const pitMat = new THREE.MeshBasicMaterial({ color: 0x020617 });
+            const pit = new THREE.Mesh(pitGeo, pitMat);
+            pit.position.y = 0.03;
+            obsGroup.add(pit);
+
+            // Krater kenarında kor halinde parlayan sıcak gök taşı parçaları
+            for (let i = 0; i < 4; i++) {
+                const emberGeo = new THREE.DodecahedronGeometry(0.12);
+                const emberMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+                const ember = new THREE.Mesh(emberGeo, emberMat);
+                const angle = (i / 4) * Math.PI * 2;
+                ember.position.set(Math.cos(angle) * 0.9, 0.22, Math.sin(angle) * 0.9);
+                obsGroup.add(ember);
+            }
+
+            scene.add(obsGroup);
+            activeObstacles.push(obsGroup);
+        }
+
+// -----------------------------------------------------------------
+        // -----------------------------------------------------------------
+        // 6. 10 SANİYE BEKLEMELİ & 2 ŞIKLI BİLİMSEL SORU GEÇİTLERİ
+        // -----------------------------------------------------------------
+        function checkQuestionGateTriggers() {
+            if (GAME.isQuestionActive || activeGateGroup) return;
+
+            // Her 220 metrede bir bilimsel soru kapılarını piste yerleştir
+            if (GAME.distance >= GAME.nextQuestionDistance) {
+                triggerQuestionGate();
+            }
+        }
+
+        // 🚪 2 ŞIKLI KESİNTİSİZ 3D SORU KAPILARI (Sol: A Kapısı, Sağ: B Kapısı)
+        function triggerQuestionGate() {
+            GAME.isQuestionActive = true;
+            GAME.questionAnswered = false;
+
+            // 50 Soruluk Karışık Havuzdan Sıradaki Soruyu Al
+            if (!GAME.shuffledQuestions || GAME.shuffledQuestions.length === 0 || GAME.questionPoolIndex >= GAME.shuffledQuestions.length) {
+                GAME.shuffledQuestions = shuffleArray(QUESTIONS_POOL_50);
+                GAME.questionPoolIndex = 0;
+            }
+
+            const qObj = GAME.shuffledQuestions[GAME.questionPoolIndex++];
+            GAME.currentQuestion = qObj;
+
+            // 2 Şıkkı (Sol: A, Sağ: B) %50 İhtimalle Rastgele Dağıt
+            const isAnsFirst = Math.random() < 0.5;
+            GAME.activeGateOptions = {
+                A: {
+                    key: 'A',
+                    text: isAnsFirst ? qObj.ans : qObj.dist,
+                    isCorrect: isAnsFirst,
+                    lane: -1
+                },
+                B: {
+                    key: 'B',
+                    text: isAnsFirst ? qObj.dist : qObj.ans,
+                    isCorrect: !isAnsFirst,
+                    lane: 1
+                }
+            };
+
+            // Kapı önündeki engelleri temizle
+            for (let i = activeObstacles.length - 1; i >= 0; i--) {
+                const obs = activeObstacles[i];
+                if (obs.position.z < -10 && obs.position.z > -80) {
+                    scene.remove(obs);
+                    activeObstacles.splice(i, 1);
+                }
+            }
+
+            // 3D Sahnede 2 Şeritli Kapıları 62 Metre İleride Oluştur
+            build2LaneGateMesh(-62);
+
+            // 🧠 10 SANİYELİK DÜŞÜNME BEKLEMESİNİ BAŞLAT
+            startQuestionThinkingCountdown(qObj);
+        }
+
+        let questionThinkInterval = null;
+        let questionThinkSeconds = 10;
+
+        function startQuestionThinkingCountdown(qObj) {
+            // Oyuncuyu yere sabitle ve oyunu düşünme süresince duraklat
+            GAME.isPausedForQuestion = true;
+            GAME.isJumping = false;
+            GAME.jumpTimer = 0;
+            GAME.playerY = 0;
+            playerGroup.position.y = 0;
+
+            questionThinkSeconds = 10;
+
+            const modal = document.getElementById('question-think-modal');
+            const qBadge = document.getElementById('think-q-badge');
+            const qText = document.getElementById('think-question-text');
+            const optAText = document.getElementById('think-opt-a');
+            const optBText = document.getElementById('think-opt-b');
+            const countText = document.getElementById('think-countdown-text');
+            const progressBar = document.getElementById('think-progress-bar');
+
+            if (qBadge) qBadge.textContent = "5. Sınıf Fen • Soru " + GAME.questionPoolIndex + " / 50";
+            if (qText) qText.textContent = qObj.q;
+            if (optAText && GAME.activeGateOptions) optAText.textContent = GAME.activeGateOptions.A.text;
+            if (optBText && GAME.activeGateOptions) optBText.textContent = GAME.activeGateOptions.B.text;
+            if (countText) countText.textContent = "10 sn";
+            if (progressBar) progressBar.style.width = "100%";
+
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            playSound('click');
+
+            if (questionThinkInterval) clearInterval(questionThinkInterval);
+            questionThinkInterval = setInterval(() => {
+                questionThinkSeconds--;
+                if (countText) countText.textContent = questionThinkSeconds + " sn";
+                if (progressBar) progressBar.style.width = (questionThinkSeconds * 10) + "%";
+
+                if (questionThinkSeconds > 0) {
+                    playSound('click');
+                } else {
+                    finishQuestionThinkingCountdown();
+                }
+            }, 1000);
+        }
+
+        function skipQuestionThinkingTime() {
+            finishQuestionThinkingCountdown();
+        }
+
+        function finishQuestionThinkingCountdown() {
+            if (questionThinkInterval) {
+                clearInterval(questionThinkInterval);
+                questionThinkInterval = null;
+            }
+
+            const modal = document.getElementById('question-think-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            // Canlı Soru Banner'ını Güncelle ve Göster
+            const qBanner = document.getElementById('live-question-banner');
+            const qText = document.getElementById('live-q-text');
+            const optAText = document.getElementById('live-opt-a-text');
+            const optBText = document.getElementById('live-opt-b-text');
+            const qBadge = document.getElementById('live-q-badge');
+
+            if (qText && GAME.currentQuestion) qText.textContent = GAME.currentQuestion.q;
+            if (optAText && GAME.activeGateOptions) optAText.textContent = GAME.activeGateOptions.A.text;
+            if (optBText && GAME.activeGateOptions) optBText.textContent = GAME.activeGateOptions.B.text;
+            if (qBadge) qBadge.textContent = "5. Sınıf Fen • Soru " + GAME.questionPoolIndex + " / 50";
+
+            if (qBanner) {
+                qBanner.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-4');
+                qBanner.classList.add('opacity-100', 'translate-y-0');
+            }
+
+            playSound('correct');
+            // Oyuna devam et
+            GAME.isPausedForQuestion = false;
+        }
+
+        // 🎨 3D Kapı Tabela Dokusu Oluşturucu (Yüksek Çözünürlüklü Canvas Texture)
+        function createGateSignTexture(letter, text, primaryColorHex, bgColors) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+
+            // Arka plan degrade kutusu
+            const grad = ctx.createLinearGradient(0, 0, 512, 256);
+            grad.addColorStop(0, bgColors[0]);
+            grad.addColorStop(1, bgColors[1]);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 512, 256);
+
+            // Dış neon çerçeve
+            ctx.lineWidth = 12;
+            ctx.strokeStyle = primaryColorHex;
+            ctx.strokeRect(6, 6, 500, 244);
+
+            // İç ince çerçeve
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+            ctx.strokeRect(18, 18, 476, 220);
+
+            // Şık Rozeti Dairesi (A veya B)
+            ctx.fillStyle = primaryColorHex;
+            ctx.beginPath();
+            ctx.arc(80, 128, 54, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Harf (A / B)
+            ctx.fillStyle = '#030712';
+            ctx.font = '900 68px Orbitron, Montserrat, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(letter, 80, 131);
+
+            // Cevap Metni (Beyaz, Okunaklı)
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+
+            let fontSize = 46;
+            if (text.length > 13) fontSize = 36;
+            if (text.length > 22) fontSize = 28;
+            ctx.font = `800 ${fontSize}px Poppins, Montserrat, sans-serif`;
+
+            const words = text.split(' ');
+            if (words.length > 2 && text.length > 15) {
+                const mid = Math.ceil(words.length / 2);
+                const l1 = words.slice(0, mid).join(' ');
+                const l2 = words.slice(mid).join(' ');
+                ctx.fillText(l1, 155, 96);
+                ctx.fillText(l2, 155, 158);
+            } else {
+                ctx.fillText(text, 155, 128);
+            }
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.minFilter = THREE.LinearFilter;
+            return texture;
+        }
+
+        // 🎨 3D Orta Bariyer Tabelası (⛔ ORTA KAPALI)
+        function createDividerTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#450a0a';
+            ctx.fillRect(0, 0, 512, 256);
+
+            ctx.lineWidth = 10;
+            ctx.strokeStyle = '#ef4444';
+            ctx.strokeRect(5, 5, 502, 246);
+
+            ctx.fillStyle = '#ef4444';
+            ctx.font = '900 38px Orbitron, Montserrat, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('⛔ ORTA KAPALI ⛔', 256, 75);
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '800 34px Poppins, Montserrat, sans-serif';
+            ctx.fillText('⬅️ [A] KAPI   |   KAPI [B] ➡️', 256, 145);
+
+            ctx.fillStyle = '#fca5a5';
+            ctx.font = '600 22px Poppins, sans-serif';
+            ctx.fillText('BİR KAPIDAN GEÇ!', 256, 205);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.minFilter = THREE.LinearFilter;
+            return texture;
+        }
+
+        // 3D Sahnede 2 Şeritli Soru Kapısı (Sol: A, Sağ: B, Orta: Bariyer)
+        function build2LaneGateMesh(zPos) {
+            if (activeGateGroup) scene.remove(activeGateGroup);
+            activeGateGroup = new THREE.Group();
+            activeGateGroup.position.set(0, 0, zPos);
+
+            const optA = GAME.activeGateOptions.A;
+            const optB = GAME.activeGateOptions.B;
+
+            // 1. SOL KAPI (A Şıkkı - x: -2.2)
+            const gateA = new THREE.Group();
+            gateA.position.set(-2.2, 0, 0);
+
+            // Yan Sütunlar
+            [-1.1, 1.1].forEach(px => {
+                const post = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.12, 0.12, 4.2, 12),
+                    new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x06b6d4, emissiveIntensity: 0.6 })
+                );
+                post.position.set(px, 2.1, 0);
+                gateA.add(post);
+            });
+
+            // Üst Kemer
+            const topBarA = new THREE.Mesh(
+                new THREE.BoxGeometry(2.5, 0.45, 0.3),
+                new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x06b6d4, emissiveIntensity: 0.7 })
+            );
+            topBarA.position.set(0, 4.2, 0);
+            gateA.add(topBarA);
+
+            // Tabela (A Şıkkı ve Cevabı)
+            const texA = createGateSignTexture('A', optA.text, '#06b6d4', ['#030712', '#082f49']);
+            const signA = new THREE.Mesh(
+                new THREE.PlaneGeometry(2.4, 1.2),
+                new THREE.MeshBasicMaterial({ map: texA, side: THREE.DoubleSide })
+            );
+            signA.position.set(0, 4.9, 0);
+            gateA.add(signA);
+
+            // Geçiş Işık Perdesi (Portal)
+            const portalA = new THREE.Mesh(
+                new THREE.PlaneGeometry(2.1, 3.8),
+                new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.38, side: THREE.DoubleSide })
+            );
+            portalA.position.set(0, 1.9, 0);
+            gateA.userData = { portal: portalA, option: optA };
+            gateA.add(portalA);
+
+            activeGateGroup.add(gateA);
+
+            // 2. SAĞ KAPI (B Şıkkı - x: 2.2)
+            const gateB = new THREE.Group();
+            gateB.position.set(2.2, 0, 0);
+
+            [-1.1, 1.1].forEach(px => {
+                const post = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.12, 0.12, 4.2, 12),
+                    new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.6 })
+                );
+                post.position.set(px, 2.1, 0);
+                gateB.add(post);
+            });
+
+            const topBarB = new THREE.Mesh(
+                new THREE.BoxGeometry(2.5, 0.45, 0.3),
+                new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.7 })
+            );
+            topBarB.position.set(0, 4.2, 0);
+            gateB.add(topBarB);
+
+            const texB = createGateSignTexture('B', optB.text, '#f59e0b', ['#030712', '#451a03']);
+            const signB = new THREE.Mesh(
+                new THREE.PlaneGeometry(2.4, 1.2),
+                new THREE.MeshBasicMaterial({ map: texB, side: THREE.DoubleSide })
+            );
+            signB.position.set(0, 4.9, 0);
+            gateB.add(signB);
+
+            const portalB = new THREE.Mesh(
+                new THREE.PlaneGeometry(2.1, 3.8),
+                new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.38, side: THREE.DoubleSide })
+            );
+            portalB.position.set(0, 1.9, 0);
+            gateB.userData = { portal: portalB, option: optB };
+            gateB.add(portalB);
+
+            activeGateGroup.add(gateB);
+
+            // 3. ORTA ŞERİT BARİYERİ (x: 0 - Kapalı Geçit Uyarısı)
+            const midGroup = new THREE.Group();
+            midGroup.position.set(0, 0, 0);
+
+            const midPylon = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.16, 0.22, 3.2, 8),
+                new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b, emissiveIntensity: 0.5 })
+            );
+            midPylon.position.set(0, 1.6, 0);
+            midGroup.add(midPylon);
+
+            const divTex = createDividerTexture();
+            const divSign = new THREE.Mesh(
+                new THREE.PlaneGeometry(1.9, 0.95),
+                new THREE.MeshBasicMaterial({ map: divTex, side: THREE.DoubleSide })
+            );
+            divSign.position.set(0, 2.5, 0);
+            midGroup.add(divSign);
+
+            activeGateGroup.add(midGroup);
+
+            scene.add(activeGateGroup);
+        }
+
+        // 🏃 KAPIDAN GEÇİŞİN DEĞERLENDİRİLMESİ (Oyun Durmaz, Koşarak Geçilir)
+        function evaluateGateAnswer(lane) {
+            if (GAME.questionAnswered) return;
+            GAME.questionAnswered = true;
+
+            const optA = GAME.activeGateOptions ? GAME.activeGateOptions.A : null;
+            const optB = GAME.activeGateOptions ? GAME.activeGateOptions.B : null;
+
+            let chosen = null;
+            if (lane === -1) {
+                chosen = optA; // Sol kapıdan geçti (A)
+            } else if (lane === 1) {
+                chosen = optB; // Sağ kapıdan geçti (B)
+            } else {
+                chosen = null; // Orta şerit (0): İki kapının ortasındaki bariyere çarptı
+            }
+
+            const isCorrect = chosen ? chosen.isCorrect : false;
+            const toast = document.getElementById('feedback-toast');
+            const toastContent = document.getElementById('feedback-toast-content');
+
+            if (isCorrect) {
+                // 🎉 DOĞRU KAPIDAN GEÇTİ!
+                playSound('correct');
+                confetti({ particleCount: 55, spread: 80, origin: { y: 0.55 } });
+
+                GAME.score += 150;
+                GAME.correctAnswersCount++;
+                GAME.streak++;
+                if (GAME.streak >= 3) {
+                    GAME.score += 100;
+                }
+                document.getElementById('hud-score').textContent = GAME.score;
+
+                if (toast && toastContent) {
+                    toast.className = 'absolute bottom-20 left-4 right-4 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-md z-30 p-3.5 rounded-2xl bg-emerald-950/95 border-2 border-emerald-400 text-center text-xs sm:text-sm font-bold text-white shadow-[0_0_30px_rgba(16,185,129,0.7)] transition-all duration-300 opacity-100 transform translate-y-0';
+                    toastContent.innerHTML = `<span class="text-emerald-300 font-black text-sm sm:text-base">✨ TEBRİKLER! DOĞRU KAPIDAN GEÇTİN (+150 PUAN)</span><br><span class="text-emerald-100 text-xs font-semibold leading-relaxed mt-1 block">${GAME.currentQuestion.fact}</span>`;
+                    setTimeout(() => {
+                        toast.className = 'opacity-0 pointer-events-none transform translate-y-4';
+                    }, 3500);
+                }
+
+                // Hikâye Modunda 5 Doğru Sonrası Zafer
+                if (GAME.mode === 'story' && GAME.correctAnswersCount >= 5) {
+                    setTimeout(() => {
+                        triggerVictory();
+                    }, 1200);
+                }
+
+            } else {
+                // 💥 YANLIŞ KAPI VEYA ORTA BARİYERE ÇARPMA!
+                playSound('hit');
+                GAME.streak = 0;
+                GAME.lives -= 1;
+                updateLivesHUD();
+                triggerDamageFlash();
+                cameraShakeTimer = 0.35;
+
+                const correctLetter = (optA && optA.isCorrect) ? 'A' : 'B';
+                const correctText = (optA && optA.isCorrect) ? optA.text : (optB ? optB.text : '');
+                const msg = (lane === 0)
+                    ? `⚠️ ORTA BARİYERE ÇARPTIN! KAPILARDAN BİRİNDEN GEÇMELİSİN!`
+                    : `❌ YANLIŞ KAPI! DOĞRUSU: [${correctLetter}] ${correctText}`;
+
+                if (toast && toastContent) {
+                    toast.className = 'absolute bottom-20 left-4 right-4 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-md z-30 p-3.5 rounded-2xl bg-rose-950/95 border-2 border-rose-400 text-center text-xs sm:text-sm font-bold text-white shadow-[0_0_30px_rgba(244,63,94,0.7)] transition-all duration-300 opacity-100 transform translate-y-0';
+                    toastContent.innerHTML = `<span class="text-rose-300 font-black text-sm sm:text-base">${msg}</span><br><span class="text-rose-100 text-xs font-semibold leading-relaxed mt-1 block">${GAME.currentQuestion.fact}</span>`;
+                    setTimeout(() => {
+                        toast.className = 'opacity-0 pointer-events-none transform translate-y-4';
+                    }, 3800);
+                }
+
+                if (GAME.lives <= 0) {
+                    setTimeout(() => {
+                        triggerGameOver();
+                    }, 900);
+                }
+            }
+
+            // Canlı Soru Banner'ını Gizle ve Bir Sonraki Soruyu Planla
+            hideLiveQuestionBanner();
+            GAME.nextQuestionDistance = GAME.distance + 240;
+
+            setTimeout(() => {
+                GAME.isQuestionActive = false;
+            }, 1200);
+        }
+
+        function hideLiveQuestionBanner() {
+            const qBanner = document.getElementById('live-question-banner');
+            if (qBanner) {
+                qBanner.classList.add('opacity-0', 'pointer-events-none', '-translate-y-4');
+                qBanner.classList.remove('opacity-100', 'translate-y-0');
+            }
+        }
+
+        function showFeedbackToast(msg, isSuccess) {
+            const toast = document.getElementById('feedback-toast');
+            toast.className = `absolute bottom-16 sm:bottom-20 left-4 right-4 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-md z-30 p-3 rounded-2xl backdrop-blur-md shadow-2xl text-center text-xs font-bold transition-all duration-300 opacity-100 translate-y-0 ${isSuccess ? 'bg-emerald-950/90 border border-emerald-400 text-emerald-200' : 'bg-slate-900/90 border border-amber-400 text-amber-200'}`;
+            document.getElementById('feedback-toast-content').textContent = msg;
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3500);
+        }
+
+        // -----------------------------------------------------------------
+        // 7. KULLANICI KONTROLLERİ (Klavye & Dokunmatik Kaydırma)
+        // -----------------------------------------------------------------
+        function setupInputControls() {
+            // Klavye
+            window.addEventListener('keydown', (e) => {
+            if (GAME.state !== 'playing') return;
+
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                    changeLane(-1);
+                } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                    changeLane(1);
+                } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') {
+                    doJump();
+                } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+                    doSlide();
+                } else if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+                    togglePauseGame();
+                }
+            });
+
+            // Mobil Dokunmatik Kaydırma (Swipe Gestures)
+            let touchStartX = 0;
+            let touchStartY = 0;
+            const canvas = document.getElementById('game-canvas');
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 0) {
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
+                }
+            }, { passive: true });
+
+            canvas.addEventListener('touchend', (e) => {
+                if (GAME.state !== 'playing') return;
+                if (e.changedTouches.length === 0) return;
+
+                const touchEndX = e.changedTouches[0].clientX;
+                const touchEndY = e.changedTouches[0].clientY;
+                const dx = touchEndX - touchStartX;
+                const dy = touchEndY - touchStartY;
+
+                if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 28) {
+                    // Yatay Kaydırma (Şerit Değiştir)
+                    if (dx > 0) changeLane(1);
+                    else changeLane(-1);
+                } else if (Math.abs(dy) > 28) {
+                    // Dikey Kaydırma (Zıpla / Kay)
+                    if (dy < 0) doJump();
+                    else doSlide();
+                }
+            }, { passive: true });
+        }
+
+        function changeLane(dir) {
+            const target = GAME.lane + dir;
+            if (target >= -1 && target <= 1) {
+                GAME.lane = target;
+                playSound('step');
+            }
+        }
+
+        function doJump() {
+            // Soru beklemesinde veya havada iken tekrar zıplamaya izin verme
+            if (GAME.state !== 'playing' || GAME.isPausedForQuestion || GAME.isQuestionActive) return;
+
+            // Karakter yalnızca yerde iken ve jetpack yokken zıplayabilir
+            if (!GAME.isJumping && GAME.playerY <= 0.05 && GAME.activeBonus !== 'jetpack') {
+                GAME.isJumping = true;
+                GAME.playerVY = 14;
+                GAME.jumpTimer = 0;
+                playSound('jump');
+            }
+        }
+
+        function doSlide() {
+            if (GAME.state !== 'playing' || GAME.isPausedForQuestion) return;
+
+            // Karakter zıplarken aşağı kayma tuşuna basarsa anında yere çakılır (Fast-fall Subway Surfers mekaniği)
+            if (GAME.isJumping) {
+                GAME.playerY = 0;
+                playerGroup.position.y = 0;
+                GAME.isJumping = false;
+                GAME.playerVY = 0;
+                GAME.jumpTimer = 0;
+            }
+
+            if (!GAME.isSliding) {
+                GAME.isSliding = true;
+                GAME.slideTimer = 0.75;
+                playSound('slide');
+            }
+        }
+
+        function handleTouchLaneChange(dir) {
+            changeLane(dir);
+        }
+
+        function handleTouchAction(act) {
+            if (act === 'jump') doJump();
+            else if (act === 'slide') doSlide();
+        }
+
+        // -----------------------------------------------------------------
+        // 8. OYUN YÖNETİMİ, SEVİYELER VE MODLAR
+        // -----------------------------------------------------------------
+        function startGameMode(mode) {
+            initAudio();
+            GAME.mode = mode;
+            GAME.state = 'playing';
+            GAME.lives = 3;
+            GAME.score = 0;
+            GAME.stars = 0;
+            GAME.distance = 0;
+            GAME.correctAnswersCount = 0;
+            GAME.lane = 0;
+            GAME.isPausedForQuestion = false;
+            GAME.isQuestionActive = false;
+            GAME.questionAnswered = false;
+            GAME.nextQuestionDistance = 200;
+            if (activeGateGroup) {
+                scene.remove(activeGateGroup);
+                activeGateGroup = null;
+            }
+            hideLiveQuestionBanner();
+
+            // 50 Soruluk Ay'ın Evreleri Havuzunu Her Oyunda Yeniden Rastgele Karıştır
+            GAME.shuffledQuestions = shuffleArray(QUESTIONS_POOL_50);
+            GAME.questionPoolIndex = 0;
+
+            // Karakteri kesinlikle yerde başlat
+            GAME.playerY = 0;
+            playerGroup.position.y = 0;
+            GAME.isJumping = false;
+            GAME.playerVY = 0;
+            GAME.jumpTimer = 0;
+
+            // Meteor ve krater zamanlayıcılarını sıfırla
+            if (activeMeteor) {
+                scene.remove(activeMeteor.mesh);
+                if (activeMeteor.warningMesh) scene.remove(activeMeteor.warningMesh);
+                activeMeteor = null;
+            }
+            meteorNextDistance = 90;
+
+            updateLivesHUD();
+
+            document.getElementById('hud-score').textContent = '0';
+            document.getElementById('hud-stars').textContent = '0';
+            document.getElementById('hud-distance').textContent = '0';
+            document.getElementById('screen-main-menu').classList.add('hidden');
+            document.getElementById('screen-game-over').classList.add('hidden');
+            document.getElementById('screen-victory').classList.add('hidden');
+
+            // Hız Belirleme
+            if (GAME.difficulty === 'easy') GAME.baseSpeed = 15;
+            else if (GAME.difficulty === 'normal') GAME.baseSpeed = 20;
+            else GAME.baseSpeed = 25;
+            GAME.speed = GAME.baseSpeed;
+
+            loadLevelTheme(GAME.level);
+
+            // Sınıf Yarışması Zamanlayıcısı
+            if (mode === 'class') {
+                GAME.classRemainingSeconds = GAME.classTimer;
+                if (GAME.classInterval) clearInterval(GAME.classInterval);
+                GAME.classInterval = setInterval(() => {
+                    GAME.classRemainingSeconds--;
+                    if (GAME.classRemainingSeconds <= 0) {
+                        clearInterval(GAME.classInterval);
+                        triggerVictory();
+                    }
+                }, 1000);
+            }
+
+            playSound('bonus');
+        }
+
+        function loadLevelTheme(lvl) {
+            const names = [
+                "BÖLÜM 1: GÜNEŞ TÜNELİ",
+                "BÖLÜM 2: AY KRATERLERİ",
+                "BÖLÜM 3: AY EVRESİ AVI",
+                "BÖLÜM 4: YÖRÜNGE YARIŞI",
+                "BÖLÜM 5: KOZMİK FİNAL"
+            ];
+            document.getElementById('hud-level-name').textContent = names[lvl - 1] || names[0];
+
+            // Arka Plan Görsellerini Pozisyonla
+            if (window.bgSunMesh) window.bgSunMesh.visible = (lvl === 1 || lvl === 5);
+            if (window.bgMoonMesh) window.bgMoonMesh.visible = (lvl === 2 || lvl === 3 || lvl === 5);
+            if (window.bgEarthMesh) window.bgEarthMesh.visible = (lvl === 2 || lvl === 4 || lvl === 5);
+        }
+
+        function triggerGameOver() {
+            GAME.state = 'gameover';
+            playSound('hit');
+            document.getElementById('gameover-score').textContent = GAME.score;
+            document.getElementById('gameover-stars').textContent = GAME.stars;
+            document.getElementById('gameover-correct').textContent = GAME.correctAnswersCount;
+            document.getElementById('screen-game-over').classList.remove('hidden');
+        }
+
+        function triggerVictory() {
+            GAME.state = 'victory';
+            playSound('victory');
+            confetti({ particleCount: 100, spread: 80, origin: { y: 0.5 } });
+
+            document.getElementById('victory-score').textContent = GAME.score;
+            document.getElementById('victory-stars').textContent = GAME.stars;
+
+            if (GAME.level < 5 && GAME.mode === 'story') {
+                document.getElementById('btn-next-level').classList.remove('hidden');
+            } else {
+                document.getElementById('btn-next-level').classList.add('hidden');
+            }
+
+            document.getElementById('screen-victory').classList.remove('hidden');
+        }
+
+        function advanceNextLevel() {
+            if (GAME.level < 5) {
+                GAME.level++;
+                startGameMode('story');
+            } else {
+                returnToMainMenu();
+            }
+        }
+
+        function restartCurrentLevel() {
+            startGameMode(GAME.mode);
+        }
+
+        function returnToMainMenu() {
+            GAME.state = 'menu';
+            document.getElementById('screen-main-menu').classList.remove('hidden');
+            document.getElementById('screen-game-over').classList.add('hidden');
+            document.getElementById('screen-victory').classList.add('hidden');
+        }
+
+        function togglePauseGame() {
+            if (GAME.state === 'playing') {
+                GAME.state = 'paused';
+                document.getElementById('pause-icon').className = 'fa-solid fa-play';
+            } else if (GAME.state === 'paused') {
+                GAME.state = 'playing';
+                document.getElementById('pause-icon').className = 'fa-solid fa-pause';
+            }
+        }
+
+        function exitGame() {
+            if (window.parent && window.parent !== window && typeof window.parent.closeInteractiveGameModal === 'function') {
+                window.parent.closeInteractiveGameModal();
+            } else if (window.opener) {
+                window.close();
+            } else {
+                window.location.href = '../index.html#grade/grade-5/egitsel-oyunlar';
+            }
+        }
+
+        // Öğretmen Modu
+        function openTeacherModal() {
+            document.getElementById('modal-teacher').classList.remove('hidden');
+        }
+
+        function closeTeacherModal() {
+            document.getElementById('modal-teacher').classList.add('hidden');
+        }
+
+        function setDifficulty(diff) {
+            GAME.difficulty = diff;
+            ['easy', 'norm', 'hard'].forEach(d => {
+                document.getElementById(`diff-${d}-btn`).className = 'py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs';
+            });
+            if (diff === 'easy') {
+                document.getElementById('diff-easy-btn').className = 'py-2 rounded-xl bg-emerald-600 text-slate-950 font-black text-xs';
+            } else if (diff === 'normal') {
+                document.getElementById('diff-norm-btn').className = 'py-2 rounded-xl bg-cyan-600 text-slate-950 font-black text-xs';
+            } else {
+                document.getElementById('diff-hard-btn').className = 'py-2 rounded-xl bg-rose-600 text-white font-black text-xs';
+            }
+        }
+
+        function teacherJumpLevel(lvl) {
+            GAME.level = lvl;
+            closeTeacherModal();
+            startGameMode('story');
+        }
+
+        function setClassTimer(sec) {
+            GAME.classTimer = sec;
+        }
+
+        function openHowToPlayModal() {
+            document.getElementById('modal-how-to-play').classList.remove('hidden');
+        }
+
+        function closeHowToPlayModal() {
+            document.getElementById('modal-how-to-play').classList.add('hidden');
+        }
+
+        function openLevelSelectModal() {
+            openTeacherModal();
+        }
+
+        function onWindowResize() {
+            const canvas = document.getElementById('game-canvas');
+            const w = canvas.parentElement.clientWidth;
+            const h = canvas.parentElement.clientHeight;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        }
+
+        // -----------------------------------------------------------------
+        // 9. RENDER DÖNGÜSÜ
+        // -----------------------------------------------------------------
+        let lastTime = performance.now();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const now = performance.now();
+            const delta = Math.min((now - lastTime) / 1000, 0.1);
+            lastTime = now;
+
+            updateGameLoop(delta);
+
+            // Arka plandaki Güneş ve Ay dönüş animasyonu
+            if (window.bgSunMesh) window.bgSunMesh.rotation.y += 0.002;
+            if (window.bgMoonMesh) window.bgMoonMesh.rotation.y += 0.003;
+            if (window.bgEarthMesh) window.bgEarthMesh.rotation.y += 0.002;
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initThreeJS();
+        });
+    </script>
+</body>
+</html>

@@ -1,3 +1,8 @@
+---
+trigger: always_on
+description: "Rotalı Fenci kalıcı içerik koruma ve çift-ayna senkronizasyon kuralı; her işlemde daima etkindir."
+---
+
 # Kalıcı İçerik Koruma ve Çift-Ayna Senkronizasyon Kuralı
 
 Bu kural **Rotalı Fenci** projesindeki tüm kod, içerik, test, oyun, simülasyon, görsel ve API işlemlerinde daima etkindir.

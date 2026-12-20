@@ -5545,5 +5545,81 @@
     "downloadCount": "Yeni",
     "updatedAt": "2026-12-14T19:30:00.000Z",
     "cover": "assets/surtunme-kuvveti-laboratuvari-kapak.svg"
+  },
+  {
+    "id": "mat-6-3-sim-yasam-laboratuvari-3d",
+    "grade": "6",
+    "category": "egitsel-oyunlar",
+    "targetSection": "3",
+    "title": "Rotalı Fenci – 3B Yaşam Laboratuvarı (Üreme, Büyüme ve Gelişme)",
+    "unit": "3. Ünite: Canlılarda Sistemler",
+    "desc": "6. Sınıf 3. Ünite (FB.6.3.1–FB.6.3.5): Eşeyli/eşeysiz üreme, 12 parçalı ayrılabilir 3B çiçek, sanal sera, 4'lü çimlenme laboratuvarı ve grafikli rapor, 6 hayvan yaşam döngüsü ve insanda üreme 3B modelleri!",
+    "fileName": "yasam-laboratuvari-3d.html",
+    "fileUrl": "oyunlar/yasam-laboratuvari-3d.html",
+    "imageUrl": "assets/yasam-laboratuvari-3d-kapak.svg",
+    "kapakResmi": "assets/yasam-laboratuvari-3d-kapak.svg",
+    "cover": "assets/yasam-laboratuvari-3d-kapak.svg",
+    "format": "3B LABORATUVAR",
+    "hasBlob": false,
+    "tags": [
+      "6. sınıf",
+      "3. ünite",
+      "üreme",
+      "büyüme ve gelişme",
+      "çimlenme laboratuvarı",
+      "çiçek modeli",
+      "başkalaşım",
+      "3b simülasyon",
+      "maarif modeli",
+      "FB.6.3.1",
+      "FB.6.3.2",
+      "FB.6.3.3",
+      "FB.6.3.4",
+      "FB.6.3.5"
+    ],
+    "visibility": "public",
+    "downloadCount": "🧬 3. Ünite 3B Laboratuvar",
+    "createdAt": "2026-12-20T15:00:00.000Z",
+    "updatedAt": "2026-12-20T15:00:00.000Z"
+  },
+  {
+    "id": "mat-etw-oyun-uc-ulke-bir-macera",
+    "grade": "projeler",
+    "category": "projeler",
+    "targetSection": "projeler",
+    "title": "Üç Ülke, Bir Macera! (Three Countries, One Adventure!)",
+    "unit": "eTwinning > Proje Etkinlikleri",
+    "desc": "Yeşil Bir Geleceğe Giden Yol: Türkiye, Portekiz ve Yunanistan kültür, tarih, bilim ve spor sorularından oluşan 4 dilli (Türkçe, Portekizce, Yunanca, İngilizce) 45 soruluk etkileşimli eTwinning STEM oyunu.",
+    "fileName": "uc-ulke-bir-macera.html",
+    "fileUrl": "oyunlar/uc-ulke-bir-macera.html",
+    "imageUrl": "assets/uc-ulke-bir-macera-kapak.svg",
+    "kapakResmi": "assets/uc-ulke-bir-macera-kapak.svg",
+    "cover": "assets/uc-ulke-bir-macera-kapak.svg",
+    "format": "HTML5 OYUN",
+    "hasBlob": false,
+    "tags": [
+      "etwinning",
+      "stem",
+      "üç ülke bir macera",
+      "three countries one adventure",
+      "oyun",
+      "html5"
+    ],
+    "visibility": "public",
+    "downloadCount": "🌍 eTwinning Oyunu",
+    "projectCategory": "etwinning",
+    "projectSubcategory": "Proje Etkinlikleri",
+    "secondaryCategories": [
+      {
+        "category": "etwinning",
+        "subcategory": "Ortak Ürünler"
+      }
+    ],
+    "projectYear": "2026",
+    "sortOrder": 1,
+    "allowDownload": false,
+    "featured": true,
+    "createdAt": "2026-12-20T20:30:00.000Z",
+    "updatedAt": "2026-12-20T20:30:00.000Z"
   }
 ]

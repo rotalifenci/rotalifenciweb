@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0" />
+  <title>Rotalı Fenci – 3B Yaşam Laboratuvarı (6. Sınıf 3. Ünite)</title>
+  <link rel="icon" type="image/jpeg" href="../assets/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="../css/appearance-system.css?v=20261216_2345" />
+  <link rel="stylesheet" href="yasam-3d/yasam-lab.css?v=20261220_1500" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script>
+    (function () {
+      try {
+        document.documentElement.setAttribute('data-rf-embedded', '1');
+        var raw = localStorage.getItem('rotali_appearance_prefs_v1');
+        var p = raw ? JSON.parse(raw) : {};
+        var m = { normal: 1, large: 1.15, xlarge: 1.3 };
+        var sc = (p.scale && m[p.scale]) ? m[p.scale] : (p.smartboard ? 1.18 : 1);
+        document.documentElement.style.setProperty('--rf-scale', String(sc));
+        if (p.theme === 'dark') document.documentElement.setAttribute('data-rf-theme', 'dark');
+        else document.documentElement.setAttribute('data-rf-theme', 'light');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="yl-shell" id="yl-shell">
+    <!-- Top Corporate Bar -->
+    <header class="yl-topbar">
+      <div class="yl-brand" id="yl-home-btn" title="Ana Modül Ekranı">
+        <img src="../assets/logo.jpg" alt="Rotalı Fenci Logo" class="yl-brand-logo" />
+        <div style="min-width:0">
+          <div class="yl-brand-title">3B Yaşam Laboratuvarı</div>
+          <div class="yl-brand-sub">Rotalı Fenci · 6. Sınıf Fen Bilimleri · 3. Ünite</div>
+        </div>
+      </div>
+      <div class="yl-top-actions">
+        <button type="button" class="yl-chip-btn" id="yl-mode-student"><i class="fa-solid fa-user-graduate"></i> Öğrenci</button>
+        <button type="button" class="yl-chip-btn mode-teacher" id="yl-mode-teacher"><i class="fa-solid fa-chalkboard-user"></i> Öğretmen</button>
+        <select class="yl-quality-select" id="yl-quality" aria-label="3B Grafik Kalitesi">
+          <option value="low">Kalite: Düşük</option>
+          <option value="medium" selected>Kalite: Orta</option>
+          <option value="high">Kalite: Yüksek</option>
+        </select>
+        <button type="button" class="yl-chip-btn" id="yl-fullscreen-btn" title="Tam Ekran"><i class="fa-solid fa-expand"></i></button>
+      </div>
+    </header>
+
+    <!-- Teacher Mode Quick Ribbon -->
+    <div class="yl-teacher-bar" id="yl-teacher-bar">
+      <span><i class="fa-solid fa-chalkboard-user"></i> Öğretmen / Akıllı Tahta Modu Aktif</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="yl-ctrl-btn" id="yl-t-reveal-btn"><i class="fa-solid fa-eye"></i> Cevapları Göster</button>
+        <button type="button" class="yl-ctrl-btn" id="yl-t-germ-btn"><i class="fa-solid fa-flask"></i> Hazır Çimlenme</button>
+        <button type="button" class="yl-ctrl-btn" id="yl-t-print-btn"><i class="fa-solid fa-print"></i> Rapor Yazdır</button>
+      </div>
+    </div>
+
+    <!-- 5 Module Navigation Ribbon -->
+    <nav class="yl-module-nav" id="yl-module-nav" aria-label="Modül Geçişi"></nav>
+
+    <!-- Home Overview (5 Modules) -->
+    <section class="yl-home" id="yl-home-view">
+      <div class="yl-home-hero">
+        <div>
+          <div style="font-size:.72rem;font-weight:800;letter-spacing:.05em;color:#fde68a;margin-bottom:4px;">TÜRKİYE YÜZYILI MAARİF MODELİ · FB.6.3.1 – FB.6.3.5</div>
+          <h1 style="margin:0 0 6px;font-size:1.55rem;font-weight:900;">3B Yaşam Laboratuvarı</h1>
+          <p style="margin:0;font-size:.86rem;color:#e0f2fe;max-width:680px;line-height:1.45;">Bitki ve hayvanlarda üreme, büyüme ve gelişme konularını gerçek 3B modeller, etkileşimli animasyonlar, kontrollü deney düzenekleri ve bilimsel raporlamayla keşfet!</p>
+        </div>
+        <div id="yl-home-progress" style="background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);padding:10px 14px;border-radius:14px;font-size:.78rem;font-weight:800;white-space:nowrap;"></div>
+      </div>
+      <div class="yl-home-grid" id="yl-home-grid"></div>
+    </section>
+
+    <!-- Main 3D Workspace -->
+    <main class="yl-main" id="yl-workspace" style="display:none;">
+      <!-- Central 3D Stage -->
+      <section class="yl-stage-card">
+        <div class="yl-stage-header">
+          <div class="yl-stage-title" id="yl-stage-title">3B Model</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;" id="yl-stage-extra-actions"></div>
+        </div>
+        <div class="yl-stage-wrap">
+          <div id="yl-webgl-container"></div>
+          <div class="yl-loader hidden" id="yl-loader">
+            <div style="font-size:.82rem;">3B model hazırlanıyor…</div>
+            <div class="yl-loader-bar"><div class="yl-loader-fill" id="yl-loader-fill"></div></div>
+          </div>
+          <div class="yl-part-callout hidden" id="yl-part-callout">
+            <h4><span id="yl-callout-name">Yapı</span><button type="button" id="yl-callout-close" style="border:none;background:none;font-weight:900;cursor:pointer;color:#64748b;">✕</button></h4>
+            <div id="yl-callout-desc"></div>
+          </div>
+          <div class="yl-cam-hud">
+            <button type="button" class="yl-hud-btn" id="yl-zoom-in" title="Yakınlaş">+</button>
+            <button type="button" class="yl-hud-btn" id="yl-zoom-out" title="Uzaklaş">−</button>
+            <button type="button" class="yl-hud-btn" id="yl-cam-reset" title="Başlangıç Konumu"><i class="fa-solid fa-rotate-left"></i></button>
+          </div>
+        </div>
+        <!-- Common 3D Controls Dock -->
+        <div class="yl-dock">
+          <div class="yl-timeline-row">
+            <button type="button" class="yl-ctrl-btn primary" id="yl-play-btn"><i class="fa-solid fa-pause"></i></button>
+            <button type="button" class="yl-ctrl-btn" id="yl-prev-stage" title="Önceki Aşama"><i class="fa-solid fa-backward-step"></i></button>
+            <input type="range" id="yl-timeline" min="0" max="100" value="0" aria-label="Animasyon Zaman Çubuğu" />
+            <button type="button" class="yl-ctrl-btn" id="yl-next-stage" title="Sonraki Aşama"><i class="fa-solid fa-forward-step"></i></button>
+            <span class="yl-stage-label-pill" id="yl-stage-pill">Aşama 1</span>
+          </div>
+          <div class="yl-dock-row">
+            <label class="yl-slider-grp">Hız
+              <select id="yl-speed" style="border:none;background:transparent;font-weight:800;font-size:.7rem;">
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2×</option>
+              </select>
+            </label>
+            <button type="button" class="yl-ctrl-btn" id="yl-clip-btn"><i class="fa-solid fa-scissors"></i> Kesit</button>
+            <button type="button" class="yl-ctrl-btn" id="yl-explode-btn"><i class="fa-solid fa-up-right-and-down-left-from-center"></i> Parçalarına Ayır</button>
+            <button type="button" class="yl-ctrl-btn active" id="yl-labels-btn"><i class="fa-solid fa-tag"></i> Etiketler</button>
+            <label class="yl-slider-grp">Saydamlık
+              <input type="range" id="yl-alpha-slider" min="10" max="100" value="100" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Pedagogical Workspace (5 Mandatory Tabs) -->
+      <aside class="yl-side-card">
+        <div class="yl-subtabs" id="yl-subtabs">
+          <button type="button" class="yl-subtab" data-tab="learn"><i class="fa-solid fa-book-open"></i><span>Konuyu Öğren</span></button>
+          <button type="button" class="yl-subtab active" data-tab="explore"><i class="fa-solid fa-cubes"></i><span>3B Modeli Keşfet</span></button>
+          <button type="button" class="yl-subtab" data-tab="anim"><i class="fa-solid fa-film"></i><span>Animasyonu İzle</span></button>
+          <button type="button" class="yl-subtab" data-tab="activity"><i class="fa-solid fa-puzzle-piece"></i><span>Etkinlik Yap</span></button>
+          <button type="button" class="yl-subtab" data-tab="quiz"><i class="fa-solid fa-circle-check"></i><span>Bilgini Test Et</span></button>
+        </div>
+        <div class="yl-side-body" id="yl-side-body"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Print / Save-as-PDF Experiment Report -->
+  <div id="yl-print-report"></div>
+
+  <!-- Modular 3D Lab Engine & 5 Curriculum Modules -->
+  <script src="yasam-3d/yasam-viewer-core.js?v=20261220_1500"></script>
+  <script src="yasam-3d/mod1-ureme-cesitleri.js?v=20261220_1500"></script>
+  <script src="yasam-3d/mod2-bitkilerde-ureme.js?v=20261220_1500"></script>
+  <script src="yasam-3d/mod3-cimlenme-lab.js?v=20261220_1500"></script>
+  <script src="yasam-3d/mod4-hayvanlarda-gelisme.js?v=20261220_1500"></script>
+  <script src="yasam-3d/mod5-insanda-ureme.js?v=20261220_1500"></script>
+  <script src="yasam-3d/yasam-assessment-modes.js?v=20261220_1500"></script>
+  <script src="yasam-3d/yasam-app.js?v=20261220_1500"></script>
+</body>
+</html>

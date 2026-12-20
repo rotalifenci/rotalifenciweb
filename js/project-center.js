@@ -142,16 +142,40 @@
     }
   ];
 
-  var DEFAULT_ETWINNING_PROJECTS = [
-    {
-      slug: 'sivastan-mavi-gelecege-suyun-izinde',
-      title: 'Sivas\'tan Mavi Geleceğe: Suyun İzinde',
-      subtitle: 'Blue Life in the Sivas Steppe • Mehmet Akif İnan Ortaokulu',
-      year: '2026',
-      summary: 'Su kaynaklarının korunması, sürdürülebilir su yönetimi, yerel akarsu-göl farkındalığı ve Mavi Okul etkinliklerini kapsayan eTwinning projesi.',
-      coverUrl: 'https://raw.githubusercontent.com/rotalifenci/rotalifenciweb/main/assets/materials/1794567216322_jgmvn_890f3cef-5875-4ded-afe4-6c851e2cdd2b.png'
-    }
-  ];
+  var DEFAULT_ETWINNING_PROJECTS = [];
+
+  var REMOVED_ETWINNING_SLUGS = {
+    'sivastan-mavi-gelecege-suyun-izinde': true
+  };
+
+  var ETWINNING_BUILTIN_GAME = {
+    id: 'mat-etw-oyun-uc-ulke-bir-macera',
+    grade: 'projeler',
+    category: 'projeler',
+    targetSection: 'projeler',
+    title: 'Üç Ülke, Bir Macera! (Three Countries, One Adventure!)',
+    unit: 'eTwinning > Proje Etkinlikleri',
+    desc: 'Yeşil Bir Geleceğe Giden Yol: Türkiye, Portekiz ve Yunanistan kültür, tarih, bilim ve spor sorularından oluşan 4 dilli (Türkçe, Portekizce, Yunanca, İngilizce) 45 soruluk etkileşimli eTwinning STEM oyunu.',
+    fileName: 'uc-ulke-bir-macera.html',
+    fileUrl: 'oyunlar/uc-ulke-bir-macera.html',
+    imageUrl: 'assets/uc-ulke-bir-macera-kapak.svg',
+    kapakResmi: 'assets/uc-ulke-bir-macera-kapak.svg',
+    cover: 'assets/uc-ulke-bir-macera-kapak.svg',
+    format: 'HTML5 OYUN',
+    tags: ['etwinning', 'stem', 'üç ülke bir macera', 'three countries one adventure', 'oyun', 'html5'],
+    projectCategory: 'etwinning',
+    projectSubcategory: 'Proje Etkinlikleri',
+    secondaryCategories: [
+      { category: 'etwinning', subcategory: 'Ortak Ürünler' }
+    ],
+    projectYear: '2026',
+    sortOrder: 1,
+    allowDownload: false,
+    visibility: 'public',
+    featured: true,
+    createdAt: '2026-12-20T20:30:00.000Z',
+    updatedAt: '2026-12-20T20:30:00.000Z'
+  };
 
   var LEGACY_CLASSIFICATION_DEFAULTS = {
     'mat-e92bf2be-d134-43a0-bd3e-2106ab3ac003': {
@@ -394,7 +418,7 @@
     } catch (e) {}
     var bySlug = {};
     DEFAULT_ETWINNING_PROJECTS.concat(custom).forEach(function (p) {
-      if (p && p.slug) bySlug[p.slug] = p;
+      if (p && p.slug && !REMOVED_ETWINNING_SLUGS[p.slug]) bySlug[p.slug] = p;
     });
     return Object.keys(bySlug).map(function (k) { return bySlug[k]; });
   }
@@ -560,6 +584,10 @@
       return g === 'projeler' || c === 'projeler' || t === 'projeler' || isValidMainCategory(m.projectCategory);
     }).map(normalizeProjectMaterial);
 
+    if (!projList.some(function (m) { return m.id === ETWINNING_BUILTIN_GAME.id; })) {
+      projList.unshift(normalizeProjectMaterial(ETWINNING_BUILTIN_GAME));
+    }
+
     var combined = projList.concat(getBuiltinProjectEntries());
     if (!includeHidden) {
       combined = combined.filter(function (m) { return String(m.visibility || 'public').toLowerCase() !== 'draft'; });
@@ -594,6 +622,7 @@
   function detectFormatGroup(mat) {
     var fmt = String((mat && mat.format) || '').toUpperCase();
     var url = String((mat && mat.fileUrl) || '').toLowerCase();
+    if (fmt.indexOf('OYUN') >= 0 || fmt.indexOf('HTML') >= 0 || /\.html(\?|$)/i.test(url)) return 'GAME';
     if (fmt.indexOf('PDF') >= 0 || url.indexOf('.pdf') >= 0) return 'PDF';
     if (fmt.indexOf('DOC') >= 0 || fmt.indexOf('WORD') >= 0 || /\.(docx?|rtf)$/.test(url)) return 'WORD';
     if (fmt.indexOf('PPT') >= 0 || fmt.indexOf('SLAYT') >= 0 || fmt.indexOf('SUNUM') >= 0 || /\.pptx?$/.test(url)) return 'PPT';
@@ -643,7 +672,8 @@
     var cover = resolveCoverSrc(mat);
     var fmtLabel = escapeHtml((mat.format || 'DOKÜMAN').toUpperCase());
     var url = String(mat.fileUrl || '');
-    var canDownload = mat.allowDownload !== false && url && url !== '#' && url !== '#template-2204b' && url.indexOf('youtu') < 0;
+    var isHtmlGame = /\.html(\?|$)/i.test(url) || fmtLabel.indexOf('OYUN') >= 0;
+    var canDownload = !isHtmlGame && mat.allowDownload !== false && url && url !== '#' && url !== '#template-2204b' && url.indexOf('youtu') < 0;
 
     return '' +
       '<article class="rf-pc-mat-card" data-mat-id="' + escapeHtml(mat.id) + '">' +
@@ -664,17 +694,23 @@
         '</div>' +
         '<div class="rf-pc-mat-actions">' +
           '<button type="button" class="rf-pc-btn rf-pc-btn-emerald" onclick="window.RotaliProjectCenter.viewMaterial(\'' + escapeHtml(mat.id) + '\')">' +
-            '<i class="fa-solid fa-eye" aria-hidden="true"></i> <span>Görüntüle</span>' +
+            (isHtmlGame
+              ? '<i class="fa-solid fa-gamepad" aria-hidden="true"></i> <span>Oyunu Aç</span>'
+              : '<i class="fa-solid fa-eye" aria-hidden="true"></i> <span>Görüntüle</span>') +
           '</button>' +
-          (canDownload
-            ? '<a class="rf-pc-btn rf-pc-btn-secondary" href="' + escapeHtml(url) + '" download="' + escapeHtml((mat.cleanTitle || 'materyal') + '') + '" target="_blank" rel="noopener noreferrer">' +
-                '<i class="fa-solid fa-download" aria-hidden="true"></i> <span>İndir</span>' +
+          (isHtmlGame && url && url !== '#'
+            ? '<a class="rf-pc-btn rf-pc-btn-secondary" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' +
+                '<i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i> <span>Tam Ekran</span>' +
               '</a>'
-            : (mat._builtinType === 'template'
-                ? '<button type="button" class="rf-pc-btn rf-pc-btn-amber" onclick="window.RotaliProjectCenter.viewMaterial(\'' + escapeHtml(mat.id) + '\')">' +
-                    '<i class="fa-solid fa-file-word" aria-hidden="true"></i> <span>Şablon</span>' +
-                  '</button>'
-                : '')) +
+            : (canDownload
+                ? '<a class="rf-pc-btn rf-pc-btn-secondary" href="' + escapeHtml(url) + '" download="' + escapeHtml((mat.cleanTitle || 'materyal') + '') + '" target="_blank" rel="noopener noreferrer">' +
+                    '<i class="fa-solid fa-download" aria-hidden="true"></i> <span>İndir</span>' +
+                  '</a>'
+                : (mat._builtinType === 'template'
+                    ? '<button type="button" class="rf-pc-btn rf-pc-btn-amber" onclick="window.RotaliProjectCenter.viewMaterial(\'' + escapeHtml(mat.id) + '\')">' +
+                        '<i class="fa-solid fa-file-word" aria-hidden="true"></i> <span>Şablon</span>' +
+                      '</button>'
+                    : ''))) +
         '</div>' +
       '</article>';
   }
@@ -787,30 +823,32 @@
     var etwinningSection = '';
     if (catId === 'etwinning') {
       var etwProjects = getEtwinningProjects();
-      etwinningSection = '' +
-        '<section class="rf-pc-etw-banner" aria-label="eTwinning Projelerimiz">' +
-          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">' +
-            '<div>' +
-              '<h2 class="rf-pc-section-title" style="margin:0;">eTwinning Projelerimiz</h2>' +
-              '<p class="rf-pc-cat-desc" style="margin-top:0.25rem;">Her eTwinning projesi için özel proje sayfası ve ortak materyal arşivi.</p>' +
+      if (etwProjects.length > 0) {
+        etwinningSection = '' +
+          '<section class="rf-pc-etw-banner" aria-label="eTwinning Projelerimiz">' +
+            '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">' +
+              '<div>' +
+                '<h2 class="rf-pc-section-title" style="margin:0;">eTwinning Projelerimiz</h2>' +
+                '<p class="rf-pc-cat-desc" style="margin-top:0.25rem;">Her eTwinning projesi için özel proje sayfası ve ortak materyal arşivi.</p>' +
+              '</div>' +
+              (isAdmin ? '<a href="#projects/admin" class="rf-pc-btn rf-pc-btn-secondary">Proje Sayfalarını Yönet</a>' : '') +
             '</div>' +
-            (isAdmin ? '<a href="#projects/admin" class="rf-pc-btn rf-pc-btn-secondary">Proje Sayfalarını Yönet</a>' : '') +
-          '</div>' +
-          '<div class="rf-pc-etw-grid">' +
-            etwProjects.map(function (p) {
-              var pCount = allCatMats.filter(function (m) { return m.etwinningProjectSlug === p.slug; }).length;
-              return '' +
-                '<div class="rf-pc-etw-card">' +
-                  '<div>' +
-                    '<div class="rf-pc-badge-row"><span class="rf-pc-badge rf-pc-badge-year">' + escapeHtml(p.year || '2026') + '</span><span class="rf-pc-badge">' + pCount + ' Materyal</span></div>' +
-                    '<h3 class="rf-pc-mat-title">' + escapeHtml(p.title) + '</h3>' +
-                    '<p class="rf-pc-mat-desc">' + escapeHtml(p.summary || p.subtitle || '') + '</p>' +
-                  '</div>' +
-                  '<a href="#projects/etwinning/proje/' + escapeHtml(p.slug) + '" class="rf-pc-btn rf-pc-btn-primary">Proje Sayfasını Aç</a>' +
-                '</div>';
-            }).join('') +
-          '</div>' +
-        '</section>';
+            '<div class="rf-pc-etw-grid">' +
+              etwProjects.map(function (p) {
+                var pCount = allCatMats.filter(function (m) { return m.etwinningProjectSlug === p.slug; }).length;
+                return '' +
+                  '<div class="rf-pc-etw-card">' +
+                    '<div>' +
+                      '<div class="rf-pc-badge-row"><span class="rf-pc-badge rf-pc-badge-year">' + escapeHtml(p.year || '2026') + '</span><span class="rf-pc-badge">' + pCount + ' Materyal</span></div>' +
+                      '<h3 class="rf-pc-mat-title">' + escapeHtml(p.title) + '</h3>' +
+                      '<p class="rf-pc-mat-desc">' + escapeHtml(p.summary || p.subtitle || '') + '</p>' +
+                    '</div>' +
+                    '<a href="#projects/etwinning/proje/' + escapeHtml(p.slug) + '" class="rf-pc-btn rf-pc-btn-primary">Proje Sayfasını Aç</a>' +
+                  '</div>';
+              }).join('') +
+            '</div>' +
+          '</section>';
+      }
     }
 
     container.innerHTML = '' +
@@ -858,6 +896,7 @@
             '<input id="rf-pc-search" class="rf-pc-input" type="search" placeholder="Bu kategoride başlık, açıklama veya etiket ara..." value="' + escapeHtml(state.searchQuery) + '" oninput="window.RotaliProjectCenter.setSearch(this.value)">' +
             '<select id="rf-pc-format" class="rf-pc-select" aria-label="Dosya türü filtresi" onchange="window.RotaliProjectCenter.setFormat(this.value)">' +
               '<option value="all"' + (state.formatFilter === 'all' ? ' selected' : '') + '>Tüm Dosya Türleri</option>' +
+              '<option value="GAME"' + (state.formatFilter === 'GAME' ? ' selected' : '') + '>Etkileşimli Oyun (HTML5)</option>' +
               '<option value="PDF"' + (state.formatFilter === 'PDF' ? ' selected' : '') + '>PDF</option>' +
               '<option value="WORD"' + (state.formatFilter === 'WORD' ? ' selected' : '') + '>Word</option>' +
               '<option value="PPT"' + (state.formatFilter === 'PPT' ? ' selected' : '') + '>PowerPoint</option>' +
@@ -1333,6 +1372,16 @@
   function viewMaterial(matId) {
     var mat = getAllProjectMaterials({ includeHidden: true }).find(function (m) { return m.id === matId; });
     if (!mat) return;
+    if (mat.fileUrl && (/\.html(\?|$)/i.test(mat.fileUrl) || String(mat.format || '').toUpperCase().indexOf('OYUN') >= 0)) {
+      if (typeof global.openInteractiveGameModal === 'function') {
+        global.openInteractiveGameModal(mat.fileUrl, mat.cleanTitle);
+        return;
+      }
+      if (typeof global.open === 'function') {
+        global.open(mat.fileUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+    }
     if (mat._builtinType === 'codeweek' && typeof global.openCodeWeekImageModal === 'function') {
       var cwList = typeof global.getCodeWeekActivitiesWithCustom === 'function'
         ? global.getCodeWeekActivitiesWithCustom()

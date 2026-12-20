@@ -197,6 +197,7 @@ const PROTECTED_IDS = new Set([
   "mat-22ad5548-cfdf-455c-a532-7c205831cc14",
   "mat-c7e631f1-9e20-4cc2-8323-aad13aa28d6b",
   "mat-7-3-sim-sindirim-sistemi-laboratuvari",
+    "mat-6-3-sim-yasam-laboratuvari-3d",
   "mat-7-3-sim-dolasim-sistemi-laboratuvari",
   "mat-7-3-sim-solunum-sistemi-laboratuvari",
   "mat-7-3-sim-bosaltim-sistemi-laboratuvari",

@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="55%" stop-color="#ecfeff"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <linearGradient id="lungGradL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fda4af"/>
+      <stop offset="55%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="lungGradR" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fda4af"/>
+      <stop offset="55%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="tracheaGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#bae6fd"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="diaphGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="50%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- Bright Classroom Background -->
+  <rect width="800" height="450" rx="24" fill="url(#bgGrad)"/>
+  <circle cx="710" cy="70" r="110" fill="#bae6fd" opacity="0.45"/>
+  <circle cx="90" cy="390" r="130" fill="#a5f3fc" opacity="0.4"/>
+
+  <!-- Top Badges -->
+  <rect x="34" y="28" width="248" height="34" rx="17" fill="#0369a1"/>
+  <text x="158" y="50" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800">7. SINIF • 3. ÜNİTE • FB.7.3.6–7.3.7</text>
+
+  <rect x="294" y="28" width="184" height="34" rx="17" fill="#f97316"/>
+  <text x="386" y="50" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800">8 ETKİLEŞİMLİ DENEY</text>
+
+  <!-- Title Block (Left) -->
+  <text x="36" y="116" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="900">NEFES AL,</text>
+  <text x="36" y="156" fill="#0284c7" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="900">AKCİĞERLERİ ÇALIŞTIR!</text>
+  <text x="36" y="190" fill="#334155" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">Solunum Sistemi Sanal Laboratuvarı</text>
+
+  <!-- Feature Pills -->
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700">
+    <rect x="36" y="216" width="176" height="34" rx="10" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.5"/>
+    <text x="124" y="238" text-anchor="middle" fill="#0369a1">🫁 Soluk Alma &amp; Verme</text>
+
+    <rect x="222" y="216" width="182" height="34" rx="10" fill="#ffffff" stroke="#fdba74" stroke-width="1.5"/>
+    <text x="313" y="238" text-anchor="middle" fill="#c2410c">🧪 Şişe–Balon Modeli</text>
+
+    <rect x="36" y="260" width="176" height="34" rx="10" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.5"/>
+    <text x="124" y="282" text-anchor="middle" fill="#047857">🫧 Alveol Gaz Alışverişi</text>
+
+    <rect x="222" y="260" width="182" height="34" rx="10" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+    <text x="313" y="282" text-anchor="middle" fill="#b91c1c">📈 Egzersiz &amp; Solunum</text>
+  </g>
+
+  <!-- O2 / CO2 Mini Legend -->
+  <rect x="36" y="316" width="368" height="94" rx="16" fill="#ffffff" opacity="0.92" stroke="#cbd5e1" stroke-width="1.5" filter="url(#softShadow)"/>
+  <circle cx="68" cy="346" r="10" fill="#0ea5e9"/>
+  <text x="88" y="351" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800">O₂ (Oksijen): Alveol → Kılcal Damar → Vücut</text>
+  <circle cx="68" cy="382" r="10" fill="#f97316"/>
+  <text x="88" y="387" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800">CO₂ (Karbondioksit): Kan → Alveol → Dışarı</text>
+
+  <!-- Large Interactive Lungs Illustration (Right) -->
+  <g transform="translate(430, 56)" filter="url(#softShadow)">
+    <!-- Soft Torso Silhouette -->
+    <rect x="18" y="14" width="310" height="346" rx="44" fill="#ffffff" opacity="0.88" stroke="#38bdf8" stroke-width="2.5"/>
+
+    <!-- Trachea -->
+    <rect x="160" y="36" width="26" height="94" rx="10" fill="url(#tracheaGrad)" stroke="#0369a1" stroke-width="2"/>
+    <!-- Cartilage Rings -->
+    <line x1="162" y1="54" x2="184" y2="54" stroke="#0369a1" stroke-width="2" opacity="0.55"/>
+    <line x1="162" y1="68" x2="184" y2="68" stroke="#0369a1" stroke-width="2" opacity="0.55"/>
+    <line x1="162" y1="82" x2="184" y2="82" stroke="#0369a1" stroke-width="2" opacity="0.55"/>
+    <line x1="162" y1="96" x2="184" y2="96" stroke="#0369a1" stroke-width="2" opacity="0.55"/>
+    <line x1="162" y1="110" x2="184" y2="110" stroke="#0369a1" stroke-width="2" opacity="0.55"/>
+
+    <!-- Left & Right Bronchi -->
+    <path d="M168 122 L122 158" stroke="#0284c7" stroke-width="14" stroke-linecap="round"/>
+    <path d="M178 122 L224 158" stroke="#0284c7" stroke-width="14" stroke-linecap="round"/>
+
+    <!-- Right Lung (Viewer's Left) -->
+    <path d="M152 126 C110 120, 62 154, 54 218 C48 268, 66 292, 108 290 C138 288, 154 274, 156 244 Z" fill="url(#lungGradL)" stroke="#be123c" stroke-width="2.5"/>
+    <!-- Left Lung (Viewer's Right) -->
+    <path d="M194 126 C236 120, 284 154, 292 218 C298 268, 280 292, 238 290 C208 288, 192 274, 190 244 Z" fill="url(#lungGradR)" stroke="#be123c" stroke-width="2.5"/>
+
+    <!-- Bronchioles inside Lungs -->
+    <g stroke="#fff1f2" stroke-width="3" stroke-linecap="round" opacity="0.85">
+      <path d="M122 158 L94 188 M122 158 L112 214 M94 188 L76 218 M112 214 L94 252"/>
+      <path d="M224 158 L252 188 M224 158 L234 214 M252 188 L270 218 M234 214 L252 252"/>
+    </g>
+
+    <!-- Alveoli Clusters -->
+    <g fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5">
+      <circle cx="76" cy="222" r="7"/><circle cx="86" cy="228" r="6"/><circle cx="94" cy="256" r="7"/>
+      <circle cx="270" cy="222" r="7"/><circle cx="260" cy="228" r="6"/><circle cx="252" cy="256" r="7"/>
+    </g>
+
+    <!-- Diaphragm Arch -->
+    <path d="M56 306 Q173 266 290 306" fill="none" stroke="url(#diaphGrad)" stroke-width="12" stroke-linecap="round"/>
+    <text x="173" y="336" text-anchor="middle" fill="#c2410c" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="900">DİYAFRAM KASI</text>
+
+    <!-- Air Particles Flowing In -->
+    <circle cx="173" cy="24" r="6" fill="#0ea5e9"/>
+    <circle cx="173" cy="60" r="5" fill="#38bdf8"/>
+    <circle cx="144" cy="142" r="5" fill="#0ea5e9"/>
+    <circle cx="202" cy="142" r="5" fill="#0ea5e9"/>
+  </g>
+</svg>

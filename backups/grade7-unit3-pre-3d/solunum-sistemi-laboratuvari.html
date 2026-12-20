@@ -1,0 +1,2242 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nefes Al, Akciğerleri Çalıştır! – Solunum Sistemi Sanal Laboratuvarı | Rotalı Fenci</title>
+  <style>
+    :root {
+      --bg-main: #f0f9ff;
+      --bg-card: #ffffff;
+      --bg-soft: #ecfeff;
+      --border: #bae6fd;
+      --border-strong: #7dd3fc;
+      --text-navy: #0f172a;
+      --text-muted: #334155;
+      --sky: #0284c7;
+      --sky-light: #e0f2fe;
+      --teal: #0d9488;
+      --orange: #f97316;
+      --amber: #f59e0b;
+      --rose: #e11d48;
+      --green: #16a34a;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: linear-gradient(160deg, #f0f9ff 0%, #ecfeff 55%, #fffbeb 100%);
+      color: var(--text-navy);
+      min-height: 100vh;
+    }
+
+    /* Reduced motion support */
+    body.reduced-motion * {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+
+    /* Top Header */
+    .lab-header {
+      background: linear-gradient(90deg, #0369a1 0%, #0284c7 55%, #0d9488 100%);
+      color: #ffffff;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(3, 105, 161, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .lab-title-group { display: flex; align-items: center; gap: 12px; }
+    .lab-logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: rgba(255,255,255,0.18); border: 2px solid rgba(255,255,255,0.4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; flex-shrink: 0;
+    }
+    .lab-title { margin: 0; font-size: clamp(16px, 2vw, 21px); font-weight: 900; letter-spacing: 0.2px; }
+    .lab-sub { font-size: 12.5px; color: #e0f2fe; font-weight: 600; margin-top: 2px; }
+    .header-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill-badge {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .pill-badge.accent { background: #f97316; border-color: #fdba74; }
+
+    /* Global Control Toolbar (Section 12) */
+    .control-toolbar {
+      background: #ffffff;
+      border-bottom: 2px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .tb-group {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+      padding-right: 8px; border-right: 1.5px solid #e2e8f0;
+    }
+    .tb-group:last-child { border-right: none; padding-right: 0; }
+    .tb-label { font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; margin-right: 2px; }
+
+    .btn {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text-navy);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .btn:hover { background: #e0f2fe; border-color: #38bdf8; transform: translateY(-1px); }
+    .btn:focus-visible { outline: 3px solid #f97316; outline-offset: 2px; }
+    .btn.primary { background: #0284c7; color: #ffffff; border-color: #0369a1; }
+    .btn.primary:hover { background: #0369a1; }
+    .btn.orange { background: #f97316; color: #ffffff; border-color: #ea580c; }
+    .btn.orange:hover { background: #ea580c; }
+    .btn.teal { background: #0d9488; color: #ffffff; border-color: #0f766e; }
+    .btn.teal:hover { background: #0f766e; }
+    .btn.rose { background: #e11d48; color: #ffffff; border-color: #be123c; }
+    .btn.rose:hover { background: #be123c; }
+    .btn.active { background: #0369a1; color: #ffffff; border-color: #0369a1; box-shadow: 0 2px 8px rgba(3,105,161,0.3); }
+    .btn.sm { padding: 5px 9px; font-size: 12px; }
+    .btn.lg { padding: 10px 16px; font-size: 14px; }
+
+    /* 3-Column Workspace Layout */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr) 330px;
+      gap: 14px;
+      padding: 14px;
+      max-width: 1680px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel-head {
+      background: linear-gradient(90deg, #e0f2fe, #ecfeff);
+      border-bottom: 1.5px solid var(--border);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .panel-title { margin: 0; font-size: 14.5px; font-weight: 900; color: #0c4a6e; display: flex; align-items: center; gap: 6px; }
+    .panel-body { padding: 12px; }
+
+    /* Left Navigation List */
+    .nav-list { display: flex; flex-direction: column; gap: 6px; }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 11px;
+      border-radius: 12px;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      color: var(--text-navy);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: #e0f2fe; border-color: #38bdf8; }
+    .nav-btn.active {
+      background: linear-gradient(90deg, #0284c7, #0d9488);
+      color: #ffffff;
+      border-color: #0369a1;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    }
+    .nav-num {
+      width: 24px; height: 24px; border-radius: 8px;
+      background: #e0f2fe; color: #0369a1;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 900; flex-shrink: 0;
+    }
+    .nav-btn.active .nav-num { background: rgba(255,255,255,0.22); color: #ffffff; }
+    .nav-sep {
+      font-size: 11px; font-weight: 900; color: #64748b;
+      text-transform: uppercase; letter-spacing: 0.6px;
+      margin: 8px 4px 2px;
+    }
+
+    /* Center Stage */
+    .stage-wrap {
+      background: linear-gradient(180deg, #f8fdff 0%, #e0f2fe 100%);
+      border: 2px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stage-svg-box {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 430px;
+      overflow: hidden;
+    }
+    #mainRespSvg {
+      width: 100%;
+      max-width: 540px;
+      height: auto;
+      transition: transform 0.2s ease;
+      transform-origin: center center;
+    }
+    .organ-hit { cursor: pointer; transition: opacity 0.2s ease, filter 0.2s ease; }
+    .organ-hit:hover { filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.7)); }
+    .organ-dim { opacity: 0.24 !important; }
+    .organ-focus { filter: drop-shadow(0 0 12px rgba(2, 132, 199, 0.85)) !important; opacity: 1 !important; }
+    .svg-label { font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; font-weight: 800; fill: #0f172a; pointer-events: none; }
+    .svg-label-bg { fill: rgba(255,255,255,0.92); stroke: #0284c7; stroke-width: 1.2; rx: 6; pointer-events: none; }
+
+    /* Sub-experiment cards inside center panel */
+    .exp-section { display: none; margin-top: 12px; }
+    .exp-section.active { display: block; }
+    .exp-card {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .exp-card h3 { margin: 0 0 8px; font-size: 16px; color: #0c4a6e; font-weight: 900; }
+    .exp-card p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.5; color: var(--text-muted); }
+
+    /* Organ chips grid */
+    .organ-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .organ-chip {
+      padding: 8px 6px; border-radius: 10px; border: 1.5px solid #cbd5e1;
+      background: #f8fafc; font-size: 12.5px; font-weight: 800; color: #0f172a;
+      cursor: pointer; text-align: center; transition: all 0.15s;
+    }
+    .organ-chip:hover { background: #e0f2fe; border-color: #0284c7; }
+    .organ-chip.active { background: #0284c7; color: #ffffff; border-color: #0369a1; }
+
+    /* Info highlight box */
+    .info-box {
+      background: #f0f9ff; border-left: 4px solid #0284c7;
+      border-radius: 10px; padding: 11px 13px; margin: 8px 0;
+      font-size: 13.5px; line-height: 1.5; color: #0f172a;
+    }
+    .info-box.warn { background: #fff7ed; border-left-color: #f97316; }
+    .info-box.success { background: #f0fdf4; border-left-color: #16a34a; }
+
+    /* Telemetry Grid (Right Panel) */
+    .tele-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .tele-card {
+      background: #f8fafc; border: 1.5px solid #bae6fd; border-radius: 12px;
+      padding: 9px 10px;
+    }
+    .tele-card.full { grid-column: 1 / -1; }
+    .tele-label { font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; }
+    .tele-val { font-size: 16px; font-weight: 900; color: #0369a1; margin-top: 3px; }
+    .tele-val.orange { color: #c2410c; }
+    .tele-val.teal { color: #0f766e; }
+
+    /* Canvas charts */
+    canvas.lab-canvas {
+      width: 100%; height: 150px;
+      background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 12px;
+      display: block;
+    }
+
+    /* Bottle-Balloon Model (Exp 3) */
+    .bottle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; }
+    .bottle-box {
+      background: #f8fdff; border: 2px solid #7dd3fc; border-radius: 14px;
+      padding: 10px; text-align: center; touch-action: none; user-select: none;
+    }
+
+    /* Air Comparison (Exp 5) */
+    .air-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .air-card {
+      background: #f8fafc; border: 2px solid #bae6fd; border-radius: 12px; padding: 10px;
+    }
+    .bar-row { margin: 7px 0; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 800; margin-bottom: 3px; }
+    .bar-track { height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    /* Missions & Quiz */
+    .mission-item {
+      border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 10px 12px;
+      margin-bottom: 8px; background: #f8fafc;
+    }
+    .mission-item.done { background: #f0fdf4; border-color: #86efac; }
+    .stage-pills { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+    .stage-pill {
+      font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      background: #e2e8f0; color: #475569;
+    }
+    .stage-pill.done { background: #16a34a; color: #ffffff; }
+
+    .quiz-q {
+      background: #f8fafc; border: 1.5px solid #bae6fd; border-radius: 12px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .quiz-opt {
+      padding: 8px 10px; border-radius: 10px; border: 1.5px solid #cbd5e1;
+      background: #ffffff; font-size: 12.5px; font-weight: 700; text-align: left;
+      cursor: pointer; color: #0f172a;
+    }
+    .quiz-opt:hover { background: #e0f2fe; border-color: #0284c7; }
+    .quiz-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .quiz-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+    /* Notebook Table */
+    .nb-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .nb-form input, .nb-form select, .nb-form textarea {
+      width: 100%; padding: 8px 10px; border: 1.5px solid #cbd5e1; border-radius: 9px;
+      font-family: inherit; font-size: 13px; color: #0f172a; background: #ffffff;
+    }
+    .nb-table-wrap { overflow-x: auto; margin-top: 10px; }
+    table.nb-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.nb-table th, table.nb-table td {
+      border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left;
+    }
+    table.nb-table th { background: #e0f2fe; color: #0c4a6e; font-weight: 900; }
+
+    /* Slider */
+    input[type="range"] { width: 100%; accent-color: #0284c7; cursor: pointer; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1180px) {
+      .lab-grid { grid-template-columns: 230px minmax(0, 1fr); }
+      .right-col { grid-column: 1 / -1; }
+    }
+    @media (max-width: 820px) {
+      .lab-grid { grid-template-columns: 1fr; padding: 10px; gap: 10px; }
+      .nav-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .nav-sep { grid-column: 1 / -1; }
+      .bottle-grid, .air-grid, .quiz-opts, .nb-form { grid-template-columns: 1fr; }
+      .organ-chips { grid-template-columns: repeat(3, 1fr); }
+      .stage-svg-box { min-height: 340px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP HEADER -->
+  <header class="lab-header">
+    <div class="lab-title-group">
+      <div class="lab-logo" aria-hidden="true">🫁</div>
+      <div>
+        <h1 class="lab-title">NEFES AL, AKCİĞERLERİ ÇALIŞTIR! – SOLUNUM SİSTEMİ SANAL LABORATUVARI</h1>
+        <div class="lab-sub">Rotalı Fenci • 7. Sınıf Fen Bilimleri • 3. Ünite: Vücudumuzdaki Sistemler • Türkiye Yüzyılı Maarif Modeli</div>
+      </div>
+    </div>
+    <div class="header-badges">
+      <span class="pill-badge">FB.7.3.6 – FB.7.3.7</span>
+      <span class="pill-badge accent">8 Etkileşimli Deney</span>
+      <span class="pill-badge" id="hdrMissionBadge">Görevler: 0/12</span>
+    </div>
+  </header>
+
+  <!-- COMMON VIRTUAL LAB CONTROL PANEL (Section 12) -->
+  <div class="control-toolbar" role="toolbar" aria-label="Sanal Laboratuvar Kontrol Paneli">
+    <div class="tb-group">
+      <button class="btn primary sm" id="btnStart" onclick="startSim()">▶ Başlat</button>
+      <button class="btn sm" id="btnPause" onclick="pauseSim()">⏸ Duraklat</button>
+      <button class="btn teal sm" id="btnResume" onclick="resumeSim()">⏵ Devam Et</button>
+      <button class="btn sm" id="btnStep" onclick="stepSim()">⏭ Adım Adım</button>
+      <button class="btn sm" id="btnReset" onclick="resetSim()">↺ Sıfırla</button>
+      <button class="btn sm" id="btnRetry" onclick="retryCurrentExp()">🔄 Yeniden Dene</button>
+    </div>
+    <div class="tb-group">
+      <span class="tb-label">Oynatma Hızı:</span>
+      <button class="btn sm" id="spd05" onclick="setAnimSpeed(0.5)">0,5x</button>
+      <button class="btn sm active" id="spd1" onclick="setAnimSpeed(1)">1x</button>
+      <button class="btn sm" id="spd2" onclick="setAnimSpeed(2)">2x</button>
+    </div>
+    <div class="tb-group">
+      <button class="btn sm" onclick="zoomStage(0.12)" title="Yakınlaştır">🔍+</button>
+      <button class="btn sm" onclick="zoomStage(-0.12)" title="Uzaklaştır">🔍−</button>
+      <button class="btn sm" onclick="toggleFullScreen()">⛶ Tam Ekran</button>
+    </div>
+    <div class="tb-group">
+      <button class="btn sm active" id="btnLabels" onclick="toggleLabels()">🏷️ Etiketler</button>
+      <button class="btn sm active" id="btnParticles" onclick="toggleParticles()">💨 Hava Parçacıkları</button>
+      <button class="btn sm" id="btnSound" onclick="toggleSound()">🔇 Ses Kapalı</button>
+      <button class="btn sm" id="btnReducedMotion" onclick="toggleReducedMotion()">♿ Azaltılmış Hareket</button>
+    </div>
+  </div>
+
+  <!-- 3-COLUMN WORKSPACE -->
+  <main class="lab-grid">
+    <!-- LEFT PANEL: EXPERIMENT SELECTOR -->
+    <aside class="panel left-col">
+      <div class="panel-head">
+        <h2 class="panel-title">🧪 Deney &amp; Modül Seçimi</h2>
+      </div>
+      <div class="panel-body">
+        <div class="nav-list" role="tablist" aria-label="Solunum Deneyleri">
+          <div class="nav-sep">8 Ana Etkileşimli Deney</div>
+          <button class="nav-btn active" id="tab-exp2" onclick="switchTab('exp2')"><span class="nav-num">2</span>Soluk Alma &amp; Verme (Ana)</button>
+          <button class="nav-btn" id="tab-exp1" onclick="switchTab('exp1')"><span class="nav-num">1</span>Organları Keşfet (9 Yapı)</button>
+          <button class="nav-btn" id="tab-exp3" onclick="switchTab('exp3')"><span class="nav-num">3</span>Şişe–Balon Diyafram Modeli</button>
+          <button class="nav-btn" id="tab-exp4" onclick="switchTab('exp4')"><span class="nav-num">4</span>Alveollerde Gaz Alışverişi</button>
+          <button class="nav-btn" id="tab-exp5" onclick="switchTab('exp5')"><span class="nav-num">5</span>Solunan &amp; Verilen Hava</button>
+          <button class="nav-btn" id="tab-exp6" onclick="switchTab('exp6')"><span class="nav-num">6</span>Dinlenme &amp; Egzersiz</button>
+          <button class="nav-btn" id="tab-exp7" onclick="switchTab('exp7')"><span class="nav-num">7</span>Solunum Hızı &amp; Sayaç</button>
+          <button class="nav-btn" id="tab-exp8" onclick="switchTab('exp8')"><span class="nav-num">8</span>Hava Yolları &amp; Temiz Hava</button>
+
+          <div class="nav-sep">Bağlantı, Sağlık &amp; Ölçme</div>
+          <button class="nav-btn" id="tab-link" onclick="switchTab('link')"><span class="nav-num">↔</span>Solunum &amp; Dolaşım İlişkisi</button>
+          <button class="nav-btn" id="tab-health" onclick="switchTab('health')"><span class="nav-num">💚</span>Sağlıklı Solunum &amp; Yeşilay</button>
+          <button class="nav-btn" id="tab-notebook" onclick="switchTab('notebook')"><span class="nav-num">📓</span>Sanal Deney Defteri</button>
+          <button class="nav-btn" id="tab-missions" onclick="switchTab('missions')"><span class="nav-num">🎯</span>12 Görev &amp; Değerlendirme</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER PANEL: BIG INTERACTIVE HUMAN RESPIRATORY MODEL + EXPERIMENT WORKSPACE -->
+    <section class="panel center-col">
+      <div class="panel-head">
+        <h2 class="panel-title" id="centerStageTitle">🫁 Büyük ve Hareketli İnsan Solunum Sistemi</h2>
+        <span style="font-size:12px;font-weight:800;color:#0369a1;" id="stageModeBadge">Otomatik Solunum • 14 soluk/dk</span>
+      </div>
+      <div class="panel-body">
+        <!-- MAIN INTERACTIVE SVG TORSO & LUNGS -->
+        <div class="stage-wrap" id="mainStageWrap">
+          <div class="stage-svg-box">
+            <svg id="mainRespSvg" viewBox="0 0 540 480" role="img" aria-label="Etkileşimli İnsan Solunum Sistemi Modeli">
+              <defs>
+                <linearGradient id="torsoGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.72"/>
+                  <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.48"/>
+                </linearGradient>
+                <linearGradient id="lungFill" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fecdd3"/>
+                  <stop offset="55%" stop-color="#fb7185"/>
+                  <stop offset="100%" stop-color="#e11d48"/>
+                </linearGradient>
+                <linearGradient id="airFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#bae6fd"/>
+                  <stop offset="100%" stop-color="#38bdf8"/>
+                </linearGradient>
+                <linearGradient id="diaphFill" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#ea580c"/>
+                  <stop offset="50%" stop-color="#fb923c"/>
+                  <stop offset="100%" stop-color="#ea580c"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Semi-transparent Human Head & Torso Silhouette -->
+              <g id="torsoSilhouette">
+                <!-- Head profile / neck -->
+                <path d="M225 18 C225 4, 315 4, 315 18 L315 72 C315 88, 298 98, 292 104 L292 128 C345 136, 428 164, 434 226 L444 438 C444 452, 432 462, 416 462 L124 462 C108 462, 96 452, 96 438 L106 226 C112 164, 195 136, 248 128 L248 104 C242 98, 225 88, 225 72 Z" fill="url(#torsoGrad)" stroke="#38bdf8" stroke-width="2.5"/>
+                <!-- Subtle chest cavity glow that changes with lung volume -->
+                <ellipse id="chestCavityGlow" cx="270" cy="280" rx="120" ry="98" fill="#e0f2fe" opacity="0.45"/>
+              </g>
+
+              <!-- 9. Göğüs Kafesi (Ribcage - expands on inhale) -->
+              <g id="org-gogus" class="organ-hit" onclick="selectOrgan('gogus')" transform="translate(270,275) scale(1,1) translate(-270,-275)">
+                <g stroke="#64748b" stroke-width="4.5" fill="none" stroke-linecap="round" opacity="0.55">
+                  <path d="M242 200 C180 198, 138 220, 132 246"/>
+                  <path d="M298 200 C360 198, 402 220, 408 246"/>
+                  <path d="M238 232 C170 232, 128 258, 124 286"/>
+                  <path d="M302 232 C370 232, 412 258, 416 286"/>
+                  <path d="M238 266 C174 268, 132 294, 130 322"/>
+                  <path d="M302 266 C366 268, 408 294, 410 322"/>
+                  <path d="M244 300 C188 304, 148 326, 144 352"/>
+                  <path d="M296 300 C352 304, 392 326, 396 352"/>
+                </g>
+              </g>
+
+              <!-- 1. Burun (Nose cavity) -->
+              <g id="org-burun" class="organ-hit" onclick="selectOrgan('burun')">
+                <path d="M244 34 C258 24, 286 24, 294 38 C298 48, 288 58, 272 58 L250 58 C240 58, 236 44, 244 34 Z" fill="#fed7aa" stroke="#ea580c" stroke-width="2.2"/>
+                <!-- Nose hairs / warmth lines -->
+                <path d="M250 42 L256 46 M262 39 L266 44 M276 41 L272 46" stroke="#c2410c" stroke-width="1.6" stroke-linecap="round"/>
+              </g>
+
+              <!-- 2. Yutak (Pharynx) -->
+              <g id="org-yutak" class="organ-hit" onclick="selectOrgan('yutak')">
+                <path d="M258 58 L282 58 L282 92 L258 92 Z" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+              </g>
+
+              <!-- 3. Gırtlak (Larynx) -->
+              <g id="org-girtlak" class="organ-hit" onclick="selectOrgan('girtlak')">
+                <rect x="255" y="92" width="30" height="24" rx="7" fill="#a7f3d0" stroke="#059669" stroke-width="2.2"/>
+                <line x1="261" y1="104" x2="279" y2="104" stroke="#047857" stroke-width="2.2" stroke-dasharray="3 2"/>
+              </g>
+
+              <!-- 4. Soluk Borusu (Trachea) -->
+              <g id="org-soluk" class="organ-hit" onclick="selectOrgan('soluk')">
+                <rect x="258" y="116" width="24" height="86" rx="8" fill="url(#airFill)" stroke="#0369a1" stroke-width="2.2"/>
+                <!-- Cartilage C-rings -->
+                <g stroke="#0369a1" stroke-width="2" opacity="0.65">
+                  <line x1="260" y1="128" x2="280" y2="128"/>
+                  <line x1="260" y1="140" x2="280" y2="140"/>
+                  <line x1="260" y1="152" x2="280" y2="152"/>
+                  <line x1="260" y1="164" x2="280" y2="164"/>
+                  <line x1="260" y1="176" x2="280" y2="176"/>
+                  <line x1="260" y1="188" x2="280" y2="188"/>
+                </g>
+              </g>
+
+              <!-- 6. Akciğerler (Right & Left Lungs - dynamically scaled) -->
+              <g id="org-akciger" class="organ-hit" onclick="selectOrgan('akciger')">
+                <!-- Right Lung (Viewer Left) -->
+                <g id="lungRightGroup" transform="translate(205,272) scale(1,1) translate(-205,-272)">
+                  <path d="M250 198 C206 190, 146 226, 138 292 C132 342, 152 366, 198 364 C232 362, 250 344, 252 314 Z" fill="url(#lungFill)" stroke="#be123c" stroke-width="2.6"/>
+                  <!-- Air fill visual overlay inside lung -->
+                  <path id="lungRightAirOverlay" d="M244 214 C210 210, 162 242, 154 294 C150 330, 166 348, 200 348 C226 346, 242 332, 244 308 Z" fill="#e0f2fe" opacity="0.25"/>
+                </g>
+                <!-- Left Lung (Viewer Right) -->
+                <g id="lungLeftGroup" transform="translate(335,272) scale(1,1) translate(-335,-272)">
+                  <path d="M290 198 C334 190, 394 226, 402 292 C408 342, 388 366, 342 364 C308 362, 290 344, 288 314 Z" fill="url(#lungFill)" stroke="#be123c" stroke-width="2.6"/>
+                  <path id="lungLeftAirOverlay" d="M296 214 C330 210, 378 242, 386 294 C390 330, 374 348, 340 348 C314 346, 298 332, 296 308 Z" fill="#e0f2fe" opacity="0.25"/>
+                </g>
+              </g>
+
+              <!-- 5. Sağ ve Sol Bronşlar -->
+              <g id="org-brons" class="organ-hit" onclick="selectOrgan('brons')">
+                <path d="M266 196 L216 236" stroke="#0284c7" stroke-width="13" stroke-linecap="round"/>
+                <path d="M274 196 L324 236" stroke="#0284c7" stroke-width="13" stroke-linecap="round"/>
+                <!-- Bronchioles -->
+                <g stroke="#fff1f2" stroke-width="3.2" stroke-linecap="round" opacity="0.9">
+                  <path d="M216 236 L186 266 M216 236 L204 296 M186 266 L166 296 M204 296 L186 330"/>
+                  <path d="M324 236 L354 266 M324 236 L336 296 M354 266 L374 296 M336 296 L354 330"/>
+                </g>
+              </g>
+
+              <!-- 7. Alveoller (Cluster nodes inside lungs) -->
+              <g id="org-alveol" class="organ-hit" onclick="selectOrgan('alveol')">
+                <g fill="#e0f2fe" stroke="#0369a1" stroke-width="1.8">
+                  <circle cx="164" cy="300" r="8"/><circle cx="176" cy="308" r="7"/><circle cx="186" cy="332" r="8"/>
+                  <circle cx="376" cy="300" r="8"/><circle cx="364" cy="308" r="7"/><circle cx="354" cy="332" r="8"/>
+                </g>
+              </g>
+
+              <!-- 8. Diyafram (Dynamically animated curve: dome when relaxed, flat/low when contracted) -->
+              <g id="org-diyafram" class="organ-hit" onclick="selectOrgan('diyafram')">
+                <path id="diaphragmPath" d="M136 392 Q270 342 404 392" fill="none" stroke="url(#diaphFill)" stroke-width="14" stroke-linecap="round"/>
+                <!-- Direction arrow on diaphragm -->
+                <text id="diaphragmArrow" x="270" y="422" text-anchor="middle" font-size="14" font-weight="900" fill="#c2410c">↓ Diyafram Kası</text>
+              </g>
+
+              <!-- Animated Air Flow Particles Layer -->
+              <g id="airParticlesLayer"></g>
+
+              <!-- Labels Layer (Toggleable) -->
+              <g id="svgLabelsLayer">
+                <g transform="translate(332,32)"><rect class="svg-label-bg" x="0" y="0" width="76" height="22"/><text class="svg-label" x="38" y="15" text-anchor="middle">1. Burun</text></g>
+                <g transform="translate(332,64)"><rect class="svg-label-bg" x="0" y="0" width="76" height="22"/><text class="svg-label" x="38" y="15" text-anchor="middle">2. Yutak</text></g>
+                <g transform="translate(332,94)"><rect class="svg-label-bg" x="0" y="0" width="82" height="22"/><text class="svg-label" x="41" y="15" text-anchor="middle">3. Gırtlak</text></g>
+                <g transform="translate(332,144)"><rect class="svg-label-bg" x="0" y="0" width="108" height="22"/><text class="svg-label" x="54" y="15" text-anchor="middle">4. Soluk Borusu</text></g>
+                <g transform="translate(18,214)"><rect class="svg-label-bg" x="0" y="0" width="96" height="22"/><text class="svg-label" x="48" y="15" text-anchor="middle">5. Bronşlar</text></g>
+                <g transform="translate(18,256)"><rect class="svg-label-bg" x="0" y="0" width="102" height="22"/><text class="svg-label" x="51" y="15" text-anchor="middle">6. Akciğerler</text></g>
+                <g transform="translate(418,290)"><rect class="svg-label-bg" x="0" y="0" width="94" height="22"/><text class="svg-label" x="47" y="15" text-anchor="middle">7. Alveoller</text></g>
+                <g transform="translate(18,376)"><rect class="svg-label-bg" x="0" y="0" width="96" height="22"/><text class="svg-label" x="48" y="15" text-anchor="middle">8. Diyafram</text></g>
+                <g transform="translate(418,210)"><rect class="svg-label-bg" x="0" y="0" width="108" height="22"/><text class="svg-label" x="54" y="15" text-anchor="middle">9. Göğüs Kafesi</text></g>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- ==================== EXP 2: SOLUK ALMA & SOLUK VERME (MAIN) ==================== -->
+        <div class="exp-section active" id="sec-exp2">
+          <div class="exp-card">
+            <h3>🫁 Deney 2: Soluk Alma ve Soluk Verme Mekanizması</h3>
+            <p>Aşağıdaki kontrollerle akciğerleri ve diyaframı doğrudan yönet. Her aşamada diyaframın yönü, göğüs boşluğu hacmi ve hava akış yönündeki değişimi gözlemle.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:7px;margin:10px 0;">
+              <button class="btn primary lg" onclick="triggerInhale()">⬇️ SOLUK AL</button>
+              <button class="btn orange lg" onclick="triggerExhale()">⬆️ SOLUK VER</button>
+              <button class="btn teal" onclick="startAutoBreath()">🔁 OTOMATİK SOLUNUM</button>
+              <button class="btn" onclick="pauseSim()">⏸ DURAKLAT</button>
+              <button class="btn" onclick="runSingleCycle()">1️⃣ TEK SOLUNUM DÖNGÜSÜ</button>
+              <button class="btn" onclick="setAnimSpeed(0.5)">🐢 YAVAŞ GÖSTER</button>
+              <button class="btn" onclick="resetSim()">↺ BAŞTAN BAŞLAT</button>
+            </div>
+            <div class="info-box" id="exp2StepExplain">
+              <strong>Soluk Alma Sırası:</strong> Diyafram kasılır ve aşağı inerek yassılaşır → Göğüs boşluğu hacmi artar → Göğüs kafesi genişler → Akciğerler genişler → Hava burundan akciğerlere dolar.
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== EXP 1: ORGANLARI KEŞFET ==================== -->
+        <div class="exp-section" id="sec-exp1">
+          <div class="exp-card">
+            <h3>🔎 Deney 1: Solunum Organlarını Keşfet</h3>
+            <p>Yukarıdaki modelden veya aşağıdaki düğmelerden bir yapı seç. Seçilen organ öne çıkar, diğerleri yarı saydamlaşır.</p>
+            <div class="organ-chips" id="organChipsWrap">
+              <button class="organ-chip" data-org="burun" onclick="selectOrgan('burun')">1. Burun</button>
+              <button class="organ-chip" data-org="yutak" onclick="selectOrgan('yutak')">2. Yutak</button>
+              <button class="organ-chip" data-org="girtlak" onclick="selectOrgan('girtlak')">3. Gırtlak</button>
+              <button class="organ-chip" data-org="soluk" onclick="selectOrgan('soluk')">4. Soluk Borusu</button>
+              <button class="organ-chip" data-org="brons" onclick="selectOrgan('brons')">5. Bronşlar</button>
+              <button class="organ-chip" data-org="akciger" onclick="selectOrgan('akciger')">6. Akciğerler</button>
+              <button class="organ-chip" data-org="alveol" onclick="selectOrgan('alveol')">7. Alveoller</button>
+              <button class="organ-chip" data-org="diyafram" onclick="selectOrgan('diyafram')">8. Diyafram</button>
+              <button class="organ-chip" data-org="gogus" onclick="selectOrgan('gogus')">9. Göğüs Kafesi</button>
+            </div>
+            <div class="info-box" id="organDetailCard">
+              Bir organ seçerek görevini, animasyonlu çalışma ilkesini ve bilimsel açıklamasını incele.
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <button class="btn sm" onclick="clearOrganFocus()">👁️ Tüm Organları Göster</button>
+              <button class="btn sm orange" id="btnTestOrganAction" onclick="testSelectedOrganAction()">✨ Seçili Organı Canlandır</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== EXP 3: ŞİŞE-BALON DİYAFRAM MODELİ ==================== -->
+        <div class="exp-section" id="sec-exp3">
+          <div class="exp-card">
+            <h3>🧪 Deney 3: Diyafram ve Akciğer Modeli (Şişe–Balon)</h3>
+            <p>Alttaki turuncu esnek zarı <strong>fareyle veya parmağınla aşağı–yukarı sürükle</strong> (veya kaydırıcıyı kullan). Üstteki gerçek insan solunum sistemi ile şişe-balon modelinin eş zamanlı hareketini karşılaştır!</p>
+            <div class="bottle-grid">
+              <div class="bottle-box" id="bottleDragArea">
+                <svg id="bottleSvg" viewBox="0 0 260 310" width="240" height="286" role="img" aria-label="Şişe-Balon Akciğer Modeli">
+                  <!-- Plastic bottle body -->
+                  <path d="M108 18 L152 18 L152 54 L212 96 L212 246 L48 246 L48 96 L108 54 Z" fill="#e0f2fe" fill-opacity="0.65" stroke="#0284c7" stroke-width="4"/>
+                  <!-- Y-tube airway -->
+                  <path d="M130 8 L130 104 M130 104 L96 132 M130 104 L164 132" stroke="#334155" stroke-width="9" stroke-linecap="round" fill="none"/>
+                  <!-- Two balloons (lungs) -->
+                  <ellipse id="balloonLeft" cx="94" cy="166" rx="22" ry="30" fill="#fb7185" stroke="#be123c" stroke-width="2.5"/>
+                  <ellipse id="balloonRight" cx="166" cy="166" rx="22" ry="30" fill="#fb7185" stroke="#be123c" stroke-width="2.5"/>
+                  <!-- Flexible rubber membrane (diaphragm) -->
+                  <path id="bottleMembrane" d="M48 246 Q130 230 212 246" fill="none" stroke="#f97316" stroke-width="11" stroke-linecap="round"/>
+                  <!-- Drag handle -->
+                  <g id="bottleHandle" style="cursor:ns-resize;">
+                    <circle id="bottleHandleDot" cx="130" cy="240" r="15" fill="#ea580c" stroke="#ffffff" stroke-width="3"/>
+                    <text id="bottleHandleTxt" x="130" y="245" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900">⇅</text>
+                  </g>
+                  <text x="130" y="298" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">Esnek Zarı Sürükle (Diyafram)</text>
+                </svg>
+                <div style="margin-top:6px;">
+                  <label for="bottleSlider" style="font-size:12px;font-weight:800;color:#0c4a6e;">Zar Konumu (Yukarı İt ↔ Aşağı Çek):</label>
+                  <input type="range" id="bottleSlider" min="0" max="100" value="35" oninput="setBottlePull(this.value)" />
+                </div>
+              </div>
+              <div>
+                <div class="info-box" id="bottleStatusBox">
+                  <strong>Durum:</strong> Esnek zarı aşağı çektiğinde şişe iç hacmi <b>artar</b>, iç basınç <b>azalır</b> ve balonlar <b>şişer</b> (soluk alma). Yukarı ittiğinde hacim <b>azalır</b>, iç basınç <b>artar</b> ve balonlar <b>küçülür</b> (soluk verme).
+                </div>
+                <div class="info-box success">
+                  <strong>Model Eşleştirmesi:</strong><br/>
+                  • <b>Şişe:</b> Göğüs kafesi / göğüs boşluğu<br/>
+                  • <b>Y Borusu:</b> Soluk borusu ve bronşlar<br/>
+                  • <b>İki Balon:</b> Sağ ve sol akciğerler<br/>
+                  • <b>Esnek Zar:</b> Diyafram kası
+                </div>
+                <div class="info-box warn" style="font-size:12.5px;">
+                  <strong>Bilimsel Not:</strong> Şişe–balon düzeneği, gerçek insan solunum sistemini basitleştiren bir <b>temsili modeldir</b>. Gerçekte göğüs kafesi de hareket eder ve akciğerlerde milyonlarca alveol bulunur.
+                </div>
+                <button class="btn sm teal" onclick="toggleBottleSync()" id="btnBottleSync">🔗 Gerçek Model ile Eş Zamanlı: AÇIK</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== EXP 4: ALVEOLLERDE GAZ ALIŞVERİŞİ ==================== -->
+        <div class="exp-section" id="sec-exp4">
+          <div class="exp-card">
+            <h3>🫧 Deney 4: Alveollerde Gaz Alışverişi</h3>
+            <p>Akciğerdeki bir <strong>alveol (hava keseciği)</strong> ile onu saran <strong>kılcal damar</strong> arasındaki gaz geçişini incele. Parçacıklara dokunarak adlarını ve izledikleri yolu gör!</p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+              <button class="btn primary sm" onclick="setAlveoliMode('o2')">🔵 Oksijeni Takip Et (O₂)</button>
+              <button class="btn orange sm" onclick="setAlveoliMode('co2')">🟠 Karbondioksiti Takip Et (CO₂)</button>
+              <button class="btn teal sm" onclick="setAlveoliMode('both')">▶ Gaz Alışverişini Başlat</button>
+              <button class="btn sm" onclick="setAlveoliSpeed(0.4)">🐢 Yavaşlat</button>
+              <button class="btn sm" onclick="toggleAlveoliPause()" id="btnAlvPause">⏸ Duraklat</button>
+              <button class="btn sm" onclick="toggleAlveoliZoom()">🔍 Yakınlaştır</button>
+              <button class="btn sm" onclick="toggleAlveoliParticles()">👁️ Parçacıkları Göster/Gizle</button>
+            </div>
+            <div style="background:#f8fdff;border:2px solid #7dd3fc;border-radius:14px;padding:10px;text-align:center;overflow:hidden;">
+              <svg id="alveoliSvg" viewBox="0 0 560 270" style="width:100%;max-width:560px;height:auto;transition:transform 0.25s;">
+                <!-- Alveolus sac -->
+                <circle cx="280" cy="112" r="82" fill="#e0f2fe" stroke="#0284c7" stroke-width="4"/>
+                <rect x="256" y="8" width="48" height="36" fill="#e0f2fe" stroke="#0284c7" stroke-width="3.5"/>
+                <text x="280" y="96" text-anchor="middle" fill="#0369a1" font-size="15" font-weight="900">ALVEOL (Hava Keseciği)</text>
+                <text x="280" y="114" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="700">O₂ yoğunluğu yüksek</text>
+
+                <!-- Surrounding Capillary Network -->
+                <path d="M24 218 C110 218, 175 202, 280 202 C385 202, 450 218, 536 218" fill="none" stroke="#fca5a5" stroke-width="38" stroke-linecap="round"/>
+                <path d="M24 218 C110 218, 175 202, 280 202 C385 202, 450 218, 536 218" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6 4"/>
+                <text x="86" y="254" fill="#1d4ed8" font-size="12" font-weight="900">CO₂ bakımından zengin kan →</text>
+                <text x="355" y="254" fill="#be123c" font-size="12" font-weight="900">O₂ bakımından zengin kan →</text>
+                <text x="280" y="224" text-anchor="middle" fill="#7f1d1d" font-size="12" font-weight="900">KILCAL DAMAR AĞI (Alyuvarlar O₂ taşır)</text>
+
+                <!-- Red Blood Cells -->
+                <g id="alvRbcLayer">
+                  <ellipse cx="140" cy="210" rx="14" ry="8" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                  <ellipse cx="260" cy="202" rx="14" ry="8" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                  <ellipse cx="390" cy="208" rx="14" ry="8" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                </g>
+
+                <!-- Interactive O2 / CO2 Particles Layer -->
+                <g id="alvParticlesLayer"></g>
+              </svg>
+            </div>
+            <div class="info-box" id="alveoliClickInfo">
+              <strong>İpucu:</strong> Mavi (<b>O₂</b>) veya turuncu (<b>CO₂</b>) bir parçacığa tıkla! Gaz alışverişi, alveol ile kılcal damar arasındaki <b>derişim (yoğunluk) farkı</b> sayesinde gerçekleşir: O₂ çok olduğu alveolden kana geçer; CO₂ çok olduğu kandan alveole geçip dışarı atılır.
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== EXP 5: SOLUNAN & VERİLEN HAVA ==================== -->
+        <div class="exp-section" id="sec-exp5">
+          <div class="exp-card">
+            <h3>⚖️ Deney 5: Solunan ve Verilen Havayı Karşılaştır</h3>
+            <p>Eğitim amaçlı yaklaşık değerlerle soluk alırken içeri giren hava ile soluk verirken dışarı çıkan havayı karşılaştır. Gaz türlerine tıklayarak açıklamaları incele.</p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+              <button class="btn sm active" id="airModeBoth" onclick="setAirView('both')">⚖️ Yan Yana Karşılaştır</button>
+              <button class="btn sm" id="airModeIn" onclick="setAirView('in')">⬇️ Solunan Havayı İncele</button>
+              <button class="btn sm" id="airModeOut" onclick="setAirView('out')">⬆️ Verilen Havayı İncele</button>
+            </div>
+            <div class="air-grid">
+              <div class="air-card" id="airCardIn">
+                <h4 style="margin:0 0 8px;color:#0369a1;">⬇️ Solunan Hava (Yaklaşık)</h4>
+                <div class="bar-row" style="cursor:pointer;" onclick="explainGas('o2')">
+                  <div class="bar-head"><span>🔵 Oksijen (O₂)</span><span>%21</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:21%;background:#0284c7;"></div></div>
+                </div>
+                <div class="bar-row" style="cursor:pointer;" onclick="explainGas('co2')">
+                  <div class="bar-head"><span>🟠 Karbondioksit (CO₂)</span><span>%0,04</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:2%;background:#f97316;"></div></div>
+                </div>
+                <div class="bar-row" style="cursor:pointer;" onclick="explainGas('n2')">
+                  <div class="bar-head"><span>⚪ Azot ve diğer gazlar</span><span>~%79</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:79%;background:#64748b;"></div></div>
+                </div>
+              </div>
+              <div class="air-card" id="airCardOut">
+                <h4 style="margin:0 0 8px;color:#c2410c;">⬆️ Solukla Verilen Hava (Yaklaşık)</h4>
+                <div class="bar-row" style="cursor:pointer;" onclick="explainGas('o2')">
+                  <div class="bar-head"><span>🔵 Oksijen (O₂)</span><span>%16</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:16%;background:#0284c7;"></div></div>
+                </div>
+                <div class="bar-row" style="cursor:pointer;" onclick="explainGas('co2')">
+                  <div class="bar-head"><span>🟠 Karbondioksit (CO₂)</span><span>%4</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:12%;background:#f97316;"></div></div>
+                </div>
+                <div class="bar-row" style="cursor:pointer;" onclick="explainGas('n2')">
+                  <div class="bar-head"><span>⚪ Azot ve diğer gazlar</span><span>~%80</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:80%;background:#64748b;"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="info-box warn" style="margin-top:10px;">
+              <strong>⚠️ Kavram Yanılgısına Dikkat:</strong> <b>Soluk verdiğimiz havada da oksijen bulunur (~%16)!</b> Vücudumuz solunan oksijenin tamamını kullanmaz; ayrıca verilen havada <b>su buharı</b> miktarı da artar. Bu oranlar koşullara göre değişebilen yaklaşık öğretim verileridir.
+            </div>
+            <div class="info-box" id="gasExplainBox">
+              Bir gaz çubuğuna tıklayarak solunan ve verilen havadaki değişiminin nedenini gör.
+            </div>
+            <!-- Short Inference Question -->
+            <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:10px;margin-top:8px;">
+              <strong>Çıkarım Sorusu:</strong> Soluk verdiğimiz havadaki oksijen oranının %21'den %16'ya düşüp karbondioksitin %0,04'ten %4'e çıkması neyi gösterir?
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                <button class="btn sm" onclick="checkExp5Inference(0)">A) Soluk verirken hiç oksijen çıkmaz</button>
+                <button class="btn sm" onclick="checkExp5Inference(1)">B) Alveollerde oksijen kana geçip karbondioksit dışarı atılmıştır</button>
+                <button class="btn sm" onclick="checkExp5Inference(2)">C) Azot gazı tamamen oksijene dönüşmüştür</button>
+              </div>
+              <div id="exp5InfFeedback" style="font-size:13px;font-weight:800;margin-top:6px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== EXP 6: DİNLENME VE EGZERSİZDE SOLUNUM ==================== -->
+        <div class="exp-section" id="sec-exp6">
+          <div class="exp-card">
+            <h3>🏃 Deney 6: Dinlenme ve Egzersizde Solunum</h3>
+            <p>Etkinlik düzeyini değiştir ve akciğerlerin, diyaframın ve canlı solunum grafiğinin nasıl tepki verdiğini izle. <em>(Aşağıdaki değerler temsili öğretim verileridir; her bireyin gerçek hızı farklı olabilir.)</em></p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+              <button class="btn sm active" id="ex-dinlenme" onclick="setActivity('dinlenme')">🪑 Dinlenme (14/dk)</button>
+              <button class="btn sm" id="ex-yuruyus" onclick="setActivity('yuruyus')">🚶 Yürüyüş (20/dk)</button>
+              <button class="btn sm" id="ex-hafif" onclick="setActivity('hafif')">🏃 Hafif Koşu (26/dk)</button>
+              <button class="btn sm" id="ex-hizli" onclick="setActivity('hizli')">⚡ Hızlı Koşu (34/dk)</button>
+              <button class="btn sm teal" id="ex-toparlanma" onclick="setActivity('toparlanma')">🧘 Egzersiz Sonrası Dinlenme</button>
+            </div>
+            <div class="info-box" id="exStatusBox">
+              <strong>Dinlenme (14 soluk/dk):</strong> Kasların enerji ve oksijen ihtiyacı düşük olduğundan solunum sakin ve düzenlidir.
+            </div>
+            <canvas id="exerciseChart" class="lab-canvas" width="540" height="165"></canvas>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <button class="btn sm primary" onclick="saveActivityToNotebook()">📓 Bu Ölçümü Deftere Kaydet</button>
+              <button class="btn sm" onclick="clearExerciseHistory()">🗑️ Grafiği Temizle</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== EXP 7: SOLUNUM HIZINI KONTROL ET & SAYAÇ ==================== -->
+        <div class="exp-section" id="sec-exp7">
+          <div class="exp-card">
+            <h3>🎛️ Deney 7: Solunum Hızını Kontrol Et ve Gözlem Sayacı</h3>
+            <p>Solunum sıklığını <strong>8 – 40 soluk/dakika</strong> arasında değiştir. <em>Not: Üst çubuktaki animasyon hızı (0,5x–2x) yalnızca görsel oynatmayı değiştirir; seçtiğin fizyolojik solunum sıklığını değiştirmez.</em></p>
+            <div style="background:#f8fafc;border:1.5px solid #7dd3fc;border-radius:12px;padding:12px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;font-weight:900;font-size:14px;color:#0c4a6e;">
+                <span>Seçilen Solunum Hızı: <span id="rateSliderVal">14</span> soluk/dakika</span>
+                <span>1 Tam Döngü: <span id="cycleSecVal">4,29</span> sn</span>
+              </div>
+              <input type="range" id="rateSlider" min="8" max="40" value="14" oninput="setRespRate(Number(this.value))" />
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                <button class="btn sm" onclick="setRespRate(12)">12/dk (5,00 sn)</button>
+                <button class="btn sm" onclick="setRespRate(24)">24/dk (2,50 sn)</button>
+                <button class="btn sm" onclick="setRespRate(30)">30/dk (2,00 sn)</button>
+              </div>
+            </div>
+            <div style="background:#fff7ed;border:1.5px solid #fdba74;border-radius:12px;padding:12px;">
+              <h4 style="margin:0 0 6px;color:#c2410c;">⏱️ Sanal Gözlem Sayacı Deneyi</h4>
+              <p style="margin:0 0 8px;font-size:13px;">Süre seç ve başlat. Simülasyonda gerçekleşen solunum döngülerini say, ardından dakikalık solunum sayısını hesapla!</p>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <button class="btn sm orange" onclick="startObsTimer(15)">15 sn Gözlem</button>
+                <button class="btn sm orange" onclick="startObsTimer(30)">30 sn Gözlem</button>
+                <button class="btn sm orange" onclick="startObsTimer(60)">60 sn Gözlem</button>
+                <button class="btn sm" onclick="stopObsTimer()">⏹ Durdur</button>
+              </div>
+              <div id="obsTimerDisplay" style="margin-top:8px;font-size:14px;font-weight:900;color:#0f172a;">
+                Gözlem hazır. Süre seçerek başlatabilirsin.
+              </div>
+              <div style="display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap;">
+                <input type="number" id="obsGuessInput" placeholder="Tahmini soluk/dk" style="width:155px;padding:6px 9px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:700;" />
+                <button class="btn sm teal" onclick="checkObsCalc()">✔ Hesabımı Kontrol Et</button>
+                <span id="obsCalcFeedback" style="font-size:13px;font-weight:800;"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== EXP 8: HAVA YOLLARI & TEMİZ HAVA ==================== -->
+        <div class="exp-section" id="sec-exp8">
+          <div class="exp-card">
+            <h3>🌬️ Deney 8: Hava Yolları ve Temiz Hava</h3>
+            <p>Burun boşluğunun havayı süzme, nemlendirme ve ısıtma görevini iki farklı ortam senaryosunda karşılaştır.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <button class="btn sm active" id="airEnvClean" onclick="setAirEnv('clean')">🌿 A. Temiz Hava Ortamı</button>
+              <button class="btn sm orange" id="airEnvDust" onclick="setAirEnv('dust')">🌫️ B. Tozlu Hava Modeli</button>
+            </div>
+            <div style="background:#f8fdff;border:2px solid #7dd3fc;border-radius:14px;padding:10px;text-align:center;">
+              <svg id="airwaySvg" viewBox="0 0 540 175" style="width:100%;max-width:540px;height:auto;">
+                <!-- Nasal passage tube -->
+                <rect x="20" y="34" width="500" height="106" rx="34" fill="#fff7ed" stroke="#ea580c" stroke-width="3"/>
+                <!-- Mucus lining -->
+                <rect x="26" y="40" width="488" height="14" rx="7" fill="#bae6fd" opacity="0.75"/>
+                <rect x="26" y="120" width="488" height="14" rx="7" fill="#bae6fd" opacity="0.75"/>
+                <!-- Nose hairs -->
+                <g stroke="#9a3412" stroke-width="2.5" stroke-linecap="round">
+                  <line x1="90" y1="42" x2="98" y2="70"/><line x1="120" y1="42" x2="128" y2="68"/>
+                  <line x1="150" y1="42" x2="156" y2="66"/><line x1="100" y1="132" x2="108" y2="106"/>
+                  <line x1="135" y1="132" x2="142" y2="108"/><line x1="170" y1="132" x2="176" y2="110"/>
+                </g>
+                <text x="125" y="24" text-anchor="middle" fill="#c2410c" font-size="12" font-weight="900">Burun Kılları &amp; Mukus (Süzme)</text>
+                <text x="315" y="24" text-anchor="middle" fill="#0369a1" font-size="12" font-weight="900">Nemlendirme &amp; Isıtma</text>
+                <text x="465" y="24" text-anchor="middle" fill="#047857" font-size="12" font-weight="900">Soluk Borusuna →</text>
+                <g id="airwayParticlesLayer"></g>
+              </svg>
+            </div>
+            <div class="info-box" id="airEnvExplain">
+              <strong>Temiz Hava Ortamı:</strong> Burundan giren hava kıllar ve mukusla süzülür, nemlendirilir ve vücut sıcaklığına yakın hâle getirilerek akciğerlere ulaşır.
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SOLUNUM & DOLAŞIM İLİŞKİSİ ==================== -->
+        <div class="exp-section" id="sec-link">
+          <div class="exp-card">
+            <h3>🔗 Solunum ve Dolaşım Sistemlerinin Birlikte Çalışması</h3>
+            <p>Solunum sistemi havadaki oksijeni akciğerlere ve alveollere alır; dolaşım sistemi ise bu oksijeni kan yoluyla tüm vücut dokularına taşır ve oluşan karbondioksiti akciğerlere geri getirir.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;">
+              <button class="btn primary sm" onclick="runLinkJourney('o2')">🔵 Oksijenin Yolculuğu</button>
+              <button class="btn orange sm" onclick="runLinkJourney('co2')">🟠 Karbondioksitin Dönüşü</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:12px;background:#f0f9ff;border-radius:12px;border:1.5px solid #7dd3fc;" id="linkStepsWrap">
+              <span class="btn sm" id="lnk-0">🌬️ Hava</span> →
+              <span class="btn sm" id="lnk-1">🫁 Akciğerler</span> →
+              <span class="btn sm" id="lnk-2">🫧 Alveoller</span> →
+              <span class="btn sm" id="lnk-3">❤️ Kılcal Damar / Kan</span> →
+              <span class="btn sm" id="lnk-4">💪 Vücut Dokuları</span>
+            </div>
+            <div class="info-box" id="linkExplainBox" style="margin-top:8px;">
+              <strong>Bilimsel Ayrım:</strong> Soluk alıp verme mekanizması havanın akciğerlere girip çıkmasıdır; hücrelerde besinlerden enerji üretilmesi ise <b>hücresel solunum</b>dur. İki kavram birbiriyle bağlantılı ama aynı olay değildir.
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SAĞLIKLI SOLUNUM & YEŞİLAY ==================== -->
+        <div class="exp-section" id="sec-health">
+          <div class="exp-card">
+            <h3>💚 Sağlıklı Solunum Alışkanlıkları</h3>
+            <p>Solunum sistemimizin sağlığını korumak için günlük yaşamda seçebileceğimiz davranışları incele ve doğru olanları işaretle:</p>
+            <div id="healthChoicesWrap" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;"></div>
+            <div id="healthScoreBox" class="info-box success">Seçimlerini yaparak sağlıklı solunum puanını gör!</div>
+            <div class="info-box" style="background:#ecfdf5;border-left-color:#059669;">
+              <strong>🌿 Yeşilay Bilgilendirme Kartı:</strong> Türkiye Yeşilay Cemiyeti; tütün, elektronik sigara ve diğer bağımlılık türlerine karşı toplumu bilinçlendiren, sağlıklı yaşam kültürünü destekleyen köklü bir sivil toplum kuruluşudur. Tütün ve elektronik sigara ürünlerinden uzak durmak, ortamları düzenli havalandırmak ve açık havada hareket etmek solunum sağlığını korur.
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SANAL DENEY DEFTERİ ==================== -->
+        <div class="exp-section" id="sec-notebook">
+          <div class="exp-card">
+            <h3>📓 Sanal Deney Defteri</h3>
+            <p>Gözlemlerini ve ölçümlerini kaydet, karşılaştır ve grafik oluştur. <em>(Kayıtlar yalnızca bu tarayıcıda Solunum Laboratuvarına özel alanda güvenle saklanır.)</em></p>
+            <form class="nb-form" onsubmit="saveNotebookEntry(event)">
+              <input id="nbExpName" placeholder="1. Deney adı (örn: Egzersiz ve Solunum)" required />
+              <input id="nbCondition" placeholder="2. Seçilen durum (örn: Hızlı Koşu)" required />
+              <input id="nbPredict" placeholder="3. Tahminim" />
+              <input id="nbRate" type="number" placeholder="4. Ölçülen solunum sayısı (/dk)" value="14" />
+              <input id="nbDiaph" placeholder="5. Diyaframın hareketi" />
+              <input id="nbLung" placeholder="6. Akciğerde gözlenen değişim" />
+              <input id="nbObs" placeholder="7. Gözlemim" />
+              <input id="nbResult" placeholder="8. Bilimsel sonucum" />
+              <div style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="submit" class="btn primary sm">💾 Deftere Kaydet</button>
+                <button type="button" class="btn sm teal" onclick="toggleNbChartType()">📊 Grafik Türü Değiştir (Sütun/Çizgi)</button>
+                <button type="button" class="btn sm" onclick="copyNotebook()">📋 Kopyala</button>
+                <button type="button" class="btn sm" onclick="downloadNotebook()">⬇️ İndir (.txt)</button>
+                <button type="button" class="btn sm rose" onclick="clearNotebook()">🗑️ Temizle</button>
+              </div>
+            </form>
+            <canvas id="nbChartCanvas" class="lab-canvas" width="540" height="150"></canvas>
+            <div class="nb-table-wrap">
+              <table class="nb-table">
+                <thead>
+                  <tr><th>Deney</th><th>Durum</th><th>Soluk/dk</th><th>Diyafram</th><th>Akciğer</th><th>Sonuç</th></tr>
+                </thead>
+                <tbody id="nbTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 12 ÖĞRENCİ GÖREVİ & 12 SORULUK TEST ==================== -->
+        <div class="exp-section" id="sec-missions">
+          <div class="exp-card">
+            <h3>🎯 12 Etkileşimli Öğrenci Görevi</h3>
+            <p>Her görevde <strong>Tahmin Et → Deney Yap → Gözlemle → Sonuç Çıkar</strong> adımları vardır. Deneyi laboratuvarda gerçekten yapmadan görev tamamlanmaz!</p>
+            <div id="missionsListWrap"></div>
+          </div>
+          <div class="exp-card">
+            <h3>📝 12 Soruluk Etkileşimli Değerlendirme</h3>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong id="quizScoreText" style="color:#0369a1;">Puan: 0 / 12</strong>
+              <button class="btn sm" onclick="resetQuiz()">🔄 Testi Sıfırla</button>
+            </div>
+            <div id="quizListWrap"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: LIVE TELEMETRY, WAVEFORM & SCIENTIFIC NOTES -->
+    <aside class="panel right-col">
+      <div class="panel-head">
+        <h2 class="panel-title">📊 Canlı Laboratuvar Göstergeleri</h2>
+      </div>
+      <div class="panel-body">
+        <div class="tele-grid">
+          <div class="tele-card full">
+            <div class="tele-label">Solunum Aşaması</div>
+            <div class="tele-val" id="telePhase">Soluk Alma (İnhalasyon)</div>
+          </div>
+          <div class="tele-card full">
+            <div class="tele-label">Diyaframın Durumu</div>
+            <div class="tele-val orange" id="teleDiaph">Kasılıyor • Aşağı İniyor</div>
+          </div>
+          <div class="tele-card">
+            <div class="tele-label">Göğüs Boşluğu Hacmi</div>
+            <div class="tele-val teal" id="teleVol">Artıyor (↑)</div>
+          </div>
+          <div class="tele-card">
+            <div class="tele-label">Hava Akışı Yönü</div>
+            <div class="tele-val" id="teleAirDir">İçeri Giriyor ↓</div>
+          </div>
+          <div class="tele-card">
+            <div class="tele-label">Solunum Sayısı</div>
+            <div class="tele-val" id="teleRate">14 soluk/dk</div>
+          </div>
+          <div class="tele-card">
+            <div class="tele-label">Tamamlanan Döngü</div>
+            <div class="tele-val teal" id="teleCycles">0 döngü</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#334155;margin-bottom:4px;">
+            <span>Canlı Akciğer Hacim Grafiği</span>
+            <span id="telePlaybackBadge">Oynatma: 1x</span>
+          </div>
+          <canvas id="liveWaveCanvas" class="lab-canvas" width="300" height="135"></canvas>
+        </div>
+
+        <div class="info-box" id="rightSciNote" style="font-size:12.5px;">
+          <strong>Bilimsel Özet:</strong> Soluk alma sırasında diyafram kasılır ve aşağı inerek yassılaşır; göğüs boşluğu genişler ve hava akciğerlere dolar. Sakin soluk vermede diyafram gevşer ve kubbeleşir.
+        </div>
+
+        <button class="btn primary" style="width:100%;justify-content:center;margin-top:8px;" onclick="quickLogCurrentToNotebook()">
+          📓 Mevcut Ölçümü Deftere Aktar
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. UNIFIED SIMULATION STATE (Single Source of Truth)
+    // =========================================================================
+    const RESP_NB_KEY = "rotali_solunum_nb_v1";
+
+    const RespState = {
+      activeTab: "exp2",
+      running: true,
+      mode: "auto",          // "auto" | "inhale" | "exhale" | "single" | "manualBottle"
+      respRate: 14,          // Physiological breaths/min (8..40) — independent of animSpeed!
+      animSpeed: 1,          // Visual playback multiplier (0.5 | 1 | 2)
+      phase: 0,              // 0..1 within one breath cycle (0..0.5 inhale, 0.5..1 exhale)
+      lungExpand: 0.5,       // 0 (exhaled) .. 1 (inhaled)
+      completedCycles: 0,
+      zoom: 1,
+      showLabels: true,
+      showParticles: true,
+      soundOn: false,
+      reducedMotion: false,
+      focusedOrgan: null,
+
+      // Exp 3 Bottle
+      bottlePull: 0.35,      // 0 (pushed up) .. 1 (pulled down)
+      bottleSync: true,
+
+      // Exp 4 Alveoli
+      alveoliMode: "both",   // "both" | "o2" | "co2"
+      alveoliPaused: false,
+      alveoliSpeed: 1,
+      alveoliZoomed: false,
+      alveoliShowParticles: true,
+      alveoliTick: 0,
+
+      // Exp 6 Exercise
+      activity: "dinlenme",
+      exHistory: [{ label: "Dinlenme", rate: 14 }],
+      recoveryTimer: null,
+
+      // Exp 7 Observation Timer
+      obsTimer: null,
+      obsDuration: 0,
+      obsRemaining: 0,
+      obsStartCycles: 0,
+      obsMeasuredCycles: 0,
+
+      // Exp 8 Airway Environment
+      airEnv: "clean",
+      airwayTick: 0,
+
+      // Waveform history
+      wavePoints: [],
+
+      // Notebook & Missions & Quiz
+      nbChartType: "bar",
+      completedExperiments: {}, // tracks real student actions for missions
+      missionPredictions: {},
+      quizAnswers: {},
+      healthPicked: {}
+    };
+
+    // =========================================================================
+    // 2. DATA TABLES (Organs, Activities, Health, 12 Missions, 12 Quiz)
+    // =========================================================================
+    const ORGAN_INFO = {
+      burun: {
+        name: "1. Burun",
+        desc: "Havanın solunum sistemine ilk giriş kapısıdır. İçindeki burun kılları ve mukus havayı süzer; kılcal damarlar havayı ısıtır ve mukus nemlendirir.",
+        action: "Burun kılları tozları süzdü, hava nemlendirildi ve ısıtıldı!"
+      },
+      yutak: {
+        name: "2. Yutak",
+        desc: "Ağız ve burun boşluğunun arkasında yer alır. Burundan gelen havayı gırtlağa doğru yönlendirir.",
+        action: "Hava yutaktan geçerek gırtlağa yönlendirildi."
+      },
+      girtlak: {
+        name: "3. Gırtlak",
+        desc: "Yutaktan gelen havayı soluk borusuna iletir. İçindeki ses telleri havanın geçişiyle titreşerek ses oluşumunda görev alır.",
+        action: "Hava gırtlaktan geçti ve ses telleri titreşti!"
+      },
+      soluk: {
+        name: "4. Soluk Borusu",
+        desc: "Üst üste dizilmiş kıkırdak halkalardan oluşur; bu sayede her zaman açık kalır. Havayı bronşlara iletir.",
+        action: "Hava kıkırdak halkalı soluk borusundan aşağı ilerledi."
+      },
+      brons: {
+        name: "5. Sağ ve Sol Bronşlar",
+        desc: "Soluk borusu iki ana kola (sağ ve sol bronş) ayrılır ve havayı sağ ve sol akciğerlere ulaştırır.",
+        action: "Hava iki ana bronşla sağ ve sol akciğere dağıtıldı."
+      },
+      akciger: {
+        name: "6. Akciğerler",
+        desc: "Göğüs boşluğunda yer alan süngerimsi yapıdaki temel solunum organlarıdır. Soluk alırken genişler, soluk verirken küçülür.",
+        action: "Akciğerler bir tam soluk alma–verme hacim değişimi yaptı."
+      },
+      alveol: {
+        name: "7. Alveoller",
+        desc: "Akciğerlerin içindeki milyonlarca küçük hava keseciğidir. Etrafını saran kılcal damarlarla oksijen ve karbondioksit alışverişi burada gerçekleşir.",
+        action: "Alveollerde O₂ kana, CO₂ alveol boşluğuna geçti!"
+      },
+      diyafram: {
+        name: "8. Diyafram",
+        desc: "Göğüs boşluğu ile karın boşluğunu ayıran kaslı yapıdır. Soluk alırken kasılıp aşağı inerek yassılaşır; sakin soluk verirken gevşeyip yukarı doğru kubbeleşir.",
+        action: "Diyafram kasılıp aşağı indi, ardından gevşeyip kubbeleşti."
+      },
+      gogus: {
+        name: "9. Göğüs Kafesi",
+        desc: "Kaburgalar ve göğüs kemiğinden oluşur. Akciğerleri korur; soluk alırken genişleyip yükselir, soluk verirken daralır.",
+        action: "Göğüs kafesi soluk almayla birlikte genişledi."
+      }
+    };
+
+    const ACTIVITIES = {
+      dinlenme: { name: "Dinlenme", rate: 14, note: "Dinlenme hâlinde kasların oksijen ihtiyacı düşük olduğundan solunum sakin ve yavaştır (~14 soluk/dk)." },
+      yuruyus: { name: "Yürüyüş", rate: 20, note: "Yürüyüşte kaslar daha fazla enerji kullanır; solunum hızı ve diyafram hareketleri artar (~20 soluk/dk)." },
+      hafif: { name: "Hafif Koşu", rate: 26, note: "Hafif koşuda hücrelere daha hızlı oksijen ulaştırmak için solunum belirgin biçimde hızlanır (~26 soluk/dk)." },
+      hizli: { name: "Hızlı Koşu", rate: 34, note: "Hızlı koşuda kasların oksijen ihtiyacı ve CO₂ üretimi yükselir; akciğerler çok daha sık çalışır (~34 soluk/dk)." },
+      toparlanma: { name: "Egzersiz Sonrası Dinlenme", rate: 32, note: "Egzersiz bitince solunum hızı hemen düşmez; örnek bir toparlanma eğrisiyle kademeli olarak dinlenme düzeyine iner." }
+    };
+
+    const HEALTH_ITEMS = [
+      { id: "h1", text: "Sınıf ve odaları düzenli havalandırmak", healthy: true, why: "Temiz hava ve oksijen sirkülasyonu solunum sağlığını destekler." },
+      { id: "h2", text: "Tütün ve elektronik sigara ürünlerinden uzak durmak", healthy: true, why: "Tütün ve e-sigara solunum yollarına ve alveollere ciddi zarar verir." },
+      { id: "h3", text: "Açık ve temiz havada düzenli egzersiz yapmak", healthy: true, why: "Düzenli fiziksel aktivite akciğer kapasitesini ve diyafram gücünü destekler." },
+      { id: "h4", text: "Kapalı ve havasız ortamlarda uzun süre kalmak", healthy: false, why: "Havasız ortamlarda karbondioksit ve kirleticiler artar." },
+      { id: "h5", text: "Hava kirliliğini azaltmaya yönelik çevre dostu tercihler yapmak", healthy: true, why: "Daha temiz bir atmosfer tüm canlıların solunum sağlığını korur." },
+      { id: "h6", text: "Ağız yerine mümkün olduğunca burundan nefes almak", healthy: true, why: "Burun havayı süzer, nemlendirir ve ısıtır." }
+    ];
+
+    const RESP_MISSIONS = [
+      { id: "m1", title: "Görev 1: Solunum organlarını keşfet ve sırasını incele", reqKey: "organ_explore", tab: "exp1", predictQ: "Hava burundan sonra hangi sırayla akciğerlere ulaşır?", conclusion: "Hava: Burun → Yutak → Gırtlak → Soluk Borusu → Bronşlar → Akciğerler → Alveoller yolunu izler." },
+      { id: "m2", title: "Görev 2: Diyaframı aşağı hareket ettir ve sonucunu gözlemle", reqKey: "inhale_done", tab: "exp2", predictQ: "Diyafram aşağı inince göğüs boşluğu hacmi nasıl değişir?", conclusion: "Diyafram kasılıp aşağı indiğinde göğüs boşluğu hacmi artar ve hava akciğerlere dolar." },
+      { id: "m3", title: "Görev 3: Soluk alma sırasında akciğerlerin değişimini incele", reqKey: "inhale_done", tab: "exp2", predictQ: "Soluk alırken akciğerler büyür mü küçülür mü?", conclusion: "Soluk alırken içeri dolan havayla akciğerler genişler." },
+      { id: "m4", title: "Görev 4: Soluk verme sırasında diyaframın hareketini göster", reqKey: "exhale_done", tab: "exp2", predictQ: "Sakin soluk vermede diyafram hangi yöne gider?", conclusion: "Sakin soluk vermede diyafram gevşer ve yukarı doğru kubbeleşir." },
+      { id: "m5", title: "Görev 5: Şişe–balon modelini çalıştır", reqKey: "bottle_moved", tab: "exp3", predictQ: "Esnek zarı aşağı çekersen balonlara ne olur?", conclusion: "Zar aşağı çekilince şişe iç hacmi artar, iç basınç azalır ve balonlar şişer." },
+      { id: "m6", title: "Görev 6: Oksijenin alveollerden kana geçişini takip et", reqKey: "alv_o2", tab: "exp4", predictQ: "Oksijen alveolden nereye geçer?", conclusion: "Oksijen derişim farkıyla alveol duvarından kılcal damardaki kana geçer." },
+      { id: "m7", title: "Görev 7: Karbondioksitin akciğerlerden uzaklaştırılmasını göster", reqKey: "alv_co2", tab: "exp4", predictQ: "Karbondioksit kandan hangi yapıya geçer?", conclusion: "Karbondioksit kılcal damardan alveol havasına geçip soluk vermeyle dışarı atılır." },
+      { id: "m8", title: "Görev 8: Solunan ve verilen havadaki oksijen miktarlarını karşılaştır", reqKey: "air_compared", tab: "exp5", predictQ: "Soluk verdiğimiz havada oksijen var mıdır?", conclusion: "Evet! Solunan havada ~%21, verilen havada ~%16 oksijen bulunur." },
+      { id: "m9", title: "Görev 9: Dinlenme ve koşu solunum hızlarını karşılaştır", reqKey: "ex_compared", tab: "exp6", predictQ: "Koşarken solunum sayısı neden artar?", conclusion: "Kasların artan oksijen ihtiyacını karşılamak için solunum sayısı artar." },
+      { id: "m10", title: "Görev 10: Solunum hızını 12'den 24'e çıkar ve sonucu gözlemle", reqKey: "rate_24", tab: "exp7", predictQ: "Solunum hızı 2 katına çıkarsa 1 döngü süresi nasıl değişir?", conclusion: "12/dk'da 5 sn olan döngü süresi, 24/dk'da 2,5 sn'ye düşer (yarıya iner)." },
+      { id: "m11", title: "Görev 11: Solunum ve dolaşım sistemlerinin birlikte çalışmasını açıkla", reqKey: "link_run", tab: "link", predictQ: "Alveollerden kana geçen oksijeni dokulara hangi sistem taşır?", conclusion: "Solunum sistemi oksijeni alveollere alır, dolaşım sistemi kanla vücut dokularına taşır." },
+      { id: "m12", title: "Görev 12: Solunum sistemini koruyan sağlıklı davranışları belirle", reqKey: "health_done", tab: "health", predictQ: "Temiz hava ve tütünden uzak durmak neden önemlidir?", conclusion: "Temiz hava, düzenli egzersiz ve tütün ürünlerinden uzak durmak akciğerleri korur." }
+    ];
+
+    const RESP_QUIZ = [
+      { q: "1. Soluk alma sırasında diyafram kası nasıl hareket eder?", opts: ["Kasılır ve aşağı inerek yassılaşır", "Gevşer ve yukarı kubbeleşir", "Hiç hareket etmez", "Akciğerlerin üstüne çıkar"], ans: 0, why: "Soluk alırken diyafram kasılır, aşağı iner ve yassılaşır; böylece göğüs boşluğu hacmi artar." },
+      { q: "2. Havanın solunum yollarında izlediği doğru sıra hangisidir?", opts: ["Burun → Gırtlak → Yutak → Bronş", "Burun → Yutak → Gırtlak → Soluk Borusu → Bronş → Akciğer", "Yutak → Burun → Soluk Borusu → Alveol", "Soluk Borusu → Burun → Akciğer → Yutak"], ans: 1, why: "Hava sırasıyla Burun → Yutak → Gırtlak → Soluk Borusu → Bronşlar → Akciğerler ve Alveoller yolunu izler." },
+      { q: "3. Şişe–balon modelinde alttaki esnek zar hangi yapıyı temsil eder?", opts: ["Soluk borusu", "Alveoller", "Diyafram kası", "Burun kılları"], ans: 2, why: "Şişe-balon modelinde esnek zar diyaframı, balonlar akciğerleri, Y borusu ise hava yollarını temsil eder." },
+      { q: "4. Şişe–balon modelinde esnek zar aşağı çekildiğinde ne olur?", opts: ["İç hacim azalır, balonlar söner", "İç hacim artar, iç basınç azalır, balonlar şişer", "Balonlar hiç değişmez", "Şişe iç basıncı artar"], ans: 1, why: "Zar aşağı çekilince şişe iç hacmi artar, iç basınç düşer ve dışarıdan giren havayla balonlar şişer." },
+      { q: "5. Akciğerlerde oksijen ve karbondioksit alışverişi tam olarak nerede gerçekleşir?", opts: ["Yutakta", "Gırtlakta", "Alveoller ile kılcal damarlar arasında", "Burun kıllarında"], ans: 2, why: "Gaz alışverişi akciğerlerdeki alveoller ile onları saran kılcal damarlar arasında gerçekleşir." },
+      { q: "6. (Doğru / Yanlış) Soluk verdiğimiz havada hiç oksijen bulunmaz.", opts: ["Doğru", "Yanlış (Yaklaşık %16 oksijen bulunur)"], ans: 1, why: "Yanlış! Solunan havada ~%21, soluk verdiğimiz havada ise ~%16 oksijen hâlâ bulunur." },
+      { q: "7. Ses tellerinin bulunduğu ve ses oluşumunda görev alan yapı hangisidir?", opts: ["Gırtlak", "Diyafram", "Alveol", "Bronş"], ans: 0, why: "Gırtlak, havayı soluk borusuna iletir ve içindeki ses telleriyle ses oluşumunda görev alır." },
+      { q: "8. Dinlenme hâlinden hızlı koşuya geçildiğinde solunum grafiği nasıl değişir?", opts: ["Soluk/dakika değeri düşer", "Soluk/dakika değeri yükselir", "Sabit kalır", "Sıfıra iner"], ans: 1, why: "Egzersiz sırasında kasların oksijen ihtiyacı arttığı için dakikadaki solunum sayısı yükselir." },
+      { q: "9. Solunum hızı 12 soluk/dakika iken bir tam solunum döngüsü yaklaşık kaç saniye sürer?", opts: ["2 saniye", "5 saniye", "12 saniye", "1 saniye"], ans: 1, why: "60 saniye ÷ 12 soluk = 5 saniye/döngü." },
+      { q: "10. Sakin soluk verme sırasında aşağıdakilerden hangisi gerçekleşir?", opts: ["Diyafram kasılır ve aşağı iner", "Göğüs boşluğu hacmi artar", "Diyafram gevşer, yukarı kubbeleşir ve akciğerler küçülür", "Hava dışarıdan akciğerlere dolar"], ans: 2, why: "Sakin soluk vermede diyafram gevşer, yukarı kubbeleşir, göğüs boşluğu daralır ve hava dışarı çıkar." },
+      { q: "11. Burun boşluğunun solunum sistemindeki temel görevi nedir?", opts: ["Gaz alışverişi yapmak", "Havayı süzmek, nemlendirmek ve ısıtmak", "Kanı pompalamak", "Ses üretmek"], ans: 1, why: "Burun kılları, mukus ve kılcal damarlar sayesinde alınan hava süzülür, nemlendirilir ve ısıtılır." },
+      { q: "12. Solunum sistemi ile dolaşım sistemi nasıl birlikte çalışır?", opts: ["İkisi birbirinden tamamen bağımsızdır", "Solunum alveollere O₂ alır, dolaşım bu O₂'yi kanla vücut dokularına taşır", "Dolaşım sistemi havayı burundan alır", "Solunum sistemi kanı pompalar"], ans: 1, why: "Solunum sistemi gaz alışverişini sağlar; dolaşım sistemi O₂'yi dokulara, CO₂'yi akciğerlere taşır." }
+    ];
+
+    // =========================================================================
+    // 3. AUDIO SYNTHESIS (Soft WebAudio Breathing Cue)
+    // =========================================================================
+    let audioCtx = null;
+    function playBreathCue(type) {
+      if (!RespState.soundOn) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        const now = audioCtx.currentTime;
+        osc.frequency.setValueAtTime(type === "inhale" ? 260 : 210, now);
+        osc.frequency.exponentialRampToValueAtTime(type === "inhale" ? 340 : 165, now + 0.18);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.035, now + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.23);
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 4. CORE SYNCHRONIZED RESPIRATION ENGINE
+    // =========================================================================
+    let lastTs = 0;
+    let lastPhaseHalf = 0;
+
+    function applyRespiratoryVisuals(expand01, isInhaling) {
+      RespState.lungExpand = Math.max(0, Math.min(1, expand01));
+
+      // 1. Lungs scale smoothly (0.91..1.10)
+      const sx = 0.92 + RespState.lungExpand * 0.17;
+      const sy = 0.93 + RespState.lungExpand * 0.14;
+      const rLung = document.getElementById("lungRightGroup");
+      const lLung = document.getElementById("lungLeftGroup");
+      if (rLung) rLung.setAttribute("transform", `translate(205,272) scale(${sx.toFixed(3)},${sy.toFixed(3)}) translate(-205,-272)`);
+      if (lLung) lLung.setAttribute("transform", `translate(335,272) scale(${sx.toFixed(3)},${sy.toFixed(3)}) translate(-335,-272)`);
+
+      // Air brightness inside lungs
+      const airOp = (0.14 + RespState.lungExpand * 0.48).toFixed(2);
+      const rAir = document.getElementById("lungRightAirOverlay");
+      const lAir = document.getElementById("lungLeftAirOverlay");
+      if (rAir) rAir.setAttribute("opacity", airOp);
+      if (lAir) lAir.setAttribute("opacity", airOp);
+
+      // 2. Ribcage expands gently
+      const ribS = 0.96 + RespState.lungExpand * 0.08;
+      const gogus = document.getElementById("org-gogus");
+      if (gogus) gogus.setAttribute("transform", `translate(270,275) scale(${ribS.toFixed(3)},${(0.98 + RespState.lungExpand * 0.05).toFixed(3)}) translate(-270,-275)`);
+
+      // 3. Diaphragm curve: relaxed = high dome (Q270 338), contracted = low & flat (Q270 398)
+      const ctrlY = 338 + RespState.lungExpand * 62;
+      const endY = 390 + RespState.lungExpand * 14;
+      const dPath = document.getElementById("diaphragmPath");
+      if (dPath) dPath.setAttribute("d", `M136 ${endY.toFixed(1)} Q270 ${ctrlY.toFixed(1)} 404 ${endY.toFixed(1)}`);
+
+      const dArrow = document.getElementById("diaphragmArrow");
+      if (dArrow) {
+        dArrow.textContent = isInhaling ? "↓ Diyafram Kasılıyor (Aşağı)" : "↑ Diyafram Gevşiyor (Yukarı)";
+      }
+
+      // 4. Sync Bottle-Balloon Model when bottleSync is ON
+      if (RespState.bottleSync && RespState.mode !== "manualBottle") {
+        updateBottleVisuals(RespState.lungExpand);
+        const bs = document.getElementById("bottleSlider");
+        if (bs) bs.value = String(Math.round(RespState.lungExpand * 100));
+      }
+
+      // 5. Render Air Flow Particles inside Trachea & Bronchi
+      renderMainAirParticles(isInhaling);
+
+      // 6. Update Right-Panel Telemetry
+      const tPhase = document.getElementById("telePhase");
+      const tDiaph = document.getElementById("teleDiaph");
+      const tVol = document.getElementById("teleVol");
+      const tAir = document.getElementById("teleAirDir");
+      const tRate = document.getElementById("teleRate");
+      const tCyc = document.getElementById("teleCycles");
+      const tBadge = document.getElementById("stageModeBadge");
+
+      if (tPhase) tPhase.textContent = isInhaling ? "Soluk Alma (İnhalasyon)" : "Soluk Verme (Ekshalasyon)";
+      if (tDiaph) tDiaph.textContent = isInhaling ? "Kasılıyor • Aşağı İnip Yassılaşıyor" : "Gevşiyor • Yukarı Kubbeleşiyor";
+      if (tVol) tVol.textContent = isInhaling ? `Artıyor ↑ (%${Math.round(50 + RespState.lungExpand * 50)})` : `Azalıyor ↓ (%${Math.round(50 + RespState.lungExpand * 50)})`;
+      if (tAir) tAir.textContent = isInhaling ? "Burundan Akciğere ↓" : "Akciğerden Dışarı ↑";
+      if (tRate) tRate.textContent = `${RespState.respRate} soluk/dk`;
+      if (tCyc) tCyc.textContent = `${RespState.completedCycles} döngü`;
+      if (tBadge) tBadge.textContent = `${RespState.running ? "Çalışıyor" : "Duraklatıldı"} • ${RespState.respRate} soluk/dk`;
+
+      // 7. Push waveform sample
+      RespState.wavePoints.push(RespState.lungExpand);
+      if (RespState.wavePoints.length > 90) RespState.wavePoints.shift();
+      renderLiveWaveChart();
+    }
+
+    function renderMainAirParticles(isInhaling) {
+      const layer = document.getElementById("airParticlesLayer");
+      if (!layer) return;
+      if (!RespState.showParticles) { layer.innerHTML = ""; return; }
+
+      const p = RespState.phase;
+      // 6 particles along nose -> trachea -> bronchi
+      const tBase = isInhaling ? (p * 2) : (1 - (p - 0.5) * 2);
+      const color = isInhaling ? "#0284c7" : "#f97316";
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const prog = (tBase + i * 0.16) % 1;
+        let x = 270, y = 45 + prog * 160;
+        if (prog > 0.68) {
+          const sub = (prog - 0.68) / 0.32;
+          const side = (i % 2 === 0) ? -1 : 1;
+          x = 270 + side * sub * 72;
+          y = 200 + sub * 75;
+        }
+        pts.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${color}" stroke="#ffffff" stroke-width="1.3" opacity="0.92"/>`);
+      }
+      layer.innerHTML = pts.join("");
+    }
+
+    function renderLiveWaveChart() {
+      const canvas = document.getElementById("liveWaveCanvas");
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid lines
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      for (let y = 20; y < h; y += 30) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      if (RespState.wavePoints.length < 2) return;
+      ctx.strokeStyle = "#0284c7";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      RespState.wavePoints.forEach((v, idx) => {
+        const x = (idx / 89) * (w - 16) + 8;
+        const y = h - 18 - v * (h - 36);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "bold 10px Segoe UI, Arial";
+      ctx.fillText("Soluk Al (↑)", 8, 13);
+      ctx.fillText("Soluk Ver (↓)", 8, h - 5);
+    }
+
+    function mainLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.1, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (RespState.running && RespState.mode !== "manualBottle") {
+        // Physiological cycle period = 60 / respRate (e.g. 12/min -> 5.0s, 24/min -> 2.5s)
+        // Visual playback speed scales ONLY visual delta, never respRate!
+        const cycleSec = 60 / RespState.respRate;
+        const speedMult = RespState.reducedMotion ? 0.35 : RespState.animSpeed;
+        const dPhase = (dt * speedMult) / cycleSec;
+
+        if (RespState.mode === "auto" || RespState.mode === "single") {
+          const prevPhase = RespState.phase;
+          RespState.phase += dPhase;
+          if (RespState.phase >= 1) {
+            RespState.phase = RespState.phase % 1;
+            RespState.completedCycles += 1;
+            if (RespState.mode === "single") {
+              RespState.running = false;
+              RespState.phase = 0;
+            }
+          }
+          const half = RespState.phase < 0.5 ? 0 : 1;
+          if (half !== lastPhaseHalf) {
+            lastPhaseHalf = half;
+            playBreathCue(half === 0 ? "inhale" : "exhale");
+          }
+          const isInhaling = RespState.phase < 0.5;
+          const expand = isInhaling
+            ? Math.sin((RespState.phase / 0.5) * (Math.PI / 2))
+            : Math.cos(((RespState.phase - 0.5) / 0.5) * (Math.PI / 2));
+          applyRespiratoryVisuals(expand, isInhaling);
+        } else if (RespState.mode === "inhale") {
+          RespState.lungExpand = Math.min(1, RespState.lungExpand + dt * 1.4 * speedMult);
+          RespState.phase = RespState.lungExpand * 0.49;
+          applyRespiratoryVisuals(RespState.lungExpand, true);
+          if (RespState.lungExpand >= 1) RespState.running = false;
+        } else if (RespState.mode === "exhale") {
+          RespState.lungExpand = Math.max(0, RespState.lungExpand - dt * 1.4 * speedMult);
+          RespState.phase = 0.5 + (1 - RespState.lungExpand) * 0.49;
+          applyRespiratoryVisuals(RespState.lungExpand, false);
+          if (RespState.lungExpand <= 0) RespState.running = false;
+        }
+      }
+
+      // Update Exp 4 Alveoli animation when visible
+      if (RespState.activeTab === "exp4" && !RespState.alveoliPaused) {
+        RespState.alveoliTick += dt * RespState.alveoliSpeed * (RespState.reducedMotion ? 0.3 : 1);
+        renderAlveoliParticles();
+      }
+
+      // Update Exp 8 Airway animation when visible
+      if (RespState.activeTab === "exp8") {
+        RespState.airwayTick += dt * (RespState.reducedMotion ? 0.3 : 1);
+        renderAirwayParticles();
+      }
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    // =========================================================================
+    // 5. GLOBAL CONTROLS & TAB MANAGEMENT
+    // =========================================================================
+    function cancelSubTimers() {
+      if (RespState.recoveryTimer) { clearInterval(RespState.recoveryTimer); RespState.recoveryTimer = null; }
+      if (RespState.obsTimer) { clearInterval(RespState.obsTimer); RespState.obsTimer = null; }
+    }
+
+    function switchTab(tabId) {
+      cancelSubTimers();
+      RespState.activeTab = tabId;
+      if (RespState.mode === "manualBottle" && tabId !== "exp3") {
+        RespState.mode = "auto";
+        RespState.running = true;
+      }
+
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      const btn = document.getElementById("tab-" + tabId);
+      if (btn) btn.classList.add("active");
+
+      document.querySelectorAll(".exp-section").forEach(s => s.classList.remove("active"));
+      const sec = document.getElementById("sec-" + tabId);
+      if (sec) sec.classList.add("active");
+
+      if (tabId === "exp5") markExpAction("air_compared");
+      if (tabId === "exp6") renderExerciseChart();
+      if (tabId === "notebook") renderNotebook();
+      if (tabId === "missions") { renderMissions(); renderQuiz(); }
+      if (tabId === "health") renderHealthChoices();
+    }
+
+    function startSim() { RespState.mode = "auto"; RespState.running = true; }
+    function pauseSim() { RespState.running = false; }
+    function resumeSim() { RespState.running = true; }
+    function stepSim() {
+      RespState.running = false;
+      RespState.phase = (RespState.phase + 0.125) % 1;
+      const isInhaling = RespState.phase < 0.5;
+      const expand = isInhaling
+        ? Math.sin((RespState.phase / 0.5) * (Math.PI / 2))
+        : Math.cos(((RespState.phase - 0.5) / 0.5) * (Math.PI / 2));
+      applyRespiratoryVisuals(expand, isInhaling);
+    }
+    function resetSim() {
+      cancelSubTimers();
+      RespState.mode = "auto";
+      RespState.running = true;
+      RespState.phase = 0;
+      RespState.completedCycles = 0;
+      RespState.respRate = 14;
+      RespState.animSpeed = 1;
+      RespState.wavePoints = [];
+      clearOrganFocus();
+      setRespRate(14);
+      setAnimSpeed(1);
+    }
+    function retryCurrentExp() {
+      if (RespState.activeTab === "exp3") setBottlePull(35);
+      else if (RespState.activeTab === "exp7") { stopObsTimer(); setRespRate(14); }
+      else if (RespState.activeTab === "exp6") setActivity("dinlenme");
+      else resetSim();
+    }
+
+    function setAnimSpeed(spd) {
+      RespState.animSpeed = spd;
+      ["spd05", "spd1", "spd2"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("active");
+      });
+      const activeId = spd === 0.5 ? "spd05" : (spd === 2 ? "spd2" : "spd1");
+      const el = document.getElementById(activeId);
+      if (el) el.classList.add("active");
+      const pb = document.getElementById("telePlaybackBadge");
+      if (pb) pb.textContent = `Oynatma: ${String(spd).replace(".", ",")}x`;
+    }
+
+    function zoomStage(delta) {
+      RespState.zoom = Math.max(0.75, Math.min(1.55, RespState.zoom + delta));
+      const svg = document.getElementById("mainRespSvg");
+      if (svg) svg.style.transform = `scale(${RespState.zoom.toFixed(2)})`;
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    }
+
+    function toggleLabels() {
+      RespState.showLabels = !RespState.showLabels;
+      const l = document.getElementById("svgLabelsLayer");
+      if (l) l.style.display = RespState.showLabels ? "block" : "none";
+      const b = document.getElementById("btnLabels");
+      if (b) b.classList.toggle("active", RespState.showLabels);
+    }
+
+    function toggleParticles() {
+      RespState.showParticles = !RespState.showParticles;
+      const b = document.getElementById("btnParticles");
+      if (b) b.classList.toggle("active", RespState.showParticles);
+    }
+
+    function toggleSound() {
+      RespState.soundOn = !RespState.soundOn;
+      const b = document.getElementById("btnSound");
+      if (b) {
+        b.textContent = RespState.soundOn ? "🔊 Ses Açık" : "🔇 Ses Kapalı";
+        b.classList.toggle("active", RespState.soundOn);
+      }
+    }
+
+    function toggleReducedMotion() {
+      RespState.reducedMotion = !RespState.reducedMotion;
+      document.body.classList.toggle("reduced-motion", RespState.reducedMotion);
+      const b = document.getElementById("btnReducedMotion");
+      if (b) b.classList.toggle("active", RespState.reducedMotion);
+    }
+
+    // =========================================================================
+    // 6. EXP 1 (ORGAN EXPLORER) & EXP 2 (INHALE/EXHALE)
+    // =========================================================================
+    function selectOrgan(orgKey) {
+      const info = ORGAN_INFO[orgKey];
+      if (!info) return;
+      RespState.focusedOrgan = orgKey;
+      markExpAction("organ_explore");
+
+      const allOrgIds = Object.keys(ORGAN_INFO);
+      allOrgIds.forEach(k => {
+        const g = document.getElementById("org-" + k);
+        if (g) {
+          g.classList.toggle("organ-focus", k === orgKey);
+          g.classList.toggle("organ-dim", k !== orgKey);
+        }
+      });
+
+      document.querySelectorAll(".organ-chip").forEach(c => {
+        c.classList.toggle("active", c.dataset.org === orgKey);
+      });
+
+      const card = document.getElementById("organDetailCard");
+      if (card) {
+        card.innerHTML = `<strong>${info.name}:</strong> ${info.desc}`;
+      }
+      const note = document.getElementById("rightSciNote");
+      if (note) note.innerHTML = `<strong>${info.name}:</strong> ${info.desc}`;
+    }
+
+    function clearOrganFocus() {
+      RespState.focusedOrgan = null;
+      Object.keys(ORGAN_INFO).forEach(k => {
+        const g = document.getElementById("org-" + k);
+        if (g) { g.classList.remove("organ-focus", "organ-dim"); }
+      });
+      document.querySelectorAll(".organ-chip").forEach(c => c.classList.remove("active"));
+    }
+
+    function testSelectedOrganAction() {
+      const key = RespState.focusedOrgan || "diyafram";
+      const info = ORGAN_INFO[key];
+      runSingleCycle();
+      const card = document.getElementById("organDetailCard");
+      if (card && info) {
+        card.innerHTML = `<strong>${info.name}:</strong> ${info.desc}<br/><span style="color:#0d9488;font-weight:800;">✨ ${info.action}</span>`;
+      }
+    }
+
+    function triggerInhale() {
+      RespState.mode = "inhale";
+      RespState.running = true;
+      playBreathCue("inhale");
+      markExpAction("inhale_done");
+      const el = document.getElementById("exp2StepExplain");
+      if (el) el.innerHTML = "<strong>Soluk Alma Aktif:</strong> 1) Diyafram kasılıp aşağı iner → 2) Göğüs boşluğu hacmi artar → 3) Göğüs kafesi genişler → 4) Akciğerler genişler → 5) Hava içeri dolar.";
+    }
+
+    function triggerExhale() {
+      RespState.mode = "exhale";
+      RespState.running = true;
+      playBreathCue("exhale");
+      markExpAction("exhale_done");
+      const el = document.getElementById("exp2StepExplain");
+      if (el) el.innerHTML = "<strong>Soluk Verme Aktif:</strong> 1) Diyafram gevşer ve yukarı kubbeleşir → 2) Göğüs boşluğu hacmi azalır → 3) Akciğerler küçülür → 4) Hava dışarı çıkar.";
+    }
+
+    function startAutoBreath() {
+      RespState.mode = "auto";
+      RespState.running = true;
+    }
+
+    function runSingleCycle() {
+      RespState.mode = "single";
+      RespState.phase = 0;
+      RespState.running = true;
+      markExpAction("inhale_done");
+      markExpAction("exhale_done");
+    }
+
+    // =========================================================================
+    // 7. EXP 3: BOTTLE–BALLOON DIAPHRAGM MODEL (Drag + Touch + Sync)
+    // =========================================================================
+    function updateBottleVisuals(pull01) {
+      const p = Math.max(0, Math.min(1, pull01));
+      RespState.bottlePull = p;
+
+      // Membrane curve: p=0 (pushed up: Q130 218), p=1 (pulled down: Q130 282)
+      const qy = 218 + p * 64;
+      const hy = 232 + p * 34;
+      const mem = document.getElementById("bottleMembrane");
+      if (mem) mem.setAttribute("d", `M48 246 Q130 ${qy.toFixed(1)} 212 246`);
+      const dot = document.getElementById("bottleHandleDot");
+      const txt = document.getElementById("bottleHandleTxt");
+      if (dot) dot.setAttribute("cy", hy.toFixed(1));
+      if (txt) txt.setAttribute("y", (hy + 5).toFixed(1));
+
+      // Balloons inflate when pulled down
+      const rx = 15 + p * 20;
+      const ry = 22 + p * 24;
+      const bl = document.getElementById("balloonLeft");
+      const br = document.getElementById("balloonRight");
+      if (bl) { bl.setAttribute("rx", rx.toFixed(1)); bl.setAttribute("ry", ry.toFixed(1)); }
+      if (br) { br.setAttribute("rx", rx.toFixed(1)); br.setAttribute("ry", ry.toFixed(1)); }
+
+      const box = document.getElementById("bottleStatusBox");
+      if (box) {
+        if (p > 0.55) {
+          box.innerHTML = "<strong>⬇️ Zar Aşağı Çekildi (Soluk Alma):</strong> Şişe iç hacmi <b>arttı</b> → İç basınç <b>azaldı</b> → Dışarıdan hava girerek balonları <b>şişirdi</b>!";
+        } else if (p < 0.45) {
+          box.innerHTML = "<strong>⬆️ Zar Yukarı İtildi (Soluk Verme):</strong> Şişe iç hacmi <b>azaldı</b> → İç basınç <b>arttı</b> → Hava dışarı çıkıp balonları <b>küçülttü</b>!";
+        } else {
+          box.innerHTML = "<strong>⚖️ Denge Konumu:</strong> Zarı aşağı çekerek soluk almayı, yukarı iterek soluk vermeyi gözlemle.";
+        }
+      }
+    }
+
+    function setBottlePull(val0to100) {
+      const p = Number(val0to100) / 100;
+      RespState.mode = "manualBottle";
+      RespState.running = false;
+      markExpAction("bottle_moved");
+      updateBottleVisuals(p);
+      if (RespState.bottleSync) {
+        applyRespiratoryVisuals(p, p >= 0.5);
+      }
+    }
+
+    function toggleBottleSync() {
+      RespState.bottleSync = !RespState.bottleSync;
+      const b = document.getElementById("btnBottleSync");
+      if (b) b.textContent = RespState.bottleSync ? "🔗 Gerçek Model ile Eş Zamanlı: AÇIK" : "🔗 Gerçek Model ile Eş Zamanlı: KAPALI";
+    }
+
+    function setupBottlePointerDrag() {
+      const area = document.getElementById("bottleDragArea");
+      if (!area) return;
+      let dragging = false;
+      function handleMove(clientY) {
+        const rect = area.getBoundingClientRect ? area.getBoundingClientRect() : { top: 0, height: 280 };
+        const rel = (clientY - rect.top - rect.height * 0.55) / (rect.height * 0.35);
+        const pct = Math.max(0, Math.min(100, Math.round(rel * 100)));
+        const sl = document.getElementById("bottleSlider");
+        if (sl) sl.value = String(pct);
+        setBottlePull(pct);
+      }
+      area.addEventListener("pointerdown", (e) => { dragging = true; handleMove(e.clientY); });
+      window.addEventListener("pointermove", (e) => { if (dragging) handleMove(e.clientY); });
+      window.addEventListener("pointerup", () => { dragging = false; });
+    }
+
+    // =========================================================================
+    // 8. EXP 4: ALVEOLI GAS EXCHANGE
+    // =========================================================================
+    function setAlveoliMode(mode) {
+      RespState.alveoliMode = mode;
+      RespState.alveoliPaused = false;
+      if (mode === "o2" || mode === "both") markExpAction("alv_o2");
+      if (mode === "co2" || mode === "both") markExpAction("alv_co2");
+      renderAlveoliParticles();
+    }
+    function setAlveoliSpeed(s) { RespState.alveoliSpeed = s; }
+    function toggleAlveoliPause() {
+      RespState.alveoliPaused = !RespState.alveoliPaused;
+      const b = document.getElementById("btnAlvPause");
+      if (b) b.textContent = RespState.alveoliPaused ? "▶ Devam Et" : "⏸ Duraklat";
+    }
+    function toggleAlveoliZoom() {
+      RespState.alveoliZoomed = !RespState.alveoliZoomed;
+      const svg = document.getElementById("alveoliSvg");
+      if (svg) svg.style.transform = RespState.alveoliZoomed ? "scale(1.22)" : "scale(1)";
+    }
+    function toggleAlveoliParticles() {
+      RespState.alveoliShowParticles = !RespState.alveoliShowParticles;
+      renderAlveoliParticles();
+    }
+    function inspectAlveoliParticle(type) {
+      const box = document.getElementById("alveoliClickInfo");
+      if (!box) return;
+      if (type === "o2") {
+        markExpAction("alv_o2");
+        box.innerHTML = "<strong>🔵 Oksijen (O₂):</strong> Solunan havayla alveole geldi → derişim farkıyla alveol duvarından <b>kılcal damara</b> geçti → alyuvarlarla vücut dokularına taşınıyor.";
+      } else {
+        markExpAction("alv_co2");
+        box.innerHTML = "<strong>🟠 Karbondioksit (CO₂):</strong> Dokulardan kanla akciğer kılcal damarına geldi → derişim farkıyla <b>alveol boşluğuna</b> geçti → soluk vermeyle dışarı atılacak.";
+      }
+    }
+
+    function renderAlveoliParticles() {
+      const layer = document.getElementById("alvParticlesLayer");
+      if (!layer) return;
+      if (!RespState.alveoliShowParticles) { layer.innerHTML = ""; return; }
+
+      const t = RespState.alveoliTick;
+      const parts = [];
+      if (RespState.alveoliMode === "both" || RespState.alveoliMode === "o2") {
+        for (let i = 0; i < 6; i++) {
+          const prog = (t * 0.32 + i * 0.17) % 1;
+          // O2 moves from alveolus (280,100) down into capillary (280..490, 206)
+          const x = prog < 0.5 ? (250 + i * 11) : (260 + (prog - 0.5) * 460);
+          const y = prog < 0.5 ? (95 + prog * 215) : 204;
+          parts.push(`<g style="cursor:pointer;" onclick="inspectAlveoliParticle('o2')"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="#0284c7" stroke="#ffffff" stroke-width="1.8"/><text x="${x.toFixed(1)}" y="${(y+3.5).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="900">O₂</text></g>`);
+        }
+      }
+      if (RespState.alveoliMode === "both" || RespState.alveoliMode === "co2") {
+        for (let i = 0; i < 6; i++) {
+          const prog = (t * 0.30 + i * 0.17) % 1;
+          // CO2 moves from left capillary (60..240, 208) UP into alveolus (270, 50)
+          const x = prog < 0.45 ? (60 + (prog / 0.45) * 185) : (245 + (prog - 0.45) * 65);
+          const y = prog < 0.45 ? 210 : (210 - ((prog - 0.45) / 0.55) * 175);
+          parts.push(`<g style="cursor:pointer;" onclick="inspectAlveoliParticle('co2')"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="#f97316" stroke="#ffffff" stroke-width="1.8"/><text x="${x.toFixed(1)}" y="${(y+3.5).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="8" font-weight="900">CO₂</text></g>`);
+        }
+      }
+      layer.innerHTML = parts.join("");
+    }
+
+    // =========================================================================
+    // 9. EXP 5: INHALED vs EXHALED AIR
+    // =========================================================================
+    function setAirView(view) {
+      markExpAction("air_compared");
+      ["airModeBoth", "airModeIn", "airModeOut"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("active");
+      });
+      const act = view === "in" ? "airModeIn" : (view === "out" ? "airModeOut" : "airModeBoth");
+      const b = document.getElementById(act);
+      if (b) b.classList.add("active");
+
+      const cIn = document.getElementById("airCardIn");
+      const cOut = document.getElementById("airCardOut");
+      if (cIn) cIn.style.display = (view === "out") ? "none" : "block";
+      if (cOut) cOut.style.display = (view === "in") ? "none" : "block";
+    }
+
+    function explainGas(g) {
+      markExpAction("air_compared");
+      const box = document.getElementById("gasExplainBox");
+      if (!box) return;
+      if (g === "o2") box.innerHTML = "<strong>🔵 Oksijen (O₂):</strong> Solunan havada ~%21, verilen havada ~%16'dır. Bir kısmı alveollerden kana geçtiği için azalır ama <b>tamamı tükenmez</b>.";
+      else if (g === "co2") box.innerHTML = "<strong>🟠 Karbondioksit (CO₂):</strong> Solunan havada ~%0,04 iken verilen havada ~%4'e çıkar; çünkü vücutta oluşan CO₂ akciğerlerden dışarı atılır.";
+      else box.innerHTML = "<strong>⚪ Azot ve Diğer Gazlar:</strong> Solunan (~%79) ve verilen (~%80) havada yaklaşık olarak sabit kalır; vücut tarafından solunum gazı olarak kullanılmaz.";
+    }
+
+    function checkExp5Inference(idx) {
+      markExpAction("air_compared");
+      const fb = document.getElementById("exp5InfFeedback");
+      if (!fb) return;
+      if (idx === 1) {
+        fb.style.color = "#15803d";
+        fb.textContent = "✅ Doğru! Oksijenin bir kısmı alveollerden kana geçer, karbondioksit ise kandan alveollere geçerek dışarı verilir.";
+      } else {
+        fb.style.color = "#b91c1c";
+        fb.textContent = "❌ Tekrar düşün: Verilen havada hâlâ ~%16 oksijen vardır ve CO₂ oranı artmıştır. Doğru seçenek B'dir.";
+      }
+    }
+
+    // =========================================================================
+    // 10. EXP 6: REST & EXERCISE + LIVE LINE CHART
+    // =========================================================================
+    function setActivity(actKey) {
+      cancelSubTimers();
+      const act = ACTIVITIES[actKey];
+      if (!act) return;
+      RespState.activity = actKey;
+
+      Object.keys(ACTIVITIES).forEach(k => {
+        const b = document.getElementById("ex-" + k);
+        if (b) b.classList.toggle("active", k === actKey);
+      });
+
+      setRespRate(act.rate);
+      RespState.mode = "auto";
+      RespState.running = true;
+
+      if (actKey === "hizli" || actKey === "hafif") markExpAction("ex_compared");
+
+      const box = document.getElementById("exStatusBox");
+      if (box) box.innerHTML = `<strong>${act.name} (${act.rate} soluk/dk):</strong> ${act.note}`;
+
+      RespState.exHistory.push({ label: act.name, rate: act.rate });
+      if (RespState.exHistory.length > 10) RespState.exHistory.shift();
+      renderExerciseChart();
+
+      // Recovery curve simulation for "toparlanma"
+      if (actKey === "toparlanma") {
+        let cur = 32;
+        RespState.recoveryTimer = setInterval(() => {
+          cur = Math.max(14, cur - 3);
+          setRespRate(cur);
+          RespState.exHistory.push({ label: "Toparlanma", rate: cur });
+          if (RespState.exHistory.length > 10) RespState.exHistory.shift();
+          renderExerciseChart();
+          if (cur <= 14) { clearInterval(RespState.recoveryTimer); RespState.recoveryTimer = null; }
+        }, 1600);
+      }
+    }
+
+    function renderExerciseChart() {
+      const canvas = document.getElementById("exerciseChart");
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Axes
+      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(42, 14); ctx.lineTo(42, h - 26); ctx.lineTo(w - 14, h - 26); ctx.stroke();
+
+      ctx.fillStyle = "#334155"; ctx.font = "bold 11px Segoe UI, Arial";
+      ctx.fillText("40", 14, 20); ctx.fillText("20", 14, (h - 26) / 2 + 6); ctx.fillText("0", 22, h - 24);
+      ctx.fillText("Zaman / Deney Adımları →", w / 2 - 65, h - 6);
+
+      const pts = RespState.exHistory;
+      if (pts.length === 0) return;
+
+      ctx.strokeStyle = "#f97316"; ctx.lineWidth = 3;
+      ctx.beginPath();
+      pts.forEach((pt, i) => {
+        const x = 56 + (pts.length === 1 ? 0 : (i / (pts.length - 1)) * (w - 86));
+        const y = (h - 26) - (pt.rate / 42) * (h - 46);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      pts.forEach((pt, i) => {
+        const x = 56 + (pts.length === 1 ? 0 : (i / (pts.length - 1)) * (w - 86));
+        const y = (h - 26) - (pt.rate / 42) * (h - 46);
+        ctx.fillStyle = "#0284c7";
+        ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0f172a"; ctx.font = "bold 10px Segoe UI, Arial";
+        ctx.fillText(String(pt.rate), x - 7, y - 9);
+      });
+    }
+
+    function clearExerciseHistory() {
+      RespState.exHistory = [{ label: "Dinlenme", rate: 14 }];
+      setActivity("dinlenme");
+    }
+
+    function saveActivityToNotebook() {
+      const act = ACTIVITIES[RespState.activity] || ACTIVITIES.dinlenme;
+      addNotebookRecord({
+        expName: "Dinlenme ve Egzersiz",
+        condition: act.name,
+        predict: "Egzersizde solunum artar",
+        rate: RespState.respRate,
+        diaph: RespState.respRate >= 24 ? "Çok hızlı kasılıp gevşer" : "Düzenli kasılıp gevşer",
+        lung: "Hızlı hacim artışı ve azalışı",
+        obs: `${act.name} modunda ${RespState.respRate} soluk/dk gözlendi.`,
+        result: "Etkinlik arttıkça solunum hızı artar."
+      });
+    }
+
+    // =========================================================================
+    // 11. EXP 7: BREATHING RATE SLIDER (8–40/min) & OBSERVATION TIMER
+    // =========================================================================
+    function setRespRate(val) {
+      const r = Math.max(8, Math.min(40, Math.round(Number(val) || 14)));
+      RespState.respRate = r;
+      const cycleSec = (60 / r).toFixed(2).replace(".", ",");
+      const sl = document.getElementById("rateSlider");
+      if (sl) sl.value = String(r);
+      const rv = document.getElementById("rateSliderVal");
+      if (rv) rv.textContent = String(r);
+      const cv = document.getElementById("cycleSecVal");
+      if (cv) cv.textContent = cycleSec;
+      const tr = document.getElementById("teleRate");
+      if (tr) tr.textContent = `${r} soluk/dk`;
+      if (r >= 24) markExpAction("rate_24");
+    }
+
+    function startObsTimer(seconds) {
+      stopObsTimer();
+      RespState.mode = "auto";
+      RespState.running = true;
+      RespState.obsDuration = seconds;
+      RespState.obsRemaining = seconds;
+      RespState.obsStartCycles = RespState.completedCycles;
+      RespState.obsMeasuredCycles = 0;
+
+      const disp = document.getElementById("obsTimerDisplay");
+      if (disp) disp.textContent = `⏱️ Kalan Süre: ${seconds} sn | Sayılan Döngü: 0`;
+
+      RespState.obsTimer = setInterval(() => {
+        RespState.obsRemaining -= 1;
+        RespState.obsMeasuredCycles = RespState.completedCycles - RespState.obsStartCycles;
+        if (RespState.obsRemaining <= 0) {
+          stopObsTimer();
+          if (disp) disp.textContent = `✅ ${seconds} saniye tamamlandı! Gözlenen döngü: ${RespState.obsMeasuredCycles}. Şimdi dakikalık solunum sayısını hesapla!`;
+        } else if (disp) {
+          disp.textContent = `⏱️ Kalan Süre: ${RespState.obsRemaining} sn | Sayılan Döngü: ${RespState.obsMeasuredCycles}`;
+        }
+      }, 1000);
+    }
+
+    function stopObsTimer() {
+      if (RespState.obsTimer) { clearInterval(RespState.obsTimer); RespState.obsTimer = null; }
+    }
+
+    function checkObsCalc() {
+      const inp = document.getElementById("obsGuessInput");
+      const fb = document.getElementById("obsCalcFeedback");
+      if (!inp || !fb) return;
+      const guess = Number(inp.value);
+      const target = RespState.respRate;
+      if (!guess) { fb.style.color = "#b91c1c"; fb.textContent = "Lütfen bir sayı gir."; return; }
+      if (Math.abs(guess - target) <= 3) {
+        fb.style.color = "#15803d";
+        fb.textContent = `✅ Harika! Seçili model hızı ${target} soluk/dk (hesabın çok tutarlı).`;
+      } else {
+        fb.style.color = "#c2410c";
+        fb.textContent = `ℹ️ Model hızı ${target} soluk/dk. İpucu: 15 sn sayımını 4 ile, 30 sn sayımını 2 ile çarp!`;
+      }
+    }
+
+    // =========================================================================
+    // 12. EXP 8: AIRWAYS & CLEAN AIR vs DUSTY AIR
+    // =========================================================================
+    function setAirEnv(env) {
+      RespState.airEnv = env;
+      const c = document.getElementById("airEnvClean");
+      const d = document.getElementById("airEnvDust");
+      if (c) c.classList.toggle("active", env === "clean");
+      if (d) d.classList.toggle("active", env === "dust");
+
+      const exp = document.getElementById("airEnvExplain");
+      if (exp) {
+        if (env === "clean") {
+          exp.innerHTML = "<strong>🌿 Temiz Hava Ortamı:</strong> Burundan giren temiz hava kıllar ve mukusla süzülür, nemlendirilir ve ısıtılarak soluk borusuna güvenle ulaşır.";
+        } else {
+          exp.innerHTML = "<strong>🌫️ Tozlu Hava Modeli:</strong> Burun kılları ve mukus büyük toz parçacıklarının bir kısmını tutar; ancak <b>burun tüm zararlı maddeleri ve ince kirleticileri tamamen engelleyemez</b>. Bu nedenle temiz hava ortamları solunum sağlığı için çok önemlidir.";
+        }
+      }
+      renderAirwayParticles();
+    }
+
+    function renderAirwayParticles() {
+      const layer = document.getElementById("airwayParticlesLayer");
+      if (!layer) return;
+      const t = RespState.airwayTick;
+      const out = [];
+      // Clean O2 air particles
+      for (let i = 0; i < 6; i++) {
+        const prog = (t * 0.28 + i * 0.17) % 1;
+        const x = 35 + prog * 470;
+        const y = 76 + Math.sin(prog * 6 + i) * 14;
+        out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#0284c7" opacity="0.88"/>`);
+      }
+      if (RespState.airEnv === "dust") {
+        // 4 trapped dust particles on hairs/mucus + 2 fine particles passing through
+        const trapped = [[96, 56], [126, 58], [108, 114], [142, 116]];
+        trapped.forEach(([x, y]) => {
+          out.push(`<circle cx="${x}" cy="${y}" r="5.5" fill="#78716c" stroke="#44403c" stroke-width="1.2"/>`);
+        });
+        for (let j = 0; j < 2; j++) {
+          const prog = (t * 0.24 + j * 0.5) % 1;
+          const x = 35 + prog * 470;
+          const y = 86 + (j === 0 ? -10 : 12);
+          out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#57534e"/>`);
+        }
+      }
+      layer.innerHTML = out.join("");
+    }
+
+    // =========================================================================
+    // 13. RESPIRATORY & CIRCULATORY LINK + HEALTHY BREATHING
+    // =========================================================================
+    function runLinkJourney(gas) {
+      markExpAction("link_run");
+      const order = gas === "o2" ? [0, 1, 2, 3, 4] : [4, 3, 2, 1, 0];
+      order.forEach((idx, step) => {
+        setTimeout(() => {
+          for (let i = 0; i < 5; i++) {
+            const el = document.getElementById("lnk-" + i);
+            if (el) el.classList.toggle("primary", i === idx);
+          }
+        }, step * 450);
+      });
+      const box = document.getElementById("linkExplainBox");
+      if (box) {
+        box.innerHTML = gas === "o2"
+          ? "<strong>🔵 Oksijenin Yolculuğu:</strong> Hava → Akciğerler → Alveoller → Kılcal Damar / Kan → Vücut Dokuları. Solunum ve dolaşım sistemleri uyum içinde çalışır."
+          : "<strong>🟠 Karbondioksitin Dönüşü:</strong> Vücut Dokuları → Kan / Kılcal Damar → Alveoller → Akciğerler → Dış Ortam (Soluk Verme).";
+      }
+    }
+
+    function renderHealthChoices() {
+      const wrap = document.getElementById("healthChoicesWrap");
+      if (!wrap) return;
+      wrap.innerHTML = HEALTH_ITEMS.map(item => {
+        const picked = !!RespState.healthPicked[item.id];
+        const cls = picked ? (item.healthy ? "btn teal" : "btn rose") : "btn";
+        return `<button class="${cls}" style="justify-content:flex-start;text-align:left;padding:10px;" onclick="toggleHealthItem('${item.id}')">${picked ? (item.healthy ? "✅ " : "❌ ") : "⬜ "}${item.text}</button>`;
+      }).join("");
+      updateHealthScore();
+    }
+
+    function toggleHealthItem(id) {
+      RespState.healthPicked[id] = !RespState.healthPicked[id];
+      markExpAction("health_done");
+      renderHealthChoices();
+    }
+
+    function updateHealthScore() {
+      const box = document.getElementById("healthScoreBox");
+      if (!box) return;
+      let good = 0, bad = 0;
+      HEALTH_ITEMS.forEach(it => {
+        if (RespState.healthPicked[it.id]) {
+          if (it.healthy) good++; else bad++;
+        }
+      });
+      box.innerHTML = `<strong>Sağlıklı Seçimlerin:</strong> ${good} / 5 doğru alışkanlık seçildi${bad > 0 ? ` (${bad} zararlı seçenek işaretli, gözden geçir!)` : "."}`;
+    }
+
+    // =========================================================================
+    // 14. VIRTUAL LAB NOTEBOOK (Isolated localStorage + Bar/Line Chart)
+    // =========================================================================
+    function getNotebook() {
+      try { return JSON.parse(localStorage.getItem(RESP_NB_KEY) || "[]"); }
+      catch (_) { return []; }
+    }
+    function setNotebook(arr) {
+      try { localStorage.setItem(RESP_NB_KEY, JSON.stringify(arr)); } catch (_) {}
+    }
+
+    function addNotebookRecord(rec) {
+      const list = getNotebook();
+      list.unshift({ ...rec, time: new Date().toLocaleTimeString("tr-TR") });
+      setNotebook(list.slice(0, 30));
+      renderNotebook();
+    }
+
+    function saveNotebookEntry(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      addNotebookRecord({
+        expName: (document.getElementById("nbExpName") || {}).value || "Solunum Deneyi",
+        condition: (document.getElementById("nbCondition") || {}).value || "Standart",
+        predict: (document.getElementById("nbPredict") || {}).value || "-",
+        rate: Number((document.getElementById("nbRate") || {}).value) || RespState.respRate,
+        diaph: (document.getElementById("nbDiaph") || {}).value || "Kasılıp gevşer",
+        lung: (document.getElementById("nbLung") || {}).value || "Genişler / küçülür",
+        obs: (document.getElementById("nbObs") || {}).value || "-",
+        result: (document.getElementById("nbResult") || {}).value || "-"
+      });
+    }
+
+    function quickLogCurrentToNotebook() {
+      const act = ACTIVITIES[RespState.activity] || ACTIVITIES.dinlenme;
+      addNotebookRecord({
+        expName: "Canlı Ölçüm",
+        condition: act.name,
+        predict: "Otomatik kayıt",
+        rate: RespState.respRate,
+        diaph: RespState.lungExpand >= 0.5 ? "Kasılıyor (Aşağı)" : "Gevşiyor (Yukarı)",
+        lung: `Hacim %${Math.round(50 + RespState.lungExpand * 50)}`,
+        obs: `${RespState.completedCycles} döngü tamamlandı`,
+        result: `${RespState.respRate} soluk/dk kaydedildi.`
+      });
+      switchTab("notebook");
+    }
+
+    function toggleNbChartType() {
+      RespState.nbChartType = RespState.nbChartType === "bar" ? "line" : "bar";
+      renderNotebook();
+    }
+
+    function clearNotebook() {
+      setNotebook([]);
+      renderNotebook();
+    }
+
+    function copyNotebook() {
+      const text = getNotebook().map(r => `${r.expName} | ${r.condition} | ${r.rate} soluk/dk | ${r.result}`).join("\n");
+      if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+    }
+
+    function downloadNotebook() {
+      const text = getNotebook().map(r => `Deney: ${r.expName} | Durum: ${r.condition} | Hız: ${r.rate} soluk/dk | Diyafram: ${r.diaph} | Akciğer: ${r.lung} | Sonuç: ${r.result}`).join("\n");
+      try {
+        const blob = new Blob([text || "Henüz kayıt yok."], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "solunum-deney-defteri.txt"; a.click();
+        URL.revokeObjectURL(url);
+      } catch (_) {}
+    }
+
+    function renderNotebook() {
+      const list = getNotebook();
+      const tbody = document.getElementById("nbTableBody");
+      if (tbody) {
+        tbody.innerHTML = list.length === 0
+          ? `<tr><td colspan="6" style="text-align:center;color:#64748b;">Henüz kayıt yok. Yukarıdan form doldurabilir veya deneylerden otomatik ölçüm aktarabilirsin.</td></tr>`
+          : list.map(r => `<tr><td><b>${r.expName}</b></td><td>${r.condition}</td><td><b>${r.rate}</b></td><td>${r.diaph}</td><td>${r.lung}</td><td>${r.result}</td></tr>`).join("");
+      }
+
+      const canvas = document.getElementById("nbChartCanvas");
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      if (list.length === 0) return;
+
+      const slice = list.slice(0, 8).reverse();
+      const maxVal = 42;
+      if (RespState.nbChartType === "bar") {
+        const bw = Math.min(48, (w - 60) / slice.length - 10);
+        slice.forEach((r, i) => {
+          const x = 40 + i * (bw + 12);
+          const bh = (r.rate / maxVal) * (h - 42);
+          ctx.fillStyle = "#0284c7";
+          ctx.fillRect(x, h - 24 - bh, bw, bh);
+          ctx.fillStyle = "#0f172a"; ctx.font = "bold 11px Segoe UI, Arial";
+          ctx.fillText(String(r.rate), x + 4, h - 28 - bh);
+        });
+      } else {
+        ctx.strokeStyle = "#f97316"; ctx.lineWidth = 3;
+        ctx.beginPath();
+        slice.forEach((r, i) => {
+          const x = 40 + (slice.length === 1 ? 0 : (i / (slice.length - 1)) * (w - 80));
+          const y = h - 24 - (r.rate / maxVal) * (h - 42);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+    }
+
+    // =========================================================================
+    // 15. 12 STUDENT MISSIONS (4 Stages: Tahmin → Deney → Gözlem → Sonuç) & QUIZ
+    // =========================================================================
+    function markExpAction(key) {
+      RespState.completedExperiments[key] = true;
+      updateMissionBadge();
+      if (RespState.activeTab === "missions") renderMissions();
+    }
+
+    function saveMissionPredict(mId, val) {
+      RespState.missionPredictions[mId] = val;
+      updateMissionBadge();
+      renderMissions();
+    }
+
+    function updateMissionBadge() {
+      const doneCount = RESP_MISSIONS.filter(m => !!RespState.completedExperiments[m.reqKey]).length;
+      const b = document.getElementById("hdrMissionBadge");
+      if (b) b.textContent = `Görevler: ${doneCount}/12`;
+    }
+
+    function renderMissions() {
+      const wrap = document.getElementById("missionsListWrap");
+      if (!wrap) return;
+      wrap.innerHTML = RESP_MISSIONS.map(m => {
+        const hasPredict = !!(RespState.missionPredictions[m.id] && RespState.missionPredictions[m.id].trim());
+        const expDone = !!RespState.completedExperiments[m.reqKey];
+        return `
+          <div class="mission-item ${expDone ? "done" : ""}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong>${expDone ? "✅ " : "🧪 "}${m.title}</strong>
+              <button class="btn sm primary" onclick="switchTab('${m.tab}')">Deneye Git →</button>
+            </div>
+            <div class="stage-pills">
+              <span class="stage-pill ${hasPredict ? "done" : ""}">1. Tahmin Et</span>
+              <span class="stage-pill ${expDone ? "done" : ""}">2. Deney Yap</span>
+              <span class="stage-pill ${expDone ? "done" : ""}">3. Gözlemle</span>
+              <span class="stage-pill ${expDone ? "done" : ""}">4. Sonuç Çıkar</span>
+            </div>
+            <div style="font-size:12.5px;color:#334155;margin-top:4px;"><b>Tahmin Sorusu:</b> ${m.predictQ}</div>
+            <input type="text" value="${(RespState.missionPredictions[m.id] || "").replace(/"/g, "&quot;")}" onchange="saveMissionPredict('${m.id}', this.value)" placeholder="Kısa tahminini yaz..." style="width:100%;margin-top:5px;padding:6px 8px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:12.5px;" />
+            ${expDone
+              ? `<div style="margin-top:6px;font-size:12.5px;font-weight:800;color:#15803d;">💡 Bilimsel Sonuç: ${m.conclusion}</div>`
+              : `<div style="margin-top:6px;font-size:12px;color:#c2410c;font-weight:700;">⏳ Görevi tamamlamak için ilgili deneyi laboratuvarda uygula.</div>`}
+          </div>`;
+      }).join("");
+    }
+
+    function answerQuiz(qIdx, optIdx) {
+      RespState.quizAnswers[qIdx] = optIdx;
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      RespState.quizAnswers = {};
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      const wrap = document.getElementById("quizListWrap");
+      if (!wrap) return;
+      let score = 0;
+      wrap.innerHTML = RESP_QUIZ.map((item, qi) => {
+        const chosen = RespState.quizAnswers[qi];
+        const answered = chosen !== undefined;
+        if (answered && chosen === item.ans) score++;
+        return `
+          <div class="quiz-q">
+            <div style="font-weight:900;font-size:13.5px;color:#0f172a;">${item.q}</div>
+            <div class="quiz-opts">
+              ${item.opts.map((opt, oi) => {
+                let cls = "quiz-opt";
+                if (answered) {
+                  if (oi === item.ans) cls += " correct";
+                  else if (oi === chosen) cls += " wrong";
+                }
+                return `<button class="${cls}" onclick="answerQuiz(${qi},${oi})">${opt}</button>`;
+              }).join("")}
+            </div>
+            ${answered ? `<div style="margin-top:7px;font-size:12.5px;font-weight:800;color:${chosen === item.ans ? "#15803d" : "#b91c1c"};">${chosen === item.ans ? "✅ Doğru! " : "❌ Yanlış. "}${item.why}</div>` : ""}
+          </div>`;
+      }).join("");
+      const sc = document.getElementById("quizScoreText");
+      if (sc) sc.textContent = `Puan: ${score} / ${RESP_QUIZ.length}`;
+    }
+
+    // =========================================================================
+    // 16. BOOTSTRAP
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        RespState.reducedMotion = true;
+        document.body.classList.add("reduced-motion");
+      }
+      setupBottlePointerDrag();
+      setRespRate(14);
+      applyRespiratoryVisuals(0.5, true);
+      renderAlveoliParticles();
+      renderAirwayParticles();
+      renderExerciseChart();
+      renderHealthChoices();
+      renderNotebook();
+      renderMissions();
+      renderQuiz();
+      requestAnimationFrame(mainLoop);
+    });
+  </script>
+</body>
+</html>

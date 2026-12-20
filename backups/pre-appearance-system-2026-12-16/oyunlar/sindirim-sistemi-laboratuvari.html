@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="tr" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Sindirim Sistemi Sanal Laboratuvarı – Besinin Vücudumuzdaki Yolculuğu | Rotalı Fenci</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script>if (typeof THREE === 'undefined') document.write('<script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\\/script>');</script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #eef6fc; color: #0f172a; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #e0f2fe; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #0284c7; border-radius: 999px; }
+  </style>
+</head>
+<body id="lab-body" class="flex flex-col h-full">
+
+  <!-- ÜST BAŞLIK -->
+  <header class="bg-[#0f294a] text-white px-3 py-2 border-b-2 border-cyan-500 flex flex-wrap items-center justify-between gap-2 shrink-0 z-30 shadow-md">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-teal-400 text-white flex items-center justify-center text-lg shadow">
+        <i class="fa-solid fa-notes-medical"></i>
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">SİNDİRİM SİSTEMİ SANAL LABORATUVARI – 3B ATLAS</h1>
+        <p class="text-[11px] text-cyan-200 font-medium leading-tight">7. Sınıf Fen Bilimleri • 3. Ünite: Vücudumuzdaki Sistemler • Besinin Yolculuğu</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <button type="button" onclick="toggleLabels()" id="btn-toggle-labels" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold cursor-pointer"><i class="fa-solid fa-tags text-cyan-300"></i> <span id="lbl-toggle-text">Organ İsimleri</span></button>
+      <button type="button" onclick="togglePanelVisibility()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold cursor-pointer"><i class="fa-solid fa-table-columns"></i> Panel</button>
+      <button type="button" onclick="toggleFullScreen()" id="btn-fullscreen" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black cursor-pointer"><i class="fa-solid fa-expand"></i> Tam Ekran</button>
+    </div>
+  </header>
+
+  <!-- ANA %75 3B SAHNE / %25 KONTROL PANELİ -->
+  <main class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden relative">
+
+    <!-- SOL %75: GERÇEK 3B GLB ANATOMİ SAHNESİ -->
+    <section id="stage-pane" class="relative w-full lg:w-[75%] h-[46vh] lg:h-full bg-[#e6f2fa] shrink-0 flex flex-col overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-300">
+      <div id="webgl-stage" class="w-full h-full relative"></div>
+
+      <!-- Yükleme Göstergesi -->
+      <div id="glb-loader-overlay" class="absolute inset-0 bg-[#0f294a]/90 text-white z-20 flex flex-col items-center justify-center p-4">
+        <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400 flex items-center justify-center text-2xl text-cyan-300 mb-3 animate-pulse">
+          <i class="fa-solid fa-cubes"></i>
+        </div>
+        <div class="font-extrabold text-sm mb-1" id="glb-load-label">3B Anatomik Organ Modelleri Yükleniyor...</div>
+        <div class="w-64 h-2.5 bg-slate-700 rounded-full overflow-hidden mb-1">
+          <div id="glb-load-bar" class="h-full bg-cyan-400 transition-all duration-200" style="width:10%"></div>
+        </div>
+        <div class="text-xs mono text-cyan-200" id="glb-load-pct">%10</div>
+      </div>
+
+      <!-- Üst 3B İnceleme Kontrolleri -->
+      <div class="absolute top-2.5 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-10">
+        <div class="pointer-events-auto flex flex-wrap items-center gap-1 bg-white/90 backdrop-blur px-2 py-1 rounded-xl border border-slate-300 shadow-sm text-[11px] font-bold text-[#0f294a]">
+          <span class="text-cyan-700 px-1"><i class="fa-solid fa-camera"></i> Kamera:</span>
+          <button type="button" onclick="setCamPreset('front')" class="px-2 py-1 rounded-lg hover:bg-sky-100 cursor-pointer">Ön</button>
+          <button type="button" onclick="setCamPreset('back')" class="px-2 py-1 rounded-lg hover:bg-sky-100 cursor-pointer">Arka</button>
+          <button type="button" onclick="setCamPreset('left')" class="px-2 py-1 rounded-lg hover:bg-sky-100 cursor-pointer">Sol</button>
+          <button type="button" onclick="setCamPreset('right')" class="px-2 py-1 rounded-lg hover:bg-sky-100 cursor-pointer">Sağ</button>
+          <button type="button" onclick="setCamPreset('top')" class="px-2 py-1 rounded-lg hover:bg-sky-100 cursor-pointer">Üst</button>
+          <button type="button" onclick="zoomStage(-0.45)" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 cursor-pointer" title="Yakınlaş">+</button>
+          <button type="button" onclick="zoomStage(0.45)" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 cursor-pointer" title="Uzaklaş">−</button>
+        </div>
+
+        <div class="pointer-events-auto flex flex-wrap items-center gap-2 bg-white/90 backdrop-blur px-2.5 py-1 rounded-xl border border-slate-300 shadow-sm text-[11px] font-bold text-[#0f294a]">
+          <label class="flex items-center gap-1 cursor-pointer">
+            <input type="checkbox" id="chk-clip" onchange="toggleCrossSection(this.checked)" />
+            <span>Kesit</span>
+          </label>
+          <input type="range" id="rng-clip" min="-0.8" max="0.8" step="0.05" value="0.05" oninput="updateCrossSectionPos(this.value)" class="w-16 hidden" title="Kesit Derinliği" />
+          <label class="flex items-center gap-1">
+            <span>Şeffaflık</span>
+            <input type="range" min="0.06" max="0.7" step="0.05" value="0.24" oninput="setBodyAlpha(this.value)" class="w-16" />
+          </label>
+          <button type="button" id="btn-explode" onclick="toggleExplode()" class="px-2 py-1 rounded-lg bg-cyan-600 text-white cursor-pointer">Organları Ayır</button>
+          <select id="sel-quality" onchange="setRenderQuality(this.value)" class="bg-slate-100 border border-slate-300 rounded px-1.5 py-0.5 text-[11px] font-bold">
+            <option value="low">Düşük</option>
+            <option value="medium" selected>Orta</option>
+            <option value="high">Yüksek</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Alt Seçili Organ Bilgi Rozeti + Ortak Oynatma -->
+      <div class="absolute bottom-2.5 left-2.5 right-2.5 flex flex-wrap items-end justify-between gap-2 pointer-events-none z-10">
+        <div id="hud-organ-card" class="pointer-events-auto bg-white/95 backdrop-blur px-3 py-2 rounded-xl border-2 border-cyan-500/60 shadow-lg max-w-md">
+          <div class="flex items-center justify-between gap-2">
+            <span id="hud-organ-title" class="font-black text-xs sm:text-sm text-[#0f294a]">Ağız</span>
+            <button type="button" id="btn-isolate-organ" onclick="toggleIsolateSelected()" class="px-2 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-900 text-[10px] font-extrabold cursor-pointer">Tek Başına Göster</button>
+          </div>
+          <p id="hud-organ-desc" class="text-[11px] text-slate-700 font-semibold mt-0.5 leading-snug">3B modelde herhangi bir organa tıklayarak görevini incele.</p>
+        </div>
+
+        <div class="pointer-events-auto bg-[#0f294a]/90 backdrop-blur text-white px-2.5 py-1.5 rounded-xl border border-cyan-500/40 flex flex-wrap items-center gap-1.5 text-xs shadow-lg">
+          <button type="button" onclick="startJourney()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-extrabold cursor-pointer"><i class="fa-solid fa-play"></i> Başlat</button>
+          <button type="button" onclick="togglePauseJourney()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold cursor-pointer"><i class="fa-solid fa-pause" id="ctrl-pause-icon"></i> <span id="ctrl-pause-text">Duraklat</span></button>
+          <button type="button" onclick="stepJourney(-1)" class="px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold cursor-pointer" title="Önceki Aşama"><i class="fa-solid fa-backward-step"></i></button>
+          <button type="button" onclick="stepJourney(1)" class="px-2 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 font-bold cursor-pointer" title="Sonraki Aşama"><i class="fa-solid fa-forward-step"></i></button>
+          <button type="button" onclick="resetCurrentExperiment()" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 font-bold cursor-pointer" title="Sıfırla"><i class="fa-solid fa-rotate-left"></i></button>
+          <select onchange="setAnimSpeed(parseFloat(this.value))" class="bg-slate-800 border border-slate-600 rounded px-1.5 py-1 text-[11px] font-bold">
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1x</option>
+            <option value="2">2x</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAĞ %25: DENEY, ORGAN, DEFTER VE TEST PANELİ -->
+    <aside id="control-pane" class="w-full lg:w-[25%] flex-1 lg:h-full bg-white flex flex-col min-h-0 overflow-hidden">
+      <div class="bg-slate-100 p-2 border-b border-slate-200 shrink-0">
+        <select id="tab-select" onchange="switchTab(this.value)" class="w-full bg-white border-2 border-cyan-500 rounded-xl px-2.5 py-2 text-xs font-extrabold text-[#0f294a] cursor-pointer">
+          <option value="journey">1. Besin Seçme ve Yolculuk</option>
+          <option value="chew">2. Çiğneme Deneyi (3B Ağız &amp; Diş)</option>
+          <option value="physChem">3. Fiziksel ve Kimyasal Sindirim</option>
+          <option value="stomach">4. Mide Laboratuvarı (3B)</option>
+          <option value="bile">5. Safra ve Yağ Deneyi (3B Kaplar)</option>
+          <option value="villus">6. İnce Bağırsak ve Villus Emilimi</option>
+          <option value="colon">7. Kalın Bağırsak ve Su Emilimi</option>
+          <option value="explore">🔍 14 Organı Keşfet ve Eşleştir</option>
+          <option value="notebook">📓 Deney Defterim</option>
+          <option value="missions">🏆 6 Görev ve 10 Soruluk Test</option>
+        </select>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll p-3 space-y-3 text-xs">
+
+        <!-- PANE 1: BESİN YOLCULUĞU -->
+        <div id="pane-journey" class="lab-pane space-y-3">
+          <div class="font-extrabold text-sm text-[#0f294a]">Besin Seç (8 Gerçekçi 3B Besin)</div>
+          <div id="food-selector-list" class="grid grid-cols-2 gap-1.5"></div>
+          <button type="button" onclick="eatSelectedFood()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow cursor-pointer">
+            <i class="fa-solid fa-play"></i> Besini Ye ve 3B Yolculuğu Başlat
+          </button>
+          <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 space-y-1.5">
+            <div class="font-extrabold text-[#0f294a]" id="stage-organ-title">Hazır</div>
+            <div id="journey-stepper" class="grid grid-cols-4 gap-1 text-[10px] font-bold"></div>
+            <p id="journey-stage-explanation" class="text-slate-800 font-medium leading-relaxed"></p>
+            <div id="nutrient-breakdown-box"></div>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-2.5">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-extrabold text-[#0f294a]">Organları Göster / Gizle (14 Yapı)</span>
+              <button type="button" onclick="showAllOrgans()" class="text-[11px] font-bold text-cyan-700 underline cursor-pointer">Tümünü Aç</button>
+            </div>
+            <div id="organ-toggles-grid" class="grid grid-cols-2 gap-1 text-[11px]"></div>
+          </div>
+          <button type="button" onclick="sendCurrentToNotebook()" class="w-full py-2 rounded-xl bg-[#0f294a] text-white font-bold cursor-pointer">📓 Bu Aşamayı Deftere Gönder</button>
+        </div>
+
+        <!-- PANE 2: ÇİĞNEME DENEYİ -->
+        <div id="pane-chew" class="lab-pane hidden space-y-3">
+          <div class="font-extrabold text-sm text-[#0f294a]">2. Çiğnemenin Etkisi Deneyi</div>
+          <p class="text-slate-600 font-medium">3B ağız ve diş modelinde çiğneme sayısını artırarak parçalanmayı ve yüzey alanı değişimini gözlemle:</p>
+          <div class="grid grid-cols-5 gap-1">
+            <button type="button" onclick="setChewCount(0)" class="chew-btn py-1.5 rounded-lg border font-bold cursor-pointer" data-chew="0">0</button>
+            <button type="button" onclick="setChewCount(5)" class="chew-btn py-1.5 rounded-lg border font-bold cursor-pointer" data-chew="5">5</button>
+            <button type="button" onclick="setChewCount(10)" class="chew-btn py-1.5 rounded-lg border font-bold cursor-pointer" data-chew="10">10</button>
+            <button type="button" onclick="setChewCount(20)" class="chew-btn py-1.5 rounded-lg border font-bold cursor-pointer" data-chew="20">20</button>
+            <button type="button" onclick="setChewCount(30)" class="chew-btn py-1.5 rounded-lg border font-bold cursor-pointer" data-chew="30">30</button>
+          </div>
+          <div id="chew-summary-box" class="p-3 rounded-xl bg-amber-50 border border-amber-300 font-semibold space-y-1"></div>
+        </div>
+
+        <!-- PANE 3: FİZİKSEL & KİMYASAL -->
+        <div id="pane-physChem" class="lab-pane hidden space-y-3">
+          <div class="font-extrabold text-sm text-[#0f294a]">3. Fiziksel ve Kimyasal Sindirim</div>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="togglePhysChemEnzyme(true)" id="btn-enz-on" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white font-bold cursor-pointer">Enzim Var</button>
+            <button type="button" onclick="togglePhysChemEnzyme(false)" id="btn-enz-off" class="flex-1 py-2 rounded-xl bg-slate-100 border font-bold cursor-pointer">Enzim Yok</button>
+          </div>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="setPhysChemAfter(false)" class="flex-1 py-2 rounded-xl bg-slate-100 border font-bold cursor-pointer">Önce</button>
+            <button type="button" onclick="setPhysChemAfter(true)" class="flex-1 py-2 rounded-xl bg-cyan-600 text-white font-bold cursor-pointer">İşlemi Uygula (Sonra)</button>
+          </div>
+          <div id="physchem-result-box" class="p-3 rounded-xl bg-sky-50 border border-sky-200 font-semibold"></div>
+        </div>
+
+        <!-- PANE 4: MİDE LAB -->
+        <div id="pane-stomach" class="lab-pane hidden space-y-3">
+          <div class="font-extrabold text-sm text-[#0f294a]">4. Mide Laboratuvarı</div>
+          <p class="text-slate-600 font-medium">3B mide modelinin iç kesitini görmek için üst çubuktan <strong>Kesit</strong> kutusunu açabilirsin!</p>
+          <label class="flex items-center gap-2 font-bold"><input type="checkbox" checked onchange="toggleStomachChurn(this.checked)" /> Mide Kasılma / Çalkalama Hareketi</label>
+          <label class="flex items-center gap-2 font-bold"><input type="checkbox" checked onchange="toggleStomachJuice(this.checked)" /> Mide Öz Suyu (Protein Kimyasal Sindirimi)</label>
+          <div id="stomach-info-box" class="p-3 rounded-xl bg-rose-50 border border-rose-200 font-semibold"></div>
+        </div>
+
+        <!-- PANE 5: SAFRA & YAĞ -->
+        <div id="pane-bile" class="lab-pane hidden space-y-3">
+          <div class="font-extrabold text-sm text-[#0f294a]">5. Safra ve Yağ Deneyi</div>
+          <p class="text-slate-700 font-medium">Sol kap: <strong>Su + Yağ</strong> | Sağ kap: <strong>Su + Yağ + Safra</strong></p>
+          <button type="button" onclick="toggleBileEffect()" id="btn-bile-toggle" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold cursor-pointer">Safra Etkisini Göster</button>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 font-bold text-amber-950">
+            ⚠️ Bilimsel Not: Safra salgısı bir <strong>ENZİM DEĞİLDİR</strong>! Büyük yağ damlalarını küçük damlacıklara ayırarak yağların <u>fiziksel sindirimini</u> sağlar.
+          </div>
+        </div>
+
+        <!-- PANE 6: İNCE BAĞIRSAK VİLLUS -->
+        <div id="pane-villus" class="lab-pane hidden space-y-3">
+          <div class="font-extrabold text-sm text-[#0f294a]">6. İnce Bağırsak ve Villus Emilimi</div>
+          <div class="grid grid-cols-3 gap-1">
+            <button type="button" onclick="setVillusNutrient('glucose')" class="py-1.5 rounded-lg bg-amber-100 border border-amber-300 font-bold cursor-pointer">Glikoz → Kan</button>
+            <button type="button" onclick="setVillusNutrient('amino')" class="py-1.5 rounded-lg bg-sky-100 border border-sky-300 font-bold cursor-pointer">Amino Asit → Kan</button>
+            <button type="button" onclick="setVillusNutrient('fat')" class="py-1.5 rounded-lg bg-lime-100 border border-lime-400 font-bold cursor-pointer">Yağ → Lenf</button>
+          </div>
+          <button type="button" onclick="toggleVillusAbsorption()" id="btn-villus-play" class="w-full py-2 rounded-xl bg-cyan-600 text-white font-extrabold cursor-pointer">⏸ Emilimi Durdur / Başlat</button>
+          <div id="villus-info-box" class="p-3 rounded-xl bg-sky-50 border border-sky-200 font-semibold"></div>
+        </div>
+
+        <!-- PANE 7: KALIN BAĞIRSAK -->
+        <div id="pane-colon" class="lab-pane hidden space-y-3">
+          <div class="font-extrabold text-sm text-[#0f294a]">7. Kalın Bağırsak ve Su Emilimi</div>
+          <button type="button" onclick="toggleColonFlow()" id="btn-colon-flow" class="w-full py-2 rounded-xl bg-teal-600 text-white font-extrabold cursor-pointer">⏸ Su Emilimini Durdur / Başlat</button>
+          <div class="p-3 rounded-xl bg-teal-50 border border-teal-300 font-semibold">
+            Kalın bağırsakta sindirim yapılmaz; yalnızca sindirilemeyen artıklardaki <strong>su ve mineraller</strong> kana emilir. (Metabolik boşaltım sistemi ile karıştırılmamalıdır.)
+          </div>
+        </div>
+
+        <!-- PANE 8: 14 ORGANI KEŞFET & EŞLEŞTİR -->
+        <div id="pane-explore" class="lab-pane hidden space-y-3">
+          <div class="font-extrabold text-sm text-[#0f294a]">14 Organı Keşfet</div>
+          <div id="explore-organ-buttons" class="grid grid-cols-2 gap-1"></div>
+          <div id="explore-detail-panel" class="p-3 rounded-xl bg-sky-50 border border-sky-200 space-y-1"></div>
+          <div class="border-t pt-2 space-y-2">
+            <div class="flex justify-between font-extrabold"><span>Organ Eşleştirme</span><span id="match-score-badge" class="text-cyan-700">0 / 6</span></div>
+            <div id="match-draggables" class="flex flex-wrap gap-1"></div>
+            <div id="match-targets" class="space-y-1"></div>
+          </div>
+        </div>
+
+        <!-- PANE 9: DENEY DEFTERİ -->
+        <div id="pane-notebook" class="lab-pane hidden space-y-3">
+          <div class="flex justify-between items-center">
+            <span class="font-extrabold text-sm text-[#0f294a]">📓 Deney Defterim (<span id="nb-list-count">0</span>)</span>
+            <button type="button" onclick="downloadNotebook()" class="px-2 py-1 rounded bg-cyan-600 text-white font-bold text-[11px] cursor-pointer">İndir (.txt)</button>
+          </div>
+          <form onsubmit="saveNotebookEntry(event)" class="space-y-1.5 bg-slate-50 p-2.5 rounded-xl border">
+            <input id="nb-exp-name" type="text" required placeholder="Deney Adı" class="w-full border rounded p-1.5 font-bold" />
+            <input id="nb-food" type="text" placeholder="Besin" class="w-full border rounded p-1.5" />
+            <input id="nb-var" type="text" placeholder="Değişken" class="w-full border rounded p-1.5" />
+            <input id="nb-predict" type="text" required placeholder="Tahminin" class="w-full border rounded p-1.5" />
+            <textarea id="nb-observe" rows="2" required placeholder="Gözlemin" class="w-full border rounded p-1.5"></textarea>
+            <input id="nb-conclusion" type="text" required placeholder="Çıkarımın" class="w-full border rounded p-1.5" />
+            <button type="submit" class="w-full py-2 rounded-lg bg-[#0f294a] text-white font-extrabold cursor-pointer">Kaydet</button>
+          </form>
+          <div id="notebook-entries-list" class="space-y-2"></div>
+        </div>
+
+        <!-- PANE 10: GÖREVLER & TEST -->
+        <div id="pane-missions" class="lab-pane hidden space-y-3">
+          <div class="flex justify-between font-extrabold text-sm text-[#0f294a]"><span>🏆 Görevler</span><span id="missions-progress-badge" class="text-emerald-700">0 / 6</span></div>
+          <div id="missions-list" class="space-y-1.5"></div>
+          <div class="border-t pt-2 space-y-2">
+            <div class="flex justify-between font-extrabold text-sm text-[#0f294a]"><span>📝 Değerlendirme</span><span id="quiz-score-pill" class="text-cyan-700">Puan: 0 / 10</span></div>
+            <div id="quiz-questions-container" class="space-y-2"></div>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+  </main>
+
+  <script src="anatomy-3d/anatomy-viewer-core.js?v=20261215_0050"></script>
+  <script src="anatomy-3d/digestive-3d.js?v=20261215_0050"></script>
+  <script>
+    const FOODS = [
+      { id: 'apple', name: 'Elma', icon: '🍎', tag: 'Karbonhidrat & Lif', startChem: 'none', carb: 70, protein: 5, fat: 0 },
+      { id: 'bread', name: 'Ekmek', icon: '🍞', tag: 'Nişasta (Karbonhidrat)', startChem: 'mouth', carb: 85, protein: 10, fat: 5 },
+      { id: 'egg', name: 'Yumurta', icon: '🥚', tag: 'Protein Ağırlıklı', startChem: 'stomach', carb: 5, protein: 80, fat: 15 },
+      { id: 'cheese', name: 'Peynir', icon: '🧀', tag: 'Protein & Yağ', startChem: 'stomach', carb: 5, protein: 50, fat: 45 },
+      { id: 'meat', name: 'Et', icon: '🥩', tag: 'Yüksek Protein', startChem: 'stomach', carb: 0, protein: 82, fat: 18 },
+      { id: 'potato', name: 'Patates', icon: '🥔', tag: 'Nişasta (Karbonhidrat)', startChem: 'mouth', carb: 88, protein: 10, fat: 2 },
+      { id: 'milk', name: 'Süt', icon: '🥛', tag: 'Protein, Karb & Yağ', startChem: 'mouth', carb: 40, protein: 35, fat: 25 },
+      { id: 'oliveOil', name: 'Zeytinyağı', icon: '🫒', tag: 'Saf Yağ', startChem: 'smallIntestine', carb: 0, protein: 0, fat: 100 }
+    ];
+
+    const ORGANS = {
+      mouth: { id: 'mouth', name: 'Ağız', type: 'Sindirim Kanalı', helper: false, role: 'Dişlerle fiziksel, tükürükle karbonhidratların kimyasal sindirimini başlatır.', digestion: 'Fiziksel + Kimyasal (Karb.)', example: 'Ekmeğin çiğnendikçe tatlanması', inner: 'Ağız mukozası ve tükürük salgısı' },
+      teeth: { id: 'teeth', name: 'Dişler', type: 'Fiziksel Sindirim', helper: false, role: 'Besinleri kesip öğüterek küçük parçalara ayırır.', digestion: 'Yalnızca Fiziksel', example: 'Elmanın ısırılıp öğütülmesi', inner: 'Mine ve dentin tabakası' },
+      tongue: { id: 'tongue', name: 'Dil', type: 'Fiziksel Yardımcı', helper: false, role: 'Besini çevirir, tükürükle karıştırır ve yutağa iter.', digestion: 'Fiziksel Karıştırma', example: 'Lokmanın yutkunmaya hazırlanması', inner: 'Güçlü kas demetleri' },
+      salivary: { id: 'salivary', name: 'Tükürük Bezleri', type: 'Salgı Üretimi', helper: true, role: 'Tükürük salgılayarak karbonhidrat (nişasta) sindirimini başlatır.', digestion: 'Kimyasal (Karbonhidrat)', example: 'Patatesin tükürükle yumuşaması', inner: 'Enzim üreten salgı kesecikleri' },
+      pharynx: { id: 'pharynx', name: 'Yutak', type: 'Sindirim Kanalı', helper: false, role: 'Besini ağızdan yemek borusuna iletir.', digestion: 'Sindirim Olmaz', example: 'Yutkunma geçişi', inner: 'Kaslı geçiş kanalı' },
+      esophagus: { id: 'esophagus', name: 'Yemek Borusu', type: 'Sindirim Kanalı', helper: false, role: 'Peristaltik kas dalgalarıyla lokmayı mideye taşır.', digestion: 'Sindirim Olmaz', example: 'Dalga şeklinde itme', inner: 'Halkasal düz kas katmanı' },
+      stomach: { id: 'stomach', name: 'Mide', type: 'Sindirim Kanalı', helper: false, role: 'Kasılıp gevşeyerek besini bulamaç yapar, proteinlerin kimyasal sindirimini başlatır.', digestion: 'Fiziksel + Kimyasal (Protein)', example: 'Yumurta ve etin sindirime başlaması', inner: 'Mukus tabakası ve mide bezleri' },
+      liver: { id: 'liver', name: 'Karaciğer', type: 'Yardımcı Organ', helper: true, role: 'Safra üreterek yağların fiziksel sindirimine yardım eder.', digestion: 'Fiziksel Yardım (Enzim Değil)', example: 'Zeytinyağının küçük damlacıklara ayrılması', inner: 'Karaciğer lobları' },
+      gallbladder: { id: 'gallbladder', name: 'Safra Kesesi', type: 'Yardımcı Organ', helper: true, role: 'Karaciğerde üretilen safrayı depolar ve ince bağırsağa boşaltır.', digestion: 'Fiziksel Yardım', example: 'Yağlı öğün sonrası safra salgılanması', inner: 'Safrayı depolayan kese duvarı' },
+      pancreas: { id: 'pancreas', name: 'Pankreas', type: 'Yardımcı Organ', helper: true, role: 'Karbonhidrat, protein ve yağları kimyasal sindiren enzimler üretir.', digestion: 'Kimyasal Enzim Üretimi', example: 'Tüm besin gruplarının parçalanması', inner: 'Enzim üreten salgı hücreleri' },
+      smallIntestine: { id: 'smallIntestine', name: 'İnce Bağırsak', type: 'Sindirim Kanalı', helper: false, role: 'Tüm besinlerin kimyasal sindirimini tamamlar ve villuslarla kana emer.', digestion: 'Kimyasal + Emilim', example: 'Glikoz ve amino asitlerin kana geçişi', inner: 'Emilim yüzeyini artıran 3B villuslar' },
+      colon: { id: 'colon', name: 'Kalın Bağırsak', type: 'Sindirim Kanalı', helper: false, role: 'Sindirim yapmaz; su ve minerallerin emilimini sağlar.', digestion: 'Sindirim Olmaz (Su Emilimi)', example: 'Posadaki suyun geri kazanılması', inner: 'Su emici kıvrımlar' },
+      rectum: { id: 'rectum', name: 'Rektum', type: 'Sindirim Kanalı', helper: false, role: 'Atılmadan önce posayı kısa süre depolar.', digestion: 'Sindirim Olmaz', example: 'Dışkı birikim bölgesi', inner: 'Düz kas duvarı' },
+      anus: { id: 'anus', name: 'Anüs', type: 'Sindirim Kanalı', helper: false, role: 'Sindirilemeyen besin artıklarının vücut dışına atıldığı yerdir.', digestion: 'Sindirim Olmaz', example: 'Artıkların uzaklaştırılması', inner: 'Çıkış kas halkası' }
+    };
+
+    const JOURNEY_STEPS = ['mouth', 'pharynx', 'esophagus', 'stomach', 'smallIntestine', 'colon', 'rectum', 'anus'];
+    const NB_STORAGE_KEY = 'rotali_sindirim_lab_notebook_v1';
+
+    const LabState = {
+      activeTab: 'journey',
+      selectedFoodId: 'apple',
+      selectedOrganId: 'mouth',
+      isolated: false,
+      exploded: false,
+      labelsVisible: false,
+      hiddenOrgans: new Set(),
+      journeyIndex: -1,
+      isPlaying: false,
+      isPaused: false,
+      animSpeed: 1,
+      timerId: null,
+      chewCount: 10,
+      pcEnzymeOn: true,
+      pcAfter: false,
+      stomachChurn: true,
+      stomachJuice: true,
+      bileOn: false,
+      villusNutrient: 'glucose',
+      villusPlaying: true,
+      colonPlaying: true,
+      completedMissions: new Set(),
+      quizAnswers: {}
+    };
+
+    let sceneCtrl = null;
+
+    function getFood() { return FOODS.find((f) => f.id === LabState.selectedFoodId) || FOODS[0]; }
+
+    function on3DOrganSelected(id, meta) {
+      LabState.selectedOrganId = id;
+      const o = ORGANS[id] || meta;
+      if (!o) return;
+      document.getElementById('hud-organ-title').textContent = o.name || meta.title;
+      document.getElementById('hud-organ-desc').textContent = o.role || meta.role;
+      if (id === 'liver' || id === 'pancreas') completeMission(6);
+      if (LabState.activeTab === 'explore') renderExploreTab();
+    }
+
+    function setCamPreset(p) { sceneCtrl && sceneCtrl.viewer.setCameraPreset(p); }
+    function zoomStage(d) { sceneCtrl && sceneCtrl.viewer.zoomStep(d); }
+    function setBodyAlpha(a) { sceneCtrl && sceneCtrl.viewer.setBodyTransparency(parseFloat(a)); }
+    function setRenderQuality(q) { sceneCtrl && sceneCtrl.viewer.setQuality(q); }
+    function toggleCrossSection(on) {
+      document.getElementById('rng-clip').classList.toggle('hidden', !on);
+      sceneCtrl && sceneCtrl.viewer.setCrossSection(on, parseFloat(document.getElementById('rng-clip').value));
+    }
+    function updateCrossSectionPos(v) {
+      if (document.getElementById('chk-clip').checked && sceneCtrl) sceneCtrl.viewer.setCrossSection(true, parseFloat(v));
+    }
+    function toggleExplode() {
+      LabState.exploded = !LabState.exploded;
+      document.getElementById('btn-explode').textContent = LabState.exploded ? 'Organları Birleştir' : 'Organları Ayır';
+      sceneCtrl && sceneCtrl.viewer.setExplode(LabState.exploded ? 1 : 0);
+    }
+    function toggleIsolateSelected() {
+      LabState.isolated = !LabState.isolated;
+      document.getElementById('btn-isolate-organ').textContent = LabState.isolated ? 'Tüm Sistemi Göster' : 'Tek Başına Göster';
+      sceneCtrl && sceneCtrl.viewer.isolateOrgan(LabState.isolated ? LabState.selectedOrganId : null);
+    }
+    function toggleLabels() {
+      LabState.labelsVisible = !LabState.labelsVisible;
+      document.getElementById('lbl-toggle-text').textContent = LabState.labelsVisible ? 'İsimleri Gizle' : 'Organ İsimleri';
+      sceneCtrl && sceneCtrl.viewer.setLabelsVisible(LabState.labelsVisible);
+    }
+    function togglePanelVisibility() {
+      const p = document.getElementById('control-pane'), s = document.getElementById('stage-pane');
+      const hidden = p.classList.toggle('hidden');
+      s.classList.toggle('lg:w-[75%]', !hidden); s.classList.toggle('lg:w-full', hidden);
+      setTimeout(() => sceneCtrl && sceneCtrl.viewer.resize(), 40);
+    }
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+
+    function switchTab(tabId) {
+      LabState.activeTab = tabId;
+      document.getElementById('tab-select').value = tabId;
+      document.querySelectorAll('.lab-pane').forEach((p) => p.classList.add('hidden'));
+      document.getElementById('pane-' + tabId)?.classList.remove('hidden');
+      if (sceneCtrl) sceneCtrl.setMode(tabId);
+      if (tabId === 'chew') renderChewLab();
+      if (tabId === 'physChem') updatePhysChemExp();
+      if (tabId === 'stomach') updateStomachLab();
+      if (tabId === 'villus') renderVillusLab();
+      if (tabId === 'explore') renderExploreTab();
+      if (tabId === 'notebook') { syncNotebookAutoFields(); renderNotebookList(); }
+      if (tabId === 'missions') { renderMissionsList(); renderQuiz(); }
+    }
+
+    function renderFoodSelector() {
+      const box = document.getElementById('food-selector-list');
+      box.innerHTML = FOODS.map((f) => {
+        const sel = f.id === LabState.selectedFoodId;
+        return `<button type="button" onclick="selectFood('${f.id}')" class="p-2 rounded-xl border text-left cursor-pointer ${sel ? 'bg-amber-100 border-amber-500 font-black' : 'bg-slate-50 border-slate-200 hover:bg-sky-50 font-bold'}">
+          <div class="text-xs text-[#0f294a]">${f.name}</div><div class="text-[10px] text-cyan-800">${f.tag}</div>
+        </button>`;
+      }).join('');
+    }
+    function selectFood(id) {
+      LabState.selectedFoodId = id;
+      renderFoodSelector();
+      sceneCtrl && sceneCtrl.setFoodModel(id);
+      updateJourneyUI();
+    }
+    function eatSelectedFood() {
+      if (LabState.activeTab !== 'journey') switchTab('journey');
+      clearInterval(LabState.timerId);
+      LabState.journeyIndex = 0; LabState.isPlaying = true; LabState.isPaused = false;
+      updatePauseButton(); updateJourneyUI();
+      LabState.timerId = setInterval(advanceJourneyTick, Math.round(2200 / LabState.animSpeed));
+    }
+    function startJourney() {
+      if (LabState.activeTab !== 'journey') switchTab('journey');
+      if (LabState.journeyIndex < 0 || LabState.journeyIndex >= JOURNEY_STEPS.length - 1) eatSelectedFood();
+      else { LabState.isPlaying = true; LabState.isPaused = false; updatePauseButton(); clearInterval(LabState.timerId); LabState.timerId = setInterval(advanceJourneyTick, Math.round(2200 / LabState.animSpeed)); }
+    }
+    function togglePauseJourney() {
+      if (!LabState.isPlaying) return;
+      LabState.isPaused = !LabState.isPaused;
+      if (LabState.isPaused) clearInterval(LabState.timerId);
+      else LabState.timerId = setInterval(advanceJourneyTick, Math.round(2200 / LabState.animSpeed));
+      sceneCtrl && sceneCtrl.viewer.setPlaying(!LabState.isPaused);
+      updatePauseButton();
+    }
+    function updatePauseButton() {
+      document.getElementById('ctrl-pause-text').textContent = LabState.isPaused ? 'Devam Et' : 'Duraklat';
+      document.getElementById('ctrl-pause-icon').className = LabState.isPaused ? 'fa-solid fa-play' : 'fa-solid fa-pause';
+    }
+    function advanceJourneyTick() {
+      if (LabState.journeyIndex < JOURNEY_STEPS.length - 1) { LabState.journeyIndex++; updateJourneyUI(); }
+      else { clearInterval(LabState.timerId); LabState.isPlaying = false; updatePauseButton(); }
+    }
+    function stepJourney(dir) {
+      if (LabState.activeTab !== 'journey') switchTab('journey');
+      clearInterval(LabState.timerId); LabState.isPlaying = false; LabState.isPaused = false; updatePauseButton();
+      LabState.journeyIndex = LabState.journeyIndex < 0 ? 0 : Math.max(0, Math.min(JOURNEY_STEPS.length - 1, LabState.journeyIndex + dir));
+      updateJourneyUI();
+    }
+    function setAnimSpeed(s) {
+      LabState.animSpeed = s;
+      sceneCtrl && sceneCtrl.viewer.setSpeed(s);
+      if (LabState.isPlaying && !LabState.isPaused) { clearInterval(LabState.timerId); LabState.timerId = setInterval(advanceJourneyTick, Math.round(2200 / s)); }
+    }
+    function resetCurrentExperiment() {
+      clearInterval(LabState.timerId); LabState.journeyIndex = -1; LabState.isPlaying = false; LabState.isPaused = false;
+      updatePauseButton(); updateJourneyUI();
+      if (sceneCtrl) { sceneCtrl.viewer.setPlaying(true); sceneCtrl.setJourneyStageIndex(-1, JOURNEY_STEPS.length); }
+    }
+
+    function updateJourneyUI() {
+      const food = getFood();
+      sceneCtrl && sceneCtrl.setJourneyStageIndex(LabState.journeyIndex, JOURNEY_STEPS.length);
+      const shortNames = { mouth: 'Ağız', pharynx: 'Yutak', esophagus: 'Y.Borusu', stomach: 'Mide', smallIntestine: 'İ.Bağırsak', colon: 'K.Bağırsak', rectum: 'Rektum', anus: 'Anüs' };
+      document.getElementById('journey-stepper').innerHTML = JOURNEY_STEPS.map((k, i) => {
+        const cur = i === LabState.journeyIndex;
+        return `<button type="button" onclick="LabState.journeyIndex=${i};updateJourneyUI()" class="py-1 rounded border cursor-pointer ${cur ? 'bg-amber-500 text-slate-950 border-amber-700' : 'bg-white border-slate-200'}">${i + 1}. ${shortNames[k]}</button>`;
+      }).join('');
+      const key = JOURNEY_STEPS[LabState.journeyIndex];
+      document.getElementById('stage-organ-title').textContent = key ? `${ORGANS[key].name} (${food.name})` : `Hazır (${food.name})`;
+      document.getElementById('journey-stage-explanation').textContent = key ? ORGANS[key].role : 'Bir besin seçip başlat butonuna basarak 3B kanal yolculuğunu izle.';
+      document.getElementById('nutrient-breakdown-box').innerHTML = `<div class="text-[11px] font-bold text-cyan-900">Besin İçeriği: Karb %${food.carb} • Prot %${food.protein} • Yağ %${food.fat}</div>`;
+      if ((LabState.selectedFoodId === 'bread' || LabState.selectedFoodId === 'potato') && LabState.journeyIndex >= 4) completeMission(1);
+    }
+
+    function renderOrganToggles() {
+      document.getElementById('organ-toggles-grid').innerHTML = Object.values(ORGANS).map((o) => {
+        const hid = LabState.hiddenOrgans.has(o.id);
+        return `<button type="button" onclick="toggleSingleOrgan('${o.id}')" class="px-2 py-1 rounded border font-bold text-left truncate cursor-pointer ${hid ? 'bg-slate-100 text-slate-400 line-through' : 'bg-sky-50 text-[#0f294a] border-sky-200'}">${o.name}</button>`;
+      }).join('');
+    }
+    function toggleSingleOrgan(id) {
+      if (LabState.hiddenOrgans.has(id)) LabState.hiddenOrgans.delete(id); else LabState.hiddenOrgans.add(id);
+      sceneCtrl && sceneCtrl.viewer.setOrganVisible(id, !LabState.hiddenOrgans.has(id));
+      renderOrganToggles();
+    }
+    function showAllOrgans() {
+      LabState.hiddenOrgans.clear();
+      Object.keys(ORGANS).forEach((id) => sceneCtrl && sceneCtrl.viewer.setOrganVisible(id, true));
+      renderOrganToggles();
+    }
+
+    function setChewCount(n) { LabState.chewCount = n; sceneCtrl && sceneCtrl.setChewCount(n); if (n >= 20) completeMission(2); renderChewLab(); }
+    function renderChewLab() {
+      document.querySelectorAll('.chew-btn').forEach((b) => {
+        const act = Number(b.getAttribute('data-chew')) === LabState.chewCount;
+        b.className = 'chew-btn py-1.5 rounded-lg border font-bold cursor-pointer ' + (act ? 'bg-[#0f294a] text-white' : 'bg-white');
+      });
+      document.getElementById('chew-summary-box').innerHTML = `Çiğneme Sayısı: <strong>${LabState.chewCount} kez</strong><br/>${LabState.chewCount >= 20 ? 'İyi çiğnenmiş besin küçük parçalara ayrıldı; yüzey alanı arttığı için enzimler daha kolay etki eder!' : 'Az çiğnenmiş besin büyük parça kalır ve mideyi daha çok yorar.'}`;
+    }
+
+    function togglePhysChemEnzyme(v) { LabState.pcEnzymeOn = v; updatePhysChemExp(); }
+    function setPhysChemAfter(v) { LabState.pcAfter = v; if (v) completeMission(3); updatePhysChemExp(); }
+    function updatePhysChemExp() {
+      sceneCtrl && sceneCtrl.setPhysChemState(LabState.pcEnzymeOn, LabState.pcAfter);
+      document.getElementById('physchem-result-box').innerHTML = LabState.pcAfter
+        ? (LabState.pcEnzymeOn ? 'Sol tarafta fiziksel parçalanma, sağ tarafta enzimlerin kimyasal bağları koparması gözlemlendi.' : 'Enzim yokken fiziksel parçalar küçülür ancak kimyasal molekül zincirleri yapı taşlarına ayrılmaz!')
+        : 'Önce durumu: Büyük besin parçaları ve bağlı kimyasal zincir. "İşlemi Uygula"ya bas!';
+    }
+
+    function toggleStomachChurn(v) { LabState.stomachChurn = v; sceneCtrl && sceneCtrl.setStomachChurn(v); updateStomachLab(); }
+    function toggleStomachJuice(v) { LabState.stomachJuice = v; updateStomachLab(); }
+    function updateStomachLab() {
+      document.getElementById('stomach-info-box').innerHTML = `Kasılma: <strong>${LabState.stomachChurn ? 'Açık (Fiziksel Sindirim)' : 'Kapalı'}</strong> • Öz Su: <strong>${LabState.stomachJuice ? 'Açık (Protein Sindirimi Başlar)' : 'Kapalı'}</strong>`;
+    }
+    function toggleBileEffect() {
+      LabState.bileOn = !LabState.bileOn;
+      document.getElementById('btn-bile-toggle').textContent = LabState.bileOn ? 'Safra Etkisini Kapat' : 'Safra Etkisini Göster';
+      sceneCtrl && sceneCtrl.setBileState(LabState.bileOn);
+      if (LabState.bileOn) completeMission(4);
+    }
+    function setVillusNutrient(n) { LabState.villusNutrient = n; renderVillusLab(); }
+    function toggleVillusAbsorption() { LabState.villusPlaying = !LabState.villusPlaying; completeMission(5); renderVillusLab(); }
+    function renderVillusLab() {
+      sceneCtrl && sceneCtrl.setVillusState(LabState.villusNutrient, LabState.villusPlaying);
+      const map = { glucose: 'Glikoz ve amino asitler kılcal kan damarlarına geçer.', amino: 'Amino asitler kılcal kan damarlarıyla taşınır.', fat: 'Yağ asitleri ve gliserol emilerek lenf damarları yoluyla dolaşıma katılır.' };
+      document.getElementById('villus-info-box').textContent = map[LabState.villusNutrient] || map.glucose;
+    }
+    function toggleColonFlow() { LabState.colonPlaying = !LabState.colonPlaying; sceneCtrl && sceneCtrl.setColonPlaying(LabState.colonPlaying); }
+
+    function renderExploreTab() {
+      document.getElementById('explore-organ-buttons').innerHTML = Object.values(ORGANS).map((o) =>
+        `<button type="button" onclick="sceneCtrl&&sceneCtrl.viewer.selectOrgan('${o.id}');sceneCtrl&&sceneCtrl.viewer.focusOnOrgan('${o.id}')" class="p-1.5 rounded-lg border text-left font-bold cursor-pointer ${LabState.selectedOrganId === o.id ? 'bg-cyan-600 text-white' : 'bg-slate-50'}">${o.name}</button>`
+      ).join('');
+      const o = ORGANS[LabState.selectedOrganId] || ORGANS.mouth;
+      document.getElementById('explore-detail-panel').innerHTML = `<div class="font-black text-[#0f294a]">${o.name} (${o.type})</div><div>${o.role}</div><div class="text-cyan-900 font-bold">Sindirim: ${o.digestion}</div>`;
+    }
+
+    const MATCH_PAIRS = [
+      { id: 'mouth', name: 'Ağız', task: 'Dişlerle fiziksel, tükürükle karbonhidrat sindirimi başlatır.' },
+      { id: 'stomach', name: 'Mide', task: 'Kaslarla çalkalar, protein sindirimini başlatır.' },
+      { id: 'liver', name: 'Karaciğer', task: 'Safra salgılar (besin içinden geçmez).' },
+      { id: 'pancreas', name: 'Pankreas', task: 'Üç besin grubu için de enzim salgılar.' },
+      { id: 'smallIntestine', name: 'İnce Bağırsak', task: 'Sindirimi tamamlar, villuslarla kana emer.' },
+      { id: 'colon', name: 'Kalın Bağırsak', task: 'Su ve mineralleri emer.' }
+    ];
+    let matchedSet = new Set(), selectedDragOrgan = null;
+    function renderMatchGame() {
+      document.getElementById('match-score-badge').textContent = `${matchedSet.size} / 6`;
+      document.getElementById('match-draggables').innerHTML = MATCH_PAIRS.filter((p) => !matchedSet.has(p.id)).map((p) =>
+        `<button type="button" onclick="selectedDragOrgan='${p.id}';renderMatchGame()" class="px-2 py-1 rounded border font-bold cursor-pointer ${selectedDragOrgan === p.id ? 'bg-amber-400' : 'bg-white'}">${p.name}</button>`
+      ).join('') || '<span class="text-emerald-700 font-black">✓ Tüm eşleştirmeler doğru!</span>';
+      document.getElementById('match-targets').innerHTML = MATCH_PAIRS.map((p) => {
+        const done = matchedSet.has(p.id);
+        return `<div onclick="if(selectedDragOrgan=== '${p.id}'){matchedSet.add('${p.id}');selectedDragOrgan=null;renderMatchGame();}" class="p-2 rounded border cursor-pointer ${done ? 'bg-emerald-50 border-emerald-400' : 'bg-slate-50'}"><strong>${done ? '✓ ' + p.name + ': ' : ''}</strong>${p.task}</div>`;
+      }).join('');
+    }
+
+    function getNotebookEntries() { try { return JSON.parse(localStorage.getItem(NB_STORAGE_KEY) || '[]'); } catch { return []; } }
+    function setNotebookEntries(arr) { try { localStorage.setItem(NB_STORAGE_KEY, JSON.stringify(arr)); } catch {} }
+    function syncNotebookAutoFields() {
+      const f = getFood();
+      document.getElementById('nb-food').value = f.name;
+      document.getElementById('nb-var').value = `Çiğneme: ${LabState.chewCount} | Safra: ${LabState.bileOn ? 'Açık' : 'Kapalı'}`;
+    }
+    function sendCurrentToNotebook() { syncNotebookAutoFields(); document.getElementById('nb-observe').value = document.getElementById('journey-stage-explanation').textContent; switchTab('notebook'); }
+    function saveNotebookEntry(e) {
+      e.preventDefault();
+      const arr = getNotebookEntries();
+      arr.unshift({ id: Date.now(), date: new Date().toLocaleString('tr-TR'), expName: document.getElementById('nb-exp-name').value, food: document.getElementById('nb-food').value, variable: document.getElementById('nb-var').value, predict: document.getElementById('nb-predict').value, observe: document.getElementById('nb-observe').value, conclusion: document.getElementById('nb-conclusion').value });
+      setNotebookEntries(arr); e.target.reset(); renderNotebookList();
+    }
+    function downloadNotebook() {
+      const arr = getNotebookEntries(); if (!arr.length) return alert('Önce kayıt ekleyin.');
+      const txt = arr.map((e, i) => `#${i + 1} ${e.expName} | ${e.food} | ${e.observe} | ${e.conclusion}`).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' })); a.download = 'sindirim-deney-defterim.txt'; a.click();
+    }
+    function renderNotebookList() {
+      const arr = getNotebookEntries();
+      document.getElementById('nb-list-count').textContent = arr.length;
+      document.getElementById('notebook-entries-list').innerHTML = arr.map((e) =>
+        `<div class="p-2 rounded-lg bg-sky-50 border border-sky-200"><div class="font-black">${e.expName} (${e.food})</div><div>${e.observe}</div><div class="text-emerald-800 font-bold">${e.conclusion}</div></div>`
+      ).join('') || '<div class="text-slate-500">Henüz kayıt yok.</div>';
+    }
+
+    const MISSIONS = [
+      { id: 1, tab: 'journey', title: 'Ekmeğin ağızdan ince bağırsağa yolculuğunu göster' },
+      { id: 2, tab: 'chew', title: 'Çiğneme sayısını artır ve parçacık değişimini gözlemle' },
+      { id: 3, tab: 'physChem', title: 'Fiziksel ve kimyasal sindirimin farkını göster' },
+      { id: 4, tab: 'bile', title: 'Safranın yağlar üzerindeki etkisini deneyle' },
+      { id: 5, tab: 'villus', title: 'Sindirilen besinlerin nerede emildiğini bul' },
+      { id: 6, tab: 'journey', title: 'Karaciğer ve pankreasın görevlerini incele' }
+    ];
+    function completeMission(id) { LabState.completedMissions.add(id); renderMissionsList(); }
+    function renderMissionsList() {
+      document.getElementById('missions-progress-badge').textContent = `${LabState.completedMissions.size} / ${MISSIONS.length}`;
+      document.getElementById('missions-list').innerHTML = MISSIONS.map((m) => {
+        const done = LabState.completedMissions.has(m.id);
+        return `<div class="p-2 rounded-lg border flex justify-between items-center ${done ? 'bg-emerald-50 border-emerald-400' : 'bg-slate-50'}"><span>${done ? '✓' : '•'} ${m.title}</span><button type="button" onclick="switchTab('${m.tab}')" class="px-2 py-0.5 rounded bg-cyan-600 text-white font-bold cursor-pointer">Git</button></div>`;
+      }).join('');
+    }
+
+    const QUIZ_QUESTIONS = [
+      { q: '1. Bir öğrenci ekmeği 5 kez yerine 30 kez çiğnediğinde hangisi gerçekleşir?', opts: ['Kimyasal yapısı değişir', 'Parçacıklar küçülür ve yüzey alanı artar', 'Protein sindirimi ağızda biter', 'Tükürük teması azalır'], ans: 1, exp: 'Çiğneme fiziksel sindirimdir ve enzim temas yüzeyini artırır.' },
+      { q: '2. Haşlanmış yumurtadaki proteinlerin kimyasal sindirimi nerede başlar?', opts: ['Ağız', 'Yemek borusu', 'Mide', 'Kalın bağırsak'], ans: 2, exp: 'Protein sindirimi midede başlar.' },
+      { q: '3. Karaciğerin ürettiği safra salgısı için hangisi doğrudur?', opts: ['Enzimdir', 'Enzim değildir; yağları fiziksel olarak küçük damlacıklara ayırır', 'Protein parçalar', 'Midede üretilir'], ans: 1, exp: 'Safra enzim değildir ve fiziksel sindirime yardımcı olur.' },
+      { q: '4. "Enzim Yok" deneyinde nişastanın yapı taşlarına ayrılmamasının nedeni nedir?', opts: ['Yüzey alanı geniştir', 'Kimyasal sindirim için enzim gereklidir', 'Kalın bağırsakta sindirilir', 'Fiziksel sindirim bağ koparır'], ans: 1, exp: 'Kimyasal bağları koparmak için uygun enzim şarttır.' },
+      { q: '5. Hangilerinin içinden besinler GEÇMEZ?', opts: ['Yutak ve Yemek borusu', 'Mide ve İnce bağırsak', 'Karaciğer ve Pankreas', 'Kalın bağırsak ve Anüs'], ans: 2, exp: 'Karaciğer ve pankreas yardımcı salgı organlarıdır.' },
+      { q: '6. Besin yapı taşlarının kana emilimi en yoğun nerede gerçekleşir?', opts: ['Yemek borusu', 'Mide', 'İnce bağırsaktaki villuslar', 'Anüs'], ans: 2, exp: 'Villuslar emilim yüzeyini artırır.' },
+      { q: '7. Zeytinyağlı besinin kimyasal sindirimi nerede başlar ve biter?', opts: ['Ağız-Mide', 'Mide-İnce bağırsak', 'İnce bağırsakta başlar ve biter', 'Kalın bağırsak'], ans: 2, exp: 'Yağların kimyasal sindirimi ince bağırsakta yapılır.' },
+      { q: '8. Kalın bağırsağın temel görevi nedir?', opts: ['Protein sindirmek', 'Safra üretmek', 'Su ve mineralleri emmek', 'Besin çiğnemek'], ans: 2, exp: 'Kalın bağırsakta su ve mineral emilimi yapılır.' },
+      { q: '9. Hangisi yalnızca FİZİKSEL sindirime örnektir?', opts: ['Tükürük enziminin nişastayı parçalaması', 'Mide öz suyunun protein sindirmesi', 'Dişlerin elmayı küçük parçalara bölmesi', 'Pankreas enzimleri'], ans: 2, exp: 'Dişlerin öğütmesi yalnızca fiziksel sindirimdir.' },
+      { q: '10. Sindirim kanalının doğru sırası hangisidir?', opts: ['Ağız-Y.Borusu-Yutak-Mide', 'Ağız → Yutak → Yemek borusu → Mide → İnce bağırsak → Kalın bağırsak → Anüs', 'Ağız-Yutak-Mide-Karaciğer', 'Ağız-Mide-Kalın bağırsak'], ans: 1, exp: 'Besin bu sırayla ilerler.' }
+    ];
+    function answerQuiz(qi, oi) { LabState.quizAnswers[qi] = oi; renderQuiz(); }
+    function renderQuiz() {
+      let sc = 0; QUIZ_QUESTIONS.forEach((q, i) => { if (LabState.quizAnswers[i] === q.ans) sc++; });
+      document.getElementById('quiz-score-pill').textContent = `Puan: ${sc} / ${QUIZ_QUESTIONS.length}`;
+      document.getElementById('quiz-questions-container').innerHTML = QUIZ_QUESTIONS.map((item, idx) => {
+        const ch = LabState.quizAnswers[idx], ansd = ch !== undefined, ok = ch === item.ans;
+        return `<div class="p-2.5 rounded-xl border ${ansd ? (ok ? 'bg-emerald-50 border-emerald-400' : 'bg-rose-50 border-rose-400') : 'bg-slate-50'} space-y-1">
+          <div class="font-bold">${item.q}</div>
+          <div class="grid grid-cols-1 gap-1">${item.opts.map((o, oi) => `<button type="button" onclick="answerQuiz(${idx},${oi})" class="p-1.5 rounded border text-left cursor-pointer ${ansd && oi === item.ans ? 'bg-emerald-600 text-white' : (ansd && oi === ch ? 'bg-rose-600 text-white' : 'bg-white')}">${o}</button>`).join('')}</div>
+          ${ansd ? `<div class="font-bold text-[11px] text-slate-700">${item.exp}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderFoodSelector(); renderOrganToggles(); updateJourneyUI(); renderMatchGame(); renderNotebookList(); renderMissionsList(); renderQuiz();
+      sceneCtrl = window.Digestive3D.createDigestiveScene(document.getElementById('webgl-stage'), { onSelectOrgan: on3DOrganSelected });
+      if (sceneCtrl) {
+        sceneCtrl.loadAllModels((pct, label) => {
+          document.getElementById('glb-load-bar').style.width = pct + '%';
+          document.getElementById('glb-load-pct').textContent = '%' + pct;
+          document.getElementById('glb-load-label').textContent = label;
+          if (pct >= 100) setTimeout(() => document.getElementById('glb-loader-overlay').classList.add('hidden'), 250);
+        });
+      }
+      window.addEventListener('resize', () => sceneCtrl && sceneCtrl.viewer.resize());
+      window.addEventListener('beforeunload', () => sceneCtrl && sceneCtrl.viewer.dispose());
+    });
+  </script>
+</body>
+</html>

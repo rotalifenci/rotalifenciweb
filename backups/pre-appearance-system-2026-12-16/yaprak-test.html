@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <!-- 🔒 Yönetici Güvenlik Doğrulaması: Sadece Yetkili Girişine Açık -->
+  <script>
+    (function() {
+      if (localStorage.getItem("rotali_is_admin") !== "true") {
+        var pass = prompt("🔒 Bu sayfa yalnızca yönetici erişimine açıktır. Lütfen yönetici şifresini girin:");
+        if (pass === "Rotali5822.") {
+          localStorage.setItem("rotali_is_admin", "true");
+        } else {
+          alert("Yetkisiz erişim. Ana sayfaya yönlendiriliyorsunuz.");
+          window.location.href = "index.html#home";
+        }
+      }
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rotalı Fenci Soru Hazırlama</title>
+  <link rel="stylesheet" href="css/yaprak-test.css?v=20261111_0330">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@600;700;800;900&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Üst Başlık ve Durum Çubuğu -->
+    <header class="app-header no-print">
+      <div class="brand"><a href="index.html#home" class="badge badge-link" style="margin-right: 12px; text-decoration: none;">🏠 Ana Sayfaya Dön</a>
+        <img src="assets/logo.jpg" alt="Rotalı Fenci Logo" class="brand-logo-img">
+        <div>
+          <h1>Rotalı Fenci Soru Hazırlama</h1>
+          <p class="subtitle">MEB Müfredatına Dayalı Görsel ve Şekilli Akıllı Soru Üretim Sistemi (Z-Kitap & A4 Baskı)</p>
+        </div>
+      </div>
+      <div class="header-badges">
+        <button type="button" id="headerSpaceViewerBtn" class="badge badge-link" style="background:#0284c7; color:#fff; border:none; cursor:pointer;" title="Soruları Z-Kitap Akıllı Tahta Formatında Önizle">📖 Z-Kitap Akıllı Tahta Önizleme</button>
+        <a href="testler/5-sinif-1-unite-gunes-dunya-ve-ay-yaprak-testi.html" class="badge badge-link" target="_blank">📄 Güneş, Dünya ve Ay Testi</a>
+        <span class="badge gemini-badge">⚡ Gemini 3.6 Flash</span>
+        <button type="button" id="apiKeySettingsBtn" class="badge badge-link" style="background:#0284c7; color:#fff; border:none; cursor:pointer;" title="Kendi Gemini API Anahtarınızı girin">🔑 API Anahtarı</button>
+        <span class="badge status-badge" id="apiStatusBadge">● Sistem Aktif</span>
+      </div>
+    </header>
+
+    <!-- Ana Çalışma Alanı -->
+    <main class="main-layout">
+      
+      <!-- Sol Panel: Kazanım Seçimi ve Parametreler -->
+      <section class="control-panel no-print">
+        <div class="card">
+          <div class="card-header">
+            <h2>🎯 1. Kazanım ve Soru Ayarları</h2>
+            <span class="step-tag">Adım 1</span>
+          </div>
+
+          <form id="questionForm">
+            <!-- Sınıf ve Ders Seçimi -->
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="gradeInput">Sınıf</label>
+                <select id="gradeInput" class="form-control">
+                  <option value="5" selected>5. Sınıf</option>
+                  <option value="6">6. Sınıf</option>
+                  <option value="7">7. Sınıf</option>
+                  <option value="8">8. Sınıf</option>
+                </select>
+              </div>
+
+              <div class="form-group flex-1">
+                <label for="subjectInput">Ders</label>
+                <input type="text" id="subjectInput" class="form-control" value="Fen Bilimleri" required>
+              </div>
+            </div>
+
+            <!-- Ünite / Öğrenme Alanı Seçimi (Görsel Sekmeler) -->
+            <div class="form-group">
+              <label>Öğrenme Alanı / Ünite Seçimi</label>
+              <div class="unit-pills-container" id="unitPills">
+                <!-- JS ile doldurulacak -->
+              </div>
+            </div>
+
+            <!-- Konu / Alt Başlık Seçimi (Türkiye Yüzyılı Maarif Modeli) -->
+            <div class="form-group" id="subtopicGroup">
+              <div class="label-with-action">
+                <label>Konu / Alt Başlık Seçimi</label>
+                <span class="subtopic-badge-count" id="subtopicCountBadge"></span>
+              </div>
+              <div class="subtopic-pills-container" id="subtopicPills">
+                <!-- JS ile doldurulacak: Tüm Konular + 1.1, 1.2... -->
+              </div>
+            </div>
+
+            <!-- 4. "Hedef Öğrenme Çıktıları" Alanı (Dinamik Çoklu Seçim Açılır Menüsü) -->
+            <div class="form-group">
+              <div class="label-with-action">
+                <label for="outcomesDropdownTrigger">Hedef Öğrenme Çıktıları (Seçiniz)</label>
+                <button type="button" id="selectAllOutcomesBtn" class="link-btn" disabled>Tümünü Seç</button>
+              </div>
+              <div class="outcomes-dropdown-wrapper" id="outcomesDropdownWrapper">
+                <button type="button" id="outcomesDropdownTrigger" class="outcomes-dropdown-trigger is-disabled" disabled aria-expanded="false">
+                  <span class="outcomes-trigger-left">
+                    <span class="outcomes-trigger-dot" id="outcomesTriggerDot"></span>
+                    <span id="outcomesSummaryText" class="outcomes-summary-text">Önce yukarıdan bir ünite seçiniz...</span>
+                  </span>
+                  <span class="outcomes-dropdown-chevron" id="outcomesDropdownChevron">▾</span>
+                </button>
+                <div class="outcomes-checklist dropdown-menu" id="outcomesChecklist">
+                  <div class="empty-hint">Lütfen yukarıdan bir ünite seçiniz...</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Özel Kazanım Metni (Opsiyonel) -->
+            <div class="form-group">
+              <div class="label-with-action">
+                <label for="customOutcome">Özel Kazanım / Açıklama Ekle (Opsiyonel)</label>
+              </div>
+              <textarea id="customOutcome" class="form-control outcome-textarea" rows="2" placeholder="Listeden seçmek yerine veya ek olarak kendi özel kazanımınızı buraya yazabilirsiniz..."></textarea>
+            </div>
+
+            <!-- 2. Kaynak Dosya Yükleme Alanı (Soru Üretimi İçin Drag & Drop) -->
+            <div class="form-group">
+              <div class="label-with-action">
+                <label for="sourceFileInput">Kaynak Dosya Yükle (Soru Üretimi & İçerik Görüntüleme)</label>
+                <span class="source-format-tag">.docx • .pdf • .png • .jpg</span>
+              </div>
+              <div class="source-dropzone" id="sourceFileDropzone" tabindex="0" role="button" aria-label="Soru üretimi için kaynak dosyanızı sürükleyin veya seçin">
+                <input type="file" id="sourceFileInput" accept=".docx,.pdf,.png,.jpg,.jpeg,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/png,image/jpeg" multiple hidden>
+                <div class="source-dropzone-cloud-icon" aria-hidden="true">
+                  <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                    <path d="M12 13v6"/>
+                    <path d="m9 16 3-3 3 3"/>
+                  </svg>
+                </div>
+                <p class="source-dropzone-text">Soru üretimi için kaynak dosyanızı sürükleyin veya seçin</p>
+                <span class="source-dropzone-hint">Word (.docx), PDF (.pdf) ve Görsel (.png, .jpg — OCR destekli)</span>
+              </div>
+              <div class="source-file-preview-list" id="sourceFilePreviewList"></div>
+            </div>
+
+            <!-- Hedef Sayfa Sayısı Butonları (Otomatik & 1, 2, 3, 4, 6 Sayfa) -->
+            <div class="form-group">
+              <label>Sayfa Mizanpajı & Sayfa Sayısı</label>
+              <div class="page-count-btn-group" id="formPageCountButtons">
+                <button type="button" class="btn-page-count active" data-pages="auto" onclick="setTargetPages('auto')">🎯 Otomatik (Tam Dolu)</button>
+                <button type="button" class="btn-page-count" data-pages="1" onclick="setTargetPages(1)">📄 1 Sayfa</button>
+                <button type="button" class="btn-page-count" data-pages="2" onclick="setTargetPages(2)">📑 2 Sayfa</button>
+                <button type="button" class="btn-page-count" data-pages="4" onclick="setTargetPages(4)">📚 4 Sayfa</button>
+                <button type="button" class="btn-page-count" data-pages="6" onclick="setTargetPages(6)">📖 6 Sayfa</button>
+              </div>
+              <input type="hidden" id="targetPageCount" value="auto">
+              <div id="pageCountFeedback" class="page-feedback-badge">
+                <span>🎯 <strong>Akıllı Otomatik Mod:</strong> Soru sayısı ve uzunluklarına göre A4 sayfaları %90-95 dolulukla otomatik ayarlanır.</span>
+              </div>
+            </div>
+
+            <!-- Soru Türleri ve Bağımsız Soru Sayıları (Maarif Modeli 4 Tür) -->
+            <div class="form-group qt-multiselect-panel">
+              <div class="label-with-action">
+                <label>Soru Türleri ve Sayıları (Çoklu Seçim)</label>
+                <span class="qt-total-badge" id="qtTotalCountBadge">📊 Toplam: 10 Soru / İçerik</span>
+              </div>
+              <div class="qt-hint-text">Aynı anda birden fazla soru türü seçebilir, her birinin soru sayısını ayrı ayrı belirleyebilirsiniz:</div>
+              
+              <div class="qt-checkbox-list" id="qtCheckboxList">
+                <!-- 1. Çoktan Seçmeli -->
+                <div class="qt-item-row is-active" id="qt_row_multiple_choice">
+                  <label class="qt-checkbox-label" for="qt_cb_multiple_choice">
+                    <input type="checkbox" id="qt_cb_multiple_choice" class="qt-checkbox" data-type="multiple_choice" data-label="Çoktan Seçmeli" checked onchange="if(window.updateQtTotalCount) window.updateQtTotalCount()">
+                    <span class="qt-icon">🔘</span>
+                    <span class="qt-info">
+                      <span class="qt-name">Çoktan Seçmeli</span>
+                      <span class="qt-sub">4 Seçenekli LGS / MEB Sınav Formatı</span>
+                    </span>
+                  </label>
+                  <div class="qt-count-box">
+                    <input type="number" id="qt_count_multiple_choice" class="qt-count-input" min="1" max="30" value="10" oninput="if(window.updateQtTotalCount) window.updateQtTotalCount()">
+                    <span class="qt-unit">soru</span>
+                  </div>
+                </div>
+
+                <!-- 2. Kısa Cevaplı / Boşluk Doldurma -->
+                <div class="qt-item-row" id="qt_row_short_answer">
+                  <label class="qt-checkbox-label" for="qt_cb_short_answer">
+                    <input type="checkbox" id="qt_cb_short_answer" class="qt-checkbox" data-type="short_answer" data-label="Kısa Cevaplı" onchange="if(window.updateQtTotalCount) window.updateQtTotalCount()">
+                    <span class="qt-icon">✏️</span>
+                    <span class="qt-info">
+                      <span class="qt-name">Kısa Cevaplı / Boşluk Doldurma</span>
+                      <span class="qt-sub">Tek Kelimelik / Kısa İfadeli Net Cevaplar</span>
+                    </span>
+                  </label>
+                  <div class="qt-count-box">
+                    <input type="number" id="qt_count_short_answer" class="qt-count-input" min="1" max="30" value="5" disabled oninput="if(window.updateQtTotalCount) window.updateQtTotalCount()">
+                    <span class="qt-unit">soru</span>
+                  </div>
+                </div>
+
+                <!-- 3. Açık Uçlu (Klasik) -->
+                <div class="qt-item-row" id="qt_row_open_ended">
+                  <label class="qt-checkbox-label" for="qt_cb_open_ended">
+                    <input type="checkbox" id="qt_cb_open_ended" class="qt-checkbox" data-type="open_ended" data-label="Açık Uçlu" onchange="if(window.updateQtTotalCount) window.updateQtTotalCount()">
+                    <span class="qt-icon">📝</span>
+                    <span class="qt-info">
+                      <span class="qt-name">Açık Uçlu (Klasik)</span>
+                      <span class="qt-sub">Bilimsel Süreç, Deney Analizi ve Gerekçe</span>
+                    </span>
+                  </label>
+                  <div class="qt-count-box">
+                    <input type="number" id="qt_count_open_ended" class="qt-count-input" min="1" max="30" value="5" disabled oninput="if(window.updateQtTotalCount) window.updateQtTotalCount()">
+                    <span class="qt-unit">soru</span>
+                  </div>
+                </div>
+
+                <!-- 4. Etkinlik Hazırlama Modülü -->
+                <div class="qt-item-row" id="qt_row_activity">
+                  <label class="qt-checkbox-label" for="qt_cb_activity">
+                    <input type="checkbox" id="qt_cb_activity" class="qt-checkbox" data-type="activity" data-label="Etkinlik" onchange="if(window.updateQtTotalCount) window.updateQtTotalCount()">
+                    <span class="qt-icon">🎯</span>
+                    <span class="qt-info">
+                      <span class="qt-name">Etkinlik (13 Özel Etkinlik Türü)</span>
+                      <span class="qt-sub">Eşleştirme, Sıralama, Tablo, Deney & STEM Becerileri</span>
+                    </span>
+                  </label>
+                  <div class="qt-count-box">
+                    <input type="number" id="qt_count_activity" class="qt-count-input" min="1" max="50" value="5" disabled oninput="if(window.updateQtTotalCount) window.updateQtTotalCount()">
+                    <span class="qt-unit">etkinlik</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 🎯 ÖZEL ETKİNLİK HAZIRLAMA MODÜLÜ PANELİ (Etkinlik seçilince otomatik açılır) -->
+              <div class="qt-activity-subtypes-panel" id="qtActivitySubtypesPanel" style="display: none;">
+                <div class="qt-act-panel-header">
+                  <div class="qt-act-panel-title">
+                    <i class="fa-solid fa-shapes text-primary"></i>
+                    <span>Etkinlik Türleri ve Sayıları</span>
+                    <span class="qt-act-badge" id="qtActSubTotalBadge">0 Etkinlik</span>
+                  </div>
+                  <div class="qt-act-quick-actions">
+                    <button type="button" class="qt-act-quick-btn" id="qtActSelectAllBtn">Tümünü Seç</button>
+                    <button type="button" class="qt-act-quick-btn" id="qtActClearBtn">Temizle</button>
+                    <button type="button" class="qt-act-quick-btn is-highlight" id="qtActDefaultDistBtn">⚡ Dengeli Dağıt (10)</button>
+                  </div>
+                </div>
+                <div class="qt-act-hint">Aşağıdaki 13 etkinlik türünden istediklerinizi seçip her biri için bağımsız sayı belirleyebilirsiniz:</div>
+
+                <div class="qt-act-grid" id="qtActGrid">
+                  <!-- 1. Eşleştirme -->
+                  <div class="qt-act-card" data-act-type="matching">
+                    <label class="qt-act-label" for="act_cb_matching">
+                      <input type="checkbox" id="act_cb_matching" class="qt-act-cb" data-act="matching" data-title="Eşleştirme Etkinliği">
+                      <span class="qt-act-icon">🧩</span>
+                      <span class="qt-act-details">
+                        <span class="qt-act-name">Eşleştirme</span>
+                        <span class="qt-act-desc">Kavram-tanım ve olay-sonuç</span>
+                      </span>
+                    </label>
+                    <div class="qt-act-count-box">
+                      <input type="number" id="act_count_matching" class="qt-act-count-input" min="1" max="20" value="2" disabled>
+                      <span class="qt-act-unit">etk.</span>
+                    </div>
+                  </div>
+
+                  <!-- 2. Sıralama -->
+                  <div class="qt-act-card" data-act-type="ordering">
+                    <label class="qt-act-label" for="act_cb_ordering">
+                      <input type="checkbox" id="act_cb_ordering" class="qt-act-cb" data-act="ordering" data-title="Sıralama Etkinliği">
+                      <span class="qt-act-icon">🔢</span>
+                      <span class="qt-act-details">
+                        <span class="qt-act-name">Sıralama</span>
+                        <span class="qt-act-desc">Oluşum sırası ve basamaklar</span>
+                      </span>
+                    </label>
+                    <div class="qt-act-count-box">
+                      <input type="number" id="act_count_ordering" class="qt-act-count-input" min="1" max="20" value="2" disabled>
+                      <span class="qt-act-unit">etk.</span>
+                    </div>
+                  </div>
+
+                  <!-- 3. Tablo Tamamlama -->
+                  <div class="qt-act-card" data-act-type="table_completion">
+                    <label class="qt-act-label" for="act_cb_table_completion">
+                      <input type="checkbox" id="act_cb_table_completion" class="qt-act-cb" data-act="table_completion" data-title="Tablo Tamamlama Etkinliği">
+                      <span class="qt-act-icon">📊</span>
+                      <span class="qt-act-details">
+                        <span class="qt-act-name">Tablo Tamamlama</span>
+                        <span class="qt-act-desc">Özellik ve veri matrisi</span>
+                      </span>
+                    </label>
+                    <div class="qt-act-count-box">
+                      <input type="number" id="act_count_table_completion" class="qt-act-count-input" min="1" max="20" value="2" disabled>
+                      <span class="qt-act-unit">etk.</span>
+                    </div>
+                  </div>
+
+                  <!-- 4. Görsel İnceleme ve Yorumlama -->
+                  <div class="qt-act-card" data-act-type="image_analysis">
+                    <label class="qt-act-label" for="act_cb_image_analysis">
+                      <input type="checkbox" id="act_cb_image_analysis" class="qt-act-cb" data-act="image_analysis" data-title="Görsel İnceleme ve Yorumlama">
+                      <span class="qt-act-icon">🔍</span>
+                      <span class="qt-act-details">
+                        <span class="qt-act-name">Görsel Yorumlama</span>
+                        <span class="qt-act-desc">Görsel üzerinden çıkarım</span>
+                      </span>
+                    </label>
+                    <div class="qt-act-count-box">
+                      <input type="number" id="act_count_image_analysis" class="qt-act-count-input" min="1" max="20" value="2" disabled>
+                      <span class="qt-act-unit">etk.</span>
+                    </div>
+                  </div>
+
+                  <!-- 5. Şekil Üzerinde Kavram Yerleştirme -->
+                  <div class="qt-act-card" data-act-type="diagram_labeling">
+                    <label class="qt-act-label" for="act_cb_diagram_labeling">
+                      <input type="checkbox" id="act_cb_diagram_labeling" class="qt-act-cb" data-act="diagram_labeling" data-title="Şekil Üzerinde Kavram Yerleştirme">
+                      <span class="qt-act-icon">🏷️</span>
+                      <span class="qt-act-details">
+                        <span class="qt-act-name">Kavram Yerleştirme</span>
+                        <span class="qt-act-desc">Model ve şema üzerinde</span>
+                      </span>
+                    </label>
+                    <div class="qt-act-count-box">
+                      <input type="number" id="act_count_diagram_labeling" class="qt-act-count-input" min="1" max="20" value="1" disabled>
+                      <span class="qt-act-unit">etk.</span>
+                    </div>
+                  </div>
+
+                  <!-- 6. Görsel Etiketleme -->
+                  <div class="qt-act-card" data-act-type="visual_tagging">
+                    <label class="qt-act-label" for="act_cb_visual_tagging">
+                      <input type="checkbox" id="act_cb_visual_tagging" class="qt-act-cb" data-act="visual_tagging" data-title="Görsel Etiketleme">
+                      <span class="qt-act-icon">📌</span>
+                      <span class="qt-act-details">
+                        <span class="qt-act-name">Görsel Etiketleme</span>
+                        <span class="qt-act-desc">Yapı ve kısımları adlandırma</span>
+                      </span>
+                    </label>
+                    <div class="qt-act-count-box">
+                      <input type="number" id="act_count_visual_tagging" class="qt-act-count-input" min="1" max="20" value="1" disabled>
+                      <span class="qt-act-unit">etk.</span>
+                    </div>
+                  </div>
+
+                  <!-- 7. Sınıflandırma -->
+                  <div class="qt-act-card" data-act-type="classification">
+                    <label class="qt-act-label" for="act_cb_classification">
+                      <input type="checkbox" id="act_cb_classification" class="qt-act-cb" data-act="classification" data-title="Sınıflandırma Etkinliği">
+                      <span class="qt-act-icon">📂</span>
+                      <span class="qt-act-details">
+                        <span class="qt-act-name">Sınıflandırma</span>
+                        <span class="qt-act-desc">Kategorilere ve gruplara ayırma</span>
+                      </span>
+                    </label>
+                    <div class="qt-act-count-box">
+                      <input type="number" id="act_count_classification" class="qt-act-count-input" min="1" max="20" value="2" disabled>
+                      <span class="qt-act-unit">etk.</span>
+                    </div>
+                  </div>
+
+                  <!-- 8. Deney Düzeneği İnceleme -->
+                  <div class="qt-act-card" data-act-type="experiment_analysis">
+                    <label class="qt-act-label" for="act_cb_experiment_analysis">
+                      <input type="checkbox" id="act_cb_experiment_analysis" class="qt-act-cb" data-act="experiment_analysis" data-title="Deney Düzeneği İnceleme">
+                      <span class="qt-act-icon">🧪</span>
+                      <span class="qt-act-details">
+                        <span class="qt-act-name">Deney İnceleme</span>
+                        <span class="qt-act-desc">Bağımlı/bağımsız değişken & hipotez</span>
+                      </span>
+                    </label>
+                    <div class="qt-act-count-box">
+                      <input type="number" id="act_count_experiment_analysis" class="qt-act-count-input" min="1" max="20" value="1" disabled>
+                      <span class="qt-act-unit">etk.</span>
+                    </div>
+                  </div>
+
+                  <!-- 9. Grafik Okuma ve Yorumlama -->
+                  <div class="qt-act-card" data-act-type="chart_interpretation">
+                    <label class="qt-act-label" for="act_cb_chart_interpretation">
+                      <input type="checkbox" id="act_cb_chart_interpretation" class="qt-act-cb" data-act="chart_interpretation" data-title="Grafik Okuma ve Yorumlama">
+                      <span class="qt-act-icon">📈</span>
+                      <span class="qt-act-details">
+                        <span class="qt-act-name">Grafik Okuma</span>
+                        <span class="qt-act-desc">Veri analizi ve değişim yorumu</span>
+                      </span>
+                    </label>
+                    <div class="qt-act-count-box">
+                      <input type="number" id="act_count_chart_interpretation" class="qt-act-count-input" min="1" max="20" value="1" disabled>
+                      <span class="qt-act-unit">etk.</span>
+                    </div>
+                  </div>
+
+                  <!-- 10. Bilimsel Süreç Becerileri -->
+                  <div class="qt-act-card" data-act-type="scientific_process">
+                    <label class="qt-act-label" for="act_cb_scientific_process">
+                      <input type="checkbox" id="act_cb_scientific_process" class="qt-act-cb" data-act="scientific_process" data-title="Bilimsel Süreç Becerileri">
+                      <span class="qt-act-icon">🔬</span>
+                      <span class="qt-act-details">
+                        <span class="qt-act-name">Bilimsel Süreç</span>
+                        <span class="qt-act-desc">Gözlem, tahmin, veriye dayalı karar</span>
+                      </span>
+                    </label>
+                    <div class="qt-act-count-box">
+                      <input type="number" id="act_count_scientific_process" class="qt-act-count-input" min="1" max="20" value="1" disabled>
+                      <span class="qt-act-unit">etk.</span>
+                    </div>
+                  </div>
+
+                  <!-- 11. Günlük Yaşam Problemi Çözme -->
+                  <div class="qt-act-card" data-act-type="daily_life_problem">
+                    <label class="qt-act-label" for="act_cb_daily_life_problem">
+                      <input type="checkbox" id="act_cb_daily_life_problem" class="qt-act-cb" data-act="daily_life_problem" data-title="Günlük Yaşam Problemi Çözme">
+                      <span class="qt-act-icon">💡</span>
+                      <span class="qt-act-details">
+                        <span class="qt-act-name">Yaşam Problemi</span>
+                        <span class="qt-act-desc">Fen ilkeleriyle pratik çözüm</span>
+                      </span>
+                    </label>
+                    <div class="qt-act-count-box">
+                      <input type="number" id="act_count_daily_life_problem" class="qt-act-count-input" min="1" max="20" value="1" disabled>
+                      <span class="qt-act-unit">etk.</span>
+                    </div>
+                  </div>
+
+                  <!-- 12. Kes-Yapıştır ve Boyama -->
+                  <div class="qt-act-card" data-act-type="cut_paste_coloring">
+                    <label class="qt-act-label" for="act_cb_cut_paste_coloring">
+                      <input type="checkbox" id="act_cb_cut_paste_coloring" class="qt-act-cb" data-act="cut_paste_coloring" data-title="Kes-Yapıştır ve Boyama">
+                      <span class="qt-act-icon">✂️</span>
+                      <span class="qt-act-details">
+                        <span class="qt-act-name">Kes-Yapıştır & Boya</span>
+                        <span class="qt-act-desc">Kesim çizgili etkileşimli kartlar</span>
+                      </span>
+                    </label>
+                    <div class="qt-act-count-box">
+                      <input type="number" id="act_count_cut_paste_coloring" class="qt-act-count-input" min="1" max="20" value="1" disabled>
+                      <span class="qt-act-unit">etk.</span>
+                    </div>
+                  </div>
+
+                  <!-- 13. STEM Tasarım Etkinliği -->
+                  <div class="qt-act-card" data-act-type="stem_design">
+                    <label class="qt-act-label" for="act_cb_stem_design">
+                      <input type="checkbox" id="act_cb_stem_design" class="qt-act-cb" data-act="stem_design" data-title="STEM Tasarım Etkinliği">
+                      <span class="qt-act-icon">🚀</span>
+                      <span class="qt-act-details">
+                        <span class="qt-act-name">STEM Tasarım</span>
+                        <span class="qt-act-desc">Mühendislik problemi & çizim</span>
+                      </span>
+                    </label>
+                    <div class="qt-act-count-box">
+                      <input type="number" id="act_count_stem_design" class="qt-act-count-input" min="1" max="20" value="1" disabled>
+                      <span class="qt-act-unit">etk.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              </div>
+
+              <!-- Çıktı Dosyası Modu Seçimi -->
+              <div class="qt-output-format-card">
+                <div class="qt-output-title"><i class="fa-solid fa-folder-tree text-primary"></i> <strong>Çıktı Dosyası Formatı:</strong></div>
+                <div class="qt-output-radios">
+                  <label class="qt-radio-item" title="Her soru türü için müstakil bir yaprak test dosyası oluşturur ve web sitesinde ilgili bölüme aktarır.">
+                    <input type="radio" name="qtOutputMode" id="qtModeSeparate" value="separate" checked>
+                    <span><strong>Her soru türünü ayrı dosyada oluştur</strong> (Önerilen)</span>
+                  </label>
+                  <label class="qt-radio-item" title="Tüm seçili türlerdeki soruları tek bir karma test dosyasında birleştirir.">
+                    <input type="radio" name="qtOutputMode" id="qtModeMerged" value="merged">
+                    <span><strong>Bütün soruları tek dosyada birleştir</strong></span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Geriye Dönük Uyumluluk Gizli Elemanları -->
+              <select id="questionTypeInput" style="display:none;" aria-hidden="true">
+                <option value="multiple_choice" selected>Çoktan Seçmeli</option>
+                <option value="short_answer">Kısa Cevaplı</option>
+                <option value="open_ended">Açık Uçlu</option>
+                <option value="concept_map">Kavram Haritası</option>
+              </select>
+              <input type="hidden" id="countInput" value="10">
+            </div>
+
+            <!-- Zorluk Seviyesi -->
+            <div class="form-group">
+              <label for="difficultyInput">Zorluk Seviyesi</label>
+              <select id="difficultyInput" class="form-control">
+                <option value="Karma (Dengeli - Kolay/Orta/Zor)" selected>Karma (Dengeli LGS / MEB)</option>
+                <option value="Kolay">Kolay (Kavrama)</option>
+                <option value="Orta">Orta (Uygulama)</option>
+                <option value="Zor">Zor (Yeni Nesil Analiz)</option>
+              </select>
+            </div>
+
+            <!-- Üretim Butonu -->
+            <button type="submit" id="generateBtn" class="btn btn-primary btn-block">
+              <span class="btn-icon">✨</span>
+              <span class="btn-text">Soruları Gemini AI İle Üret</span>
+            </button>
+          </form>
+
+          <!-- 5. Seçilen Konuya Ait Mevcut Yaprak Testler & Soru Bankası -->
+          <div id="existingTestsSection" class="existing-tests-section">
+            <div class="label-with-action" style="margin-bottom: 8px;">
+              <label style="color: #0f172a; font-weight: 800; font-size: 13px;">📋 Seçilen Konunun Yaprak Testleri</label>
+              <span class="subtopic-badge-count" id="existingTestsCountBadge">0 Test</span>
+            </div>
+            <div class="existing-tests-list" id="existingTestsList">
+              <!-- JS ile listelenecek testler -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sağ Panel: Üretilen Sorular ve Bilgisayara Kaydetme Merkezi -->
+      <section class="preview-panel">
+        
+        <!-- Boş Durum & Başlangıç Rehberi (Soru Üretilmeden Önce Görünen Zarif Karşılama Alanı) -->
+        <div class="preview-empty-placeholder" id="previewEmptyPlaceholder">
+          <div class="empty-hero-icon">🚀</div>
+          <h2 class="empty-hero-title">Akıllı Soru Hazırlama &amp; Canlı Önizleme</h2>
+          <p class="empty-hero-desc">
+            Sol panelden <strong>Sınıf</strong>, <strong>Ünite</strong> ve <strong>Öğrenme Çıktılarını</strong> seçip istediğiniz soru türlerini belirleyin. 
+            <strong>"Soruları Gemini AI İle Üret"</strong> butonuna bastığınızda, hazırlanan çoktan seçmeli, kısa cevaplı, açık uçlu sorular ve etkinlikler tam sayfa canlı A4 mizanpajı ve Z-Kitap formatında burada görüntülenecektir.
+          </p>
+          <div class="empty-features-grid">
+            <div class="empty-feat-card">
+              <span class="feat-icon">📑</span>
+              <strong>A4 Baskı Mizanpajı</strong>
+              <span>1, 2, 4 veya 6 sayfalık profesyonel baskı düzeni.</span>
+            </div>
+            <div class="empty-feat-card">
+              <span class="feat-icon">🖥️</span>
+              <strong>Z-Kitap Akıllı Tahta</strong>
+              <span>Akıllı tahtada dev ekranda tek tek çözme ve süre sayacı.</span>
+            </div>
+            <div class="empty-feat-card">
+              <span class="feat-icon">📁</span>
+              <strong>Ayrı Dosya Desteği</strong>
+              <span>Çoktan seçmeli ve kısa cevaplı soruları ayrı ayrı yönetme.</span>
+            </div>
+            <div class="empty-feat-card">
+              <span class="feat-icon">🌐</span>
+              <strong>Tek Tıkla Web Yayını</strong>
+              <span>Rotalı Fenci web sitenize kapak görseliyle otomatik ekleme.</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 3. Akıllı Otomatik Başlıklandırma Modülü (H1 Ortalı + Kalem Düzenle) -->
+        <div class="smart-title-banner no-print" id="smartTitleBanner" style="display: none;">
+          <div class="smart-title-display" id="smartTitleDisplay">
+            <h1 id="smartAutoTitleHeading" class="smart-auto-title-h1">Test No: 1 - Çoktan Seçmeli LGS</h1>
+            <button type="button" id="editSmartTitleBtn" class="smart-title-edit-btn" title="Başlığı manuel olarak düzenle">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                <path d="m15 5 4 4"/>
+              </svg>
+              <span>Düzenle</span>
+            </button>
+          </div>
+          <div class="smart-title-editor" id="smartTitleEditor" style="display: none;">
+            <input type="text" id="smartTitleInput" class="smart-title-input" placeholder="Test başlığını girin...">
+            <button type="button" id="saveSmartTitleBtn" class="btn btn-primary btn-sm">✓ Kaydet</button>
+            <button type="button" id="cancelSmartTitleBtn" class="btn btn-secondary btn-sm">İptal</button>
+          </div>
+          <p class="smart-title-subhint">Bu başlık test önizlemesinde ve PDF / Word (.docx) çıktı dosya adında varsayılan olarak kullanılır.</p>
+        </div>
+
+        <!-- Üst Aksiyon Araç Çubuğu (Bilgisayara Kaydetme Düğmeleri) -->
+        <!-- Çoklu Dosya Sekmeleri ve Hızlı Dosya Geçiş Barı -->
+        <div id="batchFileTabsBar" class="batch-file-tabs-bar no-print" style="display: none;">
+          <div class="batch-tabs-title" style="display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 800; color: #1e293b;">
+            <span style="font-size: 16px;">📁</span>
+            <span>Hazırlanan Soru Türleri / Dosyalar:</span>
+          </div>
+          <div class="batch-tabs-list" id="batchTabsList">
+            <!-- Dinamik Olarak Sekmeler Buraya Basılır -->
+          </div>
+          <button type="button" id="batchPublishAllBtn" class="btn btn-sm btn-batch-publish" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; font-weight: 800; border: none; border-radius: 10px; padding: 8px 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);" title="Tüm soru türlerini ayrı ayrı web sitesine aktar">
+            <span>🚀</span> Tüm Dosyaları Ayrı Ayrı Web Siteme Aktar
+          </button>
+        </div>
+
+        <div class="toolbar no-print" id="actionToolbar" style="display: none;">
+          <div class="toolbar-title">
+            <span id="testMetaTitle">5. Sınıf Fen Bilimleri Yaprak Testi</span>
+            <span class="badge badge-count" id="questionCountBadge">5 Soru</span>
+          </div>
+
+          <div class="export-actions">
+            <!-- Sayfa Sayısı Ayar Butonları -->
+            <div class="page-count-quick-bar">
+              <span class="economy-label">Sayfa:</span>
+              <button type="button" class="btn-quick-page active" data-pages="auto" onclick="setTargetPages('auto')">🎯 Otomatik</button>
+              <button type="button" class="btn-quick-page" data-pages="1" onclick="setTargetPages(1)">1S</button>
+              <button type="button" class="btn-quick-page" data-pages="2" onclick="setTargetPages(2)">2S</button>
+              <button type="button" class="btn-quick-page" data-pages="4" onclick="setTargetPages(4)">4S</button>
+              <button type="button" class="btn-quick-page" data-pages="6" onclick="setTargetPages(6)">6S</button>
+            </div>
+
+            <!-- 🌌 3D Sinematik Uzay Sunum / Görüntüleyici Modu -->
+            <button type="button" id="open3DSpaceViewBtn" class="btn btn-space-viewer btn-sm" style="background: linear-gradient(135deg, #0284c7 0%, #1e40af 100%); color: #fff; font-weight: 800; border: none; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);" title="Soruları Z-Kitap Akıllı Tahta Formatında Tek Tek Önizle">
+              <span class="icon">📖</span> Z-Kitap Akıllı Tahta Önizleme
+            </button>
+
+            <!-- 🚀 Web Siteme Otomatik Ekle Butonu -->
+            <button type="button" id="publishToWebBtn" class="btn btn-publish-web btn-sm" title="Hazırlanan testi Rotalı Fenci web sitesine otomatik ekle ve yayınla">
+              <span class="icon">🚀</span> Web Siteme Ekle
+            </button>
+
+            <!-- Bilgisayara Kaydetme Butonları -->
+            <button type="button" id="downloadPdfBtn" class="btn btn-download-pdf btn-sm" title="PDF olarak doğrudan bilgisayara indir">
+              <span class="icon">📥</span> PDF İndir
+            </button>
+            <button type="button" id="downloadDocxBtn" class="btn btn-download-word btn-sm" title="Microsoft Word (.docx) olarak indir">
+              <span class="icon">📄</span> Word (.docx)
+            </button>
+            <button type="button" id="printBtn" class="btn btn-secondary btn-sm" title="Doğrudan Yazıcıya Gönder / Yazdır">
+              <span class="icon">🖨️</span> Yazdır
+            </button>
+            <button type="button" id="downloadJsonBtn" class="btn btn-secondary btn-sm" title="JSON formatında indir">
+              <span class="icon">💾</span> JSON
+            </button>
+            <button type="button" id="copyAllBtn" class="btn btn-secondary btn-sm" title="Metin olarak kopyala">
+              <span class="icon">📋</span> Kopyala
+            </button>
+          </div>
+        </div>
+
+        <!-- Görünüm & Sayfa Düzeni Kontrol Çubuğu -->
+        <div class="view-controls-bar no-print" id="viewControlsBar" style="display: none;">
+          <div class="view-mode-tabs" style="display: inline-flex; align-items: center; gap: 6px; margin-right: 14px;">
+            <button type="button" id="viewModeA4Btn" class="btn-toggle active" title="A4 Sayfa / Yazdırma ve PDF Düzeni"><span>📄</span> A4 Yazdırma Düzeni</button>
+            <button type="button" id="viewModeZKitapBtn" class="btn-toggle" style="background:#eff6ff; color:#0284c7; border-color:#93c5fd; font-weight:800;" title="Soruları Z-Kitap Akıllı Tahta Formatında Önizle"><span>📖</span> Z-Kitap Önizleme</button>
+          </div>
+          <div class="column-controls">
+            <span class="ctrl-label">Mizanpaj:</span>
+            <button type="button" id="toggleColumnsBtn" class="btn-toggle active" title="2 Sütunlu MEB Kitapçık Düzeni">
+              <span>📰</span> 2 Sütunlu Düzen
+            </button>
+            <button type="button" id="fontSizeDownBtn" class="btn-toggle btn-sm" title="Yazı Boyutunu Küçült (Sayfaya Sığdır)">
+              <span>A-</span>
+            </button>
+            <button type="button" id="fontSizeUpBtn" class="btn-toggle btn-sm" title="Yazı Boyutunu Büyüt">
+              <span>A+</span>
+            </button>
+          </div>
+
+          <div class="view-switches">
+            <button type="button" id="toggleAnswersBtn" class="btn-toggle">
+              <span class="icon">👁️</span> Cevap Anahtarını Göster
+            </button>
+            <button type="button" id="toggleSolutionsBtn" class="btn-toggle">
+              <span class="icon">💡</span> Çözüm ve Açıklamalar
+            </button>
+          </div>
+        </div>
+
+        <!-- Yükleniyor Ekranı -->
+        <div class="loading-state" id="loadingState" style="display: none;">
+          <div class="spinner"></div>
+          <div class="loading-text">
+            <h3>Gemini AI Soruları Hazırlıyor...</h3>
+            <p>Seçtiğiniz kazanımlara ve yüklediğiniz kaynak dosyalara tam uygun sorular üretiliyor.</p>
+          </div>
+        </div>
+
+        <!-- Başlangıç Boş Durum Ekranı -->
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">🎯</div>
+          <h3>Kazanımları Seçin veya Kaynak Dosya Yükleyin</h3>
+          <p>Sol taraftaki panelden bir ünite seçip <strong>Hedef Öğrenme Çıktılarını</strong> işaretleyebilir veya <strong>Word (.docx), PDF (.pdf), Görsel (.png, .jpg)</strong> kaynak dosyanızı sürükleyip bırakabilirsiniz. Ayrıca eğitim içeriklerini ve üretilen soruları <strong>🌌 3D Uzay Sunum Modu</strong> ile akıllı tahtada dikey akışla görüntüleyebilirsiniz.</p>
+          <div style="margin-top: 18px;">
+            <button type="button" id="emptyStateSpaceViewerBtn" class="btn btn-space-viewer" style="padding: 10px 20px; font-size: 14px; background: linear-gradient(135deg, #0284c7 0%, #1e40af 100%); color: #fff; font-weight: 800; border: none; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);">
+              📖 Z-Kitap Akıllı Tahta Önizlemesini Aç
+            </button>
+          </div>
+        </div>
+
+        <!-- Soru Kartları Listesi -->
+        <div class="questions-container" id="questionsContainer" style="display: none;"></div>
+
+        <!-- Web Arayüzü İçin Cevap Anahtarı Kutusu -->
+        <div class="answer-key-box no-print" id="answerKeyBox" style="display: none;">
+          <div class="answer-key-header">
+            <h3>🔑 Cevap Anahtarı</h3>
+          </div>
+          <div class="answer-key-grid" id="answerKeyGrid"></div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- 1. Dosya Görüntüleyici ve Arayüz Tasarımı (3D Sinematik Derin Uzay Sunum / Slayt Alanı) -->
+    <!-- 📖 ROTALI FENCİ – Z-KİTAP AKILLI TAHTA VE SORU ÖNİZLEME MODALI -->
+  <div class="zk-modal-overlay no-print" id="ypSpaceViewerModal" style="display: none;" aria-hidden="true">
+    <div class="zk-modal-container">
+      <!-- 📌 1. ÜST KONTROL ÇUBUĞU (Z-KİTAP TOOLBAR) -->
+      <header class="zk-topbar">
+        <div class="zk-topbar-left">
+          <div class="zk-brand-link">
+            <img src="assets/logo.jpg" class="zk-brand-logo" alt="Logo">
+            <span class="zk-brand-name">ROTALI FENCİ</span>
+          </div>
+          <span class="zk-unit-tag" id="zkModalUnitTag">5. SINIF • FEN BİLİMLERİ</span>
+          <div class="zk-timer-badge" id="zkModalTimer" title="Kronometre: Tıklayarak duraklatabilir veya devam ettirebilirsiniz">
+            <span class="zk-timer-state-icon">⏱️</span>
+            <span class="zk-timer-time" id="zkModalTimerText">20:00</span>
+          </div>
+          <div class="zk-counter-pill" id="zkModalCounterPill" title="Aktif Soru / Toplam Soru">
+            1 / 1
+          </div>
+        </div>
+
+        <div class="zk-topbar-right">
+          <!-- A- / A+ Font Kontrolleri -->
+          <div class="zk-font-controls" title="Yazı Boyutunu Ayarla">
+            <button type="button" class="zk-btn-font" id="zkModalFontDownBtn" title="Yazıyı Küçült">A-</button>
+            <button type="button" class="zk-btn-font" id="zkModalFontUpBtn" title="Yazıyı Büyüt">A+</button>
+          </div>
+
+          <!-- Z-Kitap / Çözüm Modu Geçiş Butonu -->
+          <button type="button" class="zk-mode-btn" id="zkModalModeToggleBtn" title="Görünüm Modunu Değiştir">
+            <span id="zkModalModeIcon">📖</span>
+            <span id="zkModalModeLabel">Z-Kitap Modu</span>
+          </button>
+
+          <!-- Öğretmen Çözümleri Aç/Kapat Butonu -->
+          <button type="button" class="zk-mode-btn" id="zkModalToggleSolutionsBtn" title="Doğru Cevap ve Çözümleri Önizlemede Aç/Kapat" style="background: #f0fdf4; border-color: #86efac; color: #166534;">
+            <span>💡</span>
+            <span id="zkModalSolutionsBtnLabel">Çözümleri Göster</span>
+          </button>
+
+          <!-- Sağ Üst Önceki / Sonraki Butonları -->
+          <button type="button" class="zk-nav-btn zk-nav-prev" id="ypSpacePrevBtn" title="Önceki Soru (Sol Ok veya Yukarı)">
+            ‹ Önceki
+          </button>
+          <button type="button" class="zk-nav-btn zk-nav-next" id="ypSpaceNextBtn" title="Sonraki Soru (Sağ Ok veya Aşağı)">
+            Sonraki ›
+          </button>
+
+          <!-- Tam Ekran -->
+          <button type="button" class="zk-icon-btn" id="ypSpaceFullscreenBtn" title="Tam Ekran (16:9 Akıllı Tahta)">
+            ⛶
+          </button>
+
+          <!-- Kapat -->
+          <button type="button" class="zk-close-btn" id="closeYpSpaceViewerBtn" title="Önizlemeyi Kapat (ESC)">
+            ✕
+          </button>
+        </div>
+      </header>
+
+      <!-- 📖 2. SORU ALANI (TEK SORU - TEK EKRAN) -->
+      <main class="zk-slide-viewport" id="ypSpaceScrollStream">
+        <!-- JS tarafından tek tek sorular için zk-slide-section üretilir -->
+      </main>
+
+      <!-- 🧭 3. SORU ROTALARI ÇEKMECESİ -->
+      <div class="zk-routes-drawer" id="ypSpaceRoutesDrawer" style="display: none;">
+        <div class="zk-drawer-header">
+          <h4>🧭 Soru Rotaları &amp; Hızlı Geçiş</h4>
+          <button type="button" class="zk-drawer-close" id="closeYpSpaceRoutesBtn">✕</button>
+        </div>
+        <div class="zk-routes-grid" id="ypSpaceRoutesList"></div>
+      </div>
+
+      <!-- 📌 4. ALT ÇUBUK (ORTALANMIŞ BUTON GRUBU) -->
+      <footer class="zk-bottombar">
+        <div class="zk-bottom-left"></div>
+        <div class="zk-bottom-center">
+          <button type="button" class="zk-bar-btn zk-prev-btn" id="ypSpaceBottomPrevBtn" onclick="document.getElementById('ypSpacePrevBtn').click()" title="Önceki Soru">‹ Önceki</button>
+          <span class="zk-bottom-counter" id="ypSpaceBottomCounterPill">1 / 10</span>
+          <button type="button" class="zk-bar-btn zk-next-btn" id="ypSpaceBottomNextBtn" onclick="document.getElementById('ypSpaceNextBtn').click()" title="Sonraki Soru">Sonraki ›</button>
+          <button type="button" class="zk-bar-btn" id="ypSpaceRoutesBtn" title="Tüm soruları gör ve hızlı geçiş yap">
+            🧭 Soru Rotaları
+          </button>
+          <button type="button" class="zk-finish-btn" id="zkModalFinishBtn" title="Önizlemede testi tamamla ve öğrenci puan raporunu göster" style="background:#059669;color:#fff;font-weight:800;">
+            🏁 Testi Bitir &amp; Puanla
+          </button>
+        </div>
+        <div class="zk-bottom-right">
+          <a href="https://instagram.com/rotalifenci" target="_blank" rel="noopener" class="zk-watermark" title="@rotalifenci Instagram">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+              <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+            </svg>
+            <span>@rotalifenci</span>
+          </a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Web Sitesine Yayınlama Modalı -->
+  <div class="modal-overlay" id="publishModal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-icon">🚀</span>
+          <div>
+            <h3>Web Siteme Otomatik Ekle</h3>
+            <p>Rotalı Fenci Portalında İlgili Sınıf ve Üniteye Yayınla</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" id="closePublishModalBtn">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Form Adımı -->
+        <div id="publishFormStep">
+          <div class="form-group">
+            <label for="pubTitle">Test Başlığı</label>
+            <input type="text" id="pubTitle" class="form-control" placeholder="Örn: Test No: 1 - Çoktan Seçmeli LGS">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="pubGrade">Sınıf Seviyesi</label>
+              <select id="pubGrade" class="form-control">
+                <option value="5">5. Sınıf</option>
+                <option value="6">6. Sınıf</option>
+                <option value="7">7. Sınıf</option>
+                <option value="8">8. Sınıf (LGS)</option>
+              </select>
+            </div>
+            <div class="form-group flex-1">
+              <label for="pubCategory">Hedef Bölüm</label>
+              <select id="pubCategory" class="form-control">
+                <option value="soru-bankasi" selected>📚 Test / Deneme</option>
+                <option value="denemeler">🎯 Yazılıya Hazırlık</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="pubUnit">Ünite Adı</label>
+              <input type="text" id="pubUnit" class="form-control" readonly style="background: #f8fafc;">
+            </div>
+            <div class="form-group flex-1">
+              <label for="pubSection">Ünite Numarası</label>
+              <input type="number" id="pubSection" class="form-control" min="1" max="7" value="1">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="pubDesc">Kısa Açıklama</label>
+            <textarea id="pubDesc" class="form-control" rows="2" placeholder="Test açıklaması..."></textarea>
+          </div>
+
+          <div class="publish-features-info">
+            <div class="feat-badge">✓ İnteraktif Web Çözümü</div>
+            <div class="feat-badge">✓ MEB A4 Yazdırılabilir PDF</div>
+            <div class="feat-badge">✓ Öğretmen Modu & Çözümler</div>
+            <div class="feat-badge">✓ Mobil & Akıllı Tahta Uyumlu</div>
+          </div>
+
+          <div class="form-checkbox-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="pubAutoDeploy" checked>
+              <span>Otomatik Olarak Canlıya Gönder (GitHub & Vercel Yayını)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Yükleniyor Adımı -->
+        <div id="publishLoadingStep" style="display: none; text-align: center; padding: 30px 10px;">
+          <div class="spinner" style="margin: 0 auto 16px auto;"></div>
+          <h4>Web Sitenize Ekleniyor...</h4>
+          <p style="font-size: 13px; color: #64748b; margin-top: 6px;">İnteraktif test sayfası üretiliyor, materyal veritabanına işleniyor ve bulut sunucusu ile eşitleniyor.</p>
+        </div>
+
+        <!-- Başarı Adımı -->
+        <div id="publishSuccessStep" style="display: none; text-align: center; padding: 20px 10px;">
+          <div class="success-icon-badge">🎉</div>
+          <h3 style="color: #0f172a; font-size: 19px; font-weight: 800; margin-bottom: 6px;">Test Başarıyla Web Sitenize Eklendi!</h3>
+          <p id="publishSuccessText" style="font-size: 14px; color: #475569; margin-bottom: 20px;"></p>
+
+          <div class="publish-success-actions">
+            <a href="#" id="viewInWebsiteBtn" target="_blank" class="btn btn-success" style="font-size: 13.5px; padding: 10px 18px;">
+              🌐 Web Sitedeki Bölümü Aç
+            </a>
+            <a href="#" id="viewDirectTestBtn" target="_blank" class="btn btn-primary" style="font-size: 13.5px; padding: 10px 18px;">
+              📄 Testi Canlı Görüntüle
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" id="publishModalFooter">
+        <button type="button" class="btn btn-secondary" id="cancelPublishBtn">İptal</button>
+        <button type="button" class="btn btn-publish-confirm" id="confirmPublishBtn">
+          <span>🚀</span> Web Siteme Ekle ve Yayınla
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Harici Kütüphaneler: PDF, Word (.docx) Okuma ve Çıktı Alma -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="js/curriculum-data.js?v=1793485437951"></script>
+  <script src="js/question_preparation_state.js?v=20261101_v5"></script>
+  <script src="js/visual_match_engine.js?v=20261101_v4"></script>
+  <script src="js/yaprak-test.js?v=20261111_0330"></script>
+</body>
+</html>

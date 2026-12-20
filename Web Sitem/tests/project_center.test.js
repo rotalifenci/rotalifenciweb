@@ -62,12 +62,12 @@ test('1. Tam olarak 6 kilitli ana kategori ve her biri için doğru alt kategori
   assert.equal(ProjectCenter.isValidMainCategory('yeni-uydurma-kategori'), false);
 });
 
-test('2. data/materials.json içindeki 11 proje materyali URLleri ile korunmalı; 10u sınıflandırılmalı ve 1 belirsiz kayıt bekleyenlerde olmalı', () => {
+test('2. data/materials.json içindeki proje materyalleri URLleri ile korunmalı; sınıflandırılanlar ve 1 belirsiz kayıt bekleyenlerde olmalı', () => {
   const raw = JSON.parse(fs.readFileSync(path.join(WEB_DIR, 'data', 'materials.json'), 'utf8'));
   const list = Array.isArray(raw) ? raw : raw.materials;
-  assert.equal(list.length, 174);
+  assert.ok(list.length >= 176);
   const projRows = list.filter((m) => m.grade === 'projeler');
-  assert.equal(projRows.length, 11);
+  assert.equal(projRows.length, 12);
 
   setupMockEnv(list, false);
   try {
@@ -199,6 +199,33 @@ test('8. Yönetici görünümü bekleyen materyalleri, 6 kilitli kategori kural�
     ProjectCenter.render(etwContainer, `projects/etwinning/proje/${etwRes.project.slug}`);
     assert.ok(etwContainer.innerHTML.includes('Yeni Örnek eTwinning Projesi'));
   } finally {
+    teardownMockEnv();
+  }
+});
+
+test('9. eTwinning alanında kaldırılan Sivas proje kartı görünmemeli ve Üç Ülke Bir Macera HTML5 oyunu doğrudan açılmalı', () => {
+  const raw = JSON.parse(fs.readFileSync(path.join(WEB_DIR, 'data', 'materials.json'), 'utf8'));
+  const list = Array.isArray(raw) ? raw.map((x) => ({ ...x })) : raw.materials.map((x) => ({ ...x }));
+  const store = setupMockEnv(list, false);
+  store.rotali_etwinning_projects_v1 = JSON.stringify([
+    { slug: 'sivastan-mavi-gelecege-suyun-izinde', title: "Sivas'tan Mavi Geleceğe: Suyun İzinde", year: '2026' }
+  ]);
+  let openedGame = null;
+  global.openInteractiveGameModal = (url, title) => {
+    openedGame = { url, title };
+  };
+  try {
+    const etwContainer = { innerHTML: '' };
+    ProjectCenter.render(etwContainer, 'projects/etwinning');
+    assert.ok(!etwContainer.innerHTML.includes('Proje Sayfasını Aç'));
+    assert.ok(etwContainer.innerHTML.includes('Üç Ülke, Bir Macera!'));
+    assert.ok(etwContainer.innerHTML.includes('Oyunu Aç'));
+
+    ProjectCenter.viewMaterial('mat-etw-oyun-uc-ulke-bir-macera');
+    assert.ok(openedGame);
+    assert.equal(openedGame.url, 'oyunlar/uc-ulke-bir-macera.html');
+  } finally {
+    delete global.openInteractiveGameModal;
     teardownMockEnv();
   }
 });

@@ -35,7 +35,9 @@
     "mat-7-3-sim-sindirim-sistemi-laboratuvari",
     "mat-7-3-sim-dolasim-sistemi-laboratuvari",
     "mat-7-3-sim-solunum-sistemi-laboratuvari",
-    "mat-7-3-sim-bosaltim-sistemi-laboratuvari"
+    "mat-7-3-sim-bosaltim-sistemi-laboratuvari",
+    "mat-6-3-sim-yasam-laboratuvari-3d",
+    "mat-etw-oyun-uc-ulke-bir-macera"
   ],
   "groupARestoredIds": [
     "mat-5-2-sim-dinamometre-laboratuvari",
@@ -105,6 +107,11 @@
     "Eğitsel Oyun/uzay-ekspresi-7.html",
     "Eğitsel Oyun/uzay-ekspresi.html",
     "Eğitsel Oyun/gezegen-kosusu.html",
-    "Eğitsel Oyun/cilgin_profesorun_laboratuvari.html"
+    "Eğitsel Oyun/cilgin_profesorun_laboratuvari.html",
+    "oyunlar/yasam-laboratuvari-3d.html",
+    "oyunlar/uc-ulke-bir-macera.html",
+    "assets/uc-ulke-bir-macera-kapak.svg",
+    "js/project-center.js",
+    "css/project-center.css"
   ]
 }

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="bgSky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="50%" stop-color="#f0f9ff"/>
+      <stop offset="100%" stop-color="#ccfbf1"/>
+    </linearGradient>
+    <linearGradient id="badgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+    <linearGradient id="stomachGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="liverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Açık ferah zemin -->
+  <rect width="800" height="500" rx="28" fill="url(#bgSky)"/>
+  <circle cx="670" cy="95" r="130" fill="#bae6fd" opacity="0.45"/>
+  <circle cx="130" cy="430" r="140" fill="#99f6e4" opacity="0.35"/>
+
+  <!-- Sol taraf: Yarı saydam insan vücudu & sindirim sistemi illüstrasyonu -->
+  <g transform="translate(80, 35)">
+    <!-- Vücut silüeti -->
+    <ellipse cx="140" cy="62" rx="44" ry="50" fill="#ffffff" stroke="#0284c7" stroke-width="4" opacity="0.92"/>
+    <path d="M 62,132 C 62,108 218,108 218,132 L 234,395 C 234,418 214,430 192,430 L 88,430 C 66,430 46,418 46,395 Z" fill="#ffffff" stroke="#0284c7" stroke-width="4" opacity="0.92"/>
+
+    <!-- Ağız & Yutak & Yemek Borusu -->
+    <ellipse cx="140" cy="82" rx="14" ry="7" fill="#f43f5e"/>
+    <path d="M 140,88 L 140,192" stroke="#fb7185" stroke-width="14" stroke-linecap="round"/>
+
+    <!-- Karaciğer (Yardımcı organ) -->
+    <path d="M 88,186 C 92,166 136,166 144,186 C 142,212 114,224 88,212 Z" fill="url(#liverGrad)" stroke="#7f1d1d" stroke-width="2.5"/>
+
+    <!-- Mide -->
+    <path d="M 144,188 C 176,178 198,204 190,234 C 182,258 148,262 132,246 C 124,238 134,216 144,188 Z" fill="url(#stomachGrad)" stroke="#9a3412" stroke-width="3"/>
+
+    <!-- Pankreas -->
+    <rect x="122" y="246" width="58" height="16" rx="8" fill="#facc15" stroke="#a16207" stroke-width="2.5"/>
+
+    <!-- Kalın Bağırsak (Çerçeve) -->
+    <path d="M 96,356 L 96,282 C 96,268 184,268 184,282 L 184,356 C 184,376 140,378 140,400" fill="none" stroke="#14b8a6" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- İnce Bağırsak (Kıvrımlı merkez) -->
+    <path d="M 114,292 C 166,292 166,312 114,312 C 166,312 166,332 114,332 C 166,332 166,352 118,352" fill="none" stroke="#f59e0b" stroke-width="12" stroke-linecap="round"/>
+
+    <!-- Hareketli besin noktaları -->
+    <circle cx="140" cy="140" r="6" fill="#facc15" stroke="#854d0e" stroke-width="2"/>
+    <circle cx="164" cy="222" r="7" fill="#fef08a" stroke="#854d0e" stroke-width="2"/>
+    <circle cx="140" cy="322" r="5" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>
+  </g>
+
+  <!-- Sağ taraf: Başlık ve Özellik Kartları -->
+  <g transform="translate(360, 72)">
+    <rect x="0" y="0" width="290" height="36" rx="18" fill="url(#badgeGrad)"/>
+    <text x="145" y="23" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" text-anchor="middle">7. SINIF • 3. ÜNİTE • SANAL LABORATUVAR</text>
+
+    <text x="0" y="92" fill="#0f172a" font-family="system-ui, -apple-system, sans-serif" font-size="40" font-weight="900">SİNDİRİM SİSTEMİ</text>
+    <text x="0" y="134" fill="#0369a1" font-family="system-ui, -apple-system, sans-serif" font-size="25" font-weight="800">Besinin Vücudumuzdaki Yolculuğu</text>
+
+    <!-- Özellik Rozetleri -->
+    <g transform="translate(0, 166)">
+      <rect x="0" y="0" width="185" height="48" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+      <text x="92" y="30" fill="#0c4a6e" font-family="system-ui, sans-serif" font-size="15" font-weight="800" text-anchor="middle">🧪 7 Etkileşimli Deney</text>
+
+      <rect x="200" y="0" width="190" height="48" rx="14" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+      <text x="295" y="30" fill="#115e59" font-family="system-ui, sans-serif" font-size="15" font-weight="800" text-anchor="middle">🫀 10 Seçilebilir Organ</text>
+
+      <rect x="0" y="64" width="185" height="48" rx="14" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+      <text x="92" y="94" fill="#9a3412" font-family="system-ui, sans-serif" font-size="15" font-weight="800" text-anchor="middle">⚡ Fiziksel &amp; Kimyasal</text>
+
+      <rect x="200" y="64" width="190" height="48" rx="14" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+      <text x="295" y="94" fill="#92400e" font-family="system-ui, sans-serif" font-size="15" font-weight="800" text-anchor="middle">📓 Deney Defteri &amp; Test</text>
+    </g>
+
+    <!-- Alt CTA Şeridi -->
+    <rect x="0" y="310" width="390" height="54" rx="16" fill="#f59e0b"/>
+    <text x="195" y="344" fill="#0f172a" font-family="system-ui, sans-serif" font-size="19" font-weight="900" text-anchor="middle">ROTALI FENCİ • SİMÜLASYONA GİR →</text>
+  </g>
+</svg>

@@ -5820,6 +5820,19 @@ function getBuiltinUnitGamesMap() {
                     fileUrl: "oyunlar/kuvvet-laboratuvari.html",
                     kapakResmi: "assets/kuvvet-laboratuvari-kapak.svg"
                 }
+            ],
+            "3": [
+                {
+                    id: "mat-6-3-sim-yasam-laboratuvari-3d",
+                    title: "Rotalı Fenci – 3B Yaşam Laboratuvarı (Üreme, Büyüme ve Gelişme)",
+                    icon: "fa-solid fa-dna",
+                    desc: "6. Sınıf 3. Ünite (FB.6.3.1–FB.6.3.5): Eşeyli/eşeysiz üreme, 12 parçalı ayrılabilir 3B çiçek, sanal sera, 4'lü çimlenme laboratuvarı ve grafikli rapor, 6 hayvan yaşam döngüsü ve insanda üreme 3B modelleri!",
+                    type: "3B Sanal Laboratuvar",
+                    format: "3B LABORATUVAR",
+                    badge: "🧬 3. Ünite 3B Laboratuvar",
+                    fileUrl: "oyunlar/yasam-laboratuvari-3d.html",
+                    kapakResmi: "assets/yasam-laboratuvari-3d-kapak.svg"
+                }
             ]
         },
         "7": {
@@ -6363,6 +6376,9 @@ function renderGradeUnitBasedHub(grade, subData, subTab) {
                                             const isIsLaboratuvariItem = (item.fileUrl && item.fileUrl.includes("is-laboratuvari")) ||
                                                 (item.title && (item.title.toLowerCase().includes("iş laboratuvarı") || item.title.toLowerCase().includes("is laboratuvari") || item.title.toLowerCase().includes("iş var mı") || item.title.toLowerCase().includes("is var mi"))) ||
                                                 (item.id && String(item.id).includes("is-laboratuvari"));
+                                            const isYasamLaboratuvariItem = (item.fileUrl && item.fileUrl.includes("yasam-laboratuvari-3d")) ||
+                                                (item.title && (item.title.toLowerCase().includes("3b yaşam laboratuvarı") || item.title.toLowerCase().includes("yasam laboratuvari"))) ||
+                                                (item.id && String(item.id).includes("yasam-laboratuvari-3d"));
 
                                             // 🎬 3. GÜNEŞ SİSTEMİNDE YOLCULUK SİNEMATİK ANİMASYON
                                             const isGunesSistemiYolculukItem = !isUzayEkspresiItem && ((item.fileUrl && item.fileUrl.includes("gunes-sistemi-yolculuk")) ||
@@ -6415,6 +6431,8 @@ function renderGradeUnitBasedHub(grade, subData, subTab) {
                                             }
                                             } else if (isKuvvetLaboratuvariItem) {
                                                 actionCall = `openInteractiveGameModal('oyunlar/kuvvet-laboratuvari.html', 'Kuvvet Laboratuvarı – Kuvvetleri Dengele, Hareketi Keşfet!')`;
+                                            } else if (isYasamLaboratuvariItem) {
+                                                actionCall = `openInteractiveGameModal('oyunlar/yasam-laboratuvari-3d.html', 'Rotalı Fenci – 3B Yaşam Laboratuvarı (Üreme, Büyüme ve Gelişme)')`;
                                             } else if (isYildizLaboratuvariItem) {
                                                 actionCall = `openInteractiveGameModal('oyunlar/yildiz-laboratuvari.html', 'Yıldız Laboratuvarı – Yıldızların Yaşam Döngüsü ve Uzay Simülatörü 3D')`;
                                             } else if (isIsLaboratuvariItem) {
@@ -6446,6 +6464,8 @@ function renderGradeUnitBasedHub(grade, subData, subTab) {
                                                 itemActionUI = { bg: "bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 shadow-amber-500/30", text: "Trene Bin (3D)", icon: "fa-solid fa-train-subway" };
                                             } else if (isKuvvetLaboratuvariItem) {
                                                 itemActionUI = { bg: "bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-600 hover:to-blue-700 shadow-cyan-500/30", text: "Laboratuvara Gir (3D)", icon: "fa-solid fa-atom" };
+                                            } else if (isYasamLaboratuvariItem) {
+                                                itemActionUI = { bg: "bg-gradient-to-r from-emerald-500 via-sky-600 to-indigo-700 hover:from-emerald-600 hover:to-indigo-800 shadow-emerald-500/30", text: "Laboratuvara Gir (3B)", icon: "fa-solid fa-dna" };
                                             } else if (isYildizLaboratuvariItem) {
                                                 itemActionUI = { bg: "bg-gradient-to-r from-indigo-500 via-purple-600 to-pink-600 hover:from-indigo-600 hover:to-purple-700 shadow-indigo-500/30", text: "Laboratuvara Gir (3D)", icon: "fa-solid fa-star" };
                                             } else if (isIsLaboratuvariItem) {
@@ -7143,6 +7163,16 @@ function renderGradeEducationalGames(grade, subData) {
                 icon: "fa-solid fa-atom",
                 iconColor: "from-blue-500 via-indigo-600 to-teal-400",
                 fileUrl: "kuvvet-laboratuvari"
+            },
+            {
+                id: "mat-6-3-sim-yasam-laboratuvari-3d",
+                title: "Rotalı Fenci – 3B Yaşam Laboratuvarı (Üreme, Büyüme ve Gelişme)",
+                badge: "3B Sanal Laboratuvar",
+                type: "3B Biyoloji Laboratuvarı",
+                desc: "6. Sınıf 3. Ünite (FB.6.3.1–FB.6.3.5): 5 etkileşimli 3B modül, 4'lü çimlenme laboratuvarı, sanal sera ve değerlendirme etkinlikleri!",
+                icon: "fa-solid fa-dna",
+                iconColor: "from-emerald-500 via-sky-600 to-indigo-700",
+                fileUrl: "yasam-laboratuvari-3d"
             }
         ],
         "7": [
@@ -15896,6 +15926,14 @@ async function openOrDownloadMaterial(id, fallbackUrl = "#", fileName = "materya
         openInteractiveGameModal("oyunlar/kuvvet-laboratuvari.html", "Kuvvet Laboratuvarı – Kuvvetleri Dengele, Hareketi Keşfet!");
         return;
     }
+    if (id === "mat-6-3-sim-yasam-laboratuvari-3d" || (targetUrl && targetUrl.includes("yasam-laboratuvari-3d")) || (title && (title.toLowerCase().includes("yaşam laboratuvarı") || title.toLowerCase().includes("yasam laboratuvari")))) {
+        openInteractiveGameModal("oyunlar/yasam-laboratuvari-3d.html", "Rotalı Fenci – 3B Yaşam Laboratuvarı (Üreme, Büyüme ve Gelişme)");
+        return;
+    }
+    if (id === "mat-etw-oyun-uc-ulke-bir-macera" || (targetUrl && targetUrl.includes("uc-ulke-bir-macera")) || (checkTitle && (checkTitle.includes("üç ülke, bir macera") || checkTitle.includes("three countries, one adventure")))) {
+        openInteractiveGameModal("oyunlar/uc-ulke-bir-macera.html", "Üç Ülke, Bir Macera! (Three Countries, One Adventure!)");
+        return;
+    }
     if (id === "mat-5-2-sim-surtunme-kuvveti-laboratuvari" || (targetUrl && targetUrl.includes("surtunme-kuvveti-laboratuvari")) || (title && (title.toLowerCase().includes("sürtünme kuvveti – keşfet") || title.toLowerCase().includes("surtunme kuvveti")))) {
         openInteractiveGameModal("oyunlar/surtunme-kuvveti-laboratuvari.html", "SÜRTÜNME KUVVETİ – KEŞFET, DENE, ÖĞREN!");
         return;
@@ -17607,6 +17645,41 @@ function openInteractiveGameModal(gameKeyOrUrl, gameTitle = "Eğitsel Fen Oyunu"
     const str = String(gameKeyOrUrl || "").toLowerCase();
     const titleStr = String(gameTitle || "").toLowerCase();
 
+    // 🌍 eTwinning: Üç Ülke, Bir Macera! (Three Countries, One Adventure!)
+    if (str.includes("uc-ulke-bir-macera") || titleStr.includes("üç ülke, bir macera") || titleStr.includes("three countries, one adventure") || resolvedKey === "mat-etw-oyun-uc-ulke-bir-macera") {
+        const vTag = encodeURIComponent(window.ROTALI_BUILD || "20261220_2030");
+        modal.innerHTML = `
+            <div class="bg-slate-950 w-screen h-screen max-w-none max-h-none border-0 shadow-2xl overflow-hidden flex flex-col" style="height: 100dvh; height: 100svh;" onclick="event.stopPropagation()">
+                <div class="px-3 py-1.5 bg-slate-900 border-b border-indigo-400/40 flex items-center justify-between text-white shrink-0 min-h-[42px]" style="padding-top: max(6px, env(safe-area-inset-top)); padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right));">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-gradient-to-tr from-blue-500 via-indigo-500 to-purple-500 text-white flex items-center justify-center text-xs font-black shadow-sm">
+                            <i class="fa-solid fa-earth-europe"></i>
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-xs sm:text-sm font-black text-indigo-200">🌍 Üç Ülke, Bir Macera! (Three Countries, One Adventure!)</h3>
+                            <span class="text-[10px] text-slate-400 font-medium hidden md:inline">• eTwinning &amp; STEM • 45 Soru • 4 Dil</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <a href="oyunlar/uc-ulke-bir-macera.html?v=${vTag}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-slate-800 hover:bg-indigo-500 hover:text-white text-white rounded-lg text-xs font-bold transition-all flex items-center gap-1 shadow-sm" title="Tam Ekran Yeni Sekmede Aç">
+                            <i class="fa-solid fa-up-right-from-square text-[10px]"></i> <span class="hidden sm:inline">Yeni Sekme</span>
+                        </a>
+                        <button type="button" onclick="closeInteractiveGameModal()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-xs transition-all cursor-pointer shadow-sm flex items-center gap-1 active:scale-95" title="Kapat ve Çık">
+                            <i class="fa-solid fa-xmark"></i>
+                            <span>Kapat</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex-1 w-full h-full bg-slate-950 relative overflow-hidden">
+                    <iframe src="oyunlar/uc-ulke-bir-macera.html?v=${vTag}" class="w-full h-full border-0 block" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; fullscreen" allowfullscreen></iframe>
+                </div>
+            </div>
+        `;
+        modal.style.display = "flex";
+        modal.classList.remove("hidden");
+        return;
+    }
+
     // ⚖️ 5. Sınıf Dinamometre Sanal Laboratuvarı – Kuvveti Ölç, Deney Yap, Keşfet!
     if (str.includes("dinamometre") || titleStr.includes("dinamometre") || resolvedKey === "mat-5-2-sim-dinamometre-laboratuvari" || resolvedKey === "builtin-oyun-5-dinamometre" || resolvedKey === "dinamometre-laboratuvari") {
         modal.innerHTML = `
@@ -17806,6 +17879,41 @@ function openInteractiveGameModal(gameKeyOrUrl, gameTitle = "Eğitsel Fen Oyunu"
                 </div>
                 <div class="flex-1 w-full h-full bg-sky-50 relative overflow-hidden">
                     <iframe src="oyunlar/solunum-sistemi-laboratuvari.html?v=${vTag}" class="w-full h-full border-0 block" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; fullscreen" allowfullscreen></iframe>
+                </div>
+            </div>
+        `;
+        modal.style.display = "flex";
+        modal.classList.remove("hidden");
+        return;
+    }
+
+    // 🧬 6. Sınıf 3. Ünite – 3B Yaşam Laboratuvarı (FB.6.3.1–FB.6.3.5)
+    if (str.includes("yasam-laboratuvari-3d") || titleStr.includes("yaşam laboratuvarı") || titleStr.includes("yasam laboratuvari") || resolvedKey === "mat-6-3-sim-yasam-laboratuvari-3d") {
+        const vTag = encodeURIComponent(window.ROTALI_BUILD || "20261220_1500");
+        modal.innerHTML = `
+            <div class="bg-sky-50 w-screen h-screen max-w-none max-h-none border-0 shadow-2xl overflow-hidden flex flex-col" style="height: 100dvh; height: 100svh;" onclick="event.stopPropagation()">
+                <div class="px-3 py-1.5 bg-[#0f294a] border-b border-emerald-400/50 flex items-center justify-between text-white shrink-0 min-h-[42px]" style="padding-top: max(6px, env(safe-area-inset-top)); padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right));">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-gradient-to-tr from-emerald-400 via-sky-500 to-indigo-700 text-white flex items-center justify-center text-xs font-black shadow-sm">
+                            <i class="fa-solid fa-dna"></i>
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-xs sm:text-sm font-black text-emerald-200">🧬 Rotalı Fenci – 3B Yaşam Laboratuvarı</h3>
+                            <span class="text-[10px] text-sky-200/80 font-medium hidden md:inline">• 6. Sınıf Fen Bilimleri • 3. Ünite • FB.6.3.1–6.3.5</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <a href="oyunlar/yasam-laboratuvari-3d.html?v=${vTag}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition-all flex items-center gap-1 shadow-sm" title="Tam Ekran Yeni Sekmede Aç">
+                            <i class="fa-solid fa-up-right-from-square text-[10px]"></i> <span class="hidden sm:inline">Yeni Sekme</span>
+                        </a>
+                        <button type="button" onclick="closeInteractiveGameModal()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-xs transition-all cursor-pointer shadow-sm flex items-center gap-1 active:scale-95" title="Kapat ve Çık">
+                            <i class="fa-solid fa-xmark"></i>
+                            <span>Kapat</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex-1 w-full h-full bg-sky-50 relative overflow-hidden">
+                    <iframe src="oyunlar/yasam-laboratuvari-3d.html?v=${vTag}" class="w-full h-full border-0 block" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; fullscreen" allowfullscreen></iframe>
                 </div>
             </div>
         `;
@@ -18629,6 +18737,10 @@ function openInteractiveSimulationModal(targetUrl, title = "Fen Laboratuvarı Si
     }
     if (targetUrl && (targetUrl.includes("dinamometre-laboratuvari") || (title.includes("Dinamometre") && (title.includes("Laboratuvar") || title.includes("Sanal"))))) {
         openInteractiveGameModal("oyunlar/dinamometre-laboratuvari.html", "Dinamometre Sanal Laboratuvarı – Kuvveti Ölç, Deney Yap, Keşfet!");
+        return;
+    }
+    if (targetUrl && (targetUrl.includes("yasam-laboratuvari-3d") || title.includes("Yaşam Laboratuvarı") || id === "mat-6-3-sim-yasam-laboratuvari-3d")) {
+        openInteractiveGameModal("oyunlar/yasam-laboratuvari-3d.html", "Rotalı Fenci – 3B Yaşam Laboratuvarı (Üreme, Büyüme ve Gelişme)");
         return;
     }
     if (targetUrl && (targetUrl.includes("kuvvet-laboratuvari") || title.includes("Kuvvet Laboratuvarı"))) {

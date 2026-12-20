@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f294a"/>
+      <stop offset="52%" stop-color="#0369a1"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="72%" cy="42%" r="42%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#0f294a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#glow)"/>
+  <g opacity="0.16" stroke="#bae6fd" stroke-width="1.5" fill="none">
+    <circle cx="960" cy="360" r="245"/>
+    <circle cx="960" cy="360" r="185"/>
+    <circle cx="960" cy="360" r="125"/>
+  </g>
+  <!-- 3D Stylized Flower & Germination Motif -->
+  <g transform="translate(955,345)">
+    <rect x="-12" y="85" width="24" height="125" rx="8" fill="#15803d"/>
+    <ellipse cx="-68" cy="145" rx="58" ry="20" fill="#22c55e" transform="rotate(-24 -68 145)"/>
+    <ellipse cx="68" cy="145" rx="58" ry="20" fill="#16a34a" transform="rotate(24 68 145)"/>
+    <g fill="#f43f5e" stroke="#fecdd3" stroke-width="3">
+      <ellipse cx="0" cy="-98" rx="46" ry="76"/>
+      <ellipse cx="88" cy="-32" rx="46" ry="76" transform="rotate(72 88 -32)"/>
+      <ellipse cx="56" cy="72" rx="46" ry="76" transform="rotate(144 56 72)"/>
+      <ellipse cx="-56" cy="72" rx="46" ry="76" transform="rotate(-144 -56 72)"/>
+      <ellipse cx="-88" cy="-32" rx="46" ry="76" transform="rotate(-72 -88 -32)"/>
+    </g>
+    <circle cx="0" cy="0" r="46" fill="#facc15" stroke="#fef9c3" stroke-width="6"/>
+    <circle cx="-12" cy="-10" r="8" fill="#b45309"/>
+    <circle cx="14" cy="8" r="7" fill="#b45309"/>
+    <circle cx="4" cy="-18" r="6" fill="#b45309"/>
+  </g>
+  <!-- DNA + Sprout Accent Badges -->
+  <g transform="translate(84,96)">
+    <rect width="380" height="46" rx="23" fill="#dc2626"/>
+    <text x="190" y="31" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="22" font-weight="800" fill="#ffffff" text-anchor="middle">6. SINIF • 3. ÜNİTE • TYMM</text>
+  </g>
+  <text x="84" y="255" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="78" font-weight="900" fill="#ffffff">3B YAŞAM</text>
+  <text x="84" y="342" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="68" font-weight="900" fill="#fde047">LABORATUVARI</text>
+  <text x="84" y="405" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="28" font-weight="700" fill="#e0f2fe">Bitki ve Hayvanlarda Üreme, Büyüme ve Gelişme</text>
+  <g transform="translate(84,458)" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="20" font-weight="800">
+    <rect width="160" height="44" rx="12" fill="rgba(255,255,255,0.16)" stroke="#7dd3fc"/>
+    <text x="80" y="29" fill="#ffffff" text-anchor="middle">FB.6.3.1–6.3.5</text>
+    <rect x="176" width="180" height="44" rx="12" fill="rgba(16,185,129,0.28)" stroke="#6ee7b7"/>
+    <text x="266" y="29" fill="#ecfdf5" text-anchor="middle">5 İnteraktif Modül</text>
+    <rect x="372" width="212" height="44" rx="12" fill="rgba(245,158,11,0.26)" stroke="#fde68a"/>
+    <text x="478" y="29" fill="#fef9c3" text-anchor="middle">4'lü Çimlenme Lab</text>
+  </g>
+  <rect x="0" y="654" width="1280" height="66" fill="#0b1f3b"/>
+  <text x="640" y="696" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="24" font-weight="800" fill="#ffffff" text-anchor="middle">rotalifenci.com   |   ✨ Rotalı Fenci Farkıyla ✨   |   @rotalifenci   |   ROTAMIZ FEN!</text>
+</svg>

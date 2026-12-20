@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="tr" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Böbreklerin Süzme Laboratuvarı – 3B Boşaltım Sistemi | Rotalı Fenci</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script>if (typeof THREE === 'undefined') document.write('<script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/script>');</script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #eef7fc; color: #0f172a; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #e0f2fe; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #0d9488; border-radius: 999px; }
+  </style>
+</head>
+<body id="lab-body" class="flex flex-col h-full">
+
+  <!-- ÜST BAŞLIK -->
+  <header class="bg-[#0f294a] text-white px-3 py-2 border-b-2 border-teal-400 flex flex-wrap items-center justify-between gap-2 shrink-0 z-30 shadow-md">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-rose-500 text-white flex items-center justify-center text-lg shadow">
+        <i class="fa-solid fa-droplet"></i>
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">BÖBREKLERİN SÜZME LABORATUVARI – 3B BOŞALTIM SİSTEMİ</h1>
+        <p class="text-[11px] text-teal-200 font-medium leading-tight">7. Sınıf Fen Bilimleri • FB.7.3.8 – FB.7.3.9 • Böbrek Kesiti, Süzülme &amp; Su Dengesi</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <button type="button" onclick="toggleLabels()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold cursor-pointer"><i class="fa-solid fa-tags text-cyan-300"></i> Etiketler</button>
+      <button type="button" onclick="togglePanelVisibility()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold cursor-pointer"><i class="fa-solid fa-table-columns"></i> Panel</button>
+      <button type="button" onclick="toggleFullScreen()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black cursor-pointer"><i class="fa-solid fa-expand"></i> Tam Ekran</button>
+    </div>
+  </header>
+
+  <!-- ANA %75 3B SAHNE / %25 KONTROL PANELİ -->
+  <main class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden relative">
+
+    <!-- SOL %75: GERÇEK 3B BOŞALTIM SAHNESİ -->
+    <section id="stage-pane" class="relative w-full lg:w-[75%] h-[46vh] lg:h-full bg-[#e6f2fa] shrink-0 flex flex-col overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-300">
+      <div id="webgl-stage" class="w-full h-full relative"></div>
+
+      <!-- Yükleme Göstergesi -->
+      <div id="glb-loader-overlay" class="absolute inset-0 bg-[#0f294a]/90 text-white z-20 flex flex-col items-center justify-center p-4">
+        <div class="w-12 h-12 rounded-2xl bg-teal-500/20 border border-teal-400 flex items-center justify-center text-2xl text-teal-300 mb-3 animate-pulse">
+          <i class="fa-solid fa-droplet"></i>
+        </div>
+        <div class="font-extrabold text-sm mb-1" id="glb-load-label">3B Böbrek, Üreter ve Mesane Modelleri Yükleniyor...</div>
+        <div class="w-64 h-2.5 bg-slate-700 rounded-full overflow-hidden mb-1">
+          <div id="glb-load-bar" class="h-full bg-teal-400 transition-all duration-200" style="width:10%"></div>
+        </div>
+        <div class="text-xs mono text-teal-200" id="glb-load-pct">%10</div>
+      </div>
+
+      <!-- Üst 3B İnceleme Kontrolleri -->
+      <div class="absolute top-2.5 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-10">
+        <div class="pointer-events-auto flex flex-wrap items-center gap-1 bg-white/90 backdrop-blur px-2 py-1 rounded-xl border border-slate-300 shadow-sm text-[11px] font-bold text-[#0f294a]">
+          <span class="text-teal-700 px-1"><i class="fa-solid fa-camera"></i></span>
+          <button type="button" onclick="setCamPreset('front')" class="px-2 py-1 rounded-lg hover:bg-sky-100 cursor-pointer">Ön</button>
+          <button type="button" onclick="setCamPreset('back')" class="px-2 py-1 rounded-lg hover:bg-sky-100 cursor-pointer">Arka</button>
+          <button type="button" onclick="setCamPreset('left')" class="px-2 py-1 rounded-lg hover:bg-sky-100 cursor-pointer">Sol</button>
+          <button type="button" onclick="setCamPreset('right')" class="px-2 py-1 rounded-lg hover:bg-sky-100 cursor-pointer">Sağ</button>
+          <button type="button" onclick="setCamPreset('top')" class="px-2 py-1 rounded-lg hover:bg-sky-100 cursor-pointer">Üst</button>
+          <button type="button" onclick="zoomStage(-0.45)" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 cursor-pointer">+</button>
+          <button type="button" onclick="zoomStage(0.45)" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 cursor-pointer">−</button>
+        </div>
+
+        <div class="pointer-events-auto flex flex-wrap items-center gap-2 bg-white/90 backdrop-blur px-2.5 py-1 rounded-xl border border-slate-300 shadow-sm text-[11px] font-bold text-[#0f294a]">
+          <label class="flex items-center gap-1 cursor-pointer">
+            <input type="checkbox" id="chk-clip" onchange="toggleCrossSection(this.checked)" />
+            <span>Kesit</span>
+          </label>
+          <input type="range" id="rng-clip" min="-0.8" max="0.8" step="0.05" value="0.05" oninput="updateCrossSectionPos(this.value)" class="w-16 hidden" />
+          <label class="flex items-center gap-1">
+            <span>Şeffaflık</span>
+            <input type="range" min="0.06" max="0.7" step="0.05" value="0.24" oninput="setBodyAlpha(this.value)" class="w-16" />
+          </label>
+          <button type="button" id="btn-explode" onclick="toggleExplode()" class="px-2 py-1 rounded-lg bg-teal-600 text-white cursor-pointer">Organları Ayır</button>
+          <select id="sel-quality" onchange="setRenderQuality(this.value)" class="bg-slate-100 border border-slate-300 rounded px-1.5 py-0.5 text-[11px] font-bold">
+            <option value="low">Düşük</option>
+            <option value="medium" selected>Orta</option>
+            <option value="high">Yüksek</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Alt Seçili Yapı Rozeti + Ortak Oynatma Çubuğu -->
+      <div class="absolute bottom-2.5 left-2.5 right-2.5 flex flex-wrap items-end justify-between gap-2 pointer-events-none z-10">
+        <div id="hud-organ-card" class="pointer-events-auto bg-white/95 backdrop-blur px-3 py-2 rounded-xl border-2 border-teal-500/60 shadow-lg max-w-md">
+          <div class="flex items-center justify-between gap-2">
+            <span id="hud-organ-title" class="font-black text-xs sm:text-sm text-[#0f294a]">Böbrek Kesiti &amp; Boşaltım</span>
+            <div class="flex items-center gap-1.5">
+              <span id="teleBladderBadge" class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 mono font-black text-[11px]">Mesane %30</span>
+              <button type="button" id="btn-isolate-organ" onclick="toggleIsolateSelected()" class="px-2 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-900 text-[10px] font-extrabold cursor-pointer">Tek Başına Göster</button>
+            </div>
+          </div>
+          <p id="hud-organ-desc" class="text-[11px] text-slate-700 font-semibold mt-0.5 leading-snug">Kırmızı küreler kan hücrelerini (idrar yoluna GEÇMEZ!), mavi su, yeşil yararlı besin ve turuncu üre süzülmesini gösterir.</p>
+        </div>
+
+        <div class="pointer-events-auto bg-[#0f294a]/95 backdrop-blur text-white px-2.5 py-1.5 rounded-xl border border-teal-500/40 flex flex-wrap items-center gap-1.5 text-xs shadow-lg">
+          <button type="button" onclick="playSim()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-extrabold cursor-pointer"><i class="fa-solid fa-play"></i> Başlat</button>
+          <button type="button" onclick="togglePauseSim()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold cursor-pointer"><i class="fa-solid fa-pause" id="ctrl-pause-icon"></i> <span id="ctrl-pause-text">Duraklat</span></button>
+          <button type="button" onclick="resetSim()" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 font-bold cursor-pointer" title="Sıfırla"><i class="fa-solid fa-rotate-left"></i></button>
+          <select id="sel-speed" onchange="setAnimSpeed(parseFloat(this.value))" class="bg-slate-800 border border-slate-600 rounded px-1.5 py-1 text-[11px] font-bold">
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1x</option>
+            <option value="2">2x</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAĞ %25: 11 MODÜL, SU DENGESİ, DEFTER & TEST -->
+    <aside id="control-pane" class="w-full lg:w-[25%] flex-1 lg:h-full bg-white flex flex-col min-h-0 overflow-hidden">
+      <div class="bg-slate-100 p-2 border-b border-slate-200 shrink-0">
+        <select id="tab-select" onchange="switchTab(this.value)" class="w-full bg-white border-2 border-teal-500 rounded-xl px-2.5 py-2 text-xs font-extrabold text-[#0f294a] cursor-pointer">
+          <option value="exp2">2. Kanın Böbreklerde Süzülmesi (3B Kesit)</option>
+          <option value="exp1">1. Boşaltım Organlarını Keşfet &amp; Sırala</option>
+          <option value="exp3">3. Böbreğin İçinde Yolculuk (3B Nefron)</option>
+          <option value="exp4">4. İdrarın Yolculuğu &amp; Mesane Kontrolü</option>
+          <option value="exp5">5. Su Tüketiminin İdrar Oluşumuna Etkisi</option>
+          <option value="exp6">6. Terleme ve Su Dengesi (3B)</option>
+          <option value="exp7">7. Boşaltıma Yardımcı Organlar &amp; Eşleştirme</option>
+          <option value="exp8">8. Su Dengesi Araştırma Merkezi</option>
+          <option value="health">💚 Böbrek Sağlığı &amp; Doğru Kararlar</option>
+          <option value="notebook">📓 Sanal Deney Defterim</option>
+          <option value="missions">🎯 12 Öğrenci Görevi &amp; Test</option>
+        </select>
+      </div>
+
+      <!-- CANLI SU DENGESİ ÖZETİ -->
+      <div class="px-3 py-2 bg-teal-50 border-b border-teal-200 grid grid-cols-2 gap-1.5 text-[11px] shrink-0">
+        <div><span class="text-slate-500 font-bold">Terleme:</span> <strong id="teleSweat" class="text-orange-700">Az (%15)</strong></div>
+        <div><span class="text-slate-500 font-bold">Geri Emilim:</span> <strong id="teleReabs" class="text-sky-800">Orta</strong></div>
+        <div><span class="text-slate-500 font-bold">İdrar Eğilimi:</span> <strong id="teleUrineTend" class="text-amber-700">Normal</strong></div>
+        <div><span class="text-slate-500 font-bold">Mesane:</span> <strong id="teleBladder" class="mono text-teal-900">%30</strong></div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll p-3 space-y-3 text-xs">
+
+        <!-- PANE EXP2: SÜZÜLME -->
+        <div id="pane-exp2" class="exc-pane space-y-3">
+          <div class="font-black text-sm text-[#0f294a]">🔬 2. Kanın Böbreklerde Süzülmesi (3B Kesit)</div>
+          <p class="text-slate-600 font-semibold">Sol 3B böbrek kesitinde kabuk, öz piramitleri, havuzcuk ve süzülen parçacıkları gözlemle:</p>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 font-bold">
+            <div>🔴 Kan Hücreleri &amp; Büyük Protein: <span class="text-rose-700">İdrara GEÇMEZ!</span></div>
+            <div>🔵 Su &amp; 🟢 Yararlı Besinler: <span class="text-emerald-700">Geri emilir (kana döner)</span></div>
+            <div>🟠 Üre ve Fazla Su/Tuz: <span class="text-amber-700">İdrar olarak üretere geçer</span></div>
+          </div>
+          <button type="button" onclick="startFiltrationDemo()" class="w-full py-2 rounded-xl bg-emerald-600 text-white font-black cursor-pointer">▶ Süzülmeyi Vurgula</button>
+          <div id="filtStepNote" class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 font-semibold text-slate-800">
+            Kan böbreğe atardamarla gelir, atıklar süzülür; yararlı maddeler kana geri döner.
+          </div>
+          <button type="button" onclick="quickLogCurrentToNotebook()" class="w-full py-2 rounded-xl bg-[#0f294a] text-white font-black cursor-pointer">📓 Bu Ölçümü Deftere Kaydet</button>
+        </div>
+
+        <!-- PANE EXP1: ORGANLAR & SIRALAMA -->
+        <div id="pane-exp1" class="exc-pane hidden space-y-3">
+          <div class="font-black text-sm text-[#0f294a]">🔎 1. Boşaltım Organlarını Keşfet</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="selectOrgan('sagbobrek')" class="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-teal-100 font-bold text-left cursor-pointer">1. Sağ Böbrek</button>
+            <button type="button" onclick="selectOrgan('solbobrek')" class="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-teal-100 font-bold text-left cursor-pointer">2. Sol Böbrek</button>
+            <button type="button" onclick="selectOrgan('atardamar')" class="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-teal-100 font-bold text-left cursor-pointer">3. Gelen Damar</button>
+            <button type="button" onclick="selectOrgan('toplardamar')" class="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-teal-100 font-bold text-left cursor-pointer">4. Çıkan Damar</button>
+            <button type="button" onclick="selectOrgan('ureter')" class="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-teal-100 font-bold text-left cursor-pointer">5. Üreterler</button>
+            <button type="button" onclick="selectOrgan('mesane')" class="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-teal-100 font-bold text-left cursor-pointer">6. Mesane</button>
+            <button type="button" onclick="selectOrgan('uretra')" class="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-teal-100 font-bold text-left cursor-pointer col-span-2">7. Üretra</button>
+          </div>
+          <div id="organDetailBox" class="p-3 rounded-xl bg-sky-50 border border-sky-200 font-semibold text-slate-800">Bir organ seçerek görevini incele.</div>
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 space-y-1.5">
+            <div class="font-black text-amber-950">🧩 Doğru Sırayı Oluştur (İdrar Yolu):</div>
+            <div class="grid grid-cols-2 gap-1">
+              <button type="button" onclick="addOrderStep('Mesane')" class="py-1 rounded bg-white border font-bold cursor-pointer">Mesane</button>
+              <button type="button" onclick="addOrderStep('Böbrekler')" class="py-1 rounded bg-white border font-bold cursor-pointer">Böbrekler</button>
+              <button type="button" onclick="addOrderStep('Üretra')" class="py-1 rounded bg-white border font-bold cursor-pointer">Üretra</button>
+              <button type="button" onclick="addOrderStep('Üreterler')" class="py-1 rounded bg-white border font-bold cursor-pointer">Üreterler</button>
+            </div>
+            <button type="button" onclick="resetOrderSteps()" class="w-full py-1 rounded bg-rose-100 text-rose-800 font-bold cursor-pointer">↺ Temizle</button>
+            <div id="orderProgress" class="font-bold text-sky-900">Seçimin: (Henüz başlanmadı)</div>
+          </div>
+        </div>
+
+        <!-- PANE EXP3: NEFRON -->
+        <div id="pane-exp3" class="exc-pane hidden space-y-3">
+          <div class="font-black text-sm text-[#0f294a]">🔬 3. Böbreğin İçinde Yolculuk (3B Nefron)</div>
+          <p class="text-[11px] text-slate-600 font-semibold"><em>İsteğe bağlı keşif alanıdır.</em> 3B nefron tüpçüğündeki mavi (SU) veya turuncu (ÜRE) kürelere tıkla:</p>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="trackNephronParticle('su')" class="py-2 rounded-xl bg-sky-600 text-white font-black cursor-pointer">🔵 Su Geri Emilimi</button>
+            <button type="button" onclick="trackNephronParticle('ure')" class="py-2 rounded-xl bg-orange-600 text-white font-black cursor-pointer">🟠 Üre Yolculuğu</button>
+          </div>
+          <div id="nephronExplainBox" class="p-3 rounded-xl bg-sky-50 border border-sky-200 font-semibold text-slate-800">
+            Yararlı besinler ve suyun büyük bölümü geri emilerek kana döner; üre ise idrara geçer.
+          </div>
+        </div>
+
+        <!-- PANE EXP4: MESANE -->
+        <div id="pane-exp4" class="exc-pane hidden space-y-3">
+          <div class="font-black text-sm text-[#0f294a]">🧭 4. İdrarın Yolculuğu ve Mesane</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="startUrineJourney()" class="col-span-2 py-2 rounded-xl bg-emerald-600 text-white font-black cursor-pointer">▶ İdrar Oluşumunu Başlat</button>
+            <button type="button" onclick="fillBladderStep()" class="py-2 rounded-xl bg-amber-500 text-slate-950 font-black cursor-pointer">⬆️ Doldur (+%20)</button>
+            <button type="button" onclick="emptyBladder()" class="py-2 rounded-xl bg-teal-600 text-white font-black cursor-pointer">⬇️ Boşalt (%5)</button>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 space-y-1">
+            <div class="flex justify-between font-black"><span>Mesane Doluluğu:</span><span id="exp4BladderPct" class="mono">%30</span></div>
+            <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border"><div id="exp4BladderBar" class="h-full bg-amber-500" style="width:30%"></div></div>
+          </div>
+          <div id="exp4StatusBox" class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 font-semibold text-slate-800"></div>
+        </div>
+
+        <!-- PANE EXP5: SU TÜKETİMİ -->
+        <div id="pane-exp5" class="exc-pane hidden space-y-3">
+          <div class="font-black text-sm text-[#0f294a]">💧 5. Su Tüketiminin Etkisi</div>
+          <div class="grid grid-cols-3 gap-1">
+            <button type="button" onclick="setWaterIntake(25)" class="py-1.5 rounded bg-amber-50 border font-bold cursor-pointer">🏜️ Az</button>
+            <button type="button" onclick="setWaterIntake(55)" class="py-1.5 rounded bg-sky-600 text-white font-black cursor-pointer">💧 Orta</button>
+            <button type="button" onclick="setWaterIntake(88)" class="py-1.5 rounded bg-emerald-50 border font-bold cursor-pointer">🌊 Fazla</button>
+          </div>
+          <input type="range" id="waterSlider" min="15" max="100" value="55" oninput="setWaterIntake(Number(this.value))" class="w-full accent-sky-600 cursor-pointer" />
+          <div id="exp5ResultBox" class="p-3 rounded-xl bg-sky-50 border border-sky-200 font-semibold text-slate-800"></div>
+          <div class="text-[11px] text-slate-500 font-semibold">ℹ️ Tıbbi tanı/kişisel doz değil, eğitim amaçlı temsili modeldir.</div>
+        </div>
+
+        <!-- PANE EXP6: TERLEME -->
+        <div id="pane-exp6" class="exc-pane hidden space-y-3">
+          <div class="font-black text-sm text-[#0f294a]">☀️ 6. Terleme ve Su Dengesi (3B)</div>
+          <div class="grid grid-cols-3 gap-1">
+            <button type="button" onclick="setTempLevel('serin')" class="py-1.5 rounded bg-sky-100 font-bold cursor-pointer">❄️ Serin</button>
+            <button type="button" onclick="setTempLevel('iliman')" class="py-1.5 rounded bg-amber-50 font-bold cursor-pointer">🌤️ Ilıman</button>
+            <button type="button" onclick="setTempLevel('sicak')" class="py-1.5 rounded bg-orange-600 text-white font-black cursor-pointer">☀️ Sıcak</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1">
+            <button type="button" onclick="setActivityLevel('dinlenme')" class="py-1.5 rounded bg-white border font-bold cursor-pointer">🪑 Dinlenme</button>
+            <button type="button" onclick="setActivityLevel('yuruyus')" class="py-1.5 rounded bg-white border font-bold cursor-pointer">🚶 Yürüyüş</button>
+            <button type="button" onclick="setActivityLevel('kosu')" class="py-1.5 rounded bg-white border font-bold cursor-pointer">🏃 Koşu</button>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 font-semibold text-slate-800">
+            Sıcak ortamda terleme artınca vücut suyu korumak için geri emilimi artırır; idrar miktarı azalabilir.
+          </div>
+        </div>
+
+        <!-- PANE EXP7: YARDIMCI ORGANLAR -->
+        <div id="pane-exp7" class="exc-pane hidden space-y-3">
+          <div class="font-black text-sm text-[#0f294a]">🫁 7. Yardımcı Organlar &amp; Eşleştirme</div>
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-[11px] font-bold">
+            ⚠️ <strong>Önemli Ayrım:</strong> Kalın bağırsaktan dışkı atımı sindirim atığıdır; metabolik boşaltım değildir!
+          </div>
+          <div id="wasteMatchWrap" class="space-y-1.5"></div>
+          <div id="wasteMatchFeedback" class="font-black"></div>
+        </div>
+
+        <!-- PANE EXP8: ARAŞTIRMA MERKEZİ -->
+        <div id="pane-exp8" class="exc-pane hidden space-y-3">
+          <div class="font-black text-sm text-[#0f294a]">🧪 8. Su Dengesi Araştırma Merkezi</div>
+          <button type="button" onclick="applyResearchScenario(1)" class="w-full py-2 rounded-xl bg-sky-600 text-white font-black cursor-pointer">📊 Senaryo 1: Dinlenme + Yeterli Su</button>
+          <button type="button" onclick="applyResearchScenario(2)" class="w-full py-2 rounded-xl bg-orange-600 text-white font-black cursor-pointer">🔥 Senaryo 2: Sıcak + Koşu + Az Su</button>
+          <div id="exp8LiveSummary" class="p-3 rounded-xl bg-sky-50 border border-sky-200 font-semibold"></div>
+        </div>
+
+        <!-- PANE HEALTH -->
+        <div id="pane-health" class="exc-pane hidden space-y-3">
+          <div class="font-black text-sm text-emerald-900">💚 Böbreklerimi Koruyorum</div>
+          <div id="healthChoicesWrap" class="space-y-1.5"></div>
+          <div id="healthFeedbackBox" class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 font-bold"></div>
+        </div>
+
+        <!-- PANE NOTEBOOK -->
+        <div id="pane-notebook" class="exc-pane hidden space-y-3">
+          <div class="font-black text-sm text-[#0f294a]">📓 Sanal Deney Defterim</div>
+          <form onsubmit="saveNotebookEntry(event)" class="space-y-1.5">
+            <input id="nbExpName" required placeholder="Deney adı" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border font-bold" value="Su Dengesi Deneyi" />
+            <input id="nbVariable" required placeholder="Değişken" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border font-bold" value="Sıcak + Su %55" />
+            <input id="nbResult" placeholder="Bilimsel sonucum" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border font-semibold" />
+            <button type="submit" class="w-full py-2 rounded-xl bg-emerald-600 text-white font-black cursor-pointer">💾 Kaydet</button>
+          </form>
+          <div class="flex gap-1">
+            <button type="button" onclick="copyNotebook()" class="px-2 py-1 rounded bg-slate-100 font-bold cursor-pointer">Kopyala</button>
+            <button type="button" onclick="downloadNotebook()" class="px-2 py-1 rounded bg-sky-600 text-white font-black cursor-pointer">İndir (.txt)</button>
+            <button type="button" onclick="clearNotebook()" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold cursor-pointer">Temizle</button>
+          </div>
+          <div id="nbTableBody" class="space-y-1.5"></div>
+        </div>
+
+        <!-- PANE MISSIONS & QUIZ -->
+        <div id="pane-missions" class="exc-pane hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-sm text-[#0f294a]">🎯 12 Öğrenci Görevi</span>
+            <span id="hdrMissionBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-black">0 / 12</span>
+          </div>
+          <div id="missionsListWrap" class="space-y-1.5"></div>
+          <hr />
+          <div class="flex items-center justify-between">
+            <span class="font-black text-sm text-[#0f294a]">📝 12 Soruluk Test</span>
+            <div class="flex gap-1 items-center">
+              <span id="quizScoreText" class="font-black text-teal-900">0 / 12</span>
+              <button type="button" onclick="resetQuiz()" class="px-2 py-0.5 rounded bg-slate-100 font-bold cursor-pointer">Sıfırla</button>
+            </div>
+          </div>
+          <div id="quizListWrap" class="space-y-2"></div>
+        </div>
+
+      </div>
+    </aside>
+  </main>
+
+  <script src="anatomy-3d/anatomy-viewer-core.js?v=20261215_0030"></script>
+  <script src="anatomy-3d/excretory-3d.js?v=20261215_0030"></script>
+  <script>
+    const EXC_NB_KEY = "rotali_bosaltim_nb_v1";
+    const ExcState = {
+      activeTab: 'exp2',
+      isPlaying: true,
+      speed: 1,
+      labelsOn: true,
+      isExploded: false,
+      isIsolated: false,
+      selectedOrganId: 'sagbobrek',
+      waterIntake: 55,
+      tempLevel: 'serin',
+      activityLevel: 'dinlenme',
+      bladderPct: 30,
+      orderSteps: [],
+      wasteMatched: {},
+      healthPicked: {},
+      completedExperiments: {},
+      quizAnswers: {}
+    };
+
+    const ORGAN_DATA = {
+      sagbobrek: { name: "1. Sağ Böbrek", desc: "Karın boşluğunun arkasında yer alır (karaciğer nedeniyle sol böbreğe göre hafifçe daha aşağıdadır). Kanı süzer, atık maddeleri ayırır ve su-tuz dengesine katkı sağlar." },
+      solbobrek: { name: "2. Sol Böbrek", desc: "Kanı süzerek üre gibi atık maddeleri, fazla suyu ve bazı tuzları idrar olarak ayırır; yararlı maddelerin ve suyun bir kısmını geri emer." },
+      atardamar: { name: "3. Böbreğe Kan Taşıyan Damar", desc: "Vücuttan gelen ve içinde üre gibi atık maddeler de bulunan kanı süzülmek üzere böbreklere ulaştırır." },
+      toplardamar: { name: "4. Böbrekten Kanı Uzaklaştıran Damar", desc: "Süzülmüş ve atık maddeleri azalmış kanı böbreklerden alarak tekrar dolaşıma kazandırır." },
+      ureter: { name: "5. Üreterler (İdrar Boruları)", desc: "Böbreklerde oluşan idrarı aşağı doğru hareket ettirerek mesaneye (idrar kesesine) taşır." },
+      mesane: { name: "6. Mesane (İdrar Kesesi)", desc: "Üreterlerle gelen idrarı vücut dışına atılmadan önce geçici olarak depolayan kaslı kesedir." },
+      uretra: { name: "7. Üretra (İdrar Kanalı)", desc: "Mesanede biriken idrarın vücut dışına atılmasını sağlayan kanaldır." }
+    };
+    const WASTE_ITEMS = [
+      { id: "w_co2", name: "Karbondioksit (CO₂)", valid: ["Akciğerler"] },
+      { id: "w_ure", name: "Üre", valid: ["Böbrekler"] },
+      { id: "w_su", name: "Su / Su Buharı", valid: ["Böbrekler", "Deri", "Akciğerler"] },
+      { id: "w_tuz", name: "Bazı Tuzlar", valid: ["Böbrekler", "Deri"] }
+    ];
+    const HEALTH_DECISIONS = [
+      { id: "bh1", text: "Gün içinde yeterli miktarda su içmek", good: true, why: "Yeterli sıvı alımı böbreklerin atıkları süzmesine ve su dengesini korumasına yardımcı olur." },
+      { id: "bh2", text: "İdrarı gereksiz yere uzun süre tutmamak", good: true, why: "İdrarı uzun süre tutmak mesane ve idrar yolları sağlığını olumsuz etkileyebilir." },
+      { id: "bh3", text: "Doktor önerisi olmadan bilinçsiz ilaç kullanmak", good: false, why: "Bilinçsiz ilaç kullanımı böbrekleri zorlayabilir; ilaçlar yalnızca hekim önerisiyle kullanılmalıdır." },
+      { id: "bh4", text: "Kişisel hijyene ve dengeli beslenmeye dikkat etmek", good: true, why: "Temizlik ve dengeli beslenme boşaltım sistemi sağlığını destekler." },
+      { id: "bh5", text: "Aşırı tuzlu yiyecekleri sürekli tüketmek", good: false, why: "Aşırı tuz tüketimi böbreklerin su-tuz dengesini sağlama yükünü artırır." },
+      { id: "bh6", text: "Soğuk havalarda bel ve ayakları koruyarak sağlıklı yaşam sürmek", good: true, why: "Sağlıklı yaşam alışkanlıkları genel vücut ve böbrek sağlığını destekler." }
+    ];
+    const EXC_MISSIONS = [
+      { id: "m1", title: "Görev 1: Boşaltım sistemi organlarını doğru sıraya yerleştir", reqKey: "order_done", tab: "exp1", predictQ: "İdrar böbreklerden sonra hangi sırayla ilerler?", conclusion: "İdrar: Böbrekler → Üreterler → Mesane → Üretra yolunu izler." },
+      { id: "m2", title: "Görev 2: Böbreği seç ve görevini incele", reqKey: "kidney_selected", tab: "exp1", predictQ: "Böbreklerin temel görevi nedir?", conclusion: "Böbrekler kanı süzer, atıkları uzaklaştırır ve su-tuz dengesini düzenler." },
+      { id: "m3", title: "Görev 3: Kanın böbreğe gelişini göster", reqKey: "filt_started", tab: "exp2", predictQ: "Kan böbreğe hangi yapıyla ulaşır?", conclusion: "Kan, böbrek atardamarıyla böbreklere gelir ve kılcal ağda süzülür." },
+      { id: "m4", title: "Görev 4: Süzülme ve geri emilim olaylarını karşılaştır", reqKey: "nephron_explored", tab: "exp3", predictQ: "Süzülen tüm su ve besinler idrarla atılır mı?", conclusion: "Hayır! Yararlı besinler ve suyun bir bölümü geri emilerek kana döner." },
+      { id: "m5", title: "Görev 5: Ürenin vücuttan uzaklaştırılma sürecini takip et", reqKey: "urea_tracked", tab: "exp3", predictQ: "Üre parçacığı geri emilir mi, idrara mı geçer?", conclusion: "Üre atık bir maddedir; idrara katılarak böbreklerden uzaklaştırılır." },
+      { id: "m6", title: "Görev 6: İdrarı böbrekten mesaneye taşı", reqKey: "urine_journey", tab: "exp4", predictQ: "İdrarı böbrekten mesaneye hangi borular taşır?", conclusion: "Üreterler (idrar boruları) idrarı böbreklerden mesaneye taşır." },
+      { id: "m7", title: "Görev 7: Mesanenin dolma ve boşalma sürecini gözlemle", reqKey: "bladder_used", tab: "exp4", predictQ: "Mesane neden esnek ve kaslı bir kesedir?", conclusion: "İdrarı dışarı atılmadan önce geçici olarak depolayabilmek için." },
+      { id: "m8", title: "Görev 8: Su alımının değişmesiyle idrar miktarındaki eğilimi karşılaştır", reqKey: "water_changed", tab: "exp5", predictQ: "Su alımı artınca idrar miktarı eğilimi nasıl değişir?", conclusion: "Uygun koşullarda su alımı arttığında idrar miktarı artabilir; azaldığında azalabilir." },
+      { id: "m9", title: "Görev 9: Sıcaklık ve terleme ilişkisini araştır", reqKey: "temp_changed", tab: "exp6", predictQ: "Sıcak ortamda terleme artarsa böbrekler nasıl tepki verir?", conclusion: "Terlemeyle su kaybı arttığında böbrekler suyu daha fazla korur, idrar azalabilir." },
+      { id: "m10", title: "Görev 10: Serin ve sıcak ortam deneylerini karşılaştır", reqKey: "exp6_compared", tab: "exp6", predictQ: "Aynı su alımında serin ve sıcak ortam farkı nedir?", conclusion: "Sıcak ortamda terleme arttığı için idrar miktarı eğilimi serin ortama göre azalabilir." },
+      { id: "m11", title: "Görev 11: Böbrek, akciğer ve derinin boşaltıma katkılarını eşleştir", reqKey: "waste_matched", tab: "exp7", predictQ: "Karbondioksiti hangi organ uzaklaştırır?", conclusion: "Akciğerler CO₂ ve su buharını, deri terle su/tuzu, böbrekler üre ve fazla suyu uzaklaştırır." },
+      { id: "m12", title: "Görev 12: Boşaltım sistemini koruyan sağlıklı davranışları seç", reqKey: "health_done", tab: "health", predictQ: "Böbrek sağlığı için hangi alışkanlıklar önemlidir?", conclusion: "Yeterli su içmek, idrarı tutmamak, hijyen ve bilinçli ilaç kullanımı önemlidir." }
+    ];
+    const EXC_QUIZ = [
+      { q: "1. Kanı süzerek üre gibi atık maddeleri uzaklaştıran temel boşaltım organı hangisidir?", opts: ["Mesane", "Böbrekler", "Üretra", "Üreter"], ans: 1, why: "Böbrekler kanı süzer, atık maddeleri ayırır ve idrar oluşturur." },
+      { q: "2. İdrarın böbreklerden vücut dışına izlediği doğru sıra hangisidir?", opts: ["Böbrekler → Mesane → Üreterler → Üretra", "Böbrekler → Üreterler → Mesane → Üretra", "Üreterler → Böbrekler → Üretra → Mesane", "Mesane → Böbrekler → Üreterler → Üretra"], ans: 1, why: "Doğru sıra: Böbrekler → Üreterler → Mesane → Üretra." },
+      { q: "3. (Doğru / Yanlış) Normal böbrek süzülmesinde kan hücreleri idrara geçer.", opts: ["Doğru", "Yanlış (Kan hücreleri idrara geçmez)"], ans: 1, why: "Normal koşullarda kan hücreleri büyük oldukları için idrara geçmez, kanda kalır." },
+      { q: "4. Böbreklerde süzülen yararlı besin maddeleri ve suyun bir bölümüne ne olur?", opts: ["Tamamı idrarla atılır", "Geri emilerek tekrar kana kazandırılır", "Akciğerlere gider", "Üreye dönüşür"], ans: 1, why: "Yararlı besin maddeleri ve suyun önemli bir bölümü geri emilerek kana döner." },
+      { q: "5. İdrarı geçici olarak depolayan kaslı yapı hangisidir?", opts: ["Üreter", "Üretra", "Mesane (İdrar Kesesi)", "Böbrek damarı"], ans: 2, why: "Mesane, böbreklerden üreterlerle gelen idrarı geçici olarak depolar." },
+      { q: "6. Sıcak bir ortamda yoğun egzersiz yaparak çok terleyen bir kişide (aynı su alımında) idrar miktarı eğilimi nasıl değişebilir?", opts: ["Artabilir", "Azalabilir (Vücut suyu korumaya çalışır)", "Hiç değişmez", "Kan hücreleri artar"], ans: 1, why: "Terlemeyle fazla su kaybedildiğinde böbrekler suyu korumaya çalışır ve idrar miktarı azalabilir." },
+      { q: "7. Karbondioksit ve su buharının vücuttan uzaklaştırılmasına hangi yardımcı organ katkı sağlar?", opts: ["Akciğerler", "Mide", "Mesane", "Üreter"], ans: 0, why: "Akciğerler soluk vermeyle karbondioksit ve su buharını uzaklaştırır." },
+      { q: "8. Deri, boşaltıma hangi yolla katkı sağlar?", opts: ["Üre üreterek", "Terleme yoluyla su ve bazı tuzları uzaklaştırarak", "Kanı süzerek", "Karbondioksit soluyarak"], ans: 1, why: "Deri, terleme yoluyla su ve bazı çözünmüş tuzların atılmasına yardımcı olur." },
+      { q: "9. İdrar boruları olarak da bilinen ve idrarı böbreklerden mesaneye taşıyan yapı nedir?", opts: ["Üretra", "Üreter", "Bronş", "Alveol"], ans: 1, why: "Üreterler (idrar boruları) idrarı böbreklerden mesaneye taşır." },
+      { q: "10. (Doğru / Yanlış) Kalın bağırsaktan dışkının atılması böbreklerin yaptığı metabolik boşaltımla aynı olaydır.", opts: ["Doğru", "Yanlış (Dışkı atımı sindirim sisteminin son adımıdır)"], ans: 1, why: "Dışkı sindirilmemiş besin atığıdır; metabolik boşaltım sistemiyle karıştırılmamalıdır." },
+      { q: "11. Su alımı görece arttığında, diğer koşullar sabitken idrar miktarında hangi eğilim beklenir?", opts: ["Artabilir", "Sıfırlanır", "Her zaman azalır", "Böbrekler durur"], ans: 0, why: "Vücut su dengesini korumak için fazla suyu idrarla uzaklaştırır; idrar miktarı artabilir." },
+      { q: "12. Aşağıdakilerden hangisi böbrek sağlığını korumaya yönelik doğru bir davranıştır?", opts: ["İdrarı çok uzun süre tutmak", "Bilinçsiz ilaç kullanmak", "Yeterli sıvı almak ve kişisel hijyene dikkat etmek", "Sürekli aşırı tuz tüketmek"], ans: 2, why: "Yeterli sıvı alımı, dengeli beslenme, hijyen ve hekim önerisiyle ilaç kullanımı böbrekleri korur." }
+    ];
+
+    const Exc3D = window.createExcretoryLab3D(document.getElementById('webgl-stage'), {
+      onProgress(pct, lbl) {
+        document.getElementById('glb-load-bar').style.width = pct + '%';
+        document.getElementById('glb-load-pct').textContent = '%' + Math.round(pct);
+        if (lbl) document.getElementById('glb-load-label').textContent = lbl;
+      },
+      onLoaded() { document.getElementById('glb-loader-overlay').style.display = 'none'; },
+      onSelectOrgan(id, info) {
+        ExcState.selectedOrganId = id;
+        document.getElementById('hud-organ-title').textContent = info.title || id;
+        document.getElementById('hud-organ-desc').textContent = info.role || '';
+        const d = ORGAN_DATA[id];
+        if (d) document.getElementById('organDetailBox').innerHTML = '<strong>' + d.name + ':</strong> ' + d.desc;
+        if (id === 'sagbobrek' || id === 'solbobrek') markDone('kidney_selected');
+      },
+      onTrackNephron(track) { trackNephronParticle(track); }
+    });
+
+    function markDone(k) { ExcState.completedExperiments[k] = true; updateMissionBadge(); }
+
+    function computeWaterBalance() {
+      const tempSweat = ExcState.tempLevel === 'sicak' ? 38 : (ExcState.tempLevel === 'iliman' ? 18 : 6);
+      const actSweat = ExcState.activityLevel === 'kosu' ? 34 : (ExcState.activityLevel === 'yuruyus' ? 16 : 6);
+      const sweatScore = Math.min(95, tempSweat + actSweat);
+      const netWater = ExcState.waterIntake - sweatScore * 0.65;
+      const reabsScore = Math.max(20, Math.min(92, Math.round(78 - netWater * 0.65)));
+      const urineScore = Math.max(12, Math.min(95, Math.round(45 + netWater * 0.72)));
+      return { sweatScore, reabsScore, urineScore };
+    }
+
+    function syncTelemetry() {
+      const m = computeWaterBalance();
+      document.getElementById('teleSweat').textContent = (m.sweatScore > 45 ? 'Yüksek' : (m.sweatScore > 22 ? 'Orta' : 'Az')) + ' (%' + m.sweatScore + ')';
+      document.getElementById('teleReabs').textContent = m.reabsScore > 68 ? 'Yüksek' : (m.reabsScore < 42 ? 'Düşük' : 'Orta');
+      document.getElementById('teleUrineTend').textContent = m.urineScore > 68 ? 'Artabilir' : (m.urineScore < 38 ? 'Azalabilir' : 'Normal');
+      document.getElementById('teleBladder').textContent = '%' + ExcState.bladderPct;
+      document.getElementById('teleBladderBadge').textContent = 'Mesane %' + ExcState.bladderPct;
+      if (Exc3D) {
+        Exc3D.setBladderPct(ExcState.bladderPct);
+        Exc3D.setMetrics(m);
+      }
+    }
+
+    function playSim() { ExcState.isPlaying = true; updatePauseUI(); if (Exc3D) Exc3D.setPlaying(true); }
+    function togglePauseSim() { ExcState.isPlaying = !ExcState.isPlaying; updatePauseUI(); if (Exc3D) Exc3D.setPlaying(ExcState.isPlaying); }
+    function updatePauseUI() {
+      document.getElementById('ctrl-pause-icon').className = ExcState.isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+      document.getElementById('ctrl-pause-text').textContent = ExcState.isPlaying ? 'Duraklat' : 'Devam Et';
+    }
+    function setAnimSpeed(s) { ExcState.speed = s; if (Exc3D) Exc3D.setSpeed(s); }
+    function resetSim() {
+      ExcState.isPlaying = true; ExcState.bladderPct = 30; ExcState.waterIntake = 55;
+      updatePauseUI(); syncTelemetry(); if (Exc3D) Exc3D.reset();
+    }
+
+    function toggleLabels() { ExcState.labelsOn = !ExcState.labelsOn; if (Exc3D) Exc3D.viewer.setLabelsVisible(ExcState.labelsOn); }
+    function setCamPreset(p) { if (Exc3D) Exc3D.viewer.setCameraPreset(p); }
+    function zoomStage(d) { if (Exc3D) Exc3D.viewer.zoomStep(d); }
+    function setBodyAlpha(a) { if (Exc3D) Exc3D.viewer.setBodyTransparency(parseFloat(a)); }
+    function setRenderQuality(q) { if (Exc3D) Exc3D.viewer.setQuality(q); }
+    function toggleCrossSection(on) {
+      document.getElementById('rng-clip').classList.toggle('hidden', !on);
+      if (Exc3D) Exc3D.viewer.setCrossSection(on, parseFloat(document.getElementById('rng-clip').value));
+    }
+    function updateCrossSectionPos(v) { if (Exc3D && document.getElementById('chk-clip').checked) Exc3D.viewer.setCrossSection(true, parseFloat(v)); }
+    function toggleExplode() {
+      ExcState.isExploded = !ExcState.isExploded;
+      document.getElementById('btn-explode').textContent = ExcState.isExploded ? 'Birleştir' : 'Organları Ayır';
+      if (Exc3D) Exc3D.viewer.setExplode(ExcState.isExploded ? 1 : 0);
+    }
+    function toggleIsolateSelected() {
+      if (!Exc3D) return;
+      if (ExcState.isIsolated) {
+        ExcState.isIsolated = false; Exc3D.viewer.isolateOrgan(null);
+        document.getElementById('btn-isolate-organ').textContent = 'Tek Başına Göster';
+      } else if (ExcState.selectedOrganId) {
+        ExcState.isIsolated = true; Exc3D.viewer.isolateOrgan(ExcState.selectedOrganId);
+        document.getElementById('btn-isolate-organ').textContent = 'Tümünü Göster';
+      }
+    }
+    function togglePanelVisibility() {
+      const p = document.getElementById('control-pane'), s = document.getElementById('stage-pane');
+      const h = p.classList.toggle('hidden');
+      s.classList.toggle('lg:w-[75%]', !h); s.classList.toggle('lg:w-full', h);
+      if (Exc3D) setTimeout(() => Exc3D.viewer.resize(), 60);
+    }
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    }
+
+    function switchTab(tabId) {
+      ExcState.activeTab = tabId;
+      document.querySelectorAll('.exc-pane').forEach((e) => e.classList.add('hidden'));
+      const p = document.getElementById('pane-' + tabId);
+      if (p) p.classList.remove('hidden');
+      document.getElementById('tab-select').value = tabId;
+      if (Exc3D) Exc3D.setMode(tabId);
+      if (tabId === 'exp7') renderWasteMatch();
+      else if (tabId === 'health') renderHealthChoices();
+      else if (tabId === 'notebook') renderNotebook();
+      else if (tabId === 'missions') { renderMissions(); renderQuiz(); }
+    }
+
+    function startFiltrationDemo() { playSim(); markDone('filt_started'); document.getElementById('filtStepNote').textContent = '✅ Süzülme ve geri emilim 3B böbrek kesitinde aktif!'; }
+    function selectOrgan(id) { if (Exc3D) { Exc3D.viewer.selectOrgan(id); Exc3D.viewer.focusOnOrgan(id); } }
+    function addOrderStep(step) {
+      if (!ExcState.orderSteps.includes(step)) ExcState.orderSteps.push(step);
+      const ok = ExcState.orderSteps.join('→') === 'Böbrekler→Üreterler→Mesane→Üretra';
+      document.getElementById('orderProgress').textContent = 'Seçimin: ' + ExcState.orderSteps.join(' → ') + (ok ? ' ✅ DOĞRU SIRA!' : '');
+      if (ok) markDone('order_done');
+    }
+    function resetOrderSteps() { ExcState.orderSteps = []; document.getElementById('orderProgress').textContent = 'Seçimin: (Henüz başlanmadı)'; }
+
+    function trackNephronParticle(type) {
+      if (Exc3D) Exc3D.focusTrack(type);
+      document.getElementById('nephronExplainBox').innerHTML = type === 'su'
+        ? '🔵 <strong>Su Parçacığı:</strong> Böbrek tüpçüğünden geri emilerek tekrar kan dolaşımına kazandırıldı.'
+        : '🟠 <strong>Üre Parçacığı:</strong> Zararlı atık olarak geri emilmez ve idrarla uzaklaştırılır.';
+      markDone('nephron_explored');
+      if (type === 'ure') markDone('urea_tracked');
+    }
+
+    function startUrineJourney() { playSim(); markDone('urine_journey'); document.getElementById('exp4StatusBox').textContent = 'Üreterlerde idrar akışı 3B modelde aktif.'; }
+    function fillBladderStep() { ExcState.bladderPct = Math.min(100, ExcState.bladderPct + 20); updateBladderUI(); markDone('bladder_used'); }
+    function emptyBladder() { ExcState.bladderPct = 5; updateBladderUI(); markDone('bladder_used'); }
+    function updateBladderUI() {
+      document.getElementById('exp4BladderPct').textContent = '%' + ExcState.bladderPct;
+      document.getElementById('exp4BladderBar').style.width = ExcState.bladderPct + '%';
+      syncTelemetry();
+    }
+
+    function setWaterIntake(val) {
+      ExcState.waterIntake = val;
+      document.getElementById('waterSlider').value = val;
+      document.getElementById('exp5ResultBox').innerHTML = val < 40
+        ? '<strong>Az Su:</strong> Böbrekler suyu daha fazla geri emer; idrar miktarı eğilimi azalır.'
+        : (val > 72 ? '<strong>Fazla Su:</strong> Fazla su idrarla uzaklaştırılır; idrar miktarı artabilir.' : '<strong>Orta Düzey Su:</strong> Dengeli geri emilim gerçekleşir.');
+      syncTelemetry();
+      markDone('water_changed');
+    }
+
+    function setTempLevel(t) { ExcState.tempLevel = t; syncTelemetry(); markDone('temp_changed'); markDone('exp6_compared'); }
+    function setActivityLevel(a) { ExcState.activityLevel = a; syncTelemetry(); markDone('temp_changed'); }
+    function applyResearchScenario(no) {
+      if (no === 1) { ExcState.waterIntake = 75; ExcState.tempLevel = 'serin'; ExcState.activityLevel = 'dinlenme'; }
+      else { ExcState.waterIntake = 25; ExcState.tempLevel = 'sicak'; ExcState.activityLevel = 'kosu'; }
+      syncTelemetry();
+      const m = computeWaterBalance();
+      document.getElementById('exp8LiveSummary').textContent = 'Senaryo ' + no + ': Terleme %' + m.sweatScore + ' • Geri emilim %' + m.reabsScore + ' • İdrar eğilimi %' + m.urineScore;
+    }
+
+    function renderWasteMatch() {
+      document.getElementById('wasteMatchWrap').innerHTML = WASTE_ITEMS.map((w) =>
+        '<div class="p-2 rounded-lg bg-slate-50 border border-slate-200 space-y-1">' +
+          '<div class="font-black">' + w.name + '</div>' +
+          '<div class="flex gap-1">' +
+            ['Böbrekler', 'Akciğerler', 'Deri'].map((o) =>
+              '<button type="button" onclick="pickWasteOrg(\'' + w.id + '\',\'' + o + '\')" class="px-2 py-0.5 rounded border font-bold cursor-pointer ' + (ExcState.wasteMatched[w.id] === o ? 'bg-teal-600 text-white' : 'bg-white') + '">' + o + '</button>'
+            ).join('') +
+          '</div>' +
+        '</div>'
+      ).join('');
+    }
+    function pickWasteOrg(wId, org) {
+      ExcState.wasteMatched[wId] = org;
+      const it = WASTE_ITEMS.find((w) => w.id === wId);
+      const ok = it.valid.includes(org);
+      document.getElementById('wasteMatchFeedback').textContent = ok ? '✅ Doğru: ' + it.name + ' → ' + org : '❌ ' + it.name + ' başka organlarla uzaklaştırılır.';
+      renderWasteMatch();
+      if (ok) markDone('waste_matched');
+    }
+
+    function renderHealthChoices() {
+      document.getElementById('healthChoicesWrap').innerHTML = HEALTH_DECISIONS.map((it) => {
+        const p = !!ExcState.healthPicked[it.id];
+        return '<button type="button" onclick="pickHealth(\'' + it.id + '\')" class="w-full p-2 rounded-xl border text-left font-bold cursor-pointer ' +
+          (p ? (it.good ? 'bg-emerald-50 border-emerald-400' : 'bg-rose-50 border-rose-400') : 'bg-white border-slate-200') +
+          '">' + (p ? (it.good ? '✅ ' : '⚠️ ') : '⬜ ') + it.text + '</button>';
+      }).join('');
+    }
+    function pickHealth(id) {
+      ExcState.healthPicked[id] = !ExcState.healthPicked[id];
+      const it = HEALTH_DECISIONS.find((x) => x.id === id);
+      document.getElementById('healthFeedbackBox').textContent = (it.good ? '✅ ' : '⚠️ ') + it.why;
+      renderHealthChoices();
+      markDone('health_done');
+    }
+
+    function getNotebook() { try { return JSON.parse(localStorage.getItem(EXC_NB_KEY) || '[]'); } catch { return []; } }
+    function setNotebook(a) { try { localStorage.setItem(EXC_NB_KEY, JSON.stringify(a)); } catch {} }
+    function saveNotebookEntry(e) {
+      e.preventDefault();
+      const arr = getNotebook(), m = computeWaterBalance();
+      arr.unshift({ expName: document.getElementById('nbExpName').value.trim(), variable: document.getElementById('nbVariable').value.trim(), sweat: '%' + m.sweatScore, urine: '%' + m.urineScore, result: document.getElementById('nbResult').value.trim() || 'Kaydedildi' });
+      setNotebook(arr); renderNotebook();
+    }
+    function quickLogCurrentToNotebook() {
+      const arr = getNotebook(), m = computeWaterBalance();
+      arr.unshift({ expName: 'Boşaltım Gözlemi', variable: ExcState.tempLevel + ' / Su %' + ExcState.waterIntake, sweat: '%' + m.sweatScore, urine: '%' + m.urineScore, result: 'Mesane %' + ExcState.bladderPct });
+      setNotebook(arr); switchTab('notebook');
+    }
+    function clearNotebook() { setNotebook([]); renderNotebook(); }
+    function copyNotebook() {
+      const t = getNotebook().map((r) => r.expName + ' | ' + r.variable + ' | İdrar:' + r.urine).join('\n');
+      if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {});
+      alert('Kopyalandı!');
+    }
+    function downloadNotebook() {
+      const t = getNotebook().map((r) => r.expName + ' | ' + r.variable + ' | Ter:' + r.sweat + ' | İdrar:' + r.urine + ' | ' + r.result).join('\n') || 'Boş';
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/plain;charset=utf-8' })); a.download = 'bosaltim-defterim.txt'; a.click();
+    }
+    function renderNotebook() {
+      const list = getNotebook();
+      document.getElementById('nbTableBody').innerHTML = list.length ? list.map((r) =>
+        '<div class="p-2 rounded-lg bg-slate-50 border"><div class="flex justify-between font-black"><span>' + r.expName + '</span><span class="mono text-teal-800">' + r.urine + '</span></div><div>' + r.variable + ' • ' + r.result + '</div></div>'
+      ).join('') : '<div class="text-center text-slate-400 p-3 font-bold">Henüz kayıt yok.</div>';
+    }
+
+    function updateMissionBadge() {
+      const done = EXC_MISSIONS.filter((m) => !!ExcState.completedExperiments[m.reqKey]).length;
+      document.getElementById('hdrMissionBadge').textContent = done + ' / ' + EXC_MISSIONS.length;
+    }
+    function renderMissions() {
+      document.getElementById('missionsListWrap').innerHTML = EXC_MISSIONS.map((m) => {
+        const done = !!ExcState.completedExperiments[m.reqKey];
+        return '<div class="p-2.5 rounded-xl border ' + (done ? 'bg-emerald-50 border-emerald-400' : 'bg-slate-50 border-slate-200') + ' space-y-1">' +
+          '<div class="flex justify-between items-center gap-2"><span class="font-black text-[#0f294a]">' + (done ? '✅ ' : '⬜ ') + m.title + '</span><button type="button" onclick="switchTab(\'' + m.tab + '\')" class="px-2 py-0.5 rounded bg-teal-600 text-white font-black cursor-pointer">Git</button></div>' +
+          '<div class="text-[11px] text-slate-600">' + m.conclusion + '</div>' +
+        '</div>';
+      }).join('');
+    }
+    function answerQuiz(qi, oi) { ExcState.quizAnswers[qi] = oi; renderQuiz(); }
+    function resetQuiz() { ExcState.quizAnswers = {}; renderQuiz(); }
+    function renderQuiz() {
+      let sc = 0;
+      document.getElementById('quizListWrap').innerHTML = EXC_QUIZ.map((item, idx) => {
+        const ch = ExcState.quizAnswers[idx], ansd = ch !== undefined, ok = ch === item.ans;
+        if (ok) sc++;
+        return '<div class="p-2.5 rounded-xl border ' + (ansd ? (ok ? 'border-emerald-400 bg-emerald-50/40' : 'border-rose-400 bg-rose-50/40') : 'border-slate-200 bg-white') + ' space-y-1">' +
+          '<div class="font-black text-[#0f294a]">' + item.q + '</div>' +
+          item.opts.map((opt, oi) =>
+            '<button type="button" onclick="answerQuiz(' + idx + ',' + oi + ')" class="w-full text-left px-2 py-1 rounded-lg border font-bold cursor-pointer ' +
+              (ansd ? (oi === item.ans ? 'bg-emerald-600 text-white' : (oi === ch ? 'bg-rose-600 text-white' : 'bg-white text-slate-400')) : 'bg-slate-50 hover:bg-sky-50 text-slate-800') +
+            '">' + String.fromCharCode(65 + oi) + ') ' + opt + '</button>'
+          ).join('') +
+          (ansd ? '<div class="text-[11px] font-bold text-slate-700">' + item.why + '</div>' : '') +
+        '</div>';
+      }).join('');
+      document.getElementById('quizScoreText').textContent = sc + ' / ' + EXC_QUIZ.length;
+    }
+
+    syncTelemetry();
+    updateMissionBadge();
+  </script>
+</body>
+</html>

@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="tr" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Nefes Al, Akciğerleri Çalıştır! – 3B Solunum Laboratuvarı | Rotalı Fenci</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script>if (typeof THREE === 'undefined') document.write('<script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/script>');</script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #eef7fc; color: #0f172a; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #e0f2fe; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #0284c7; border-radius: 999px; }
+  </style>
+</head>
+<body id="lab-body" class="flex flex-col h-full">
+
+  <!-- ÜST BAŞLIK -->
+  <header class="bg-[#0f294a] text-white px-3 py-2 border-b-2 border-sky-400 flex flex-wrap items-center justify-between gap-2 shrink-0 z-30 shadow-md">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-emerald-400 text-white flex items-center justify-center text-lg shadow">
+        <i class="fa-solid fa-lungs"></i>
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">NEFES AL, AKCİĞERLERİ ÇALIŞTIR! – 3B SOLUNUM LABORATUVARI</h1>
+        <p class="text-[11px] text-sky-200 font-medium leading-tight">7. Sınıf Fen Bilimleri • FB.7.3.6 – FB.7.3.7 • Kubbeli Diyafram &amp; 3B Göğüs Kafesi</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <button type="button" onclick="toggleBreathSound()" id="btn-sound" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold cursor-pointer"><i class="fa-solid fa-volume-xmark"></i> Ses</button>
+      <button type="button" onclick="toggleLabels()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold cursor-pointer"><i class="fa-solid fa-tags text-cyan-300"></i> Etiketler</button>
+      <button type="button" onclick="togglePanelVisibility()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold cursor-pointer"><i class="fa-solid fa-table-columns"></i> Panel</button>
+      <button type="button" onclick="toggleFullScreen()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black cursor-pointer"><i class="fa-solid fa-expand"></i> Tam Ekran</button>
+    </div>
+  </header>
+
+  <!-- ANA %75 3B SAHNE / %25 KONTROL PANELİ -->
+  <main class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden relative">
+
+    <!-- SOL %75: GERÇEK 3B SOLUNUM SAHNESİ -->
+    <section id="stage-pane" class="relative w-full lg:w-[75%] h-[46vh] lg:h-full bg-[#e6f2fa] shrink-0 flex flex-col overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-300">
+      <div id="webgl-stage" class="w-full h-full relative"></div>
+
+      <!-- Yükleme Göstergesi -->
+      <div id="glb-loader-overlay" class="absolute inset-0 bg-[#0f294a]/90 text-white z-20 flex flex-col items-center justify-center p-4">
+        <div class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400 flex items-center justify-center text-2xl text-sky-300 mb-3 animate-pulse">
+          <i class="fa-solid fa-lungs"></i>
+        </div>
+        <div class="font-extrabold text-sm mb-1" id="glb-load-label">3B Solunum Modelleri Yükleniyor...</div>
+        <div class="w-64 h-2.5 bg-slate-700 rounded-full overflow-hidden mb-1">
+          <div id="glb-load-bar" class="h-full bg-sky-400 transition-all duration-200" style="width:10%"></div>
+        </div>
+        <div class="text-xs mono text-sky-200" id="glb-load-pct">%10</div>
+      </div>
+
+      <!-- Üst 3B İnceleme Kontrolleri -->
+      <div class="absolute top-2.5 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-10">
+        <div class="pointer-events-auto flex flex-wrap items-center gap-1 bg-white/90 backdrop-blur px-2 py-1 rounded-xl border border-slate-300 shadow-sm text-[11px] font-bold text-[#0f294a]">
+          <span class="text-sky-700 px-1"><i class="fa-solid fa-camera"></i></span>
+          <button type="button" onclick="setCamPreset('front')" class="px-2 py-1 rounded-lg hover:bg-sky-100 cursor-pointer">Ön</button>
+          <button type="button" onclick="setCamPreset('back')" class="px-2 py-1 rounded-lg hover:bg-sky-100 cursor-pointer">Arka</button>
+          <button type="button" onclick="setCamPreset('left')" class="px-2 py-1 rounded-lg hover:bg-sky-100 cursor-pointer">Sol</button>
+          <button type="button" onclick="setCamPreset('right')" class="px-2 py-1 rounded-lg hover:bg-sky-100 cursor-pointer">Sağ</button>
+          <button type="button" onclick="setCamPreset('top')" class="px-2 py-1 rounded-lg hover:bg-sky-100 cursor-pointer">Üst</button>
+          <button type="button" onclick="zoomStage(-0.45)" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 cursor-pointer">+</button>
+          <button type="button" onclick="zoomStage(0.45)" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 cursor-pointer">−</button>
+        </div>
+
+        <div class="pointer-events-auto flex flex-wrap items-center gap-2 bg-white/90 backdrop-blur px-2.5 py-1 rounded-xl border border-slate-300 shadow-sm text-[11px] font-bold text-[#0f294a]">
+          <label class="flex items-center gap-1 cursor-pointer">
+            <input type="checkbox" id="chk-clip" onchange="toggleCrossSection(this.checked)" />
+            <span>Kesit</span>
+          </label>
+          <input type="range" id="rng-clip" min="-0.8" max="0.8" step="0.05" value="0.05" oninput="updateCrossSectionPos(this.value)" class="w-16 hidden" />
+          <label class="flex items-center gap-1">
+            <span>Şeffaflık</span>
+            <input type="range" min="0.06" max="0.7" step="0.05" value="0.24" oninput="setBodyAlpha(this.value)" class="w-16" />
+          </label>
+          <button type="button" id="btn-explode" onclick="toggleExplode()" class="px-2 py-1 rounded-lg bg-sky-600 text-white cursor-pointer">Organları Ayır</button>
+          <select id="sel-quality" onchange="setRenderQuality(this.value)" class="bg-slate-100 border border-slate-300 rounded px-1.5 py-0.5 text-[11px] font-bold">
+            <option value="low">Düşük</option>
+            <option value="medium" selected>Orta</option>
+            <option value="high">Yüksek</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Alt Seçili Yapı Rozeti + Ortak Oynatma Çubuğu -->
+      <div class="absolute bottom-2.5 left-2.5 right-2.5 flex flex-wrap items-end justify-between gap-2 pointer-events-none z-10">
+        <div id="hud-organ-card" class="pointer-events-auto bg-white/95 backdrop-blur px-3 py-2 rounded-xl border-2 border-sky-500/60 shadow-lg max-w-md">
+          <div class="flex items-center justify-between gap-2">
+            <span id="hud-organ-title" class="font-black text-xs sm:text-sm text-[#0f294a]">Akciğerler &amp; Kubbeli Diyafram</span>
+            <div class="flex items-center gap-1.5">
+              <span id="teleRateBadge" class="px-2 py-0.5 rounded bg-sky-600 text-white mono font-black text-[11px]">14 soluk/dk</span>
+              <button type="button" id="btn-isolate-organ" onclick="toggleIsolateSelected()" class="px-2 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-900 text-[10px] font-extrabold cursor-pointer">Tek Başına Göster</button>
+            </div>
+          </div>
+          <p id="hud-organ-desc" class="text-[11px] text-slate-700 font-semibold mt-0.5 leading-snug">3B burun, yutak, gırtlak, soluk borusu, bronşlar, akciğerler, göğüs kafesi veya kubbeli diyaframa tıkla.</p>
+        </div>
+
+        <div class="pointer-events-auto bg-[#0f294a]/95 backdrop-blur text-white px-2.5 py-1.5 rounded-xl border border-sky-500/40 flex flex-wrap items-center gap-1.5 text-xs shadow-lg">
+          <button type="button" onclick="manualInhale()" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 font-extrabold cursor-pointer">⬇️ Soluk Al</button>
+          <button type="button" onclick="manualExhale()" class="px-2.5 py-1 rounded-lg bg-orange-600 hover:bg-orange-500 font-extrabold cursor-pointer">⬆️ Soluk Ver</button>
+          <button type="button" onclick="startAutoBreathing()" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-extrabold cursor-pointer"><i class="fa-solid fa-play"></i></button>
+          <button type="button" onclick="togglePauseBreathing()" class="px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold cursor-pointer"><i class="fa-solid fa-pause" id="ctrl-pause-icon"></i> <span id="ctrl-pause-text">Duraklat</span></button>
+          <button type="button" onclick="runSingleCycle()" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-bold cursor-pointer">1 Döngü</button>
+          <button type="button" onclick="resetSim()" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 font-bold cursor-pointer" title="Sıfırla"><i class="fa-solid fa-rotate-left"></i></button>
+          <select id="sel-speed" onchange="setAnimSpeed(parseFloat(this.value))" class="bg-slate-800 border border-slate-600 rounded px-1.5 py-1 text-[11px] font-bold">
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1x</option>
+            <option value="2">2x</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAĞ %25: 12 MODÜL, CANLI GÖSTERGELER, DEFTER & TEST -->
+    <aside id="control-pane" class="w-full lg:w-[25%] flex-1 lg:h-full bg-white flex flex-col min-h-0 overflow-hidden">
+      <div class="bg-slate-100 p-2 border-b border-slate-200 shrink-0">
+        <select id="tab-select" onchange="switchTab(this.value)" class="w-full bg-white border-2 border-sky-500 rounded-xl px-2.5 py-2 text-xs font-extrabold text-[#0f294a] cursor-pointer">
+          <option value="exp2">2. Soluk Alma &amp; Verme (Ana 3B Deney)</option>
+          <option value="exp1">1. Solunum Organlarını Keşfet (9 Yapı)</option>
+          <option value="exp3">3. Şişe–Balon Diyafram Modeli (3B)</option>
+          <option value="exp4">4. Alveollerde Gaz Alışverişi (3B)</option>
+          <option value="exp5">5. Solunan ve Verilen Hava Karşılaştırma</option>
+          <option value="exp6">6. Dinlenme ve Egzersizde Solunum</option>
+          <option value="exp7">7. Solunum Hızı &amp; Sanal Sayaç</option>
+          <option value="exp8">8. Hava Yolları &amp; Burun Filtresi (3B)</option>
+          <option value="link">↔ Solunum &amp; Dolaşım Birlikte Çalışması</option>
+          <option value="health">💚 Sağlıklı Solunum &amp; Yeşilay</option>
+          <option value="notebook">📓 Sanal Deney Defterim</option>
+          <option value="missions">🎯 12 Öğrenci Görevi &amp; Test</option>
+        </select>
+      </div>
+
+      <!-- CANLI ÖZET TELEMETRİ ŞERİDİ -->
+      <div class="px-3 py-2 bg-sky-50 border-b border-sky-200 grid grid-cols-2 gap-1.5 text-[11px] shrink-0">
+        <div><span class="text-slate-500 font-bold">Aşama:</span> <strong id="telePhase" class="text-[#0f294a]">Soluk Alma</strong></div>
+        <div><span class="text-slate-500 font-bold">Diyafram:</span> <strong id="teleDiaph" class="text-orange-700">Kasılıyor ↓</strong></div>
+        <div><span class="text-slate-500 font-bold">Hacim:</span> <strong id="teleVol" class="text-emerald-700">Artıyor ↑</strong></div>
+        <div><span class="text-slate-500 font-bold">Döngü:</span> <strong id="teleCycles" class="mono text-sky-900">0</strong></div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll p-3 space-y-3 text-xs">
+
+        <!-- PANE EXP2: SOLUK ALMA VE VERME -->
+        <div id="pane-exp2" class="resp-pane space-y-3">
+          <div class="font-black text-sm text-[#0f294a]">🫁 2. Soluk Alma ve Soluk Verme</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="manualInhale()" class="py-2 rounded-xl bg-sky-600 text-white font-black cursor-pointer">⬇️ SOLUK AL</button>
+            <button type="button" onclick="manualExhale()" class="py-2 rounded-xl bg-orange-600 text-white font-black cursor-pointer">⬆️ SOLUK VER</button>
+          </div>
+          <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 font-semibold text-slate-800">
+            <strong>Soluk Alma Sırası:</strong> Diyafram kasılır ve aşağı inerek yassılaşır → Göğüs boşluğu hacmi artar → Göğüs kafesi genişler → Akciğerler genişler → Hava burundan içeri dolar.
+          </div>
+          <div class="p-2.5 rounded-xl border border-slate-200 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-[#0f294a]">Yapıları Göster / Gizle</span>
+              <button type="button" onclick="showAllOrgans()" class="text-[11px] font-bold text-sky-700 underline cursor-pointer">Tümünü Aç</button>
+            </div>
+            <div id="organ-toggles-grid" class="grid grid-cols-2 gap-1 text-[11px]"></div>
+          </div>
+          <button type="button" onclick="quickLogCurrentToNotebook()" class="w-full py-2 rounded-xl bg-[#0f294a] text-white font-black cursor-pointer">📓 Mevcut Ölçümü Deftere Aktar</button>
+        </div>
+
+        <!-- PANE EXP1: ORGANLARI KEŞFET -->
+        <div id="pane-exp1" class="resp-pane hidden space-y-3">
+          <div class="font-black text-sm text-[#0f294a]">🔎 1. Solunum Organlarını Keşfet (9 Yapı)</div>
+          <div id="organChipsWrap" class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="selectOrgan('burun')" class="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-sky-100 font-bold text-left cursor-pointer">1. Burun</button>
+            <button type="button" onclick="selectOrgan('yutak')" class="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-sky-100 font-bold text-left cursor-pointer">2. Yutak</button>
+            <button type="button" onclick="selectOrgan('girtlak')" class="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-sky-100 font-bold text-left cursor-pointer">3. Gırtlak</button>
+            <button type="button" onclick="selectOrgan('soluk')" class="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-sky-100 font-bold text-left cursor-pointer">4. Soluk Borusu</button>
+            <button type="button" onclick="selectOrgan('brons')" class="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-sky-100 font-bold text-left cursor-pointer">5. Bronşlar</button>
+            <button type="button" onclick="selectOrgan('akciger')" class="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-sky-100 font-bold text-left cursor-pointer">6. Akciğerler</button>
+            <button type="button" onclick="selectOrgan('alveol')" class="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-sky-100 font-bold text-left cursor-pointer">7. Alveoller</button>
+            <button type="button" onclick="selectOrgan('diyafram')" class="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-sky-100 font-bold text-left cursor-pointer">8. Diyafram</button>
+            <button type="button" onclick="selectOrgan('gogus')" class="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-sky-100 font-bold text-left cursor-pointer col-span-2">9. Göğüs Kafesi</button>
+          </div>
+          <div id="organDetailCard" class="p-3 rounded-xl bg-sky-50 border border-sky-200 font-semibold text-slate-800">
+            Bir organ seçerek görevini ve 3B modelde yerini incele.
+          </div>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="clearOrganFocus()" class="flex-1 py-2 rounded-xl bg-slate-100 font-bold cursor-pointer">👁️ Tümünü Göster</button>
+            <button type="button" onclick="testSelectedOrganAction()" class="flex-1 py-2 rounded-xl bg-amber-500 text-slate-950 font-black cursor-pointer">✨ Canlandır</button>
+          </div>
+        </div>
+
+        <!-- PANE EXP3: ŞİŞE-BALON MODELİ -->
+        <div id="pane-exp3" class="resp-pane hidden space-y-3">
+          <div class="font-black text-sm text-[#0f294a]">🧪 3. 3B Şişe–Balon Diyafram Modeli</div>
+          <p class="text-slate-600 font-semibold">Alttaki esnek zarı aşağı çektiğinde iç hacim artar, basınç düşer ve balonlar şişer!</p>
+          <div class="p-3 rounded-xl bg-orange-50 border border-orange-200 space-y-2">
+            <label class="font-black text-orange-950 block">Esnek Zar Konumu (Yukarı İt ↔ Aşağı Çek)</label>
+            <input type="range" id="bottleSlider" min="0" max="100" value="35" oninput="setBottlePull(this.value)" class="w-full accent-orange-600 cursor-pointer" />
+            <div class="flex gap-1.5">
+              <button type="button" onclick="setBottlePull(100)" class="flex-1 py-1.5 rounded bg-orange-600 text-white font-black cursor-pointer">⬇️ Aşağı Çek (Şişir)</button>
+              <button type="button" onclick="setBottlePull(0)" class="flex-1 py-1.5 rounded bg-white border border-orange-300 font-bold cursor-pointer">⬆️ Yukarı İt (Söndür)</button>
+            </div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 font-semibold space-y-1">
+            <div><strong>Şişe:</strong> Göğüs kafesi / boşluğu</div>
+            <div><strong>Y Borusu:</strong> Soluk borusu ve bronşlar</div>
+            <div><strong>2 Balon:</strong> Sağ ve sol akciğerler</div>
+            <div><strong>Esnek Zar:</strong> Diyafram kası</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 font-bold text-amber-950 text-[11px]">
+            ⚠️ <strong>Model Sınırlılığı:</strong> Bu düzenek basitleştirilmiş temsili bir modeldir; gerçekte göğüs kafesi de hareket eder ve akciğerlerde milyonlarca alveol bulunur.
+          </div>
+        </div>
+
+        <!-- PANE EXP4: ALVEOLLERDE GAZ ALIŞVERİŞİ -->
+        <div id="pane-exp4" class="resp-pane hidden space-y-3">
+          <div class="font-black text-sm text-[#0f294a]">🫧 4. Alveollerde 3B Gaz Alışverişi</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="setAlveoliMode('o2')" class="py-2 rounded-xl bg-sky-600 text-white font-black cursor-pointer">🔵 O₂ Takip</button>
+            <button type="button" onclick="setAlveoliMode('co2')" class="py-2 rounded-xl bg-orange-600 text-white font-black cursor-pointer">🟠 CO₂ Takip</button>
+            <button type="button" onclick="setAlveoliMode('both')" class="col-span-2 py-2 rounded-xl bg-emerald-600 text-white font-black cursor-pointer">▶ Her İkisini Başlat</button>
+            <button type="button" onclick="setAlveoliSpeed(0.4)" class="py-1.5 rounded-lg bg-slate-100 border font-bold cursor-pointer">🐢 Yavaşlat</button>
+            <button type="button" onclick="toggleAlveoliPause()" id="btnAlvPause" class="py-1.5 rounded-lg bg-slate-100 border font-bold cursor-pointer">⏸ Duraklat</button>
+            <button type="button" onclick="toggleAlveoliParticles()" class="col-span-2 py-1.5 rounded-lg bg-slate-100 border font-bold cursor-pointer">👁️ Parçacıkları Göster/Gizle</button>
+          </div>
+          <div id="alveoliClickInfo" class="p-3 rounded-xl bg-sky-50 border border-sky-200 font-semibold text-slate-800">
+            3B sahnedeki mavi (O₂) veya turuncu (CO₂) kürelere dokunarak geçiş yönünü incele: O₂ yoğun olduğu alveolden kılcal damara; CO₂ kandan alveole geçer.
+          </div>
+        </div>
+
+        <!-- PANE EXP5: SOLUNAN & VERİLEN HAVA -->
+        <div id="pane-exp5" class="resp-pane hidden space-y-3">
+          <div class="font-black text-sm text-[#0f294a]">⚖️ 5. Solunan ve Verilen Hava</div>
+          <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 space-y-2 font-bold">
+            <div>⬇️ Solunan Hava: O₂ <strong>%21</strong> • CO₂ <strong>%0,04</strong> • Azot ~%79</div>
+            <div>⬆️ Verilen Hava: O₂ <strong>%16</strong> • CO₂ <strong>%4</strong> • Su Buharı artar</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 font-bold text-amber-950 text-[11px]">
+            ⚠️ <strong>Dikkat:</strong> Soluk verdiğimiz havada hâlâ ~%16 oranında oksijen bulunur!
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="font-black">Çıkarım: Verilen havada CO₂ artıp O₂ azalması neyi gösterir?</div>
+            <button type="button" onclick="checkExp5Inference(0)" class="w-full p-1.5 rounded bg-white border text-left font-bold cursor-pointer">A) Soluk verirken hiç oksijen çıkmaz</button>
+            <button type="button" onclick="checkExp5Inference(1)" class="w-full p-1.5 rounded bg-white border text-left font-bold cursor-pointer">B) Alveollerde O₂ kana geçip CO₂ atılmıştır</button>
+            <div id="exp5InfFeedback" class="font-black"></div>
+          </div>
+        </div>
+
+        <!-- PANE EXP6: EGZERSİZ -->
+        <div id="pane-exp6" class="resp-pane hidden space-y-3">
+          <div class="font-black text-sm text-[#0f294a]">🏃 6. Dinlenme ve Egzersizde Solunum</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="setActivity('dinlenme')" id="ex-dinlenme" class="py-2 rounded-xl bg-sky-600 text-white font-black cursor-pointer">🪑 Dinlenme (14)</button>
+            <button type="button" onclick="setActivity('yuruyus')" id="ex-yuruyus" class="py-2 rounded-xl bg-white border font-bold cursor-pointer">🚶 Yürüyüş (20)</button>
+            <button type="button" onclick="setActivity('hafif')" id="ex-hafif" class="py-2 rounded-xl bg-white border font-bold cursor-pointer">🏃 Hafif Koşu (26)</button>
+            <button type="button" onclick="setActivity('hizli')" id="ex-hizli" class="py-2 rounded-xl bg-white border font-bold cursor-pointer">⚡ Hızlı Koşu (34)</button>
+            <button type="button" onclick="setActivity('toparlanma')" id="ex-toparlanma" class="col-span-2 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 font-black cursor-pointer">🧘 Egzersiz Sonrası Toparlanma</button>
+          </div>
+          <div id="exStatusBox" class="p-3 rounded-xl bg-sky-50 border border-sky-200 font-semibold text-slate-800"></div>
+          <canvas id="exerciseChart" width="540" height="165" class="w-full h-[115px] bg-white rounded-xl border border-sky-200"></canvas>
+          <button type="button" onclick="saveActivityToNotebook()" class="w-full py-2 rounded-xl bg-emerald-600 text-white font-black cursor-pointer">📓 Bu Ölçümü Deftere Kaydet</button>
+        </div>
+
+        <!-- PANE EXP7: SOLUNUM HIZI & SAYAÇ -->
+        <div id="pane-exp7" class="resp-pane hidden space-y-3">
+          <div class="font-black text-sm text-[#0f294a]">🎛️ 7. Solunum Hızı &amp; Gözlem Sayacı</div>
+          <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 space-y-2">
+            <div class="flex justify-between font-black"><span>Hız: <span id="rateSliderVal">14</span> /dk</span><span id="cycleSecVal" class="mono">4.29 sn</span></div>
+            <input type="range" id="rateSlider" min="8" max="40" value="14" oninput="setRespRate(Number(this.value))" class="w-full accent-sky-600 cursor-pointer" />
+            <div class="flex gap-1">
+              <button type="button" onclick="setRespRate(12)" class="flex-1 py-1 rounded bg-white border font-bold cursor-pointer">12/dk</button>
+              <button type="button" onclick="setRespRate(24)" class="flex-1 py-1 rounded bg-white border font-bold cursor-pointer">24/dk</button>
+              <button type="button" onclick="setRespRate(30)" class="flex-1 py-1 rounded bg-white border font-bold cursor-pointer">30/dk</button>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-2">
+            <div class="font-black text-amber-950">⏱️ Sanal Gözlem Sayacı</div>
+            <div class="flex gap-1">
+              <button type="button" onclick="startObsTimer(15)" class="flex-1 py-1.5 rounded bg-orange-600 text-white font-black cursor-pointer">15 sn</button>
+              <button type="button" onclick="startObsTimer(30)" class="flex-1 py-1.5 rounded bg-orange-600 text-white font-black cursor-pointer">30 sn</button>
+              <button type="button" onclick="stopObsTimer()" class="px-2 py-1.5 rounded bg-white border font-bold cursor-pointer">Dur</button>
+            </div>
+            <div id="obsTimerDisplay" class="font-black text-slate-900">Hazır.</div>
+          </div>
+        </div>
+
+        <!-- PANE EXP8: BURUN HAVA YOLU -->
+        <div id="pane-exp8" class="resp-pane hidden space-y-3">
+          <div class="font-black text-sm text-[#0f294a]">🌬️ 8. Hava Yolları ve Temiz Hava (3B)</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="setAirEnv('clean')" id="airEnvClean" class="py-2 rounded-xl bg-emerald-600 text-white font-black cursor-pointer">🌿 Temiz Hava</button>
+            <button type="button" onclick="setAirEnv('dust')" id="airEnvDust" class="py-2 rounded-xl bg-white border font-bold cursor-pointer">🌫️ Tozlu Hava</button>
+          </div>
+          <div id="airEnvExplain" class="p-3 rounded-xl bg-sky-50 border border-sky-200 font-semibold text-slate-800">
+            3B burun tünelindeki kıllar ve mukus tabakası toz parçacıklarını tutar, havayı nemlendirir ve ısıtır.
+          </div>
+        </div>
+
+        <!-- PANE LINK -->
+        <div id="pane-link" class="resp-pane hidden space-y-3">
+          <div class="font-black text-sm text-[#0f294a]">🔗 Solunum ve Dolaşım İlişkisi</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="runLinkJourney('o2')" class="py-2 rounded-xl bg-sky-600 text-white font-black cursor-pointer">🔵 O₂ Yolculuğu</button>
+            <button type="button" onclick="runLinkJourney('co2')" class="py-2 rounded-xl bg-orange-600 text-white font-black cursor-pointer">🟠 CO₂ Dönüşü</button>
+          </div>
+          <div id="linkExplainBox" class="p-3 rounded-xl bg-sky-50 border border-sky-200 font-semibold text-slate-800">
+            Solunum sistemi havadaki O₂'yi alveollere alır; dolaşım sistemi kanla dokulara taşır.
+          </div>
+        </div>
+
+        <!-- PANE HEALTH -->
+        <div id="pane-health" class="resp-pane hidden space-y-3">
+          <div class="font-black text-sm text-emerald-900">💚 Sağlıklı Solunum &amp; Yeşilay</div>
+          <div id="healthChoicesWrap" class="space-y-1.5"></div>
+          <div id="healthScoreBox" class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 font-bold"></div>
+          <div class="p-2.5 rounded-xl bg-teal-50 border border-teal-200 text-[11px] font-semibold">
+            🌿 <strong>Yeşilay:</strong> Tütün ve elektronik sigara ürünlerinden uzak durmak, sınıf ve odaları havalandırmak solunum sağlığını korur.
+          </div>
+        </div>
+
+        <!-- PANE NOTEBOOK -->
+        <div id="pane-notebook" class="resp-pane hidden space-y-3">
+          <div class="font-black text-sm text-[#0f294a]">📓 Sanal Deney Defterim</div>
+          <form onsubmit="saveNotebookEntry(event)" class="space-y-1.5">
+            <input id="nbExpName" required placeholder="Deney adı" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border font-bold" value="Solunum Hızı Deneyi" />
+            <div class="grid grid-cols-2 gap-1.5">
+              <input id="nbCondition" required placeholder="Durum" class="px-2.5 py-1.5 rounded-lg bg-slate-50 border font-bold" value="Dinlenme" />
+              <input id="nbRate" type="number" required placeholder="Soluk/dk" class="px-2.5 py-1.5 rounded-lg bg-slate-50 border font-bold" value="14" />
+            </div>
+            <input id="nbDiaph" placeholder="Diyafram hareketi" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border font-semibold" />
+            <input id="nbLung" placeholder="Akciğer değişimi" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border font-semibold" />
+            <input id="nbResult" placeholder="Bilimsel sonucum" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border font-semibold" />
+            <button type="submit" class="w-full py-2 rounded-xl bg-emerald-600 text-white font-black cursor-pointer">💾 Kaydet</button>
+          </form>
+          <div class="flex gap-1 flex-wrap">
+            <button type="button" onclick="toggleNbChartType()" class="px-2 py-1 rounded bg-sky-100 font-black cursor-pointer">Grafik Türü</button>
+            <button type="button" onclick="copyNotebook()" class="px-2 py-1 rounded bg-slate-100 font-bold cursor-pointer">Kopyala</button>
+            <button type="button" onclick="downloadNotebook()" class="px-2 py-1 rounded bg-sky-600 text-white font-black cursor-pointer">İndir</button>
+            <button type="button" onclick="clearNotebook()" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold cursor-pointer">Temizle</button>
+          </div>
+          <canvas id="nbChartCanvas" width="440" height="120" class="w-full h-[105px] bg-sky-50 rounded-xl border"></canvas>
+          <div id="nbTableBody" class="space-y-1.5"></div>
+        </div>
+
+        <!-- PANE MISSIONS & QUIZ -->
+        <div id="pane-missions" class="resp-pane hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-sm text-[#0f294a]">🎯 12 Öğrenci Görevi</span>
+            <span id="hdrMissionBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-black">0 / 12</span>
+          </div>
+          <div id="missionsListWrap" class="space-y-1.5"></div>
+          <hr />
+          <div class="flex items-center justify-between">
+            <span class="font-black text-sm text-[#0f294a]">📝 12 Soruluk Test</span>
+            <div class="flex gap-1 items-center">
+              <span id="quizScoreText" class="font-black text-sky-900">0 / 12</span>
+              <button type="button" onclick="resetQuiz()" class="px-2 py-0.5 rounded bg-slate-100 font-bold cursor-pointer">Sıfırla</button>
+            </div>
+          </div>
+          <div id="quizListWrap" class="space-y-2"></div>
+        </div>
+
+      </div>
+    </aside>
+  </main>
+
+  <script src="anatomy-3d/anatomy-viewer-core.js?v=20261215_0030"></script>
+  <script src="anatomy-3d/respiratory-3d.js?v=20261215_0030"></script>
+  <script>
+    const RESP_NB_KEY = "rotali_solunum_nb_v1";
+    const RespState = {
+      activeTab: 'exp2',
+      rate: 14,
+      speed: 1,
+      isPlaying: true,
+      soundOn: false,
+      labelsOn: true,
+      isExploded: false,
+      isIsolated: false,
+      selectedOrganId: 'diyafram',
+      bottleSync: true,
+      alvPaused: false,
+      alvParticlesVis: true,
+      activity: 'dinlenme',
+      exHistory: [14, 14, 14],
+      nbChartType: 'bar',
+      completedExperiments: {},
+      missionPredictions: {},
+      quizAnswers: {},
+      hiddenOrgans: new Set(),
+      healthSelected: new Set(),
+      obsTimerId: null
+    };
+
+    const ORGAN_INFO = {
+      burun: {
+        name: "1. Burun",
+        desc: "Havanın solunum sistemine ilk giriş kapısıdır. İçindeki burun kılları ve mukus havayı süzer; kılcal damarlar havayı ısıtır ve mukus nemlendirir.",
+        action: "Burun kılları tozları süzdü, hava nemlendirildi ve ısıtıldı!"
+      },
+      yutak: {
+        name: "2. Yutak",
+        desc: "Ağız ve burun boşluğunun arkasında yer alır. Burundan gelen havayı gırtlağa doğru yönlendirir.",
+        action: "Hava yutaktan geçerek gırtlağa yönlendirildi."
+      },
+      girtlak: {
+        name: "3. Gırtlak",
+        desc: "Yutaktan gelen havayı soluk borusuna iletir. İçindeki ses telleri havanın geçişiyle titreşerek ses oluşumunda görev alır.",
+        action: "Hava gırtlaktan geçti ve ses telleri titreşti!"
+      },
+      soluk: {
+        name: "4. Soluk Borusu",
+        desc: "Üst üste dizilmiş kıkırdak halkalardan oluşur; bu sayede her zaman açık kalır. Havayı bronşlara iletir.",
+        action: "Hava kıkırdak halkalı soluk borusundan aşağı ilerledi."
+      },
+      brons: {
+        name: "5. Sağ ve Sol Bronşlar",
+        desc: "Soluk borusu iki ana kola (sağ ve sol bronş) ayrılır ve havayı sağ ve sol akciğerlere ulaştırır.",
+        action: "Hava iki ana bronşla sağ ve sol akciğere dağıtıldı."
+      },
+      akciger: {
+        name: "6. Akciğerler",
+        desc: "Göğüs boşluğunda yer alan süngerimsi yapıdaki temel solunum organlarıdır. Soluk alırken genişler, soluk verirken küçülür.",
+        action: "Akciğerler bir tam soluk alma–verme hacim değişimi yaptı."
+      },
+      alveol: {
+        name: "7. Alveoller",
+        desc: "Akciğerlerin içindeki milyonlarca küçük hava keseciğidir. Etrafını saran kılcal damarlarla oksijen ve karbondioksit alışverişi burada gerçekleşir.",
+        action: "Alveollerde O₂ kana, CO₂ alveol boşluğuna geçti!"
+      },
+      diyafram: {
+        name: "8. Diyafram",
+        desc: "Göğüs boşluğu ile karın boşluğunu ayıran kaslı yapıdır. Soluk alırken kasılıp aşağı inerek yassılaşır; sakin soluk verirken gevşeyip yukarı doğru kubbeleşir.",
+        action: "Diyafram kasılıp aşağı indi, ardından gevşeyip kubbeleşti."
+      },
+      gogus: {
+        name: "9. Göğüs Kafesi",
+        desc: "Kaburgalar ve göğüs kemiğinden oluşur. Akciğerleri korur; soluk alırken genişleyip yükselir, soluk verirken daralır.",
+        action: "Göğüs kafesi soluk almayla birlikte genişledi."
+      }
+    };
+    const ACTIVITIES = {
+      dinlenme: { name: "Dinlenme", rate: 14, note: "Dinlenme hâlinde kasların oksijen ihtiyacı düşük olduğundan solunum sakin ve yavaştır (~14 soluk/dk)." },
+      yuruyus: { name: "Yürüyüş", rate: 20, note: "Yürüyüşte kaslar daha fazla enerji kullanır; solunum hızı ve diyafram hareketleri artar (~20 soluk/dk)." },
+      hafif: { name: "Hafif Koşu", rate: 26, note: "Hafif koşuda hücrelere daha hızlı oksijen ulaştırmak için solunum belirgin biçimde hızlanır (~26 soluk/dk)." },
+      hizli: { name: "Hızlı Koşu", rate: 34, note: "Hızlı koşuda kasların oksijen ihtiyacı ve CO₂ üretimi yükselir; akciğerler çok daha sık çalışır (~34 soluk/dk)." },
+      toparlanma: { name: "Egzersiz Sonrası Dinlenme", rate: 32, note: "Egzersiz bitince solunum hızı hemen düşmez; örnek bir toparlanma eğrisiyle kademeli olarak dinlenme düzeyine iner." }
+    };
+    const HEALTH_ITEMS = [
+      { id: "h1", text: "Sınıf ve odaları düzenli havalandırmak", healthy: true, why: "Temiz hava ve oksijen sirkülasyonu solunum sağlığını destekler." },
+      { id: "h2", text: "Tütün ve elektronik sigara ürünlerinden uzak durmak", healthy: true, why: "Tütün ve e-sigara solunum yollarına ve alveollere ciddi zarar verir." },
+      { id: "h3", text: "Açık ve temiz havada düzenli egzersiz yapmak", healthy: true, why: "Düzenli fiziksel aktivite akciğer kapasitesini ve diyafram gücünü destekler." },
+      { id: "h4", text: "Kapalı ve havasız ortamlarda uzun süre kalmak", healthy: false, why: "Havasız ortamlarda karbondioksit ve kirleticiler artar." },
+      { id: "h5", text: "Hava kirliliğini azaltmaya yönelik çevre dostu tercihler yapmak", healthy: true, why: "Daha temiz bir atmosfer tüm canlıların solunum sağlığını korur." },
+      { id: "h6", text: "Ağız yerine mümkün olduğunca burundan nefes almak", healthy: true, why: "Burun havayı süzer, nemlendirir ve ısıtır." }
+    ];
+    const RESP_MISSIONS = [
+      { id: "m1", title: "Görev 1: Solunum organlarını keşfet ve sırasını incele", reqKey: "organ_explore", tab: "exp1", predictQ: "Hava burundan sonra hangi sırayla akciğerlere ulaşır?", conclusion: "Hava: Burun → Yutak → Gırtlak → Soluk Borusu → Bronşlar → Akciğerler → Alveoller yolunu izler." },
+      { id: "m2", title: "Görev 2: Diyaframı aşağı hareket ettir ve sonucunu gözlemle", reqKey: "inhale_done", tab: "exp2", predictQ: "Diyafram aşağı inince göğüs boşluğu hacmi nasıl değişir?", conclusion: "Diyafram kasılıp aşağı indiğinde göğüs boşluğu hacmi artar ve hava akciğerlere dolar." },
+      { id: "m3", title: "Görev 3: Soluk alma sırasında akciğerlerin değişimini incele", reqKey: "inhale_done", tab: "exp2", predictQ: "Soluk alırken akciğerler büyür mü küçülür mü?", conclusion: "Soluk alırken içeri dolan havayla akciğerler genişler." },
+      { id: "m4", title: "Görev 4: Soluk verme sırasında diyaframın hareketini göster", reqKey: "exhale_done", tab: "exp2", predictQ: "Sakin soluk vermede diyafram hangi yöne gider?", conclusion: "Sakin soluk vermede diyafram gevşer ve yukarı doğru kubbeleşir." },
+      { id: "m5", title: "Görev 5: Şişe–balon modelini çalıştır", reqKey: "bottle_moved", tab: "exp3", predictQ: "Esnek zarı aşağı çekersen balonlara ne olur?", conclusion: "Zar aşağı çekilince şişe iç hacmi artar, iç basınç azalır ve balonlar şişer." },
+      { id: "m6", title: "Görev 6: Oksijenin alveollerden kana geçişini takip et", reqKey: "alv_o2", tab: "exp4", predictQ: "Oksijen alveolden nereye geçer?", conclusion: "Oksijen derişim farkıyla alveol duvarından kılcal damardaki kana geçer." },
+      { id: "m7", title: "Görev 7: Karbondioksitin akciğerlerden uzaklaştırılmasını göster", reqKey: "alv_co2", tab: "exp4", predictQ: "Karbondioksit kandan hangi yapıya geçer?", conclusion: "Karbondioksit kılcal damardan alveol havasına geçip soluk vermeyle dışarı atılır." },
+      { id: "m8", title: "Görev 8: Solunan ve verilen havadaki oksijen miktarlarını karşılaştır", reqKey: "air_compared", tab: "exp5", predictQ: "Soluk verdiğimiz havada oksijen var mıdır?", conclusion: "Evet! Solunan havada ~%21, verilen havada ~%16 oksijen bulunur." },
+      { id: "m9", title: "Görev 9: Dinlenme ve koşu solunum hızlarını karşılaştır", reqKey: "ex_compared", tab: "exp6", predictQ: "Koşarken solunum sayısı neden artar?", conclusion: "Kasların artan oksijen ihtiyacını karşılamak için solunum sayısı artar." },
+      { id: "m10", title: "Görev 10: Solunum hızını 12'den 24'e çıkar ve sonucu gözlemle", reqKey: "rate_24", tab: "exp7", predictQ: "Solunum hızı 2 katına çıkarsa 1 döngü süresi nasıl değişir?", conclusion: "12/dk'da 5 sn olan döngü süresi, 24/dk'da 2,5 sn'ye düşer (yarıya iner)." },
+      { id: "m11", title: "Görev 11: Solunum ve dolaşım sistemlerinin birlikte çalışmasını açıkla", reqKey: "link_run", tab: "link", predictQ: "Alveollerden kana geçen oksijeni dokulara hangi sistem taşır?", conclusion: "Solunum sistemi oksijeni alveollere alır, dolaşım sistemi kanla vücut dokularına taşır." },
+      { id: "m12", title: "Görev 12: Solunum sistemini koruyan sağlıklı davranışları belirle", reqKey: "health_done", tab: "health", predictQ: "Temiz hava ve tütünden uzak durmak neden önemlidir?", conclusion: "Temiz hava, düzenli egzersiz ve tütün ürünlerinden uzak durmak akciğerleri korur." }
+    ];
+    const RESP_QUIZ = [
+      { q: "1. Soluk alma sırasında diyafram kası nasıl hareket eder?", opts: ["Kasılır ve aşağı inerek yassılaşır", "Gevşer ve yukarı kubbeleşir", "Hiç hareket etmez", "Akciğerlerin üstüne çıkar"], ans: 0, why: "Soluk alırken diyafram kasılır, aşağı iner ve yassılaşır; böylece göğüs boşluğu hacmi artar." },
+      { q: "2. Havanın solunum yollarında izlediği doğru sıra hangisidir?", opts: ["Burun → Gırtlak → Yutak → Bronş", "Burun → Yutak → Gırtlak → Soluk Borusu → Bronş → Akciğer", "Yutak → Burun → Soluk Borusu → Alveol", "Soluk Borusu → Burun → Akciğer → Yutak"], ans: 1, why: "Hava sırasıyla Burun → Yutak → Gırtlak → Soluk Borusu → Bronşlar → Akciğerler ve Alveoller yolunu izler." },
+      { q: "3. Şişe–balon modelinde alttaki esnek zar hangi yapıyı temsil eder?", opts: ["Soluk borusu", "Alveoller", "Diyafram kası", "Burun kılları"], ans: 2, why: "Şişe-balon modelinde esnek zar diyaframı, balonlar akciğerleri, Y borusu ise hava yollarını temsil eder." },
+      { q: "4. Şişe–balon modelinde esnek zar aşağı çekildiğinde ne olur?", opts: ["İç hacim azalır, balonlar söner", "İç hacim artar, iç basınç azalır, balonlar şişer", "Balonlar hiç değişmez", "Şişe iç basıncı artar"], ans: 1, why: "Zar aşağı çekilince şişe iç hacmi artar, iç basınç düşer ve dışarıdan giren havayla balonlar şişer." },
+      { q: "5. Akciğerlerde oksijen ve karbondioksit alışverişi tam olarak nerede gerçekleşir?", opts: ["Yutakta", "Gırtlakta", "Alveoller ile kılcal damarlar arasında", "Burun kıllarında"], ans: 2, why: "Gaz alışverişi akciğerlerdeki alveoller ile onları saran kılcal damarlar arasında gerçekleşir." },
+      { q: "6. (Doğru / Yanlış) Soluk verdiğimiz havada hiç oksijen bulunmaz.", opts: ["Doğru", "Yanlış (Yaklaşık %16 oksijen bulunur)"], ans: 1, why: "Yanlış! Solunan havada ~%21, soluk verdiğimiz havada ise ~%16 oksijen hâlâ bulunur." },
+      { q: "7. Ses tellerinin bulunduğu ve ses oluşumunda görev alan yapı hangisidir?", opts: ["Gırtlak", "Diyafram", "Alveol", "Bronş"], ans: 0, why: "Gırtlak, havayı soluk borusuna iletir ve içindeki ses telleriyle ses oluşumunda görev alır." },
+      { q: "8. Dinlenme hâlinden hızlı koşuya geçildiğinde solunum grafiği nasıl değişir?", opts: ["Soluk/dakika değeri düşer", "Soluk/dakika değeri yükselir", "Sabit kalır", "Sıfıra iner"], ans: 1, why: "Egzersiz sırasında kasların oksijen ihtiyacı arttığı için dakikadaki solunum sayısı yükselir." },
+      { q: "9. Solunum hızı 12 soluk/dakika iken bir tam solunum döngüsü yaklaşık kaç saniye sürer?", opts: ["2 saniye", "5 saniye", "12 saniye", "1 saniye"], ans: 1, why: "60 saniye ÷ 12 soluk = 5 saniye/döngü." },
+      { q: "10. Sakin soluk verme sırasında aşağıdakilerden hangisi gerçekleşir?", opts: ["Diyafram kasılır ve aşağı iner", "Göğüs boşluğu hacmi artar", "Diyafram gevşer, yukarı kubbeleşir ve akciğerler küçülür", "Hava dışarıdan akciğerlere dolar"], ans: 2, why: "Sakin soluk vermede diyafram gevşer, yukarı kubbeleşir, göğüs boşluğu daralır ve hava dışarı çıkar." },
+      { q: "11. Burun boşluğunun solunum sistemindeki temel görevi nedir?", opts: ["Gaz alışverişi yapmak", "Havayı süzmek, nemlendirmek ve ısıtmak", "Kanı pompalamak", "Ses üretmek"], ans: 1, why: "Burun kılları, mukus ve kılcal damarlar sayesinde alınan hava süzülür, nemlendirilir ve ısıtılır." },
+      { q: "12. Solunum sistemi ile dolaşım sistemi nasıl birlikte çalışır?", opts: ["İkisi birbirinden tamamen bağımsızdır", "Solunum alveollere O₂ alır, dolaşım bu O₂'yi kanla vücut dokularına taşır", "Dolaşım sistemi havayı burundan alır", "Solunum sistemi kanı pompalar"], ans: 1, why: "Solunum sistemi gaz alışverişini sağlar; dolaşım sistemi O₂'yi dokulara, CO₂'yi akciğerlere taşır." }
+    ];
+
+    const Resp3D = window.createRespiratoryLab3D(document.getElementById('webgl-stage'), {
+      onProgress(pct, lbl) {
+        const b = document.getElementById('glb-load-bar');
+        const p = document.getElementById('glb-load-pct');
+        const l = document.getElementById('glb-load-label');
+        if (b) b.style.width = pct + '%';
+        if (p) p.textContent = '%' + Math.round(pct);
+        if (l && lbl) l.textContent = lbl;
+      },
+      onLoaded() {
+        const ov = document.getElementById('glb-loader-overlay');
+        if (ov) ov.style.display = 'none';
+      },
+      onSelectOrgan(id, info) {
+        RespState.selectedOrganId = id;
+        document.getElementById('hud-organ-title').textContent = info.title || id;
+        document.getElementById('hud-organ-desc').textContent = info.role || '';
+        const card = document.getElementById('organDetailCard');
+        const d = ORGAN_INFO[id];
+        if (card && d) card.innerHTML = '<strong>' + d.name + ':</strong> ' + d.desc;
+        markExpAction('organ_explore');
+      },
+      onCycleComplete(cycles) {
+        const el = document.getElementById('teleCycles');
+        if (el) el.textContent = cycles + ' döngü';
+      },
+      onTelemetry(exp, isInhaling) {
+        const p = document.getElementById('telePhase');
+        const d = document.getElementById('teleDiaph');
+        const v = document.getElementById('teleVol');
+        if (p) p.textContent = isInhaling ? 'Soluk Alma' : 'Soluk Verme';
+        if (d) d.textContent = isInhaling ? 'Kasılıyor ↓ (Yassı)' : 'Gevşiyor ↑ (Kubbe)';
+        if (v) v.textContent = isInhaling ? 'Artıyor ↑' : 'Azalıyor ↓';
+      },
+      onClickAlveoliParticle(gasType) {
+        const box = document.getElementById('alveoliClickInfo');
+        if (box) {
+          box.innerHTML = gasType === 'o2'
+            ? '🔵 <strong>Oksijen (O₂):</strong> Yoğun olduğu alveol boşluğundan kılcal damardaki alyuvarlara geçiyor.'
+            : '🟠 <strong>Karbondioksit (CO₂):</strong> Kılcal damardan alveol boşluğuna geçerek soluk vermeyle dışarı atılıyor.';
+        }
+      }
+    });
+
+    function markExpAction(key) {
+      RespState.completedExperiments[key] = true;
+      updateMissionBadge();
+    }
+
+    function manualInhale() { RespState.isPlaying = true; updatePauseUI(); if (Resp3D) Resp3D.manualInhale(); markExpAction('inhale_done'); }
+    function manualExhale() { RespState.isPlaying = true; updatePauseUI(); if (Resp3D) Resp3D.manualExhale(); markExpAction('exhale_done'); }
+    function startAutoBreathing() { RespState.isPlaying = true; updatePauseUI(); if (Resp3D) Resp3D.setPlaying(true); }
+    function togglePauseBreathing() { RespState.isPlaying = !RespState.isPlaying; updatePauseUI(); if (Resp3D) Resp3D.setPlaying(RespState.isPlaying); }
+    function updatePauseUI() {
+      const i = document.getElementById('ctrl-pause-icon');
+      const t = document.getElementById('ctrl-pause-text');
+      if (i) i.className = RespState.isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+      if (t) t.textContent = RespState.isPlaying ? 'Duraklat' : 'Devam Et';
+    }
+    function runSingleCycle() { RespState.isPlaying = true; updatePauseUI(); if (Resp3D) Resp3D.singleCycle(); }
+    function setAnimSpeed(s) { RespState.speed = s; if (Resp3D) Resp3D.setSpeed(s); }
+    function resetSim() {
+      RespState.isPlaying = true; RespState.rate = 14; RespState.speed = 1;
+      document.getElementById('sel-speed').value = '1';
+      document.getElementById('chk-clip').checked = false;
+      document.getElementById('rng-clip').classList.add('hidden');
+      updatePauseUI();
+      showAllOrgans();
+      setRespRate(14);
+      if (Resp3D) Resp3D.reset();
+    }
+
+    function toggleBreathSound() {
+      RespState.soundOn = !RespState.soundOn;
+      document.getElementById('btn-sound').innerHTML = RespState.soundOn ? '<i class="fa-solid fa-volume-high text-emerald-300"></i> Ses' : '<i class="fa-solid fa-volume-xmark"></i> Ses';
+    }
+    function toggleLabels() { RespState.labelsOn = !RespState.labelsOn; if (Resp3D) Resp3D.viewer.setLabelsVisible(RespState.labelsOn); }
+    function setCamPreset(p) { if (Resp3D) Resp3D.viewer.setCameraPreset(p); }
+    function zoomStage(d) { if (Resp3D) Resp3D.viewer.zoomStep(d); }
+    function setBodyAlpha(a) { if (Resp3D) Resp3D.viewer.setBodyTransparency(parseFloat(a)); }
+    function setRenderQuality(q) { if (Resp3D) Resp3D.viewer.setQuality(q); }
+    function toggleCrossSection(on) {
+      document.getElementById('rng-clip').classList.toggle('hidden', !on);
+      if (Resp3D) Resp3D.viewer.setCrossSection(on, parseFloat(document.getElementById('rng-clip').value));
+    }
+    function updateCrossSectionPos(v) {
+      if (Resp3D && document.getElementById('chk-clip').checked) Resp3D.viewer.setCrossSection(true, parseFloat(v));
+    }
+    function toggleExplode() {
+      RespState.isExploded = !RespState.isExploded;
+      document.getElementById('btn-explode').textContent = RespState.isExploded ? 'Birleştir' : 'Organları Ayır';
+      if (Resp3D) Resp3D.viewer.setExplode(RespState.isExploded ? 1 : 0);
+    }
+    function toggleIsolateSelected() {
+      if (!Resp3D) return;
+      if (RespState.isIsolated) {
+        RespState.isIsolated = false; Resp3D.viewer.isolateOrgan(null);
+        document.getElementById('btn-isolate-organ').textContent = 'Tek Başına Göster';
+      } else if (RespState.selectedOrganId) {
+        RespState.isIsolated = true; Resp3D.viewer.isolateOrgan(RespState.selectedOrganId);
+        document.getElementById('btn-isolate-organ').textContent = 'Tümünü Göster';
+      }
+    }
+    function togglePanelVisibility() {
+      const p = document.getElementById('control-pane'), s = document.getElementById('stage-pane');
+      const h = p.classList.toggle('hidden');
+      s.classList.toggle('lg:w-[75%]', !h); s.classList.toggle('lg:w-full', h);
+      if (Resp3D) setTimeout(() => Resp3D.viewer.resize(), 60);
+    }
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    }
+
+    function renderOrganToggles() {
+      const box = document.getElementById('organ-toggles-grid');
+      if (!box) return;
+      box.innerHTML = Object.keys(ORGAN_INFO).map((id) => {
+        const vis = !RespState.hiddenOrgans.has(id);
+        return '<label class="flex items-center justify-between gap-1 px-2 py-1 rounded bg-slate-50 border border-slate-200 cursor-pointer">' +
+          '<span onclick="selectOrgan(\'' + id + '\');event.preventDefault()" class="truncate font-bold">' + ORGAN_INFO[id].name + '</span>' +
+          '<input type="checkbox" ' + (vis ? 'checked' : '') + ' onchange="toggleOrganVis(\'' + id + '\', this.checked)" />' +
+        '</label>';
+      }).join('');
+    }
+    function toggleOrganVis(id, vis) {
+      if (vis) RespState.hiddenOrgans.delete(id); else RespState.hiddenOrgans.add(id);
+      if (Resp3D) Resp3D.viewer.setOrganVisible(id, vis);
+    }
+    function showAllOrgans() {
+      RespState.hiddenOrgans.clear();
+      Object.keys(ORGAN_INFO).forEach((id) => { if (Resp3D) Resp3D.viewer.setOrganVisible(id, true); });
+      renderOrganToggles();
+    }
+
+    function switchTab(tabId) {
+      RespState.activeTab = tabId;
+      document.querySelectorAll('.resp-pane').forEach((e) => e.classList.add('hidden'));
+      const p = document.getElementById('pane-' + tabId);
+      if (p) p.classList.remove('hidden');
+      document.getElementById('tab-select').value = tabId;
+      if (Resp3D) Resp3D.setMode(tabId);
+      if (tabId === 'exp6') renderExChart();
+      else if (tabId === 'health') renderHealthItems();
+      else if (tabId === 'notebook') renderNotebook();
+      else if (tabId === 'missions') { renderMissions(); renderQuiz(); }
+    }
+
+    function selectOrgan(id) {
+      RespState.selectedOrganId = id;
+      const d = ORGAN_INFO[id];
+      if (d) {
+        document.getElementById('organDetailCard').innerHTML = '<strong>' + d.name + ':</strong> ' + d.desc;
+        document.getElementById('hud-organ-title').textContent = d.name;
+        document.getElementById('hud-organ-desc').textContent = d.desc;
+      }
+      if (Resp3D) { Resp3D.viewer.selectOrgan(id); Resp3D.viewer.focusOnOrgan(id); }
+      markExpAction('organ_explore');
+    }
+    function clearOrganFocus() { if (Resp3D) { Resp3D.viewer.isolateOrgan(null); Resp3D.viewer.setCameraPreset('front'); } }
+    function testSelectedOrganAction() {
+      const d = ORGAN_INFO[RespState.selectedOrganId];
+      if (d) document.getElementById('organDetailCard').innerHTML = '✨ <strong>Canlı Etki:</strong> ' + d.action;
+      runSingleCycle();
+    }
+
+    function setBottlePull(val) {
+      const pct = Math.max(0, Math.min(100, Number(val) || 0));
+      document.getElementById('bottleSlider').value = pct;
+      if (Resp3D) Resp3D.setBottlePull(pct / 100);
+      markExpAction('bottle_moved');
+    }
+    function toggleBottleSync() { RespState.bottleSync = !RespState.bottleSync; if (Resp3D) Resp3D.setBottleSync(RespState.bottleSync); }
+
+    function setAlveoliMode(m) {
+      if (Resp3D) Resp3D.setAlveoliMode(m);
+      if (m === 'o2' || m === 'both') markExpAction('alv_o2');
+      if (m === 'co2' || m === 'both') markExpAction('alv_co2');
+    }
+    function setAlveoliSpeed(s) { if (Resp3D) Resp3D.setAlveoliSpeed(s); }
+    function toggleAlveoliPause() {
+      RespState.alvPaused = !RespState.alvPaused;
+      document.getElementById('btnAlvPause').textContent = RespState.alvPaused ? '▶ Devam' : '⏸ Duraklat';
+      if (Resp3D) Resp3D.setAlveoliPaused(RespState.alvPaused);
+    }
+    function toggleAlveoliParticles() { RespState.alvParticlesVis = !RespState.alvParticlesVis; if (Resp3D) Resp3D.setAlveoliParticlesVis(RespState.alvParticlesVis); }
+
+    function checkExp5Inference(ans) {
+      const fb = document.getElementById('exp5InfFeedback');
+      fb.textContent = ans === 1 ? '✅ Doğru! O₂ kana geçerken CO₂ alveollere verilmiştir.' : '❌ İpucu: Verilen havada da ~%16 O₂ vardır; gaz alışverişiyle CO₂ artar.';
+      fb.className = 'font-black ' + (ans === 1 ? 'text-emerald-700' : 'text-rose-700');
+      markExpAction('air_compared');
+    }
+
+    function setActivity(act) {
+      RespState.activity = act;
+      const d = ACTIVITIES[act] || ACTIVITIES.dinlenme;
+      setRespRate(d.rate);
+      RespState.exHistory.push(d.rate);
+      if (RespState.exHistory.length > 8) RespState.exHistory.shift();
+      document.getElementById('exStatusBox').innerHTML = '<strong>' + d.name + ' (' + d.rate + ' soluk/dk):</strong> ' + d.note;
+      renderExChart();
+      markExpAction('ex_compared');
+    }
+    function renderExChart() {
+      const c = document.getElementById('exerciseChart');
+      if (!c) return;
+      const ctx = c.getContext('2d'), w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+      const arr = RespState.exHistory;
+      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 4; ctx.beginPath();
+      arr.forEach((v, i) => {
+        const x = 30 + (i / Math.max(1, arr.length - 1)) * (w - 60);
+        const y = h - 25 - (v / 42) * (h - 45);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+    function saveActivityToNotebook() {
+      const d = ACTIVITIES[RespState.activity] || ACTIVITIES.dinlenme;
+      const arr = getNotebook();
+      arr.unshift({ expName: 'Egzersiz ve Solunum', condition: d.name, rate: d.rate, diaph: d.rate > 20 ? 'Hızlı kasılıp gevşer' : 'Düzenli', lung: 'Genişler/daralır', result: d.note });
+      setNotebook(arr);
+      switchTab('notebook');
+    }
+
+    function setRespRate(r) {
+      RespState.rate = Math.max(8, Math.min(40, r));
+      document.getElementById('rateSlider').value = RespState.rate;
+      document.getElementById('rateSliderVal').textContent = RespState.rate;
+      document.getElementById('cycleSecVal').textContent = (60 / RespState.rate).toFixed(2) + ' sn';
+      document.getElementById('teleRateBadge').textContent = RespState.rate + ' soluk/dk';
+      if (Resp3D) Resp3D.setRate(RespState.rate);
+      if (RespState.rate >= 24) markExpAction('rate_24');
+    }
+    function startObsTimer(sec) {
+      clearInterval(RespState.obsTimerId);
+      let rem = sec;
+      const startCycles = Math.round(sec * (RespState.rate / 60));
+      document.getElementById('obsTimerDisplay').textContent = 'Gözlem sürüyor: ' + rem + ' sn kaldı...';
+      RespState.obsTimerId = setInterval(() => {
+        rem--;
+        if (rem <= 0) {
+          clearInterval(RespState.obsTimerId);
+          document.getElementById('obsTimerDisplay').textContent = sec + ' saniyede yaklaşık ' + startCycles + ' döngü gözlemlendi (' + RespState.rate + ' soluk/dk).';
+        } else {
+          document.getElementById('obsTimerDisplay').textContent = 'Kalan süre: ' + rem + ' sn';
+        }
+      }, 1000);
+    }
+    function stopObsTimer() { clearInterval(RespState.obsTimerId); document.getElementById('obsTimerDisplay').textContent = 'Durduruldu.'; }
+
+    function setAirEnv(e) {
+      if (Resp3D) Resp3D.setAirEnv(e);
+      document.getElementById('airEnvExplain').innerHTML = e === 'clean'
+        ? '<strong>Temiz Hava:</strong> Burun kılları ve mukus havayı süzer, nemlendirir ve ısıtır.'
+        : '<strong>Tozlu Hava:</strong> Burun kılları ve mukus toz parçacıklarını tutarak akciğerlere ulaşmasını azaltır.';
+    }
+
+    function runLinkJourney(mode) {
+      document.getElementById('linkExplainBox').innerHTML = mode === 'o2'
+        ? '🔵 <strong>O₂ Yolculuğu:</strong> Hava → Akciğerler → Alveoller → Kılcal Damar / Alyuvar → Kas Dokuları'
+        : '🟠 <strong>CO₂ Dönüşü:</strong> Kas Dokuları → Toplardamar → Kalp → Akciğer Kılcalları → Alveoller → Dış Ortam';
+      markExpAction('link_run');
+    }
+
+    function renderHealthItems() {
+      const wrap = document.getElementById('healthChoicesWrap');
+      wrap.innerHTML = HEALTH_ITEMS.map((item) => {
+        const picked = RespState.healthSelected.has(item.id);
+        return '<button type="button" onclick="toggleHealthItem(\'' + item.id + '\')" class="w-full p-2 rounded-xl border text-left font-bold cursor-pointer ' +
+          (picked ? (item.healthy ? 'bg-emerald-50 border-emerald-400 text-emerald-950' : 'bg-rose-50 border-rose-400 text-rose-900') : 'bg-white border-slate-200') +
+          '">' + (picked ? (item.healthy ? '✅ ' : '⚠️ ') : '⬜ ') + item.text + (picked ? '<div class="text-[11px] font-semibold mt-0.5">' + item.why + '</div>' : '') + '</button>';
+      }).join('');
+      const okCount = HEALTH_ITEMS.filter((x) => x.healthy && RespState.healthSelected.has(x.id)).length;
+      document.getElementById('healthScoreBox').textContent = 'Doğru Seçim: ' + okCount + ' / 5';
+    }
+    function toggleHealthItem(id) {
+      if (RespState.healthSelected.has(id)) RespState.healthSelected.delete(id); else RespState.healthSelected.add(id);
+      renderHealthItems();
+      markExpAction('health_done');
+    }
+
+    function getNotebook() { try { return JSON.parse(localStorage.getItem(RESP_NB_KEY) || '[]'); } catch { return []; } }
+    function setNotebook(a) { try { localStorage.setItem(RESP_NB_KEY, JSON.stringify(a)); } catch {} }
+    function saveNotebookEntry(e) {
+      e.preventDefault();
+      const arr = getNotebook();
+      arr.unshift({
+        expName: document.getElementById('nbExpName').value.trim(),
+        condition: document.getElementById('nbCondition').value.trim(),
+        rate: parseInt(document.getElementById('nbRate').value, 10) || RespState.rate,
+        diaph: document.getElementById('nbDiaph').value.trim() || 'Kasılır/gevşer',
+        lung: document.getElementById('nbLung').value.trim() || 'Hacim değişir',
+        result: document.getElementById('nbResult').value.trim() || 'Kaydedildi'
+      });
+      setNotebook(arr);
+      renderNotebook();
+    }
+    function quickLogCurrentToNotebook() {
+      const arr = getNotebook();
+      arr.unshift({ expName: 'Canlı Gözlem', condition: ACTIVITIES[RespState.activity].name, rate: RespState.rate, diaph: 'Kubbe ↔ Yassı', lung: 'Normal ritim', result: 'Solunum hızı kaydedildi' });
+      setNotebook(arr);
+      switchTab('notebook');
+    }
+    function toggleNbChartType() { RespState.nbChartType = RespState.nbChartType === 'bar' ? 'line' : 'bar'; renderNotebook(); }
+    function clearNotebook() { setNotebook([]); renderNotebook(); }
+    function copyNotebook() {
+      const txt = getNotebook().map((r) => r.expName + ' | ' + r.condition + ' | ' + r.rate + '/dk').join('\n');
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      alert('Kopyalandı!');
+    }
+    function downloadNotebook() {
+      const txt = getNotebook().map((r) => r.expName + ' | ' + r.condition + ' | ' + r.rate + '/dk | ' + r.result).join('\n') || 'Boş';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
+      a.download = 'solunum-deney-defterim.txt';
+      a.click();
+    }
+    function renderNotebook() {
+      const list = getNotebook();
+      document.getElementById('nbTableBody').innerHTML = list.length ? list.map((r) =>
+        '<div class="p-2 rounded-lg bg-slate-50 border border-slate-200">' +
+          '<div class="flex justify-between font-black text-[#0f294a]"><span>' + r.expName + ' (' + r.condition + ')</span><span class="mono text-sky-700">' + r.rate + '/dk</span></div>' +
+          '<div class="text-slate-600">' + r.diaph + ' • ' + r.result + '</div>' +
+        '</div>'
+      ).join('') : '<div class="text-center text-slate-400 p-3 font-bold">Henüz ölçüm yok.</div>';
+      const c = document.getElementById('nbChartCanvas'), ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      const sl = list.slice(0, 6).reverse();
+      if (!sl.length) return;
+      sl.forEach((r, i) => {
+        const bw = Math.min(48, (c.width - 40) / sl.length - 8), x = 25 + i * (bw + 8), bh = (r.rate / 42) * (c.height - 30);
+        ctx.fillStyle = '#0284c7';
+        ctx.fillRect(x, c.height - 18 - bh, bw, bh);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(String(r.rate), x + 8, c.height - 22 - bh);
+      });
+    }
+
+    function updateMissionBadge() {
+      const done = RESP_MISSIONS.filter((m) => !!RespState.completedExperiments[m.reqKey]).length;
+      document.getElementById('hdrMissionBadge').textContent = done + ' / ' + RESP_MISSIONS.length;
+    }
+    function renderMissions() {
+      document.getElementById('missionsListWrap').innerHTML = RESP_MISSIONS.map((m) => {
+        const done = !!RespState.completedExperiments[m.reqKey];
+        return '<div class="p-2.5 rounded-xl border ' + (done ? 'bg-emerald-50 border-emerald-400' : 'bg-slate-50 border-slate-200') + ' space-y-1">' +
+          '<div class="flex justify-between items-center gap-2"><span class="font-black text-[#0f294a]">' + (done ? '✅ ' : '⬜ ') + m.title + '</span><button type="button" onclick="switchTab(\'' + m.tab + '\')" class="px-2 py-0.5 rounded bg-sky-600 text-white font-black cursor-pointer">Git</button></div>' +
+          '<div class="text-[11px] text-slate-600">' + m.conclusion + '</div>' +
+        '</div>';
+      }).join('');
+    }
+    function answerQuiz(qi, oi) { RespState.quizAnswers[qi] = oi; renderQuiz(); }
+    function resetQuiz() { RespState.quizAnswers = {}; renderQuiz(); }
+    function renderQuiz() {
+      let sc = 0;
+      document.getElementById('quizListWrap').innerHTML = RESP_QUIZ.map((item, idx) => {
+        const ch = RespState.quizAnswers[idx], ansd = ch !== undefined, ok = ch === item.ans;
+        if (ok) sc++;
+        return '<div class="p-2.5 rounded-xl border ' + (ansd ? (ok ? 'border-emerald-400 bg-emerald-50/40' : 'border-rose-400 bg-rose-50/40') : 'border-slate-200 bg-white') + ' space-y-1">' +
+          '<div class="font-black text-[#0f294a]">' + item.q + '</div>' +
+          item.opts.map((opt, oi) =>
+            '<button type="button" onclick="answerQuiz(' + idx + ',' + oi + ')" class="w-full text-left px-2 py-1 rounded-lg border font-bold cursor-pointer ' +
+              (ansd ? (oi === item.ans ? 'bg-emerald-600 text-white' : (oi === ch ? 'bg-rose-600 text-white' : 'bg-white text-slate-400')) : 'bg-slate-50 hover:bg-sky-50 text-slate-800') +
+            '">' + String.fromCharCode(65 + oi) + ') ' + opt + '</button>'
+          ).join('') +
+          (ansd ? '<div class="text-[11px] font-bold text-slate-700">' + item.why + '</div>' : '') +
+        '</div>';
+      }).join('');
+      document.getElementById('quizScoreText').textContent = sc + ' / ' + RESP_QUIZ.length;
+    }
+
+    renderOrganToggles();
+    renderHealthItems();
+    updateMissionBadge();
+  </script>
+</body>
+</html>

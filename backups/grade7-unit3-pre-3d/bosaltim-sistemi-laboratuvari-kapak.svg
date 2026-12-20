@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bgEx" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="55%" stop-color="#ecfeff"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <linearGradient id="kidGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="55%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#9f1239"/>
+    </linearGradient>
+    <linearGradient id="bladGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <filter id="shEx" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="450" rx="24" fill="url(#bgEx)"/>
+  <circle cx="710" cy="75" r="110" fill="#bae6fd" opacity="0.45"/>
+  <circle cx="85" cy="395" r="125" fill="#fde68a" opacity="0.4"/>
+
+  <!-- Top Badges -->
+  <rect x="34" y="28" width="248" height="34" rx="17" fill="#0369a1"/>
+  <text x="158" y="50" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800">7. SINIF • 3. ÜNİTE • FB.7.3.8–7.3.9</text>
+
+  <rect x="294" y="28" width="184" height="34" rx="17" fill="#f97316"/>
+  <text x="386" y="50" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800">8 ETKİLEŞİMLİ DENEY</text>
+
+  <!-- Title Block -->
+  <text x="36" y="114" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="31" font-weight="900">BÖBREKLERİN SÜZME</text>
+  <text x="36" y="152" fill="#0284c7" font-family="Segoe UI, Arial, sans-serif" font-size="31" font-weight="900">LABORATUVARI</text>
+  <text x="36" y="186" fill="#334155" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">Boşaltım Sistemini Keşfet!</text>
+
+  <!-- Feature Pills -->
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700">
+    <rect x="36" y="212" width="176" height="34" rx="10" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.5"/>
+    <text x="124" y="234" text-anchor="middle" fill="#0369a1">🩸 Kanın Süzülmesi</text>
+
+    <rect x="222" y="212" width="182" height="34" rx="10" fill="#ffffff" stroke="#fdba74" stroke-width="1.5"/>
+    <text x="313" y="234" text-anchor="middle" fill="#c2410c">💧 Su Dengesi &amp; Terleme</text>
+
+    <rect x="36" y="256" width="176" height="34" rx="10" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.5"/>
+    <text x="124" y="278" text-anchor="middle" fill="#047857">🔬 Geri Emilim Modeli</text>
+
+    <rect x="222" y="256" width="182" height="34" rx="10" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+    <text x="313" y="278" text-anchor="middle" fill="#b91c1c">🧭 İdrarın Yolculuğu</text>
+  </g>
+
+  <!-- Scientific Legend Card -->
+  <rect x="36" y="312" width="368" height="96" rx="16" fill="#ffffff" opacity="0.93" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shEx)"/>
+  <circle cx="68" cy="342" r="9" fill="#0ea5e9"/>
+  <text x="86" y="347" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="800">Su &amp; Yararlı Maddeler: Büyük bölümü geri emilir</text>
+  <circle cx="68" cy="378" r="9" fill="#f59e0b"/>
+  <text x="86" y="383" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="800">Üre &amp; Atıklar: Böbrek → Üreter → Mesane → Üretra</text>
+
+  <!-- Large Kidneys & Urinary Tract Illustration (Right) -->
+  <g transform="translate(432, 52)" filter="url(#shEx)">
+    <rect x="16" y="14" width="312" height="352" rx="44" fill="#ffffff" opacity="0.9" stroke="#38bdf8" stroke-width="2.5"/>
+
+    <!-- Major Vessels (Artery Red / Vein Blue) -->
+    <rect x="156" y="34" width="14" height="190" rx="6" fill="#ef4444"/>
+    <rect x="176" y="34" width="14" height="190" rx="6" fill="#2563eb"/>
+    <!-- Renal Branches -->
+    <path d="M162 110 L118 110 M182 118 L118 118" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/>
+    <path d="M182 104 L226 104 M162 114 L226 114" stroke="#2563eb" stroke-width="7" stroke-linecap="round"/>
+
+    <!-- Right Kidney (Viewer Left) -->
+    <path d="M118 76 C78 70, 56 104, 62 142 C66 176, 94 188, 118 176 C132 168, 128 148, 120 132 C114 120, 128 96, 118 76 Z" fill="url(#kidGrad)" stroke="#881337" stroke-width="2.5"/>
+    <!-- Left Kidney (Viewer Right) -->
+    <path d="M226 70 C266 64, 288 98, 282 136 C278 170, 250 182, 226 170 C212 162, 216 142, 224 126 C230 114, 216 90, 226 70 Z" fill="url(#kidGrad)" stroke="#881337" stroke-width="2.5"/>
+
+    <!-- Ureters -->
+    <path d="M116 150 C118 205, 134 242, 152 268" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round"/>
+    <path d="M228 144 C226 202, 210 240, 192 268" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round"/>
+
+    <!-- Bladder -->
+    <ellipse cx="172" cy="292" rx="44" ry="32" fill="url(#bladGrad)" stroke="#b45309" stroke-width="2.5"/>
+    <text x="172" y="297" text-anchor="middle" fill="#78350f" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="900">MESANE</text>
+
+    <!-- Urethra -->
+    <line x1="172" y1="324" x2="172" y2="352" stroke="#d97706" stroke-width="9" stroke-linecap="round"/>
+
+    <!-- Labels -->
+    <text x="90" y="60" text-anchor="middle" fill="#9f1239" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="900">Sağ Böbrek</text>
+    <text x="254" y="54" text-anchor="middle" fill="#9f1239" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="900">Sol Böbrek</text>
+  </g>
+</svg>
