@@ -197,7 +197,8 @@ const PROTECTED_IDS = new Set([
   "mat-22ad5548-cfdf-455c-a532-7c205831cc14",
   "mat-c7e631f1-9e20-4cc2-8323-aad13aa28d6b",
   "mat-7-3-sim-sindirim-sistemi-laboratuvari",
-    "mat-6-3-sim-yasam-laboratuvari-3d",
+  "mat-6-3-sim-yasam-laboratuvari-3d",
+  "mat-etw-oyun-uc-ulke-bir-macera",
   "mat-7-3-sim-dolasim-sistemi-laboratuvari",
   "mat-7-3-sim-solunum-sistemi-laboratuvari",
   "mat-7-3-sim-bosaltim-sistemi-laboratuvari",
@@ -1997,13 +1998,15 @@ export default {
       decodedSegs = reqPath;
     }
 
-    const hasVersionQuery = url.searchParams.has("v");
+    const vParam = url.searchParams.get("v");
+    const hasVersionQuery = Boolean(vParam);
     const isHtmlOrManifest = reqPath === "/index.html" || reqPath === "/version.json" || reqPath === "/yaprak-test.html" || reqPath.endsWith(".html");
     const isCodeAsset = reqPath.endsWith(".js") || reqPath.endsWith(".css");
     const isNoCache = isHtmlOrManifest || (isCodeAsset && !hasVersionQuery) || reqPath.endsWith(".json");
     const cacheTtl = isNoCache ? 0 : (hasVersionQuery ? 86400 : 3600);
+    const versionSuffix = hasVersionQuery ? `?v=${encodeURIComponent(vParam)}` : "";
 
-    const primaryUrl = `${RAW_BASE}/Web%20Sitem${decodedSegs}`;
+    const primaryUrl = `${RAW_BASE}/Web%20Sitem${decodedSegs}${versionSuffix}`;
     let upstream = await fetch(primaryUrl, {
       method: request.method === "HEAD" ? "HEAD" : "GET",
       cf: isNoCache ? { cacheTtl: 0 } : { cacheEverything: true, cacheTtlByStatus: { "200-299": cacheTtl, "404": 0, "500-599": 0 } }
@@ -2011,7 +2014,7 @@ export default {
 
     // Fallback to repo root for assets/ or files not mirrored under Web Sitem/
     if (upstream.status === 404 && (reqPath.startsWith("/assets/") || reqPath.startsWith("/testler/") || reqPath.startsWith("/oyunlar/") || reqPath.startsWith("/sunumlar/"))) {
-      const rootFallbackUrl = `${RAW_BASE}${decodedSegs}`;
+      const rootFallbackUrl = `${RAW_BASE}${decodedSegs}${versionSuffix}`;
       const rootUp = await fetch(rootFallbackUrl, {
         method: request.method === "HEAD" ? "HEAD" : "GET",
         cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 3600, "404": 0, "500-599": 0 } }
