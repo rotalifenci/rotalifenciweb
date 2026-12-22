@@ -5058,6 +5058,18 @@ function renderGradeDetail(container, gradeIdWithTab = "grade-8") {
                                 </span>
                             </a>
 
+                            <!-- 3. Simülasyonlar -->
+                            <a href="#grade/${grade.id}/egitsel-oyunlar" aria-label="${grade.number}. Sınıf Simülasyonlar" onclick="switchGradeSubTab('${grade.id}', 'egitsel-oyunlar', event)" class="group p-2 rounded-xl transition-all flex flex-col items-center justify-center text-center gap-1 cursor-pointer select-none no-underline ${subTab === 'egitsel-oyunlar' ? 'bg-white text-slate-900 shadow-lg scale-[1.02] ring-2 ring-white/50' : 'bg-white/15 hover:bg-white/25 backdrop-blur-md text-white border border-white/15'}">
+                                <div class="relative w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-sm ${subTab === 'egitsel-oyunlar' ? 'bg-fuchsia-600 text-white shadow-md' : 'bg-white/20 text-white'}">
+                                    <i class="fa-solid fa-gamepad"></i>
+                                    ${getTabCustomCount('egitsel-oyunlar') > 0 ? `<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-fuchsia-400 border-2 border-white shadow-sm animate-pulse"></span>` : ''}
+                                </div>
+                                <span class="text-[10px] font-black tracking-tight uppercase leading-tight flex items-center justify-center gap-1">
+                                    <span>🎮 SİMÜLASYONLAR</span>
+                                    ${getTabCustomCount('egitsel-oyunlar') > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-black ${subTab === 'egitsel-oyunlar' ? 'bg-fuchsia-100 text-fuchsia-800' : 'bg-white/30 text-white'}">${getTabCustomCount('egitsel-oyunlar')}</span>` : ''}
+                                </span>
+                            </a>
+
                             <!-- 4. Test / Deneme -->
                             <a href="#grade/${grade.id}/soru-bankasi" onclick="switchGradeSubTab('${grade.id}', 'soru-bankasi', event)" class="group p-2 rounded-xl transition-all flex flex-col items-center justify-center text-center gap-1 cursor-pointer select-none no-underline ${subTab === 'soru-bankasi' ? 'bg-white text-slate-900 shadow-lg scale-[1.02] ring-2 ring-white/50' : 'bg-white/15 hover:bg-white/25 backdrop-blur-md text-white border border-white/15'}">
                                 <div class="relative w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-sm ${subTab === 'soru-bankasi' ? 'bg-indigo-600 text-white shadow-md' : 'bg-white/20 text-white'}">
@@ -5079,18 +5091,6 @@ function renderGradeDetail(container, gradeIdWithTab = "grade-8") {
                                 <span class="text-[10px] font-black tracking-tight uppercase leading-tight flex items-center justify-center gap-1">
                                     <span>🎯 YAZILIYA HAZIRLIK</span>
                                     ${getTabCustomCount('denemeler') > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-black ${subTab === 'denemeler' ? 'bg-purple-100 text-purple-800' : 'bg-white/30 text-white'}">${getTabCustomCount('denemeler')}</span>` : ''}
-                                </span>
-                            </a>
-
-                            <!-- 6. Simülasyonlar -->
-                            <a href="#grade/${grade.id}/egitsel-oyunlar" aria-label="${grade.number}. Sınıf Simülasyonlar" onclick="switchGradeSubTab('${grade.id}', 'egitsel-oyunlar', event)" class="group p-2 rounded-xl transition-all flex flex-col items-center justify-center text-center gap-1 cursor-pointer select-none no-underline ${subTab === 'egitsel-oyunlar' ? 'bg-white text-slate-900 shadow-lg scale-[1.02] ring-2 ring-white/50' : 'bg-white/15 hover:bg-white/25 backdrop-blur-md text-white border border-white/15'}">
-                                <div class="relative w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-sm ${subTab === 'egitsel-oyunlar' ? 'bg-fuchsia-600 text-white shadow-md' : 'bg-white/20 text-white'}">
-                                    <i class="fa-solid fa-gamepad"></i>
-                                    ${getTabCustomCount('egitsel-oyunlar') > 0 ? `<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-fuchsia-400 border-2 border-white shadow-sm animate-pulse"></span>` : ''}
-                                </div>
-                                <span class="text-[10px] font-black tracking-tight uppercase leading-tight flex items-center justify-center gap-1">
-                                    <span>🎮 SİMÜLASYONLAR</span>
-                                    ${getTabCustomCount('egitsel-oyunlar') > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-black ${subTab === 'egitsel-oyunlar' ? 'bg-fuchsia-100 text-fuchsia-800' : 'bg-white/30 text-white'}">${getTabCustomCount('egitsel-oyunlar')}</span>` : ''}
                                 </span>
                             </a>
 
