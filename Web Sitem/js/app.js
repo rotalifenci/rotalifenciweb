@@ -11974,38 +11974,46 @@ function updateAdminNavUI() {
     const isAdmin = localStorage.getItem("rotali_is_admin") === "true";
     ADMIN_CONFIG.isAdmin = isAdmin;
 
-    // 1. Üst Bar: Sadece Giriş Yapıldığında Yaprak Test & Yönetici Butonlarını Göster
+    // 1. İkinci Satır (Yönetici Araç Çubuğu): Ana navigasyonu sıkıştırmadan yalnızca yönetici girişinde görünür
     const topContainer = document.getElementById("admin-nav-container");
     if (topContainer) {
         if (isAdmin) {
+            topContainer.classList.remove("hidden");
             topContainer.innerHTML = `
-                <div class="flex items-center gap-1.5 animate-in fade-in duration-200">
-                    <a href="yaprak-test.html" target="_blank" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs flex items-center gap-1.5 shadow-md transition-all cursor-pointer border border-indigo-500" title="📝 Rotalı Fenci Soru Hazırlama Portalı (Yönetici)">
-                        <i class="fa-solid fa-file-pen text-amber-300"></i> <span class="hidden md:inline">Soru Hazırlama</span>
-                    </a>
-                    <button type="button" onclick="if (window.RotaliCloud) RotaliCloud.openSettingsModal()" class="px-3 py-1.5 rounded-xl bg-indigo-900/80 hover:bg-indigo-800 text-indigo-200 font-black text-xs flex items-center gap-1.5 shadow-sm transition-all border border-indigo-700/60 active:scale-95 cursor-pointer" title="☁️ Supabase Bulut Veritabanı ve Depolama Ayarları">
-                        <i class="fa-solid fa-cloud"></i> <span class="hidden md:inline">Bulut Ayarları</span>
-                    </button>
-                    <button type="button" onclick="openQuotaDashboardModal()" id="admin-quota-nav-btn" class="px-3 py-1.5 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 text-emerald-200 font-black text-xs flex items-center gap-1.5 shadow-sm transition-all border border-emerald-700/60 active:scale-95 cursor-pointer" title="📊 Ücretsiz Depolama ve Kota Takip Paneli (%80 Uyarı Sistemi)">
-                        <i class="fa-solid fa-gauge-high"></i> <span class="hidden md:inline">Kota & Kapasite</span>
-                    </button>
-                    <button type="button" onclick="openRecoveryCenterModal()" class="px-3 py-1.5 rounded-xl bg-amber-900/80 hover:bg-amber-800 text-amber-200 font-black text-xs flex items-center gap-1.5 shadow-sm transition-all border border-amber-700/60 active:scale-95 cursor-pointer" title="♻️ Çöp Kutusu, Sürüm Geçmişi ve Otomatik Yedeklerden Geri Yükle">
-                        <i class="fa-solid fa-clock-rotate-left"></i> <span class="hidden md:inline">Yedekler</span>
-                    </button>
-                    <button type="button" onclick="triggerManualCloudSync(this)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 font-black text-xs flex items-center gap-1.5 shadow-sm transition-all border border-slate-700 active:scale-95 cursor-pointer" title="☁️ Canlı Bulut Eşitlemesini Çalıştır">
-                        <i class="fa-solid fa-cloud-arrow-down"></i> <span class="hidden md:inline">Bulut Eşitle</span>
-                    </button>
-                    <button type="button" onclick="triggerUploadModal('5', 'ders-notu')" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer" title="Hızlı Materyal Ekle">
-                        <i class="fa-solid fa-plus text-xs"></i> <span class="hidden md:inline">Ekle</span>
-                    </button>
-                    <button type="button" onclick="handleAdminLogout()" class="px-3 sm:px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer border border-rose-500" title="👑 Yönetici Oturumunu Kapat">
-                        <i class="fa-solid fa-arrow-right-from-bracket text-sm"></i>
-                        <span>Çıkış Yap</span>
-                    </button>
+                <div class="max-w-[1536px] mx-auto px-3 sm:px-5 lg:px-6 py-2 flex flex-wrap items-center justify-between gap-2 animate-in fade-in duration-200">
+                    <div class="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-600 shrink-0">
+                        <i class="fa-solid fa-crown text-amber-500"></i>
+                        <span>Yönetici Araçları</span>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-start sm:justify-end gap-1.5">
+                        <a href="yaprak-test.html" target="_blank" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer border border-indigo-500 whitespace-nowrap" title="📝 Rotalı Fenci Soru Hazırlama Portalı (Yönetici)">
+                            <i class="fa-solid fa-file-pen text-amber-300"></i> <span>Soru Hazırlama</span>
+                        </a>
+                        <button type="button" onclick="if (window.RotaliCloud) RotaliCloud.openSettingsModal()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-indigo-100 font-black text-xs flex items-center gap-1.5 shadow-sm transition-all border border-indigo-700/60 active:scale-95 cursor-pointer whitespace-nowrap" title="☁️ Supabase Bulut Veritabanı ve Depolama Ayarları">
+                            <i class="fa-solid fa-cloud"></i> <span>Bulut Ayarları</span>
+                        </button>
+                        <button type="button" onclick="openQuotaDashboardModal()" id="admin-quota-nav-btn" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-emerald-100 font-black text-xs flex items-center gap-1.5 shadow-sm transition-all border border-emerald-700/60 active:scale-95 cursor-pointer whitespace-nowrap" title="📊 Ücretsiz Depolama ve Kota Takip Paneli (%80 Uyarı Sistemi)">
+                            <i class="fa-solid fa-gauge-high"></i> <span>Kota & Kapasite</span>
+                        </button>
+                        <button type="button" onclick="openRecoveryCenterModal()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-900 hover:bg-amber-800 text-amber-100 font-black text-xs flex items-center gap-1.5 shadow-sm transition-all border border-amber-700/60 active:scale-95 cursor-pointer whitespace-nowrap" title="♻️ Çöp Kutusu, Sürüm Geçmişi ve Otomatik Yedeklerden Geri Yükle">
+                            <i class="fa-solid fa-clock-rotate-left"></i> <span>Yedekler</span>
+                        </button>
+                        <button type="button" onclick="triggerManualCloudSync(this)" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 font-black text-xs flex items-center gap-1.5 shadow-sm transition-all border border-slate-700 active:scale-95 cursor-pointer whitespace-nowrap" title="☁️ Canlı Bulut Eşitlemesini Çalıştır">
+                            <i class="fa-solid fa-cloud-arrow-down"></i> <span>Bulut Eşitle</span>
+                        </button>
+                        <button type="button" onclick="triggerUploadModal('5', 'ders-notu')" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer whitespace-nowrap" title="Hızlı Materyal Ekle">
+                            <i class="fa-solid fa-plus text-xs"></i> <span>Ekle</span>
+                        </button>
+                        <button type="button" onclick="handleAdminLogout()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer border border-rose-500 whitespace-nowrap" title="👑 Yönetici Oturumunu Kapat">
+                            <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+                            <span>Çıkış Yap</span>
+                        </button>
+                    </div>
                 </div>
             `;
             if (typeof checkAdminQuotaWarnings === "function") checkAdminQuotaWarnings();
         } else {
+            topContainer.classList.add("hidden");
             topContainer.innerHTML = "";
             const qb = document.getElementById("rotali-quota-warning-banner");
             if (qb) qb.remove();

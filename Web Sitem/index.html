@@ -298,9 +298,6 @@
                         <i class="fa-solid fa-display text-amber-400 text-sm"></i> <span class="hidden xl:inline">Tahta</span>
                     </button>
 
-                    <!-- 👑 Yönetici Sadece Giriş Yapıldığında Çıkan Çıkış Butonu (Giriş Yapılmamışsa Gizli) -->
-                    <div id="admin-nav-container"></div>
-
                     <!-- 📱 Mobil Hamburger Menü Butonu (Telefonda Kolay Kullanım) -->
                     <button id="mobile-menu-toggle" class="lg:hidden p-2.5 sm:p-3 rounded-2xl bg-slate-100 text-slate-800 hover:bg-slate-200 transition-all border border-slate-200/80 shadow-2xs flex items-center justify-center text-xl shrink-0" aria-label="Menüyü Aç/Kapat">
                         <i class="fa-solid fa-bars"></i>
@@ -320,6 +317,9 @@
                 <a href="#recent" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-red-600 text-white text-xs font-black shrink-0">✨ Yeni Eklenenler</a>
             </div>
         </div>
+
+        <!-- 👑 2. Satır: Yönetici Araçları (Yalnızca yönetici giriş yaptığında görünür) -->
+        <div id="admin-nav-container" class="hidden w-full bg-slate-100/95 border-t border-slate-200/90"></div>
     </header>
 
     <!-- Mobil Açılır Menü (Büyük & Belirgin) -->
@@ -469,7 +469,7 @@
     <script src="js/curriculum-data.js?v=20261220_2043"></script>
     <script src="js/appearance-system.js?v=20261220_2043"></script>
     <script src="js/project-center.js?v=20261222_1940"></script>
-    <script src="js/app.js?v=20261222_1940"></script>
+    <script src="js/app.js?v=20261222_1945"></script>
     <script src="js/tubitak-data.js?v=20261220_2043"></script>
     <script src="js/tubitak-comparison-data.js?v=20261220_2043"></script>
     <script src="js/tubitak-research.js?v=20261220_2043"></script>
