@@ -1066,6 +1066,7 @@ const CloudSyncManager = {
                 body: JSON.stringify(deletePayload)
             });
             const data = await res.json().catch(() => null);
+            this.lastStatus = res.status;
             if (!res.ok || !data || !(data.ok || data.success)) {
                 this.lastError = (data && data.error) ? data.error : `Sunucu silme hatası (HTTP ${res.status})`;
                 console.error("❌ Materyal sunucudan silinemedi:", this.lastError);
@@ -1073,6 +1074,7 @@ const CloudSyncManager = {
             }
             if (data.version) this.catalogVersion = String(data.version);
             this.lastError = null;
+            this.lastStatus = 200;
             addDeletedMaterialId(id, { fromCloud: true });
             clearLocalOverridesForIds([id]);
 
@@ -12319,11 +12321,12 @@ window.RotaliAdminActions = {
 
         let deletedOk = false;
         let lastErr = "";
+        let lastStatus = 0;
         try {
             if (typeof CloudSyncManager !== "undefined" && CloudSyncManager.deleteMaterial) {
                 deletedOk = await CloudSyncManager.deleteMaterial(id, nextList);
-            }
-            if (!deletedOk && typeof RotaliCloud !== "undefined" && RotaliCloud.deleteMaterial) {
+                lastStatus = Number(CloudSyncManager.lastStatus || 0);
+            } else if (typeof RotaliCloud !== "undefined" && RotaliCloud.deleteMaterial) {
                 deletedOk = await RotaliCloud.deleteMaterial(id);
             }
         } catch (err) {
@@ -12333,12 +12336,15 @@ window.RotaliAdminActions = {
         if (!deletedOk) {
             const errText = lastErr || (typeof CloudSyncManager !== "undefined" && CloudSyncManager.lastError) || "Sunucu yanıt vermedi veya yetki doğrulanamadı.";
             if (modalEl) modalEl.remove();
-            showToast(`❌ Silme Hatası: "${targetTitle}" silinemedi (${errText}).`, "error");
-            if (/401|403|yönetici oturumu|ADMIN_TOKEN/i.test(errText)) {
+            const isAuthErr = lastStatus === 401 || lastStatus === 403 || /401|403|yetkili yönetici|yönetici girişi|yönetici oturumu|ADMIN_TOKEN/i.test(errText);
+            if (isAuthErr) {
+                showToast("⚠️ Yönetici oturumunuz yenilenmelidir. Lütfen şifrenizi girin.", "warning");
                 openAdminLoginModal(() => {
-                    showToast("✅ Yönetici oturumu yenilendi. Tekrar silebilirsiniz.", "info");
+                    this.executeDelete(id, targetTitle, null);
                 });
+                return;
             }
+            showToast(`❌ Silme Hatası: "${targetTitle}" silinemedi (${errText}).`, "error");
             return;
         }
 
@@ -12352,7 +12358,7 @@ window.RotaliAdminActions = {
         }
 
         if (modalEl) modalEl.remove();
-        showToast(`🗑️ "${targetTitle}" Çöp Kutusu'na taşındı (tüm cihazlara yansıdı).`, "success");
+        showToast("İçerik başarıyla silindi. (Çöp Kutusu'ndan geri yüklenebilir.)", "success");
         if (typeof handleRouteChange === "function") handleRouteChange({ preserveScroll: true });
     }
 };
