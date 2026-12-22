@@ -12412,9 +12412,12 @@ async function refreshRecoveryCenterModal() {
     if (!bodyEl) return;
     const endpoint = (typeof CloudSyncManager !== "undefined" && CloudSyncManager.apiEndpoint) ? CloudSyncManager.apiEndpoint : "/api/sync";
     try {
+        const adminHeaders = (typeof RotaliCloud !== "undefined" && typeof RotaliCloud.getAdminHeaders === "function")
+            ? RotaliCloud.getAdminHeaders({ "Content-Type": "application/json" })
+            : { "Content-Type": "application/json", "X-Rotali-Admin": "1" };
         const [trashRes, backupsRes] = await Promise.all([
-            fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" }, body: JSON.stringify({ action: "list_trash" }) }).then(r => r.json()).catch(() => ({ trash: [] })),
-            fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" }, body: JSON.stringify({ action: "list_backups" }) }).then(r => r.json()).catch(() => ({ backups: [] }))
+            fetch(endpoint, { method: "POST", headers: adminHeaders, body: JSON.stringify({ action: "list_trash" }) }).then(r => r.json()).catch(() => ({ trash: [] })),
+            fetch(endpoint, { method: "POST", headers: adminHeaders, body: JSON.stringify({ action: "list_backups" }) }).then(r => r.json()).catch(() => ({ backups: [] }))
         ]);
         const trash = Array.isArray(trashRes.trash) ? trashRes.trash : [];
         const backups = Array.isArray(backupsRes.backups) ? backupsRes.backups : [];
@@ -12456,15 +12459,24 @@ async function refreshRecoveryCenterModal() {
 
 async function restoreDeletedMaterialFromUI(materialId) {
     const endpoint = (typeof CloudSyncManager !== "undefined" && CloudSyncManager.apiEndpoint) ? CloudSyncManager.apiEndpoint : "/api/sync";
+    const headers = (typeof RotaliCloud !== "undefined" && typeof RotaliCloud.getAdminHeaders === "function")
+        ? RotaliCloud.getAdminHeaders({ "Content-Type": "application/json" })
+        : { "Content-Type": "application/json", "X-Rotali-Admin": "1" };
     showToast("⏳ İçerik çöp kutusundan geri yükleniyor...", "info");
     try {
         const res = await fetch(endpoint, {
             method: "POST",
-            headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
+            headers,
             body: JSON.stringify({ action: "restore_deleted", materialId })
         });
         const data = await res.json().catch(() => null);
-        if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || "Geri yükleme başarısız");
+        if (!res.ok || !data || !data.ok) {
+            if (res.status === 401 || res.status === 403) {
+                openAdminLoginModal(() => restoreDeletedMaterialFromUI(materialId));
+                return;
+            }
+            throw new Error((data && data.error) || "Geri yükleme başarısız");
+        }
         if (typeof CloudSyncManager !== "undefined") await CloudSyncManager.syncWithCloud(false);
         showToast("✅ İçerik başarıyla geri yüklendi ve tüm cihazlarda yayınlandı!", "success");
         await refreshRecoveryCenterModal();
@@ -12477,15 +12489,24 @@ async function restoreDeletedMaterialFromUI(materialId) {
 async function restoreBackupSnapshotFromUI(backupId) {
     if (!confirm(`Yedek #${backupId} içindeki eksik kayıtlar mevcut kataloğa güvenle geri eklenecek (yeni içerikleriniz silinmez). Onaylıyor musunuz?`)) return;
     const endpoint = (typeof CloudSyncManager !== "undefined" && CloudSyncManager.apiEndpoint) ? CloudSyncManager.apiEndpoint : "/api/sync";
+    const headers = (typeof RotaliCloud !== "undefined" && typeof RotaliCloud.getAdminHeaders === "function")
+        ? RotaliCloud.getAdminHeaders({ "Content-Type": "application/json" })
+        : { "Content-Type": "application/json", "X-Rotali-Admin": "1" };
     showToast("⏳ Yedek geri yükleniyor...", "info");
     try {
         const res = await fetch(endpoint, {
             method: "POST",
-            headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
+            headers,
             body: JSON.stringify({ action: "restore_backup", backupId })
         });
         const data = await res.json().catch(() => null);
-        if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || "Yedek kurtarma başarısız");
+        if (!res.ok || !data || !data.ok) {
+            if (res.status === 401 || res.status === 403) {
+                openAdminLoginModal(() => restoreBackupSnapshotFromUI(backupId));
+                return;
+            }
+            throw new Error((data && data.error) || "Yedek kurtarma başarısız");
+        }
         if (typeof CloudSyncManager !== "undefined") await CloudSyncManager.syncWithCloud(false);
         showToast(`✅ Yedek #${backupId} başarıyla uygulandı (${data.count || ""} içerik aktif).`, "success");
         await refreshRecoveryCenterModal();

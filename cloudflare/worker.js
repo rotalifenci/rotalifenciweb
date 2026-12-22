@@ -886,11 +886,12 @@ async function getCatalogMeta(env) {
 }
 
 async function readAllFromD1(env, forceFresh = false) {
-  if (!forceFresh && isolateCatalogCache) {
+  const cached = isolateCatalogCache;
+  if (!forceFresh && cached) {
     const verRow = await env.ROTALI_DB.prepare(`SELECT value FROM sync_meta WHERE key = 'catalog_version'`).first().catch(() => null);
     trackQuotaDelta({ d1Reads: 1 });
-    if (verRow && String(verRow.value) === String(isolateCatalogCache.version)) {
-      return isolateCatalogCache.data;
+    if (verRow && cached.data && String(verRow.value) === String(cached.version)) {
+      return cached.data;
     }
   }
   const [matsRes, delRes, metaRes] = await env.ROTALI_DB.batch([
@@ -2990,7 +2991,9 @@ async function handleApi(request, env, ctx, url) {
         }
 
         if (body.action === "restore_version" && body.versionId) {
-          if (!isAdminHeader) return jsonResp({ ok: false, error: "Sürüm geri yükleme için yönetici yetkisi gereklidir." }, 403);
+          const authCheck = await requireStrictAdmin();
+          if (!authCheck.ok) return jsonResp({ ok: false, code: authCheck.code, error: authCheck.error }, authCheck.status);
+          if (!hasProductionAdminSecret && !isAdminHeader) return jsonResp({ ok: false, error: "Sürüm geri yükleme için yönetici yetkisi gereklidir." }, 403);
           const resVer = await restoreMaterialVersionInD1(env, body.versionId);
           if (resVer.status === 200) ctx.waitUntil(mirrorD1ToGist(env));
           return jsonResp(resVer.body, resVer.status);
@@ -3005,7 +3008,9 @@ async function handleApi(request, env, ctx, url) {
         }
 
         if (body.action === "restore_backup" && body.backupId) {
-          if (!isAdminHeader) return jsonResp({ ok: false, error: "Yedek geri yükleme için yönetici yetkisi gereklidir." }, 403);
+          const authCheck = await requireStrictAdmin();
+          if (!authCheck.ok) return jsonResp({ ok: false, code: authCheck.code, error: authCheck.error }, authCheck.status);
+          if (!hasProductionAdminSecret && !isAdminHeader) return jsonResp({ ok: false, error: "Yedek geri yükleme için yönetici yetkisi gereklidir." }, 403);
           const snap = await env.ROTALI_DB.prepare(`SELECT * FROM material_backups WHERE id = ?`).bind(Number(body.backupId)).first();
           if (!snap) return jsonResp({ ok: false, error: "Yedek bulunamadı." }, 404);
           const parsed = JSON.parse(snap.payload_json);
