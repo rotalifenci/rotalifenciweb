@@ -3747,7 +3747,7 @@ function renderHomePage(container) {
                     <!-- Sağ Görsel Kart (Rotalı Fenci Tanıtım Afişi - Tam Alan Kaplama & Maksimum Netlik) -->
                     <div class="lg:col-span-6 w-full flex items-center justify-center">
                         <div class="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border-2 sm:border-4 border-white ring-2 ring-slate-200/90 bg-slate-900 select-none">
-                            <img src="assets/rotali-fenci-tanitim.jpg?v=20261129_1740" alt="Rotalı Fenci - Rotamız Fen!" class="w-full h-auto block object-cover pointer-events-none" style="width: 100%; display: block;" loading="eager">
+                            <img src="assets/rotali-fenci-tanitim.jpg?v=20261222_1835" alt="Rotalı Fenci - Rotamız Fen!" class="w-full h-auto block object-cover pointer-events-none" style="width: 100%; display: block;" loading="eager">
                         </div>
                     </div>
                 </div>
@@ -11882,7 +11882,7 @@ function closeAdminLoginModal() {
     }
 }
 
-function handleAdminPasswordSubmit(e) {
+async function handleAdminPasswordSubmit(e) {
     if (e && e.preventDefault) e.preventDefault();
     const input = document.getElementById("admin-pass-input");
     if (!input) return;
@@ -11891,12 +11891,30 @@ function handleAdminPasswordSubmit(e) {
     if (ADMIN_CONFIG.passwords.includes(val)) {
         localStorage.setItem("rotali_is_admin", "true");
         ADMIN_CONFIG.isAdmin = true;
+        // R2 dosya yükleme/silme/değiştirme işlemleri için sunucudan imzalı yönetici oturum anahtarı al
+        try {
+            const syncEp = (typeof RotaliCloud !== "undefined" && typeof RotaliCloud.resolveSyncEndpoint === "function")
+                ? RotaliCloud.resolveSyncEndpoint()
+                : ((typeof CloudSyncManager !== "undefined" && CloudSyncManager.apiEndpoint) ? CloudSyncManager.apiEndpoint : "/api/sync");
+            const tokRes = await fetch(syncEp, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "admin_login", password: val })
+            });
+            const tokData = await tokRes.json().catch(() => null);
+            if (tokRes.ok && tokData && tokData.ok && tokData.adminToken) {
+                localStorage.setItem("rotali_admin_token", tokData.adminToken);
+            }
+        } catch (tokErr) {
+            console.warn("Admin token alınamadı (çevrimdışı/yerel):", tokErr && tokErr.message ? tokErr.message : tokErr);
+        }
         closeAdminLoginModal();
         updateAdminNavUI();
         showToast("👑 Yönetici Girişi Başarılı! Hoş geldiniz.", "success");
         if (typeof window._adminLoginCallback === "function") {
-            window._adminLoginCallback();
+            const cb = window._adminLoginCallback;
             window._adminLoginCallback = null;
+            cb();
         } else {
             handleRouteChange();
         }
@@ -11910,6 +11928,7 @@ function handleAdminPasswordSubmit(e) {
 
 function handleAdminLogout() {
     localStorage.removeItem("rotali_is_admin");
+    localStorage.removeItem("rotali_admin_token");
     ADMIN_CONFIG.isAdmin = false;
     updateAdminNavUI();
     showToast("🚪 Yönetici oturumundan başarıyla çıkış yapıldı.", "info");
@@ -12342,18 +12361,26 @@ window.openRecoveryCenterModal = openRecoveryCenterModal;
 window.restoreDeletedMaterialFromUI = restoreDeletedMaterialFromUI;
 window.restoreBackupSnapshotFromUI = restoreBackupSnapshotFromUI;
 
-// 📊 ÜCRETSİZ MAKSİMUM KAPASİTE & KOTA TAKİP PANELİ (%80 OTOMATİK UYARI + 0 TL KORUMA)
+// 📊 ÜCRETSİZ MAKSİMUM KAPASİTE & KOTA TAKİP PANELİ (R2 7/8/8,5/9 GB KORUMASI + %80 UYARI + 0 TL KORUMA)
 function formatQuotaBytes(bytes) {
     const b = Number(bytes || 0);
-    if (b >= 1073741824) return (b / 1073741824).toFixed(2) + " GB";
-    if (b >= 1048576) return (b / 1048576).toFixed(2) + " MB";
-    if (b >= 1024) return (b / 1024).toFixed(1) + " KB";
+    if (b >= 1_000_000_000) return (b / 1_000_000_000).toFixed(2) + " GB";
+    if (b >= 1_000_000) return (b / 1_000_000).toFixed(2) + " MB";
+    if (b >= 1_000) return (b / 1_000).toFixed(1) + " KB";
     return b + " B";
 }
 
 function formatQuotaValue(val, unit) {
     if (unit === "bytes") return formatQuotaBytes(val);
     return Number(val || 0).toLocaleString("tr-TR") + " " + (unit || "");
+}
+
+function getR2LevelMeta(level) {
+    if (level === "stopped") return { label: "DURDURULDU (9 GB)", bar: "bg-red-700", badge: "bg-red-600 text-white", card: "bg-red-50 border-red-400", banner: "bg-red-950/95 text-red-100 border-red-500", titleText: "text-red-300" };
+    if (level === "red") return { label: "Kırmızı Uyarı (8,5+ GB)", bar: "bg-red-600", badge: "bg-red-100 text-red-800 border border-red-300", card: "bg-red-50 border-red-300", banner: "bg-red-950/95 text-red-100 border-red-400", titleText: "text-red-300" };
+    if (level === "orange") return { label: "Turuncu Uyarı (8+ GB)", bar: "bg-orange-500", badge: "bg-orange-100 text-orange-900 border border-orange-300", card: "bg-orange-50 border-orange-300", banner: "bg-orange-950/95 text-orange-100 border-orange-400", titleText: "text-orange-300" };
+    if (level === "yellow") return { label: "Sarı Uyarı (7+ GB)", bar: "bg-amber-400", badge: "bg-amber-100 text-amber-900 border border-amber-300", card: "bg-amber-50 border-amber-300", banner: "bg-amber-950/95 text-amber-100 border-amber-400", titleText: "text-amber-300" };
+    return { label: "Güvenli", bar: "bg-emerald-500", badge: "bg-emerald-100 text-emerald-800 border border-emerald-300", card: "bg-emerald-50/70 border-emerald-200", banner: "bg-amber-950/95 text-amber-100 border-amber-400", titleText: "text-amber-300" };
 }
 
 let _lastAdminQuotaCheckAt = 0;
@@ -12368,20 +12395,24 @@ async function checkAdminQuotaWarnings(force = false) {
         window._rotaliLastQuotaStatus = data;
         const navBtn = document.getElementById("admin-quota-nav-btn");
         if (data && data.hasWarning80 && Array.isArray(data.warnings) && data.warnings.length > 0) {
+            const levels = data.warnings.map(w => w.level || w.status || "");
+            const highestLevel = levels.includes("stopped") ? "stopped" : (levels.includes("red") || levels.includes("critical_95") ? "red" : (levels.includes("orange") ? "orange" : "yellow"));
+            const lm = getR2LevelMeta(highestLevel);
             if (navBtn) {
-                navBtn.className = "px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-xs flex items-center gap-1.5 shadow-md animate-pulse cursor-pointer";
+                const navColor = highestLevel === "yellow" ? "bg-amber-500 hover:bg-amber-600 text-slate-950" : (highestLevel === "orange" ? "bg-orange-600 hover:bg-orange-700 text-white" : "bg-red-600 hover:bg-red-700 text-white");
+                navBtn.className = `px-3 py-1.5 rounded-xl ${navColor} font-black text-xs flex items-center gap-1.5 shadow-md animate-pulse cursor-pointer`;
             }
             let banner = document.getElementById("rotali-quota-warning-banner");
             if (!banner) {
                 banner = document.createElement("div");
                 banner.id = "rotali-quota-warning-banner";
-                banner.className = "fixed top-16 left-1/2 -translate-x-1/2 z-[99980] max-w-2xl w-[94vw] bg-amber-950/95 text-amber-100 border-2 border-amber-400 rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3";
                 document.body.appendChild(banner);
             }
+            banner.className = `fixed top-16 left-1/2 -translate-x-1/2 z-[99980] max-w-2xl w-[94vw] ${lm.banner} border-2 rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3`;
             const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
             banner.innerHTML = `
                 <div class="text-xs font-bold leading-snug">
-                    <div class="font-black text-amber-300">⚠️ Ücretsiz Kota %80 Uyarı Sistemi</div>
+                    <div class="font-black ${lm.titleText}">⚠️ Ücretsiz Kota Koruma Uyarısı</div>
                     <div>${data.warnings.map(w => esc(w.message)).join(" • ")}</div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
@@ -12409,13 +12440,13 @@ async function openQuotaDashboardModal() {
                         <span class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-lg"><i class="fa-solid fa-gauge-high"></i></span>
                         <div>
                             <h3 class="font-black text-base">Ücretsiz Maksimum Kapasite & Kota Yönetim Paneli</h3>
-                            <p class="text-[11px] text-emerald-200/80">0 ₺ Ücretsiz Plan Koruması • %80 Otomatik Uyarı • %95 Ücret Önleyici Kilit</p>
+                            <p class="text-[11px] text-emerald-200/80">R2 10 GB Ücretsiz Katman • 7/8/8,5 GB Uyarı • 9 GB Otomatik Yükleme Kilidi</p>
                         </div>
                     </div>
                     <button type="button" onclick="document.getElementById('rotali-quota-dashboard-modal').remove()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-red-600 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
                 </div>
                 <div id="rotali-quota-modal-body" class="p-6 overflow-y-auto space-y-5 text-xs">
-                    <div class="py-10 text-center text-slate-500 font-bold"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Canlı Cloudflare & GitHub kotaları ölçülüyor...</div>
+                    <div class="py-10 text-center text-slate-500 font-bold"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Canlı Cloudflare R2, D1, KV & GitHub kotaları ölçülüyor...</div>
                 </div>
             </div>`;
         modal.addEventListener("click", () => modal.remove());
@@ -12429,14 +12460,24 @@ async function openQuotaDashboardModal() {
             const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
             const s = data.summary || {};
             const li = data.limitIncreaseInfo || {};
+            const r2 = data.r2Info || {};
+            const r2Active = Boolean(r2.connected);
+            const r2Level = getR2LevelMeta(r2.storageAlertLevel || "ok");
+            const r2ClassA = r2.classA || { used: 0, safeLimit: 900000, freeLimit: 1000000, pctOfSafe: 0, alertLevel: "ok" };
+            const r2ClassB = r2.classB || { used: 0, safeLimit: 9000000, freeLimit: 10000000, pctOfSafe: 0, alertLevel: "ok" };
+            const r2ClassAMeta = getR2LevelMeta(r2ClassA.alertLevel || "ok");
+            const r2ClassBMeta = getR2LevelMeta(r2ClassB.alertLevel || "ok");
+            const brk = r2.existingFilesBreakdown || {};
+            const r2LastUpdateStr = r2.lastUpdatedAt ? new Date(r2.lastUpdatedAt).toLocaleString("tr-TR") : "Henüz kayıt yok";
+
             bodyEl.innerHTML = `
                 ${data.hasWarning80 ? `
                     <div class="p-4 rounded-2xl bg-red-50 border-2 border-red-300 text-red-900 space-y-1">
-                        <div class="font-black text-sm flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-red-600"></i> %80 Ücretsiz Limit Uyarısı Aktif!</div>
+                        <div class="font-black text-sm flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-red-600"></i> Ücretsiz Kota Uyarısı Aktif!</div>
                         ${data.warnings.map(w => `<div class="font-semibold">${esc(w.message)}</div>`).join("")}
                     </div>` : `
                     <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex flex-wrap items-center justify-between gap-2">
-                        <span class="font-black"><i class="fa-solid fa-shield-check text-emerald-600 mr-1.5"></i>Tüm ücretsiz kotalar %80 güvenli sınırın altında (0 ₺ ücretli geçiş kilitli).</span>
+                        <span class="font-black"><i class="fa-solid fa-shield-check text-emerald-600 mr-1.5"></i>Tüm ücretsiz kotalar güvenli sınırın altında (ücretli plana otomatik geçiş kilitli).</span>
                         <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-black text-[10px]">TÜBİTAK Gizlilik: Özel D1 + Özel KV</span>
                     </div>`}
 
@@ -12444,7 +12485,7 @@ async function openQuotaDashboardModal() {
                     <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
                         <div class="text-[10px] font-bold text-slate-500 uppercase">Aktif Ücretsiz Alan</div>
                         <div class="text-lg font-black text-slate-900 mt-0.5">${formatQuotaBytes(s.activeFreeStorageBytes)}</div>
-                        <div class="text-[10px] text-slate-500">+10 GB opsiyonel R2</div>
+                        <div class="text-[10px] text-slate-500">${r2Active ? "10 GB R2 Aktif (9 GB sınır)" : "+10 GB opsiyonel R2"}</div>
                     </div>
                     <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
                         <div class="text-[10px] font-bold text-indigo-600 uppercase">Kullanılan Depolama</div>
@@ -12452,9 +12493,9 @@ async function openQuotaDashboardModal() {
                         <div class="text-[10px] text-slate-500">${s.materialsCount || 0} materyal • ${s.presentationsCount || 0} sunum</div>
                     </div>
                     <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                        <div class="text-[10px] font-bold text-emerald-600 uppercase">Kalan Ücretsiz Alan</div>
+                        <div class="text-[10px] font-bold text-emerald-600 uppercase">Kalan Güvenli Alan</div>
                         <div class="text-lg font-black text-emerald-700 mt-0.5">${formatQuotaBytes(s.remainingActiveStorageBytes)}</div>
-                        <div class="text-[10px] text-slate-500">KV + D1 + GitHub</div>
+                        <div class="text-[10px] text-slate-500">${r2Active ? "R2 + KV + D1 + GitHub" : "KV + D1 + GitHub"}</div>
                     </div>
                     <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
                         <div class="text-[10px] font-bold text-amber-600 uppercase">Tekrar Tasarrufu</div>
@@ -12463,9 +12504,104 @@ async function openQuotaDashboardModal() {
                     </div>
                 </div>
 
+                <!-- 🔵 CLOUDFLARE R2 GERÇEK BAĞLANTI VE ÜCRETSİZ KOTA PANELİ -->
+                <div class="p-4 sm:p-5 rounded-2xl border-2 ${r2Active ? r2Level.card : "bg-slate-50 border-slate-300"} space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-xl ${r2Active ? "bg-emerald-600 text-white" : "bg-slate-400 text-white"} flex items-center justify-center text-sm shadow-sm">
+                                <i class="fa-solid fa-box-archive"></i>
+                            </span>
+                            <div>
+                                <div class="font-black text-sm text-slate-900">${esc(r2.statusLabel || (r2Active ? "Cloudflare R2 – Aktif" : "Pasif"))}</div>
+                                <div class="text-[10px] text-slate-600 font-semibold">Bucket: <strong>${esc(r2.bucketName || "rotalifenci")}</strong> • Binding: <strong>${esc(r2.bindingName || "ROTALI_FILES_R2")}</strong> • Public Access: <strong>${esc(r2.publicAccess || "Kapalı")}</strong></div>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full font-black text-[10px] ${r2Active ? r2Level.badge : "bg-slate-200 text-slate-700"}">${r2Active ? esc(r2Level.label) : "Bağlı Değil"}</span>
+                    </div>
+
+                    ${r2Active ? `
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                        <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+                            <div class="text-[10px] font-bold text-slate-500">Ücretsiz Karşılık</div>
+                            <div class="text-sm font-black text-slate-900">${formatQuotaBytes(r2.freeStorageBytes || 10000000000)}</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+                            <div class="text-[10px] font-bold text-slate-500">Güvenli Sınır</div>
+                            <div class="text-sm font-black text-slate-900">${formatQuotaBytes(r2.safeLimitBytes || 9000000000)}</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+                            <div class="text-[10px] font-bold text-indigo-600">Kullanılan Alan</div>
+                            <div class="text-sm font-black text-indigo-900">${formatQuotaBytes(r2.usedBytes || 0)}</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+                            <div class="text-[10px] font-bold text-emerald-600">Kalan Güvenli</div>
+                            <div class="text-sm font-black text-emerald-700">${formatQuotaBytes(r2.remainingSafeBytes || 0)}</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-white border border-slate-200 col-span-2 sm:col-span-1">
+                            <div class="text-[10px] font-bold text-slate-500">Yüklenen R2 Dosya</div>
+                            <div class="text-sm font-black text-slate-900">${Number(r2.uploadedFilesCount || 0).toLocaleString("tr-TR")} adet</div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-black text-slate-900">R2 Depolama Kullanımı <span class="text-[10px] font-bold text-emerald-700">(D1 Gerçek Dosya Kaydı)</span></span>
+                                <span class="font-black text-slate-800">${formatQuotaBytes(r2.usedBytes || 0)} / 9.00 GB <span class="ml-1 px-2 py-0.5 rounded-full text-[10px] ${r2Level.badge}">%${r2.usedPctOfSafe ?? 0}</span></span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full ${r2Level.bar} rounded-full transition-all" style="width:${Math.min(100, Math.max(r2.usedBytes > 0 ? 1 : 0, Number(r2.usedPctOfSafe || 0)))}%"></div>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between text-[10px] text-slate-500 gap-1">
+                                <span>Eşikler: <strong class="text-amber-600">7 GB Sarı</strong> • <strong class="text-orange-600">8 GB Turuncu</strong> • <strong class="text-red-600">8,5 GB Kırmızı</strong> • <strong class="text-red-800">9 GB Otomatik Durdurma</strong></span>
+                                <span>10 GB ücretsiz hakkın %${r2.usedPctOfFree ?? 0}'i</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-black text-slate-900">Class A İşlemleri <span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[9px] font-bold">Tahminî</span></span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${r2ClassAMeta.badge}">%${r2ClassA.pctOfSafe ?? 0}</span>
+                                </div>
+                                <div class="text-[11px] font-bold text-slate-700">${Number(r2ClassA.used || 0).toLocaleString("tr-TR")} / ${Number(r2ClassA.safeLimit || 900000).toLocaleString("tr-TR")} <span class="text-[10px] font-normal text-slate-500">(Ücretsiz: 1.000.000/ay)</span></div>
+                                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full ${r2ClassAMeta.bar} rounded-full transition-all" style="width:${Math.min(100, Math.max(r2ClassA.used > 0 ? 1 : 0, Number(r2ClassA.pctOfSafe || 0)))}%"></div>
+                                </div>
+                                <div class="text-[10px] text-slate-500">Dönem: ${esc(r2.month || "-")} • Yükleme / Listeleme (Tahminî uygulama sayacı)</div>
+                            </div>
+
+                            <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-black text-slate-900">Class B İşlemleri <span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[9px] font-bold">Tahminî</span></span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${r2ClassBMeta.badge}">%${r2ClassB.pctOfSafe ?? 0}</span>
+                                </div>
+                                <div class="text-[11px] font-bold text-slate-700">${Number(r2ClassB.used || 0).toLocaleString("tr-TR")} / ${Number(r2ClassB.safeLimit || 9000000).toLocaleString("tr-TR")} <span class="text-[10px] font-normal text-slate-500">(Ücretsiz: 10.000.000/ay)</span></div>
+                                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full ${r2ClassBMeta.bar} rounded-full transition-all" style="width:${Math.min(100, Math.max(r2ClassB.used > 0 ? 1 : 0, Number(r2ClassB.pctOfSafe || 0)))}%"></div>
+                                </div>
+                                <div class="text-[10px] text-slate-500">Dönem: ${esc(r2.month || "-")} • Önbelleksiz okuma / HEAD (Tahminî uygulama sayacı)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80 text-[10px] text-slate-600">
+                        <span>Mevcut dosya dağılımı: <strong>${Number(brk.kvFiles || 0)} KV</strong> (${formatQuotaBytes(brk.kvBytes || 0)}, taşınmadan korundu) • <strong>${Number(brk.githubRepoMaterials || 0)} GitHub</strong> • <strong>${Number(brk.externalUrlMaterials || 0)} Haricî Link</strong></span>
+                        <span>Son kullanım güncelleme: <strong>${esc(r2LastUpdateStr)}</strong></span>
+                    </div>
+
+                    <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[10px] text-amber-900 font-semibold leading-relaxed">
+                        <i class="fa-solid fa-circle-info mr-1 text-amber-600"></i> ${esc(r2.billingDisclaimer || "Uygulama sayaçları takip amaçlıdır; Cloudflare faturası için kesin garanti değildir.")}
+                    </div>
+                    ` : `
+                    <p class="text-[11px] text-slate-700 leading-relaxed">${esc(r2.note || "Cloudflare R2 bağlantısı bu ortamda doğrulanamadı.")}${r2.connectionError ? ` <strong class="text-red-700">(${esc(r2.connectionError)})</strong>` : ""}</p>
+                    <div class="text-[10px] font-bold text-slate-600">Durum: ${esc(r2.statusLabel || "Pasif")}</div>
+                    `}
+                </div>
+
                 <div class="space-y-2.5">
                     <h4 class="font-black text-sm text-slate-900">Hizmet Bazlı Canlı Kota Kullanımı</h4>
-                    ${(data.metrics || []).map(m => {
+                    ${(data.metrics || []).filter(m => !String(m.key || "").startsWith("r2_")).map(m => {
                         const barColor = m.pct >= 95 ? "bg-red-600" : (m.pct >= 80 ? "bg-amber-500" : (m.pct >= 50 ? "bg-blue-500" : "bg-emerald-500"));
                         const badge = m.pct >= 95 ? "bg-red-100 text-red-800" : (m.pct >= 80 ? "bg-amber-100 text-amber-900" : "bg-emerald-50 text-emerald-700");
                         return `
@@ -12478,7 +12614,7 @@ async function openQuotaDashboardModal() {
                                 </div>
                             </div>
                             <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                                <div class="h-full ${barColor} rounded-full transition-all" style="width:${Math.min(100, Math.max(1, m.pct))}%"></div>
+                                <div class="h-full ${barColor} rounded-full transition-all" style="width:${Math.min(100, Math.max(m.pct > 0 ? 1 : 0, m.pct))}%"></div>
                             </div>
                             <div class="flex items-center justify-between text-[10px] text-slate-500">
                                 <span>Kalan: <strong class="text-slate-800">${formatQuotaValue(m.remaining, m.unit)}</strong></span>
@@ -12488,19 +12624,12 @@ async function openQuotaDashboardModal() {
                     }).join("")}
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200">
-                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1.5">
-                        <div class="font-black text-indigo-950 flex items-center gap-1.5"><i class="fa-solid fa-box-archive text-indigo-600"></i> Cloudflare R2 Opsiyonel 10 GB Ücretsiz Katman</div>
-                        <p class="text-[11px] text-indigo-900 leading-relaxed">${esc(data.r2Info?.note)}</p>
-                        <div class="text-[10px] font-bold text-indigo-700">Durum: Pasif (Onayınız olmadan etkinleştirilmez)</div>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-1.5">
-                        <div class="font-black text-amber-950 flex items-center gap-1.5"><i class="fa-solid fa-arrow-up-right-from-square text-amber-600"></i> Cloudflare Resmî Limit Artırma Başvurusu</div>
-                        <p class="text-[11px] text-amber-900 leading-relaxed">${esc(li.note)}</p>
-                        <div class="flex flex-wrap gap-2 pt-1">
-                            <a href="${esc(li.formUrl || 'https://forms.gle/eX6pXvit1wBv77Yw5')}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-[11px] inline-flex items-center gap-1"><i class="fa-solid fa-file-signature"></i> Resmî Başvuru Formu</a>
-                            <a href="${esc(li.pagesLimitsDoc || 'https://developers.cloudflare.com/pages/platform/limits/')}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-900 font-bold text-[11px]">Resmî Limit Belgeleri</a>
-                        </div>
+                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-1.5">
+                    <div class="font-black text-amber-950 flex items-center gap-1.5"><i class="fa-solid fa-arrow-up-right-from-square text-amber-600"></i> Cloudflare Resmî Limit Artırma Başvurusu</div>
+                    <p class="text-[11px] text-amber-900 leading-relaxed">${esc(li.note)}</p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <a href="${esc(li.formUrl || 'https://forms.gle/eX6pXvit1wBv77Yw5')}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-[11px] inline-flex items-center gap-1"><i class="fa-solid fa-file-signature"></i> Resmî Başvuru Formu</a>
+                        <a href="${esc(li.pagesLimitsDoc || 'https://developers.cloudflare.com/pages/platform/limits/')}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-900 font-bold text-[11px]">Resmî Limit Belgeleri</a>
                     </div>
                 </div>`;
         } catch (err) {
@@ -20364,13 +20493,16 @@ async function handleAdvMaterialSubmit(e) {
         const isEditMode = Boolean(editingMaterialId);
         showPublishStatusBanner("saving", "Dosya ve içerik bilgileri merkezi sunucuya aktarılıyor...");
 
-        // 1. Kapak görseli Base64 ise kalıcı bulut depolamaya (Cloudflare KV) yükle
+        // 1. Kapak görseli Base64 ise kalıcı bulut depolamaya (Cloudflare R2 birincil / KV yedek) yükle
         if (chosenCover && chosenCover.startsWith("data:image/") && !chosenCover.startsWith("data:image/svg")) {
             try {
                 const syncApiUrl = resolveRotaliSyncEndpoint();
+                const coverHeaders = (typeof RotaliCloud !== "undefined" && typeof RotaliCloud.getAdminHeaders === "function")
+                    ? RotaliCloud.getAdminHeaders({ "Content-Type": "application/json" })
+                    : { "Content-Type": "application/json", "X-Rotali-Admin": "1" };
                 const upRes = await fetch(syncApiUrl, {
                     method: "POST",
-                    headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
+                    headers: coverHeaders,
                     body: JSON.stringify({
                         action: "upload_file",
                         folder: "materials",
@@ -20383,10 +20515,16 @@ async function handleAdvMaterialSubmit(e) {
                     chosenCover = upData.publicUrl;
                     console.log("✔ Kapak görseli kalıcı bulut depolamaya yüklendi:", chosenCover);
                 } else {
+                    if (upRes.status === 401 || upRes.status === 403) {
+                        const authErr = new Error((upData && upData.error) || "Yönetici oturumu yenilenmelidir.");
+                        authErr.code = upData && upData.code ? upData.code : "ADMIN_TOKEN_REQUIRED";
+                        throw authErr;
+                    }
                     console.warn("Kapak yükleme uyarısı:", upData && upData.error ? upData.error : upRes.status);
                     if (chosenCover.length > 75 * 1024) chosenCover = "";
                 }
             } catch(coverUpErr) {
+                if (coverUpErr && (coverUpErr.code === "ADMIN_TOKEN_REQUIRED" || coverUpErr.code === "ADMIN_TOKEN_INVALID")) throw coverUpErr;
                 console.warn("Cover image upload warning:", coverUpErr);
                 if (chosenCover.length > 75 * 1024) chosenCover = "";
             }
@@ -20592,12 +20730,18 @@ async function handleAdvMaterialSubmit(e) {
 
     } catch (error) {
         const errMsg = (error && error.message) ? error.message : String(error);
+        const errCode = error && error.code ? error.code : "";
         console.error("Kaydetme / Yayınlama hatası:", error);
         showPublishStatusBanner("error", errMsg);
         showToast("❌ Yayınlama Hatası: " + errMsg, "error");
         if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> <span>Tekrar Dene</span>`;
+        }
+        if (errCode === "ADMIN_TOKEN_REQUIRED" || errCode === "ADMIN_TOKEN_INVALID") {
+            openAdminLoginModal(() => {
+                showToast("✅ Yönetici oturumu yenilendi! Lütfen 'Tekrar Dene' butonuna basın.", "success");
+            });
         }
     }
 }

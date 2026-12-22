@@ -29,6 +29,12 @@
       "id": "76141922caa847bba145250df056f432"
     }
   ],
+  "r2_buckets": [
+    {
+      "binding": "ROTALI_FILES_R2",
+      "bucket_name": "rotalifenci"
+    }
+  ],
   "routes": [
     { "pattern": "rotalifenci.com/*", "zone_name": "rotalifenci.com" },
     { "pattern": "www.rotalifenci.com/*", "zone_name": "rotalifenci.com" }

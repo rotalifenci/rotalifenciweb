@@ -16,6 +16,27 @@ const MAX_BACKUPS_KEPT = 40;
 const MAX_AUDIT_ROWS = 500;
 
 // Resmi Cloudflare Free Plan & GitHub Free Sınırları (Ücretli plana OTOMATİK geçiş KAPALI!)
+const R2_QUOTA_POLICY = {
+  bucketName: "rotalifenci",
+  bindingName: "ROTALI_FILES_R2",
+  freeStorageBytes: 10_000_000_000,         // 10 GB-ay (ondalık GB — muhafazakâr fatura sınırı)
+  yellowWarnBytes: 7_000_000_000,           // 7 GB sarı uyarı
+  orangeWarnBytes: 8_000_000_000,           // 8 GB turuncu uyarı
+  redWarnBytes: 8_500_000_000,              // 8,5 GB kırmızı uyarı
+  hardStopBytes: 9_000_000_000,             // 9 GB otomatik yeni yükleme durdurma
+  freeClassAMonthly: 1_000_000,             // Aylık 1.000.000 Class A ücretsiz hak
+  warnClassAMonthly: 720_000,               // %80 (900.000 güvenli sınırın) yaklaşım uyarısı
+  highWarnClassAMonthly: 810_000,           // %90 kırmızı yaklaşım uyarısı
+  hardStopClassAMonthly: 900_000,           // Class A güvenli sert sınır
+  freeClassBMonthly: 10_000_000,            // Aylık 10.000.000 Class B ücretsiz hak
+  warnClassBMonthly: 7_200_000,             // %80 (9.000.000 güvenli sınırın) yaklaşım uyarısı
+  highWarnClassBMonthly: 8_100_000,         // %90 kırmızı yaklaşım uyarısı
+  hardStopClassBMonthly: 9_000_000,         // Class B güvenli sert sınır
+  edgeCacheMaxBytes: 50 * 1024 * 1024,      // 50 MiB altı dosyaları Cloudflare Edge önbelleğinde tut
+  connectionCheckTtlMs: 15 * 60 * 1000,     // 15 dk önbellekli gerçek bağlantı kontrolü
+  billingDisclaimer: "Uygulama sayaçları takip amaçlıdır (depolama boyutu D1 dosya kayıtlarından, Class A/B işlem sayıları uygulama içi aylık sayaçtan tahminî olarak hesaplanır); Cloudflare faturası için kesin garanti değildir."
+};
+
 const FREE_QUOTA_LIMITS = {
   d1SingleDbStorageBytes: 500 * 1024 * 1024,    // 500 MB tek DB Free sınırı (hesap toplamı 5 GB)
   d1AccountStorageBytes: 5 * 1024 * 1024 * 1024,// 5 GB D1 hesap toplamı
@@ -28,16 +49,353 @@ const FREE_QUOTA_LIMITS = {
   pagesMaxFiles: 20_000,                        // 20.000 dosya / Pages sitesi
   pagesMaxFileBytes: 25 * 1024 * 1024,          // 25 MiB tek dosya (Pages)
   pagesMonthlyBuilds: 500,                      // 500 build / ay
-  r2OptionalFreeBytes: 10 * 1024 * 1024 * 1024, // 10 GB R2 ücretsiz katman (pasif — kart onayı gerektirir)
+  r2OptionalFreeBytes: R2_QUOTA_POLICY.freeStorageBytes,
   githubRecommendedBytes: 1024 * 1024 * 1024,   // 1 GB önerilen GitHub Free depo boyutu
   warningPct: 80,                               // %80 uyarı eşiği
   hardStopPct: 95                               // %95 ücretsiz güvenlik durdurma sınırı
 };
 
+// Yetkili yönetici parola SHA-256 özeti (düz metin şifre veya API sırrı frontend'de tutulmaz)
+const ADMIN_PASS_SHA256 = "ce4c2c03858bb3512c11c57b20723abe57c1f84c991f7e9e4e39b46e273b120f";
+
+const ALLOWED_UPLOAD_EXTENSIONS = new Set([
+  "pdf", "png", "jpg", "jpeg", "webp", "gif", "svg", "ico",
+  "pptx", "ppt", "docx", "doc", "xlsx", "xls",
+  "zip", "rar", "mp3", "mp4", "webm", "ogg", "txt", "csv", "json"
+]);
+
+const FORBIDDEN_UPLOAD_EXTENSIONS = new Set([
+  "exe", "bat", "cmd", "ps1", "sh", "msi", "dll", "scr", "vbs",
+  "jar", "php", "asp", "aspx", "jsp", "html", "htm", "js", "mjs"
+]);
+
+const FORBIDDEN_UPLOAD_MIMES = new Set([
+  "text/html", "application/xhtml+xml", "application/javascript",
+  "text/javascript", "application/x-msdownload", "application/x-executable",
+  "application/x-sh", "application/x-httpd-php", "application/x-dosexec"
+]);
+
 let isolateSeeded = false;
 let isolateCatalogCache = null; // { version, data }
 let isolateGithubStatsCache = null; // { fetchedAt, sizeKb, sizeBytes, isPrivate }
+let isolateR2TableReady = false;
+const isolateR2ConnectionCacheMap = new WeakMap(); // bucketRef -> { checkedAt, connected, error }
+let inFlightR2UploadBytes = 0;
+let inFlightR2ClassAOps = 0;
+const isolateRateLimits = new Map(); // `${scope}:${ip}` -> number[]
 const isolateQuotaPending = { day: "", reqs: 0, d1Reads: 0, d1Writes: 0, kvReads: 0, kvWrites: 0, dedupSaved: 0 };
+const isolateR2Pending = { month: "", classA: 0, classB: 0, bytesUploaded: 0, bytesDeleted: 0, lastFlushedAt: 0 };
+
+function resetR2IsolateStateForMonth(month) {
+  if (isolateR2Pending.month && isolateR2Pending.month !== month) {
+    isolateR2Pending.classA = 0;
+    isolateR2Pending.classB = 0;
+    isolateR2Pending.bytesUploaded = 0;
+    isolateR2Pending.bytesDeleted = 0;
+    isolateR2Pending.lastFlushedAt = 0;
+  }
+  isolateR2Pending.month = month;
+}
+
+function trackR2Usage(delta = {}) {
+  const month = new Date().toISOString().slice(0, 7);
+  resetR2IsolateStateForMonth(month);
+  if (delta.classA) isolateR2Pending.classA += delta.classA;
+  if (delta.classB) isolateR2Pending.classB += delta.classB;
+  if (delta.bytesUploaded) isolateR2Pending.bytesUploaded += delta.bytesUploaded;
+  if (delta.bytesDeleted) isolateR2Pending.bytesDeleted += delta.bytesDeleted;
+}
+
+async function ensureR2UsageTable(env) {
+  if (!env.ROTALI_DB) throw new Error("ROTALI_DB veritabanı bağlı değil.");
+  if (isolateR2TableReady) return;
+  await env.ROTALI_DB.prepare(
+    `CREATE TABLE IF NOT EXISTS r2_usage_monthly (
+      month TEXT PRIMARY KEY,
+      class_a_ops INTEGER NOT NULL DEFAULT 0,
+      class_b_ops INTEGER NOT NULL DEFAULT 0,
+      bytes_uploaded INTEGER NOT NULL DEFAULT 0,
+      bytes_deleted INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL
+    )`
+  ).run();
+  isolateR2TableReady = true;
+}
+
+async function flushR2MonthlyUsage(env, force = false) {
+  if (!env.ROTALI_DB) return;
+  const month = new Date().toISOString().slice(0, 7);
+  resetR2IsolateStateForMonth(month);
+  const nowMs = Date.now();
+  const shouldFlush = force
+    || isolateR2Pending.classA > 0
+    || isolateR2Pending.bytesUploaded > 0
+    || isolateR2Pending.bytesDeleted > 0
+    || isolateR2Pending.classB >= 25
+    || (isolateR2Pending.classB > 0 && (nowMs - isolateR2Pending.lastFlushedAt) >= 60_000);
+  if (!shouldFlush) return;
+
+  const dA = isolateR2Pending.classA;
+  const dB = isolateR2Pending.classB;
+  const dUp = isolateR2Pending.bytesUploaded;
+  const dDel = isolateR2Pending.bytesDeleted;
+  if (dA === 0 && dB === 0 && dUp === 0 && dDel === 0) return;
+
+  isolateR2Pending.classA = 0;
+  isolateR2Pending.classB = 0;
+  isolateR2Pending.bytesUploaded = 0;
+  isolateR2Pending.bytesDeleted = 0;
+  isolateR2Pending.lastFlushedAt = nowMs;
+
+  try {
+    await ensureR2UsageTable(env);
+    await env.ROTALI_DB.prepare(
+      `INSERT INTO r2_usage_monthly (month, class_a_ops, class_b_ops, bytes_uploaded, bytes_deleted, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(month) DO UPDATE SET
+         class_a_ops = class_a_ops + excluded.class_a_ops,
+         class_b_ops = class_b_ops + excluded.class_b_ops,
+         bytes_uploaded = bytes_uploaded + excluded.bytes_uploaded,
+         bytes_deleted = bytes_deleted + excluded.bytes_deleted,
+         updated_at = excluded.updated_at`
+    ).bind(month, dA, dB, dUp, dDel, new Date().toISOString()).run();
+  } catch (e) {
+    // Re-queue counters on transient D1 error so usage isn't lost
+    isolateR2Pending.classA += dA;
+    isolateR2Pending.classB += dB;
+    isolateR2Pending.bytesUploaded += dUp;
+    isolateR2Pending.bytesDeleted += dDel;
+    logEvent("warn", "r2_usage_flush_failed", { error: e.message });
+  }
+}
+
+function getClientIp(request) {
+  return (
+    request.headers.get("cf-connecting-ip") ||
+    (request.headers.get("x-forwarded-for") || "").split(",")[0].trim() ||
+    "unknown"
+  ).slice(0, 64);
+}
+
+function checkRateLimit(request, scope, limit, windowMs) {
+  const now = Date.now();
+  const ip = getClientIp(request);
+  const key = `${scope}:${ip}`;
+  const cutoff = now - windowMs;
+  const arr = (isolateRateLimits.get(key) || []).filter(ts => ts > cutoff);
+  if (arr.length >= limit) {
+    const oldest = arr[0] || now;
+    const retryAfterSec = Math.max(1, Math.ceil((oldest + windowMs - now) / 1000));
+    return { allowed: false, retryAfterSec };
+  }
+  arr.push(now);
+  isolateRateLimits.set(key, arr);
+  if (isolateRateLimits.size > 1500) {
+    for (const [k, vals] of isolateRateLimits.entries()) {
+      const fresh = vals.filter(ts => ts > now - 5 * 60_000);
+      if (fresh.length === 0) isolateRateLimits.delete(k);
+      else isolateRateLimits.set(k, fresh);
+    }
+  }
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+function constantTimeEq(a, b) {
+  const sa = String(a || "");
+  const sb = String(b || "");
+  if (sa.length !== sb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < sa.length; i++) diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+  return diff === 0;
+}
+
+function getAdminSigningSecret(env) {
+  return (env && (env.ADMIN_AUTH_SECRET || env.GITHUB_TOKEN || env.TUBITAK_AUTH_SECRET)) || "rotali-r2-admin-hmac-2026";
+}
+
+function extractAdminBearerToken(request) {
+  const auth = request.headers.get("authorization") || "";
+  if (auth.toLowerCase().startsWith("bearer ")) return auth.slice(7).trim();
+  const alt = request.headers.get("x-rotali-admin-token") || "";
+  return alt.trim();
+}
+
+async function verifyAdminFileAccess(request, env) {
+  const token = extractAdminBearerToken(request);
+  if (!token) {
+    return {
+      ok: false,
+      status: 401,
+      code: "ADMIN_TOKEN_REQUIRED",
+      error: "Yükleme, silme ve değiştirme işlemleri yalnızca yetkili yönetici tarafından yapılabilir. Lütfen yönetici girişi yapın."
+    };
+  }
+  const adminPayload = await verifyToken(token, getAdminSigningSecret(env));
+  if (adminPayload && (adminPayload.role === "admin" || (adminPayload.role === "teacher" && adminPayload.scope === "r2-files"))) {
+    return { ok: true, payload: adminPayload };
+  }
+  if (env && env.TUBITAK_AUTH_SECRET) {
+    const teacherPayload = await verifyToken(token, env.TUBITAK_AUTH_SECRET);
+    if (teacherPayload && teacherPayload.role === "teacher") {
+      return { ok: true, payload: teacherPayload };
+    }
+  }
+  return {
+    ok: false,
+    status: 403,
+    code: "ADMIN_TOKEN_INVALID",
+    error: "Geçersiz veya süresi dolmuş yönetici oturumu. Lütfen yönetici girişini yenileyin."
+  };
+}
+
+function getR2AlertLevel(used, yellow, orange, red, hardStop) {
+  if (used >= hardStop) return "stopped";
+  if (used >= red) return "red";
+  if (used >= orange) return "orange";
+  if (used >= yellow) return "yellow";
+  return "ok";
+}
+
+function getOpAlertLevel(used, warn, highWarn, hardStop) {
+  if (used >= hardStop) return "stopped";
+  if (used >= highWarn) return "red";
+  if (used >= warn) return "yellow";
+  return "ok";
+}
+
+function validateUploadFile(fileName, contentType, bytes, contentLengthHeader = null) {
+  if (contentLengthHeader) {
+    const cl = parseInt(String(contentLengthHeader), 10);
+    if (Number.isFinite(cl) && cl > MAX_UPLOAD_BYTES + 2 * 1024 * 1024) {
+      const err = new Error(`Dosya boyutu sınırı (${Math.round(MAX_UPLOAD_BYTES / 1024 / 1024)} MB) aşıldı.`);
+      err.statusCode = 413;
+      err.code = "FILE_TOO_LARGE";
+      throw err;
+    }
+  }
+  if (!bytes || bytes.byteLength === 0) {
+    const err = new Error("Boş dosya yüklenemez.");
+    err.statusCode = 400;
+    err.code = "EMPTY_FILE";
+    throw err;
+  }
+  if (bytes.byteLength > MAX_UPLOAD_BYTES) {
+    const err = new Error(`Dosya boyutu sınırı (${Math.round(MAX_UPLOAD_BYTES / 1024 / 1024)} MB) aşıldı.`);
+    err.statusCode = 413;
+    err.code = "FILE_TOO_LARGE";
+    throw err;
+  }
+  const cleanName = sanitizeFileName(fileName || "");
+  const parts = cleanName.split(".");
+  const ext = parts.length > 1 ? parts.pop().toLowerCase() : "";
+  if (!ext || FORBIDDEN_UPLOAD_EXTENSIONS.has(ext) || !ALLOWED_UPLOAD_EXTENSIONS.has(ext)) {
+    const err = new Error(`Güvenlik nedeniyle bu dosya türü (.${ext || "uzantisiz"}) yüklenemez. İzin verilen türler: PDF, görsel, Office belgeleri, ses/video, ZIP/RAR, TXT/CSV/JSON.`);
+    err.statusCode = 400;
+    err.code = "UNSAFE_FILE_TYPE";
+    throw err;
+  }
+  const mimeLower = String(contentType || "").split(";")[0].trim().toLowerCase();
+  if (mimeLower && FORBIDDEN_UPLOAD_MIMES.has(mimeLower)) {
+    const err = new Error(`Güvenlik nedeniyle bu içerik türü (${mimeLower}) yüklenemez.`);
+    err.statusCode = 400;
+    err.code = "UNSAFE_FILE_TYPE";
+    throw err;
+  }
+  // Executable magic byte inspection (PE/MZ and ELF)
+  if (bytes.byteLength >= 2 && bytes[0] === 0x4d && bytes[1] === 0x5a) {
+    const err = new Error("Çalıştırılabilir dosya (PE/MZ) tespit edildi ve güvenlik nedeniyle reddedildi.");
+    err.statusCode = 400;
+    err.code = "UNSAFE_FILE_TYPE";
+    throw err;
+  }
+  if (bytes.byteLength >= 4 && bytes[0] === 0x7f && bytes[1] === 0x45 && bytes[2] === 0x4c && bytes[3] === 0x46) {
+    const err = new Error("Çalıştırılabilir dosya (ELF) tespit edildi ve güvenlik nedeniyle reddedildi.");
+    err.statusCode = 400;
+    err.code = "UNSAFE_FILE_TYPE";
+    throw err;
+  }
+  return { ext, cleanName };
+}
+
+async function verifyR2Connection(env, force = false) {
+  if (!env || !env.ROTALI_FILES_R2) {
+    return { bound: false, connected: false, checkedAt: new Date().toISOString(), error: "ROTALI_FILES_R2 bağlantısı tanımlı değil." };
+  }
+  const bucket = env.ROTALI_FILES_R2;
+  const now = Date.now();
+  const cached = isolateR2ConnectionCacheMap.get(bucket);
+  if (!force && cached && (now - cached.checkedAt) < R2_QUOTA_POLICY.connectionCheckTtlMs) {
+    return { bound: true, ...cached };
+  }
+  try {
+    await bucket.head("__rotali_health_probe__");
+    trackR2Usage({ classB: 1 });
+    const entry = { checkedAt: now, connected: true, error: null };
+    isolateR2ConnectionCacheMap.set(bucket, entry);
+    return { bound: true, ...entry };
+  } catch (e) {
+    const entry = { checkedAt: now, connected: false, error: e && e.message ? e.message : String(e) };
+    isolateR2ConnectionCacheMap.set(bucket, entry);
+    return { bound: true, ...entry };
+  }
+}
+
+async function getR2UsageSnapshot(env) {
+  if (!env || !env.ROTALI_DB) {
+    const err = new Error("Kullanım bilgisi doğrulanamadığı için (ROTALI_DB bağlı değil) riskli yeni yükleme durduruldu.");
+    err.statusCode = 503;
+    err.code = "R2_USAGE_UNVERIFIABLE";
+    throw err;
+  }
+  await ensureR2UsageTable(env);
+  const month = new Date().toISOString().slice(0, 7);
+  resetR2IsolateStateForMonth(month);
+  const [r2Agg, monthRow] = await Promise.all([
+    env.ROTALI_DB.prepare(
+      `SELECT COUNT(*) AS cnt, COALESCE(SUM(size_bytes), 0) AS total_bytes, MAX(created_at) AS last_file_at FROM uploaded_files WHERE storage_backend = 'r2'`
+    ).first(),
+    env.ROTALI_DB.prepare(
+      `SELECT class_a_ops, class_b_ops, bytes_uploaded, bytes_deleted, updated_at FROM r2_usage_monthly WHERE month = ?`
+    ).bind(month).first()
+  ]);
+  const usedBytes = Number(r2Agg?.total_bytes);
+  const fileCount = Number(r2Agg?.cnt);
+  if (!Number.isFinite(usedBytes) || usedBytes < 0 || !Number.isFinite(fileCount) || fileCount < 0) {
+    const err = new Error("R2 depolama kullanım bilgisi doğrulanamadığı için riskli yeni yükleme durduruldu.");
+    err.statusCode = 503;
+    err.code = "R2_USAGE_UNVERIFIABLE";
+    throw err;
+  }
+  const classAUsed = Number(monthRow?.class_a_ops || 0) + isolateR2Pending.classA;
+  const classBUsed = Number(monthRow?.class_b_ops || 0) + isolateR2Pending.classB;
+  if (!Number.isFinite(classAUsed) || !Number.isFinite(classBUsed) || classAUsed < 0 || classBUsed < 0) {
+    const err = new Error("R2 işlem sayaçları doğrulanamadığı için riskli yeni yükleme durduruldu.");
+    err.statusCode = 503;
+    err.code = "R2_USAGE_UNVERIFIABLE";
+    throw err;
+  }
+  return {
+    month,
+    usedBytes,
+    fileCount,
+    classAUsed,
+    classBUsed,
+    lastUpdatedAt: monthRow?.updated_at || r2Agg?.last_file_at || null
+  };
+}
+
+function getEdgeCache() {
+  try {
+    return (typeof caches !== "undefined" && caches && caches.default) ? caches.default : null;
+  } catch {
+    return null;
+  }
+}
+
+function buildFileCacheKey(url, fileKey, isDownload) {
+  const safePath = `/api/files/${fileKey.split("/").map(seg => encodeURIComponent(seg)).join("/")}`;
+  return new Request(`${url.origin}${safePath}${isDownload ? "?download=1" : ""}`, { method: "GET" });
+}
 
 async function sha256Hex(bytes) {
   const digest = await crypto.subtle.digest("SHA-256", bytes);
@@ -122,6 +480,7 @@ const MIME = {
   ogg: "video/ogg",
   woff2: "font/woff2",
   txt: "text/plain; charset=utf-8",
+  csv: "text/csv; charset=utf-8",
   xml: "application/xml; charset=utf-8"
 };
 
@@ -366,7 +725,7 @@ function jsonResp(obj, status = 200, extraHeaders = {}) {
       "Content-Type": "application/json; charset=utf-8",
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS, HEAD",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Rotali-Admin",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Rotali-Admin, X-Rotali-Admin-Token",
       "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
       "Pragma": "no-cache",
       "Expires": "0",
@@ -793,8 +1152,271 @@ async function mirrorD1ToGist(env) {
 }
 
 // ----------------------------------------------------------------------------
-// KV BINARY FILE STORAGE (UPLOAD & RANGE-ENABLED SERVING)
+// R2 PRIMARY + KV LEGACY BINARY FILE STORAGE (QUOTA-GUARDED & EDGE-CACHED)
 // ----------------------------------------------------------------------------
+async function storeBinaryInR2(env, ctx, fileKey, bytes, originalName, contentType, options = {}) {
+  const isReplace = Boolean(options.isReplace);
+  const now = new Date().toISOString();
+  const fileSha256 = await sha256Hex(bytes);
+
+  // 1. Fail-closed usage verification (asla 0 varsayılmaz!)
+  let usage;
+  try {
+    usage = await getR2UsageSnapshot(env);
+  } catch (uErr) {
+    const err = new Error(uErr && uErr.message ? uErr.message : "Kullanım bilgisi doğrulanamadığı için riskli yeni yükleme durduruldu.");
+    err.statusCode = 503;
+    err.code = "R2_USAGE_UNVERIFIABLE";
+    throw err;
+  }
+
+  // 2. SHA-256 tekrar önleme (aynı dosya KV veya R2'de varsa 0 Class A / 0 yeni depolama ile yeniden kullan)
+  if (!isReplace && env.ROTALI_DB) {
+    try {
+      const dupRow = await env.ROTALI_DB.prepare(
+        `SELECT file_key, content_type, size_bytes, chunk_count, original_name, storage_backend FROM uploaded_files WHERE sha256 = ? AND size_bytes = ? LIMIT 1`
+      ).bind(fileSha256, bytes.byteLength).first();
+      if (dupRow && dupRow.file_key) {
+        if (dupRow.storage_backend === "r2" && env.ROTALI_FILES_R2) {
+          if (usage.classBUsed + 1 <= R2_QUOTA_POLICY.hardStopClassBMonthly) {
+            const existsObj = await env.ROTALI_FILES_R2.head(dupRow.file_key);
+            trackR2Usage({ classB: 1 });
+            if (existsObj) {
+              if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(flushR2MonthlyUsage(env, false));
+              logEvent("info", "r2_upload_deduplicated", { reusedKey: dupRow.file_key, savedBytes: bytes.byteLength, sha256: fileSha256.slice(0, 12) });
+              return {
+                fileKey: dupRow.file_key,
+                sizeBytes: bytes.byteLength,
+                chunkCount: 1,
+                contentType: dupRow.content_type || contentType,
+                originalName,
+                sha256: fileSha256,
+                storageBackend: "r2",
+                deduplicated: true,
+                savedBytes: bytes.byteLength,
+                verified: true
+              };
+            }
+          }
+        } else if (dupRow.storage_backend === "kv" && env.ROTALI_FILES_KV) {
+          const existsKv = await env.ROTALI_FILES_KV.getWithMetadata(dupRow.file_key, { type: "stream" });
+          if (existsKv && existsKv.value) {
+            if (typeof existsKv.value.cancel === "function") await existsKv.value.cancel().catch(() => {});
+            trackQuotaDelta({ kvReads: 1, dedupSaved: bytes.byteLength });
+            await flushDailyQuota(env, true);
+            logEvent("info", "kv_upload_deduplicated_on_r2_path", { reusedKey: dupRow.file_key, savedBytes: bytes.byteLength, sha256: fileSha256.slice(0, 12) });
+            return {
+              fileKey: dupRow.file_key,
+              sizeBytes: bytes.byteLength,
+              chunkCount: Number(dupRow.chunk_count || 1),
+              contentType: dupRow.content_type || contentType,
+              originalName,
+              sha256: fileSha256,
+              storageBackend: "kv",
+              deduplicated: true,
+              savedBytes: bytes.byteLength,
+              verified: true
+            };
+          }
+        }
+      }
+    } catch (dedupErr) {
+      logEvent("warn", "r2_dedup_check_skipped", { error: dedupErr.message });
+    }
+  }
+
+  // 3. Değiştirilen eski dosyanın boyutunu düş (net büyüme hesabı için)
+  let previousKeyBytes = 0;
+  if (isReplace && env.ROTALI_DB) {
+    const prevRow = await env.ROTALI_DB.prepare(
+      `SELECT size_bytes, storage_backend FROM uploaded_files WHERE file_key = ? LIMIT 1`
+    ).bind(fileKey).first();
+    if (prevRow && prevRow.storage_backend === "r2") {
+      previousKeyBytes = Number(prevRow.size_bytes || 0);
+    }
+  }
+
+  // 4. İşlem öncesi 9 GB sert depolama + eş zamanlılık + 900.000 Class A kontrolü
+  const projectedBytes = Math.max(0, usage.usedBytes - previousKeyBytes) + inFlightR2UploadBytes + bytes.byteLength;
+  if (usage.usedBytes >= R2_QUOTA_POLICY.hardStopBytes || projectedBytes > R2_QUOTA_POLICY.hardStopBytes) {
+    const err = new Error(`Cloudflare R2 güvenli uygulama sınırı (9 GB) aşılamaz. Mevcut: ${(usage.usedBytes / 1e9).toFixed(2)} GB, eklenecek: ${(bytes.byteLength / 1e6).toFixed(2)} MB. Ücretsiz kota koruması nedeniyle yeni yükleme otomatik durduruldu.`);
+    err.statusCode = 507;
+    err.code = "R2_STORAGE_HARD_STOP_9GB";
+    throw err;
+  }
+
+  const projectedClassA = usage.classAUsed + inFlightR2ClassAOps + 1;
+  if (projectedClassA > R2_QUOTA_POLICY.hardStopClassAMonthly) {
+    const err = new Error(`Cloudflare R2 aylık Class A işlem güvenli sınırı (${R2_QUOTA_POLICY.hardStopClassAMonthly.toLocaleString("tr-TR")}/ay) doldu. Ek ücret riskini önlemek için yeni yüklemeler ay sonuna kadar durduruldu.`);
+    err.statusCode = 429;
+    err.code = "R2_CLASS_A_HARD_STOP";
+    throw err;
+  }
+
+  // 5. Eş zamanlı yüklemelerin sınırı aşmaması için await öncesinde atomik rezervasyon
+  const reservedBytes = bytes.byteLength;
+  inFlightR2UploadBytes += reservedBytes;
+  inFlightR2ClassAOps += 1;
+
+  try {
+    const safeDispName = sanitizeFileName(originalName);
+    const putObj = await env.ROTALI_FILES_R2.put(fileKey, bytes, {
+      httpMetadata: {
+        contentType,
+        contentDisposition: `inline; filename="${safeDispName}"`,
+        cacheControl: "public, max-age=31536000, immutable"
+      },
+      customMetadata: {
+        originalName: String(originalName).slice(0, 180),
+        contentType,
+        sizeBytes: String(bytes.byteLength),
+        sha256: fileSha256,
+        uploadedAt: now
+      }
+    });
+
+    if (!putObj || (putObj.size !== undefined && Number(putObj.size) !== bytes.byteLength)) {
+      throw new Error("R2 yazma doğrulaması başarısız oldu: nesne boyutu eşleşmiyor.");
+    }
+
+    await env.ROTALI_DB.prepare(
+      `INSERT OR REPLACE INTO uploaded_files (file_key, original_name, content_type, size_bytes, chunk_count, storage_backend, github_path, sha256, created_at)
+       VALUES (?, ?, ?, ?, 1, 'r2', '', ?, ?)`
+    ).bind(fileKey, originalName, contentType, bytes.byteLength, fileSha256, now).run();
+
+    trackR2Usage({ classA: 1, bytesUploaded: bytes.byteLength });
+    await flushR2MonthlyUsage(env, true);
+    trackQuotaDelta({ d1Writes: 2 });
+    if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(flushDailyQuota(env, false));
+
+    // Edge önbelleğinde eski bir sürüm varsa temizle (replace senaryosu)
+    if (isReplace) {
+      const edgeCache = getEdgeCache();
+      if (edgeCache) {
+        try {
+          await edgeCache.delete(new Request(`https://rotalifenci.com/api/files/${fileKey.split("/").map(seg => encodeURIComponent(seg)).join("/")}`));
+          await edgeCache.delete(new Request(`https://rotalifenci.com/api/files/${fileKey.split("/").map(seg => encodeURIComponent(seg)).join("/")}?download=1`));
+        } catch {}
+      }
+    }
+
+    return {
+      fileKey,
+      sizeBytes: bytes.byteLength,
+      chunkCount: 1,
+      contentType,
+      originalName,
+      sha256: fileSha256,
+      storageBackend: "r2",
+      deduplicated: false,
+      verified: true,
+      etag: putObj.httpEtag || putObj.etag || ""
+    };
+  } finally {
+    inFlightR2UploadBytes = Math.max(0, inFlightR2UploadBytes - reservedBytes);
+    inFlightR2ClassAOps = Math.max(0, inFlightR2ClassAOps - 1);
+  }
+}
+
+async function storeBinaryFile(env, ctx, fileKey, bytes, originalName, contentType, options = {}) {
+  validateUploadFile(originalName, contentType, bytes, options.contentLengthHeader || null);
+  if (env && env.ROTALI_FILES_R2) {
+    return storeBinaryInR2(env, ctx, fileKey, bytes, originalName, contentType, options);
+  }
+  // Yalnızca R2 bağlantısı olmayan yerel test/yedek ortamlar için mevcut KV yolu
+  const kvRes = await storeBinaryInKv(env, fileKey, bytes, originalName, contentType);
+  return { ...kvRes, storageBackend: "kv" };
+}
+
+async function deleteBinaryFile(env, fileKeyRaw, options = {}) {
+  const fileKey = String(fileKeyRaw || "").trim().replace(/^\/+/, "");
+  if (!fileKey || fileKey.includes("..")) {
+    return { status: 400, body: { ok: false, error: "Geçersiz dosya anahtarı (fileKey)." } };
+  }
+  if (options.confirmDelete !== true) {
+    return {
+      status: 403,
+      body: { ok: false, error: "Dosya silme işlemi için açık onay (confirmDelete: true) gereklidir." }
+    };
+  }
+
+  let row = null;
+  if (env.ROTALI_DB) {
+    row = await env.ROTALI_DB.prepare(
+      `SELECT file_key, original_name, content_type, size_bytes, chunk_count, storage_backend FROM uploaded_files WHERE file_key = ? LIMIT 1`
+    ).bind(fileKey).first().catch(() => null);
+
+    // Aktif materyallerde kullanılan dosyanın yanlışlıkla silinmesini önle
+    const likePattern = `%${fileKey}%`;
+    const refs = await env.ROTALI_DB.prepare(
+      `SELECT id, title FROM materials
+       WHERE (file_url LIKE ? OR image_url LIKE ? OR kapak_resmi LIKE ?)
+         AND id NOT IN (SELECT id FROM deleted_materials)
+       LIMIT 5`
+    ).bind(likePattern, likePattern, likePattern).all().catch(() => ({ results: [] }));
+    const activeRefs = refs.results || [];
+    if (activeRefs.length > 0 && options.allowDetach !== true) {
+      return {
+        status: 409,
+        body: {
+          ok: false,
+          code: "FILE_IN_USE",
+          error: "Bu dosya aktif materyallerde kullanıldığı için silinmesi engellendi. Önce materyalden kaldırın veya allowDetach: true ile onaylayın.",
+          usedBy: activeRefs
+        }
+      };
+    }
+  }
+
+  let deletedFrom = "none";
+  const deletedSize = Number(row?.size_bytes || 0);
+  const backend = row?.storage_backend || "";
+
+  if (env.ROTALI_FILES_R2 && (backend === "r2" || !backend)) {
+    await env.ROTALI_FILES_R2.delete(fileKey);
+    deletedFrom = "r2";
+  } else if (env.ROTALI_FILES_KV && backend === "kv") {
+    const count = Number(row?.chunk_count || 1);
+    if (count > 1) {
+      for (let i = 0; i < count; i++) {
+        await env.ROTALI_FILES_KV.delete(`${fileKey}::chunk::${i}`);
+      }
+    }
+    await env.ROTALI_FILES_KV.delete(fileKey);
+    deletedFrom = "kv";
+  }
+
+  if (env.ROTALI_DB && row) {
+    await env.ROTALI_DB.prepare(`DELETE FROM uploaded_files WHERE file_key = ?`).bind(fileKey).run();
+  }
+  if (deletedFrom === "r2" && deletedSize > 0) {
+    trackR2Usage({ bytesDeleted: deletedSize });
+    await flushR2MonthlyUsage(env, true);
+  }
+
+  const edgeCache = getEdgeCache();
+  if (edgeCache) {
+    try {
+      const enc = fileKey.split("/").map(seg => encodeURIComponent(seg)).join("/");
+      await edgeCache.delete(new Request(`https://rotalifenci.com/api/files/${enc}`));
+      await edgeCache.delete(new Request(`https://rotalifenci.com/api/files/${enc}?download=1`));
+    } catch {}
+  }
+
+  await recordAudit(env, "delete_file", "ok", fileKey, `Deleted from ${deletedFrom} (${deletedSize} bytes)`);
+  return {
+    status: 200,
+    body: {
+      ok: true,
+      success: true,
+      fileKey,
+      deletedFrom,
+      freedBytes: deletedSize,
+      note: deletedFrom === "r2" ? "Cloudflare R2 DeleteObject işlemi ücretsizdir; Class A/B kotası harcamaz." : undefined
+    }
+  };
+}
+
 async function storeBinaryInKv(env, fileKey, bytes, originalName, contentType) {
   if (!env.ROTALI_FILES_KV) throw new Error("ROTALI_FILES_KV depolama alanı bağlı değil.");
   if (!bytes || bytes.byteLength === 0) throw new Error("Boş dosya yüklenemez.");
@@ -920,7 +1542,7 @@ async function storeBinaryInKv(env, fileKey, bytes, originalName, contentType) {
   return { fileKey, sizeBytes: bytes.byteLength, chunkCount, contentType, originalName, sha256: fileSha256, deduplicated: false, verified: true };
 }
 
-async function handleFileServe(request, env, url) {
+async function handleFileServe(request, env, ctx, url) {
   if (request.method === "OPTIONS") {
     return new Response(null, {
       status: 204,
@@ -945,8 +1567,192 @@ async function handleFileServe(request, env, url) {
   }
 
   const isDownload = url.searchParams.get("download") === "1";
+  const rangeHeader = request.headers.get("range");
+  const isRangeReq = Boolean(rangeHeader && rangeHeader.startsWith("bytes="));
+  const edgeCache = getEdgeCache();
+  const cacheKey = (!isRangeReq && edgeCache) ? buildFileCacheKey(url, fileKey, isDownload) : null;
 
-  // 1. Primary: Cloudflare KV permanent storage
+  // 0. Cloudflare Edge Cache (tekrarlı isteklerde 0 R2 Class B / 0 KV / 0 D1 okuma!)
+  if (cacheKey && edgeCache) {
+    try {
+      const cached = await edgeCache.match(cacheKey);
+      if (cached) {
+        const hitHeaders = new Headers(cached.headers);
+        hitHeaders.set("X-Rotali-Cache", "HIT");
+        return new Response(request.method === "HEAD" ? null : cached.body, {
+          status: cached.status,
+          headers: hitHeaders
+        });
+      }
+    } catch {}
+  }
+
+  // Kötüye kullanım ve gereksiz R2/KV okuma trafiğine karşı hız sınırı
+  const rl = checkRateLimit(request, "file_read", 180, 60_000);
+  if (!rl.allowed) {
+    return jsonResp(
+      { ok: false, code: "RATE_LIMITED", error: "Çok fazla dosya isteği gönderildi. Lütfen kısa süre bekleyip tekrar deneyin." },
+      429,
+      { "Retry-After": String(rl.retryAfterSec) }
+    );
+  }
+
+  // D1 üzerinden dosyanın hangi depolamada bulunduğunu kontrol et (KV dosyaları için gereksiz R2 Class B önlenir)
+  let fileMetaRow = null;
+  if (env.ROTALI_DB) {
+    fileMetaRow = await env.ROTALI_DB.prepare(
+      `SELECT storage_backend, original_name, content_type, size_bytes FROM uploaded_files WHERE file_key = ? LIMIT 1`
+    ).bind(fileKey).first().catch(() => null);
+  }
+  const knownBackend = fileMetaRow ? String(fileMetaRow.storage_backend || "").toLowerCase() : "";
+
+  // 1. Primary for new uploads: Cloudflare R2 (Public Access kapalı; yalnızca Worker kontrollü erişim)
+  if (env.ROTALI_FILES_R2 && knownBackend !== "kv") {
+    // Aylık Class B 9.000.000 sert güvenlik kontrolü
+    let classBBlocked = false;
+    if (env.ROTALI_DB) {
+      const month = new Date().toISOString().slice(0, 7);
+      resetR2IsolateStateForMonth(month);
+      try {
+        await ensureR2UsageTable(env);
+        const mRow = await env.ROTALI_DB.prepare(`SELECT class_b_ops FROM r2_usage_monthly WHERE month = ?`).bind(month).first();
+        const usedClassB = Number(mRow?.class_b_ops || 0) + isolateR2Pending.classB;
+        if (usedClassB >= R2_QUOTA_POLICY.hardStopClassBMonthly) classBBlocked = true;
+      } catch {}
+    }
+    if (classBBlocked && knownBackend === "r2") {
+      return jsonResp({
+        ok: false,
+        code: "R2_CLASS_B_HARD_STOP",
+        error: "Cloudflare R2 aylık Class B okuma güvenli sınırı (9.000.000/ay) doldu. Ek ücret oluşmaması için önbelleksiz okumalar geçici olarak durduruldu."
+      }, 429);
+    }
+
+    if (!classBBlocked) {
+      const isSvg = fileKey.toLowerCase().endsWith(".svg");
+      const securityExtras = isSvg ? { "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox" } : {};
+
+      if (request.method === "HEAD") {
+        const objMeta = await env.ROTALI_FILES_R2.head(fileKey);
+        trackR2Usage({ classB: 1 });
+        if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(flushR2MonthlyUsage(env, false));
+        if (objMeta) {
+          const contentType = (objMeta.httpMetadata && objMeta.httpMetadata.contentType) || fileMetaRow?.content_type || getMime(fileKey);
+          const originalName = (objMeta.customMetadata && objMeta.customMetadata.originalName) || fileMetaRow?.original_name || fileKey.split("/").pop() || "dosya";
+          const headers = {
+            "Content-Type": contentType,
+            "Content-Length": String(objMeta.size),
+            "Content-Disposition": `${isDownload ? "attachment" : "inline"}; filename="${sanitizeFileName(originalName)}"`,
+            "Accept-Ranges": "bytes",
+            "ETag": objMeta.httpEtag || "",
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Expose-Headers": "Content-Length, Content-Range, Accept-Ranges, Content-Type, ETag",
+            "X-Content-Type-Options": "nosniff",
+            "X-Frame-Options": "SAMEORIGIN",
+            "Cache-Control": "public, max-age=31536000, immutable",
+            "X-Rotali-Edge": "cloudflare-d1-r2",
+            "X-Rotali-Storage": "r2",
+            "X-Rotali-Cache": "MISS",
+            ...securityExtras
+          };
+          return new Response(null, { status: 200, headers });
+        }
+      } else {
+        let r2GetOpts = undefined;
+        let parsedRange = null;
+        if (isRangeReq) {
+          const m = rangeHeader.match(/bytes=(\d*)-(\d*)/);
+          if (m) {
+            const hasStart = m[1] !== "";
+            const hasEnd = m[2] !== "";
+            if (hasStart && hasEnd) {
+              const s = parseInt(m[1], 10);
+              const e = parseInt(m[2], 10);
+              if (e >= s) { parsedRange = { type: "bounded", start: s, end: e }; r2GetOpts = { range: { offset: s, length: e - s + 1 } }; }
+            } else if (hasStart) {
+              const s = parseInt(m[1], 10);
+              parsedRange = { type: "open", start: s };
+              r2GetOpts = { range: { offset: s } };
+            } else if (hasEnd) {
+              const suf = parseInt(m[2], 10);
+              if (suf > 0) { parsedRange = { type: "suffix", suffix: suf }; r2GetOpts = { range: { suffix: suf } }; }
+            }
+          }
+        }
+
+        const r2Obj = await env.ROTALI_FILES_R2.get(fileKey, r2GetOpts);
+        trackR2Usage({ classB: 1 });
+        if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(flushR2MonthlyUsage(env, false));
+
+        if (r2Obj) {
+          const totalBytes = Number(r2Obj.size || 0);
+          const contentType = (r2Obj.httpMetadata && r2Obj.httpMetadata.contentType) || fileMetaRow?.content_type || getMime(fileKey);
+          const originalName = (r2Obj.customMetadata && r2Obj.customMetadata.originalName) || fileMetaRow?.original_name || fileKey.split("/").pop() || "dosya";
+          const safeDispName = sanitizeFileName(originalName);
+          const disposition = `${isDownload ? "attachment" : "inline"}; filename="${safeDispName}"`;
+
+          const baseHeaders = {
+            "Content-Type": contentType,
+            "Content-Disposition": disposition,
+            "Accept-Ranges": "bytes",
+            "ETag": r2Obj.httpEtag || "",
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Expose-Headers": "Content-Length, Content-Range, Accept-Ranges, Content-Type, ETag",
+            "X-Content-Type-Options": "nosniff",
+            "X-Frame-Options": "SAMEORIGIN",
+            "Cache-Control": "public, max-age=31536000, immutable",
+            "X-Rotali-Edge": "cloudflare-d1-r2",
+            "X-Rotali-Storage": "r2",
+            "X-Rotali-Cache": "MISS",
+            ...securityExtras
+          };
+
+          if (parsedRange && totalBytes > 0) {
+            let start = 0;
+            let end = totalBytes - 1;
+            if (parsedRange.type === "bounded") {
+              start = parsedRange.start;
+              end = Math.min(parsedRange.end, totalBytes - 1);
+            } else if (parsedRange.type === "open") {
+              start = parsedRange.start;
+              end = totalBytes - 1;
+            } else if (parsedRange.type === "suffix") {
+              start = Math.max(0, totalBytes - parsedRange.suffix);
+              end = totalBytes - 1;
+            }
+            if (start >= totalBytes || start > end) {
+              return new Response(null, {
+                status: 416,
+                headers: { ...baseHeaders, "Content-Range": `bytes */${totalBytes}` }
+              });
+            }
+            return new Response(r2Obj.body, {
+              status: 206,
+              headers: {
+                ...baseHeaders,
+                "Content-Length": String(end - start + 1),
+                "Content-Range": `bytes ${start}-${end}/${totalBytes}`
+              }
+            });
+          }
+
+          const resp = new Response(r2Obj.body, {
+            status: 200,
+            headers: { ...baseHeaders, "Content-Length": String(totalBytes) }
+          });
+
+          if (cacheKey && edgeCache && totalBytes <= R2_QUOTA_POLICY.edgeCacheMaxBytes) {
+            if (ctx && typeof ctx.waitUntil === "function") {
+              ctx.waitUntil(edgeCache.put(cacheKey, resp.clone()).catch(() => {}));
+            }
+          }
+          return resp;
+        }
+      }
+    }
+  }
+
+  // 2. Legacy: Cloudflare KV permanent storage (mevcut tüm eski KV dosyaları kesintisiz çalışır)
   if (env.ROTALI_FILES_KV) {
     const kvRes = await env.ROTALI_FILES_KV.getWithMetadata(fileKey, { type: "arrayBuffer" });
     if (kvRes && kvRes.value) {
@@ -961,8 +1767,6 @@ async function handleFileServe(request, env, url) {
 
       if (meta.chunked && Number(meta.chunkCount) > 1) {
         totalBytes = Number(meta.sizeBytes || 0);
-        // Assemble requested range or full stream from chunks
-        const rangeHeader = request.headers.get("range");
         if (request.method === "HEAD") {
           return new Response(null, {
             status: 200,
@@ -976,7 +1780,8 @@ async function handleFileServe(request, env, url) {
               "X-Content-Type-Options": "nosniff",
               "X-Frame-Options": "SAMEORIGIN",
               "Cache-Control": "public, max-age=31536000, immutable",
-              "X-Rotali-Edge": "cloudflare-d1-kv"
+              "X-Rotali-Edge": "cloudflare-d1-kv",
+              "X-Rotali-Storage": "kv"
             }
           });
         }
@@ -992,7 +1797,6 @@ async function handleFileServe(request, env, url) {
         for (const c of chunks) { combined.set(c, offset); offset += c.byteLength; }
         fullBuffer = combined;
         totalBytes = combined.byteLength;
-        void rangeHeader;
       } else {
         fullBuffer = new Uint8Array(kvRes.value);
         totalBytes = fullBuffer.byteLength;
@@ -1007,15 +1811,15 @@ async function handleFileServe(request, env, url) {
         "X-Content-Type-Options": "nosniff",
         "X-Frame-Options": "SAMEORIGIN",
         "Cache-Control": "public, max-age=31536000, immutable",
-        "X-Rotali-Edge": "cloudflare-d1-kv"
+        "X-Rotali-Edge": "cloudflare-d1-kv",
+        "X-Rotali-Storage": "kv"
       };
 
       if (request.method === "HEAD") {
         return new Response(null, { status: 200, headers: { ...baseHeaders, "Content-Length": String(totalBytes) } });
       }
 
-      const rangeHeader = request.headers.get("range");
-      if (rangeHeader && rangeHeader.startsWith("bytes=")) {
+      if (isRangeReq) {
         const match = rangeHeader.match(/bytes=(\d*)-(\d*)/);
         if (match) {
           let start = match[1] ? parseInt(match[1], 10) : 0;
@@ -1043,14 +1847,20 @@ async function handleFileServe(request, env, url) {
         }
       }
 
-      return new Response(fullBuffer, {
+      const kvResp = new Response(fullBuffer, {
         status: 200,
         headers: { ...baseHeaders, "Content-Length": String(totalBytes) }
       });
+      if (cacheKey && edgeCache && totalBytes <= R2_QUOTA_POLICY.edgeCacheMaxBytes) {
+        if (ctx && typeof ctx.waitUntil === "function") {
+          ctx.waitUntil(edgeCache.put(cacheKey, kvResp.clone()).catch(() => {}));
+        }
+      }
+      return kvResp;
     }
   }
 
-  // 2. Fallback: GitHub repository assets (Web Sitem/ then root/)
+  // 3. Fallback: GitHub repository assets (Web Sitem/ then root/)
   const encPath = fileKey.split("/").map(seg => encodeURIComponent(seg)).join("/");
   for (const candidate of [`${RAW_BASE}/Web%20Sitem/${encPath}`, `${RAW_BASE}/${encPath}`, `${RAW_BASE}/assets/${encPath}`]) {
     const up = await fetch(candidate, { method: request.method === "HEAD" ? "HEAD" : "GET", cf: { cacheTtl: 3600, cacheEverything: true } });
@@ -1065,6 +1875,7 @@ async function handleFileServe(request, env, url) {
       out.set("X-Frame-Options", "SAMEORIGIN");
       out.set("Cache-Control", "public, max-age=3600");
       out.set("X-Rotali-Edge", "cloudflare-d1-kv");
+      out.set("X-Rotali-Storage", "github-raw");
       if (up.headers.get("content-length")) out.set("Content-Length", up.headers.get("content-length"));
       return new Response(request.method === "HEAD" ? null : up.body, { status: up.status, headers: out });
     }
@@ -1501,21 +2312,63 @@ const { handleTubitakAuth, handleTubitakRecords } = createTubitakHandlers({
 
 async function buildQuotaStatus(env) {
   const today = new Date().toISOString().slice(0, 10);
-  const [matsC, filesAgg, backupsC, tubC, todayQ, totalDedup] = await Promise.all([
+  const month = today.slice(0, 7);
+  const [matsC, filesAgg, kvAgg, r2Agg, r2MonthRow, backupsC, tubC, todayQ, totalDedup, matsUrlBreak, r2Conn] = await Promise.all([
     env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt, SUM(CASE WHEN category='ders-notu' AND (UPPER(format)='PDF' OR file_url LIKE '%.pdf%') THEN 1 ELSE 0 END) AS pres_cnt FROM materials`).first().catch(() => ({ cnt: 0, pres_cnt: 0 })),
     env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt, COALESCE(SUM(size_bytes), 0) AS total_bytes FROM uploaded_files`).first().catch(() => ({ cnt: 0, total_bytes: 0 })),
+    env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt, COALESCE(SUM(size_bytes), 0) AS total_bytes FROM uploaded_files WHERE storage_backend = 'kv'`).first().catch(() => null),
+    env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt, COALESCE(SUM(size_bytes), 0) AS total_bytes, MAX(created_at) AS last_file_at FROM uploaded_files WHERE storage_backend = 'r2'`).first().catch(() => null),
+    (async () => {
+      try {
+        await ensureR2UsageTable(env);
+        return await env.ROTALI_DB.prepare(`SELECT class_a_ops, class_b_ops, bytes_uploaded, bytes_deleted, updated_at FROM r2_usage_monthly WHERE month = ?`).bind(month).first();
+      } catch {
+        return null;
+      }
+    })(),
     env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt, COALESCE(SUM(LENGTH(payload_json)), 0) AS b_bytes FROM material_backups`).first().catch(() => ({ cnt: 0, b_bytes: 0 })),
     env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt, COALESCE(SUM(LENGTH(content)), 0) AS t_bytes FROM tubitak_records`).first().catch(() => ({ cnt: 0, t_bytes: 0 })),
     env.ROTALI_DB.prepare(`SELECT * FROM quota_usage_daily WHERE day = ?`).bind(today).first().catch(() => null),
-    env.ROTALI_DB.prepare(`SELECT COALESCE(SUM(kv_dedup_saved_bytes), 0) AS saved FROM quota_usage_daily`).first().catch(() => ({ saved: 0 }))
+    env.ROTALI_DB.prepare(`SELECT COALESCE(SUM(kv_dedup_saved_bytes), 0) AS saved FROM quota_usage_daily`).first().catch(() => ({ saved: 0 })),
+    env.ROTALI_DB.prepare(`SELECT SUM(CASE WHEN file_url LIKE '%assets/%' OR file_url LIKE '%oyunlar/%' OR file_url LIKE '%Eğitsel%' OR file_url LIKE '%.html%' THEN 1 ELSE 0 END) AS github_cnt, SUM(CASE WHEN file_url LIKE 'http%' AND file_url NOT LIKE '%rotalifenci.com%' AND file_url NOT LIKE '%githubusercontent.com%' THEN 1 ELSE 0 END) AS external_cnt FROM materials WHERE id NOT IN (SELECT id FROM deleted_materials)`).first().catch(() => null),
+    verifyR2Connection(env, false)
   ]);
 
   // Estimate D1 single-database size safely (base overhead + backups + tubitak records & revisions)
   const d1EstBytes = Number(backupsC?.b_bytes || 0) + Number(tubC?.t_bytes || 0) * 2 + 1_800_000;
-  // KV total = uploaded_files + ~6 MB private snapshots (materials + tubitak)
-  const kvUploadedBytes = Number(filesAgg?.total_bytes || 0);
+  // KV total = KV uploaded_files (falls back to filesAgg for legacy mocks without storage_backend filter) + ~6 MB private snapshots
+  const kvFilesCount = kvAgg ? Number(kvAgg.cnt || 0) : Number(filesAgg?.cnt || 0);
+  const kvUploadedBytes = kvAgg ? Number(kvAgg.total_bytes || 0) : Number(filesAgg?.total_bytes || 0);
   const kvBackupsEstBytes = 5_950_000;
   const kvTotalBytes = kvUploadedBytes + kvBackupsEstBytes;
+
+  // R2 gerçek kullanım özeti
+  const r2Bound = Boolean(env && env.ROTALI_FILES_R2);
+  const r2Connected = Boolean(r2Bound && r2Conn && r2Conn.connected);
+  const r2UsageVerified = Boolean(r2Agg !== null && r2Agg !== undefined && Number.isFinite(Number(r2Agg.total_bytes)));
+  const r2FilesCount = r2UsageVerified ? Number(r2Agg.cnt || 0) : 0;
+  const r2UsedBytes = r2UsageVerified ? Number(r2Agg.total_bytes || 0) : 0;
+  const r2RemainingSafeBytes = Math.max(0, R2_QUOTA_POLICY.hardStopBytes - r2UsedBytes);
+  const r2RemainingFreeBytes = Math.max(0, R2_QUOTA_POLICY.freeStorageBytes - r2UsedBytes);
+  const r2UsedPctOfSafe = +Math.min(100, (r2UsedBytes / R2_QUOTA_POLICY.hardStopBytes) * 100).toFixed(2);
+  const r2UsedPctOfFree = +Math.min(100, (r2UsedBytes / R2_QUOTA_POLICY.freeStorageBytes) * 100).toFixed(2);
+  const r2StorageAlertLevel = getR2AlertLevel(
+    r2UsedBytes,
+    R2_QUOTA_POLICY.yellowWarnBytes,
+    R2_QUOTA_POLICY.orangeWarnBytes,
+    R2_QUOTA_POLICY.redWarnBytes,
+    R2_QUOTA_POLICY.hardStopBytes
+  );
+  resetR2IsolateStateForMonth(month);
+  const r2ClassAUsed = Number(r2MonthRow?.class_a_ops || 0) + isolateR2Pending.classA;
+  const r2ClassBUsed = Number(r2MonthRow?.class_b_ops || 0) + isolateR2Pending.classB;
+  const r2ClassAPctOfSafe = +Math.min(100, (r2ClassAUsed / R2_QUOTA_POLICY.hardStopClassAMonthly) * 100).toFixed(2);
+  const r2ClassAPctOfFree = +Math.min(100, (r2ClassAUsed / R2_QUOTA_POLICY.freeClassAMonthly) * 100).toFixed(2);
+  const r2ClassBPctOfSafe = +Math.min(100, (r2ClassBUsed / R2_QUOTA_POLICY.hardStopClassBMonthly) * 100).toFixed(2);
+  const r2ClassBPctOfFree = +Math.min(100, (r2ClassBUsed / R2_QUOTA_POLICY.freeClassBMonthly) * 100).toFixed(2);
+  const r2ClassAAlert = getOpAlertLevel(r2ClassAUsed, R2_QUOTA_POLICY.warnClassAMonthly, R2_QUOTA_POLICY.highWarnClassAMonthly, R2_QUOTA_POLICY.hardStopClassAMonthly);
+  const r2ClassBAlert = getOpAlertLevel(r2ClassBUsed, R2_QUOTA_POLICY.warnClassBMonthly, R2_QUOTA_POLICY.highWarnClassBMonthly, R2_QUOTA_POLICY.hardStopClassBMonthly);
+  const r2LastUpdatedAt = r2MonthRow?.updated_at || r2Agg?.last_file_at || (r2Conn && r2Conn.checkedAt ? new Date(r2Conn.checkedAt).toISOString() : null);
 
   // Fetch cached GitHub repo size (max once every 10 min)
   if (!isolateGithubStatsCache || (Date.now() - isolateGithubStatsCache.fetchedAt) > 10 * 60 * 1000) {
@@ -1545,8 +2398,52 @@ async function buildQuotaStatus(env) {
     return { key, label, category, used, limit, remaining, pct, unit, resetPeriod, status };
   }
 
-  const metrics = [
-    mkMetric("kv_storage", "Cloudflare KV Depolama (PDF/Görsel)", "storage", kvTotalBytes, FREE_QUOTA_LIMITS.kvStorageBytes, "bytes", "sabit"),
+  const metrics = [];
+  if (r2Connected) {
+    metrics.push({
+      key: "r2_storage",
+      label: "Cloudflare R2 Depolama (Güvenli Sınır 9 GB / Ücretsiz 10 GB)",
+      category: "storage",
+      used: r2UsedBytes,
+      limit: R2_QUOTA_POLICY.hardStopBytes,
+      freeLimit: R2_QUOTA_POLICY.freeStorageBytes,
+      remaining: r2RemainingSafeBytes,
+      pct: r2UsedPctOfSafe,
+      unit: "bytes",
+      resetPeriod: "sabit (aylık GB-ay ort.)",
+      status: r2StorageAlertLevel === "ok" ? "ok" : r2StorageAlertLevel
+    });
+    metrics.push({
+      key: "r2_monthly_class_a",
+      label: "Cloudflare R2 Aylık Class A İşlem (Tahminî Sayaç)",
+      category: "monthly",
+      used: r2ClassAUsed,
+      limit: R2_QUOTA_POLICY.hardStopClassAMonthly,
+      freeLimit: R2_QUOTA_POLICY.freeClassAMonthly,
+      remaining: Math.max(0, R2_QUOTA_POLICY.hardStopClassAMonthly - r2ClassAUsed),
+      pct: r2ClassAPctOfSafe,
+      unit: "işlem",
+      resetPeriod: "Aylık",
+      estimated: true,
+      status: r2ClassAAlert
+    });
+    metrics.push({
+      key: "r2_monthly_class_b",
+      label: "Cloudflare R2 Aylık Class B İşlem (Tahminî Sayaç)",
+      category: "monthly",
+      used: r2ClassBUsed,
+      limit: R2_QUOTA_POLICY.hardStopClassBMonthly,
+      freeLimit: R2_QUOTA_POLICY.freeClassBMonthly,
+      remaining: Math.max(0, R2_QUOTA_POLICY.hardStopClassBMonthly - r2ClassBUsed),
+      pct: r2ClassBPctOfSafe,
+      unit: "işlem",
+      resetPeriod: "Aylık",
+      estimated: true,
+      status: r2ClassBAlert
+    });
+  }
+  metrics.push(
+    mkMetric("kv_storage", "Cloudflare KV Depolama (Mevcut Dosyalar & Yedekler)", "storage", kvTotalBytes, FREE_QUOTA_LIMITS.kvStorageBytes, "bytes", "sabit"),
     mkMetric("d1_storage", "Cloudflare D1 Veritabanı (Tek DB Free)", "storage", d1EstBytes, FREE_QUOTA_LIMITS.d1SingleDbStorageBytes, "bytes", "sabit"),
     mkMetric("github_repo", "GitHub Free Depo Boyutu (Önerilen 1 GB)", "storage", ghBytes, FREE_QUOTA_LIMITS.githubRecommendedBytes, "bytes", "sabit"),
     mkMetric("d1_daily_reads", "Cloudflare D1 Günlük Satır Okuma", "daily", d1ReadsToday, FREE_QUOTA_LIMITS.d1DailyRowsRead, "satır", "00:00 UTC"),
@@ -1554,24 +2451,73 @@ async function buildQuotaStatus(env) {
     mkMetric("kv_daily_writes", "Cloudflare KV Günlük Yazma (PUT)", "daily", kvWritesToday, FREE_QUOTA_LIMITS.kvDailyWrites, "işlem", "00:00 UTC"),
     mkMetric("kv_daily_reads", "Cloudflare KV Günlük Okuma (GET)", "daily", kvReadsToday, FREE_QUOTA_LIMITS.kvDailyReads, "işlem", "00:00 UTC"),
     mkMetric("worker_daily_reqs", "Cloudflare Workers Günlük İstek", "daily", workerReqsToday, FREE_QUOTA_LIMITS.workerDailyRequests, "istek", "00:00 UTC")
-  ];
+  );
 
-  const warnings = metrics.filter(m => m.pct >= FREE_QUOTA_LIMITS.warningPct).map(m => ({
-    key: m.key,
-    label: m.label,
-    pct: m.pct,
-    status: m.status,
-    message: `⚠️ ${m.label} ücretsiz limitin %${m.pct} seviyesine ulaştı! Ücret oluşmaması için otomatik koruma aktif.`
-  }));
+  const warnings = metrics
+    .filter(m => !m.key.startsWith("r2_") && m.pct >= FREE_QUOTA_LIMITS.warningPct)
+    .map(m => ({
+      key: m.key,
+      label: m.label,
+      pct: m.pct,
+      status: m.status,
+      message: `⚠️ ${m.label} ücretsiz limitin %${m.pct} seviyesine ulaştı! Ücret oluşmaması için otomatik koruma aktif.`
+    }));
+
+  if (r2Connected) {
+    const r2GbStr = (r2UsedBytes / 1e9).toFixed(2);
+    if (r2StorageAlertLevel === "stopped") {
+      warnings.unshift({ key: "r2_storage", label: "Cloudflare R2 Depolama", pct: r2UsedPctOfSafe, status: "stopped", level: "stopped", message: `🛑 R2 depolama ${r2GbStr} GB / 9 GB güvenli sınırına ulaştı! Yeni yüklemeler otomatik durduruldu.` });
+    } else if (r2StorageAlertLevel === "red") {
+      warnings.unshift({ key: "r2_storage", label: "Cloudflare R2 Depolama", pct: r2UsedPctOfSafe, status: "red", level: "red", message: `🔴 R2 Kırmızı Uyarı: ${r2GbStr} GB kullanımda (8,5 GB eşiği aşıldı, 9 GB'da yüklemeler duracak).` });
+    } else if (r2StorageAlertLevel === "orange") {
+      warnings.unshift({ key: "r2_storage", label: "Cloudflare R2 Depolama", pct: r2UsedPctOfSafe, status: "orange", level: "orange", message: `🟠 R2 Turuncu Uyarı: ${r2GbStr} GB kullanımda (8 GB eşiği aşıldı, 9 GB güvenli sınırı yaklaşıyor).` });
+    } else if (r2StorageAlertLevel === "yellow") {
+      warnings.unshift({ key: "r2_storage", label: "Cloudflare R2 Depolama", pct: r2UsedPctOfSafe, status: "yellow", level: "yellow", message: `🟡 R2 Sarı Uyarı: ${r2GbStr} GB kullanımda (7 GB eşiği aşıldı).` });
+    }
+    if (r2ClassAAlert !== "ok") {
+      warnings.push({
+        key: "r2_monthly_class_a",
+        label: "Cloudflare R2 Class A",
+        pct: r2ClassAPctOfSafe,
+        status: r2ClassAAlert,
+        level: r2ClassAAlert,
+        message: r2ClassAAlert === "stopped"
+          ? `🛑 R2 Class A aylık ${r2ClassAUsed.toLocaleString("tr-TR")} / 900.000 sınırına ulaştı; yeni yüklemeler durduruldu.`
+          : `⚠️ R2 Class A işlem sayacı (tahminî) ${r2ClassAUsed.toLocaleString("tr-TR")} / 900.000 seviyesinde.`
+      });
+    }
+    if (r2ClassBAlert !== "ok") {
+      warnings.push({
+        key: "r2_monthly_class_b",
+        label: "Cloudflare R2 Class B",
+        pct: r2ClassBPctOfSafe,
+        status: r2ClassBAlert,
+        level: r2ClassBAlert,
+        message: r2ClassBAlert === "stopped"
+          ? `🛑 R2 Class B aylık ${r2ClassBUsed.toLocaleString("tr-TR")} / 9.000.000 sınırına ulaştı; önbelleksiz okumalar durduruldu.`
+          : `⚠️ R2 Class B işlem sayacı (tahminî) ${r2ClassBUsed.toLocaleString("tr-TR")} / 9.000.000 seviyesinde.`
+      });
+    }
+  }
 
   const sortedByPressure = [...metrics].sort((a, b) => b.pct - a.pct);
   const topRisk = sortedByPressure[0];
+
+  const activeFreeStorageBytes = FREE_QUOTA_LIMITS.kvStorageBytes
+    + FREE_QUOTA_LIMITS.d1SingleDbStorageBytes
+    + FREE_QUOTA_LIMITS.githubRecommendedBytes
+    + (r2Connected ? R2_QUOTA_POLICY.freeStorageBytes : 0);
+  const usedStorageBytes = kvTotalBytes + d1EstBytes + ghBytes + (r2Connected ? r2UsedBytes : 0);
+  const remainingActiveStorageBytes = Math.max(0, (FREE_QUOTA_LIMITS.kvStorageBytes - kvTotalBytes))
+    + Math.max(0, (FREE_QUOTA_LIMITS.d1SingleDbStorageBytes - d1EstBytes))
+    + Math.max(0, (FREE_QUOTA_LIMITS.githubRecommendedBytes - ghBytes))
+    + (r2Connected ? r2RemainingSafeBytes : 0);
 
   return {
     ok: true,
     generatedAt: new Date().toISOString(),
     day: today,
-    plan: "Cloudflare Free + GitHub Free (0 TL)",
+    plan: "Cloudflare Free + R2 Standard Free (10 GB) + GitHub Free",
     zeroCostProtection: {
       autoUpgradeDisabled: true,
       paidServicesEnabled: false,
@@ -1580,13 +2526,14 @@ async function buildQuotaStatus(env) {
       hardStopPct: FREE_QUOTA_LIMITS.hardStopPct
     },
     summary: {
-      activeFreeStorageBytes: FREE_QUOTA_LIMITS.kvStorageBytes + FREE_QUOTA_LIMITS.d1SingleDbStorageBytes + FREE_QUOTA_LIMITS.githubRecommendedBytes,
+      activeFreeStorageBytes,
       optionalR2FreeBytes: FREE_QUOTA_LIMITS.r2OptionalFreeBytes,
-      usedStorageBytes: kvTotalBytes + d1EstBytes + ghBytes,
-      remainingActiveStorageBytes: Math.max(0, (FREE_QUOTA_LIMITS.kvStorageBytes - kvTotalBytes) + (FREE_QUOTA_LIMITS.d1SingleDbStorageBytes - d1EstBytes) + Math.max(0, FREE_QUOTA_LIMITS.githubRecommendedBytes - ghBytes)),
+      usedStorageBytes,
+      remainingActiveStorageBytes,
       materialsCount: Number(matsC?.cnt || 0),
       presentationsCount: Number(matsC?.pres_cnt || 0),
-      uploadedKvFilesCount: Number(filesAgg?.cnt || 0),
+      uploadedKvFilesCount: kvFilesCount,
+      uploadedR2FilesCount: r2FilesCount,
       backupsCount: Number(backupsC?.cnt || 0),
       tubitakRecordsCount: Number(tubC?.cnt || 0),
       tubitakPrivacy: "private-d1-kv-only",
@@ -1595,13 +2542,16 @@ async function buildQuotaStatus(env) {
     metrics,
     warnings,
     hasWarning80: warnings.length > 0,
+    hasR2Warning: warnings.some(w => String(w.key || "").startsWith("r2_")),
     nextBottleneck: {
       key: topRisk.key,
       label: topRisk.label,
       pct: topRisk.pct,
-      advice: topRisk.key === "github_repo"
-        ? "GitHub Free deposu kaynak kod içindir; yeni büyük PDF/sunumları GitHub yerine Cloudflare KV (/api/sync) üzerinden yükleyin. 1 GB KV dolmadan önce dilerseniz manuel onayınızla ücretsiz 10 GB Cloudflare R2 etkinleştirilebilir."
-        : "Günlük kotalar her gece 03:00 (00:00 UTC) itibarıyla otomatik sıfırlanır. %95 sınırında ücret oluşmaması için yazmalar güvenle durdurulur."
+      advice: r2Connected
+        ? "Yeni dosyalar ücretsiz 10 GB Cloudflare R2 alanına (9 GB güvenli sınırla) kaydedilir. Eski KV dosyaları olduğu gibi korunur ve Edge önbelleklemesiyle gereksiz Class B okumaları en aza indirilir."
+        : (topRisk.key === "github_repo"
+          ? "GitHub Free deposu kaynak kod içindir; yeni büyük PDF/sunumları GitHub yerine Cloudflare depolamaya (/api/sync) yükleyin."
+          : "Günlük kotalar her gece 03:00 (00:00 UTC) itibarıyla otomatik sıfırlanır. %95 sınırında ücret oluşmaması için yazmalar güvenle durdurulur.")
     },
     pagesInfo: {
       project: "rotalifenci",
@@ -1611,12 +2561,64 @@ async function buildQuotaStatus(env) {
       monthlyBuilds: FREE_QUOTA_LIMITS.pagesMonthlyBuilds
     },
     r2Info: {
-      enabled: false,
-      freeStorageBytes: FREE_QUOTA_LIMITS.r2OptionalFreeBytes,
-      freeClassA: 1_000_000,
-      freeClassB: 10_000_000,
+      enabled: r2Bound,
+      connected: r2Connected,
+      verified: r2Connected && r2UsageVerified,
+      statusLabel: r2Connected ? "Cloudflare R2 – Aktif" : (r2Bound ? "Bağlantı Hatası" : "Pasif"),
+      connectionError: r2Conn && r2Conn.error ? r2Conn.error : null,
+      bucketName: R2_QUOTA_POLICY.bucketName,
+      bindingName: R2_QUOTA_POLICY.bindingName,
+      publicAccess: "Kapalı (Worker Kontrollü)",
+      month,
+      freeStorageBytes: R2_QUOTA_POLICY.freeStorageBytes,
+      safeLimitBytes: R2_QUOTA_POLICY.hardStopBytes,
+      thresholds: {
+        yellowBytes: R2_QUOTA_POLICY.yellowWarnBytes,
+        orangeBytes: R2_QUOTA_POLICY.orangeWarnBytes,
+        redBytes: R2_QUOTA_POLICY.redWarnBytes,
+        hardStopBytes: R2_QUOTA_POLICY.hardStopBytes
+      },
+      usedBytes: r2UsedBytes,
+      remainingSafeBytes: r2RemainingSafeBytes,
+      remainingFreeBytes: r2RemainingFreeBytes,
+      usedPctOfSafe: r2UsedPctOfSafe,
+      usedPctOfFree: r2UsedPctOfFree,
+      storageAlertLevel: r2StorageAlertLevel,
+      uploadedFilesCount: r2FilesCount,
+      existingFilesBreakdown: {
+        r2Files: r2FilesCount,
+        r2Bytes: r2UsedBytes,
+        kvFiles: kvFilesCount,
+        kvBytes: kvUploadedBytes,
+        githubRepoMaterials: Number(matsUrlBreak?.github_cnt || 0),
+        externalUrlMaterials: Number(matsUrlBreak?.external_cnt || 0)
+      },
+      classA: {
+        used: r2ClassAUsed,
+        safeLimit: R2_QUOTA_POLICY.hardStopClassAMonthly,
+        freeLimit: R2_QUOTA_POLICY.freeClassAMonthly,
+        pctOfSafe: r2ClassAPctOfSafe,
+        pctOfFree: r2ClassAPctOfFree,
+        alertLevel: r2ClassAAlert,
+        counterType: "estimated_app_counter"
+      },
+      classB: {
+        used: r2ClassBUsed,
+        safeLimit: R2_QUOTA_POLICY.hardStopClassBMonthly,
+        freeLimit: R2_QUOTA_POLICY.freeClassBMonthly,
+        pctOfSafe: r2ClassBPctOfSafe,
+        pctOfFree: r2ClassBPctOfFree,
+        alertLevel: r2ClassBAlert,
+        counterType: "estimated_app_counter"
+      },
+      freeClassA: R2_QUOTA_POLICY.freeClassAMonthly,
+      freeClassB: R2_QUOTA_POLICY.freeClassBMonthly,
       egressFee: "0 TL (Sınırsız)",
-      note: "Ücretsiz 10 GB R2 kotası için Cloudflare panelinden manuel kart doğrulaması gerekir; onayınız olmadan kesinlikle etkinleştirilmez."
+      lastUpdatedAt: r2LastUpdatedAt,
+      billingDisclaimer: R2_QUOTA_POLICY.billingDisclaimer,
+      note: r2Connected
+        ? "Cloudflare R2 bağlantısı doğrulandı. Public Access kapalıdır; tüm dosya yükleme/silme/değiştirme işlemleri yetkili yönetici doğrulamasıyla Worker üzerinden yürütülür."
+        : "Cloudflare R2 bağlantısı (ROTALI_FILES_R2) bu ortamda bağlı değil veya doğrulanamadı."
     },
     limitIncreaseInfo: {
       formUrl: "https://forms.gle/eX6pXvit1wBv77Yw5",
@@ -1638,7 +2640,7 @@ async function handleApi(request, env, ctx, url) {
 
     // File serving route: /api/files/<fileKey>
     if (url.pathname.startsWith("/api/files/")) {
-      return handleFileServe(request, env, url);
+      return handleFileServe(request, env, ctx, url);
     }
 
     const route = url.pathname.replace(/^\/api\//, "").replace(/\.js$/i, "").split("/")[0];
@@ -1671,6 +2673,7 @@ async function handleApi(request, env, ctx, url) {
         env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM material_trash WHERE restored_at IS NULL`).first().catch(() => ({ cnt: 0 })),
         env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM material_versions`).first().catch(() => ({ cnt: 0 }))
       ]);
+      const r2ConnHealth = await verifyR2Connection(env, false);
       return jsonResp({
         ok: true,
         service: "rotalifenci-edge",
@@ -1678,7 +2681,11 @@ async function handleApi(request, env, ctx, url) {
         storage: {
           database: "cloudflare-d1",
           d1Bound: Boolean(env.ROTALI_DB),
-          fileStorage: "cloudflare-kv",
+          fileStorage: r2ConnHealth.connected ? "cloudflare-r2-primary" : "cloudflare-kv",
+          r2Bound: Boolean(env.ROTALI_FILES_R2),
+          r2Connected: Boolean(r2ConnHealth.connected),
+          r2Bucket: R2_QUOTA_POLICY.bucketName,
+          r2PublicAccess: false,
           kvBound: Boolean(env.ROTALI_FILES_KV),
           kvBackupConfigured: Boolean(env.ROTALI_FILES_KV),
           githubBackupConfigured: Boolean(ghToken)
@@ -1735,8 +2742,22 @@ async function handleApi(request, env, ctx, url) {
       if (request.method === "POST") {
         const contentTypeHeader = (request.headers.get("content-type") || "").toLowerCase();
 
-        // A. Fast Multipart Binary File Upload (PDF, Images, PPTX, Video, etc.)
+        // A. Fast Multipart Binary File Upload (PDF, Images, PPTX, Video, etc.) — Strictly Admin Authorized
         if (contentTypeHeader.includes("multipart/form-data")) {
+          const authCheck = await verifyAdminFileAccess(request, env);
+          if (!authCheck.ok) {
+            await recordAudit(env, "upload_file_multipart_denied", "blocked", "", authCheck.code);
+            return jsonResp({ ok: false, code: authCheck.code, error: authCheck.error }, authCheck.status);
+          }
+          const rl = checkRateLimit(request, "file_write", 30, 60_000);
+          if (!rl.allowed) {
+            return jsonResp({ ok: false, code: "RATE_LIMITED", error: "Çok fazla dosya yükleme isteği. Lütfen biraz bekleyin." }, 429, { "Retry-After": String(rl.retryAfterSec) });
+          }
+          const clHeader = request.headers.get("content-length");
+          if (clHeader && Number.isFinite(parseInt(clHeader, 10)) && parseInt(clHeader, 10) > MAX_UPLOAD_BYTES + 2 * 1024 * 1024) {
+            return jsonResp({ ok: false, code: "FILE_TOO_LARGE", error: `Dosya boyutu sınırı (${Math.round(MAX_UPLOAD_BYTES / 1024 / 1024)} MB) aşıldı.` }, 413);
+          }
+
           const form = await request.formData();
           const file = form.get("file");
           const folder = String(form.get("folder") || "materials").replace(/[^a-z0-9_-]/gi, "") || "materials";
@@ -1747,22 +2768,23 @@ async function handleApi(request, env, ctx, url) {
           const cleanName = sanitizeFileName(requestedName);
           const mime = (file.type && file.type !== "application/octet-stream") ? file.type : getMime(cleanName);
           const bytes = new Uint8Array(await file.arrayBuffer());
-          const isAdminReq = request.headers.get("x-rotali-admin") === "1";
-          const requestedFixedKey = isAdminReq ? String(form.get("fixedKey") || "").trim().replace(/^\/+/, "") : "";
+          const requestedFixedKey = String(form.get("fixedKey") || form.get("replaceKey") || "").trim().replace(/^\/+/, "");
+          const isReplace = Boolean(requestedFixedKey);
           const rand = crypto.randomUUID().slice(0, 8);
           const fileKey = (requestedFixedKey && /^[a-z0-9_-]+\/[a-z0-9._-]+$/i.test(requestedFixedKey) && !requestedFixedKey.includes(".."))
             ? requestedFixedKey
             : `${folder}/${Date.now()}_${rand}_${cleanName}`;
 
-          const stored = await storeBinaryInKv(env, fileKey, bytes, requestedName, mime);
-          await recordAudit(env, "upload_file_multipart", "ok", fileKey, `${stored.sizeBytes} bytes (${mime})`);
-          logEvent("info", "file_uploaded", { fileKey, sizeBytes: stored.sizeBytes, mime });
+          const stored = await storeBinaryFile(env, ctx, fileKey, bytes, requestedName, mime, { isReplace, contentLengthHeader: clHeader });
+          await recordAudit(env, isReplace ? "replace_file_multipart" : "upload_file_multipart", "ok", fileKey, `${stored.sizeBytes} bytes (${mime}) [${stored.storageBackend}]`);
+          logEvent("info", "file_uploaded", { fileKey, sizeBytes: stored.sizeBytes, mime, storageBackend: stored.storageBackend });
 
           const finalKey = stored.fileKey || fileKey;
           return jsonResp({
             ok: true,
             success: true,
             verified: true,
+            storageBackend: stored.storageBackend || (env.ROTALI_FILES_R2 ? "r2" : "kv"),
             deduplicated: Boolean(stored.deduplicated),
             savedBytes: Number(stored.savedBytes || 0),
             fileKey: finalKey,
@@ -1781,36 +2803,78 @@ async function handleApi(request, env, ctx, url) {
           return jsonResp({ ok: false, error: "Geçersiz JSON gövdesi." }, 400);
         }
 
+        // B0. Admin Login -> Signed Token for R2 File Upload / Replace / Delete
+        if (body.action === "admin_login") {
+          const rl = checkRateLimit(request, "admin_login", 8, 5 * 60_000);
+          if (!rl.allowed) {
+            return jsonResp({ ok: false, code: "RATE_LIMITED", error: "Çok fazla giriş denemesi. Lütfen birkaç dakika bekleyin." }, 429, { "Retry-After": String(rl.retryAfterSec) });
+          }
+          const pwd = String(body.password || "").trim();
+          if (!pwd) return jsonResp({ ok: false, error: "Yönetici şifresi gereklidir." }, 400);
+          const pwdHash = await sha256Hex(new TextEncoder().encode(pwd));
+          const expectedHash = String(env.ADMIN_PASSWORD_HASH || ADMIN_PASS_SHA256).trim().toLowerCase();
+          if (!constantTimeEq(pwdHash, expectedHash)) {
+            await recordAudit(env, "admin_login_failed", "blocked", "", "Invalid password");
+            return jsonResp({ ok: false, error: "Hatalı yönetici şifresi." }, 401);
+          }
+          const adminToken = await generateToken({
+            role: "admin",
+            scope: "r2-files",
+            iat: Date.now(),
+            exp: Date.now() + 30 * 24 * 3600 * 1000
+          }, getAdminSigningSecret(env));
+          await recordAudit(env, "admin_login", "ok", "", "Signed admin token issued");
+          return jsonResp({ ok: true, success: true, adminToken, expiresInSec: 30 * 24 * 3600 });
+        }
+
         // B1. Safe upload config (NEVER leaks GITHUB_TOKEN!)
         if (body.action === "get_upload_config") {
+          const r2Active = Boolean(env.ROTALI_FILES_R2);
           return jsonResp({
             ok: true,
             success: true,
-            mode: "cloudflare-kv-multipart",
+            mode: r2Active ? "cloudflare-r2-multipart" : "cloudflare-kv-multipart",
+            primaryStorage: r2Active ? "r2" : "kv",
             uploadEndpoint: "/api/sync",
-            maxFileSizeBytes: MAX_UPLOAD_BYTES
+            maxFileSizeBytes: MAX_UPLOAD_BYTES,
+            r2SafeLimitBytes: R2_QUOTA_POLICY.hardStopBytes,
+            requiresAdminToken: true
           });
         }
 
-        // B2. JSON Base64 File Upload (covers & small files <= 15MB)
-        if (body.action === "upload_file" && body.fileName && body.base64Data) {
+        // B2. JSON Base64 File Upload / Replace (covers & small files <= 15MB) — Strictly Admin Authorized
+        if ((body.action === "upload_file" || body.action === "replace_file") && body.fileName && body.base64Data) {
+          const authCheck = await verifyAdminFileAccess(request, env);
+          if (!authCheck.ok) {
+            await recordAudit(env, "upload_file_base64_denied", "blocked", "", authCheck.code);
+            return jsonResp({ ok: false, code: authCheck.code, error: authCheck.error }, authCheck.status);
+          }
+          const rl = checkRateLimit(request, "file_write", 30, 60_000);
+          if (!rl.allowed) {
+            return jsonResp({ ok: false, code: "RATE_LIMITED", error: "Çok fazla dosya yükleme isteği. Lütfen biraz bekleyin." }, 429, { "Retry-After": String(rl.retryAfterSec) });
+          }
           const cleanName = sanitizeFileName(body.fileName);
           const folder = String(body.folder || "materials").replace(/[^a-z0-9_-]/gi, "") || "materials";
           const dataPrefixMatch = String(body.base64Data).match(/^data:([^;]+);base64,/i);
           const mime = (dataPrefixMatch && dataPrefixMatch[1]) ? dataPrefixMatch[1] : getMime(cleanName);
           const bytes = base64ToUint8Array(body.base64Data);
+          const requestedReplaceKey = String(body.replaceKey || body.fixedKey || "").trim().replace(/^\/+/, "");
+          const isReplace = body.action === "replace_file" || Boolean(requestedReplaceKey);
           const rand = crypto.randomUUID().slice(0, 8);
-          const fileKey = `${folder}/${Date.now()}_${rand}_${cleanName}`;
+          const fileKey = (requestedReplaceKey && /^[a-z0-9_-]+\/[a-z0-9._-]+$/i.test(requestedReplaceKey) && !requestedReplaceKey.includes(".."))
+            ? requestedReplaceKey
+            : `${folder}/${Date.now()}_${rand}_${cleanName}`;
 
-          const stored = await storeBinaryInKv(env, fileKey, bytes, String(body.fileName), mime);
-          await recordAudit(env, "upload_file_base64", "ok", fileKey, `${stored.sizeBytes} bytes (${mime})`);
-          logEvent("info", "file_uploaded_base64", { fileKey, sizeBytes: stored.sizeBytes, mime });
+          const stored = await storeBinaryFile(env, ctx, fileKey, bytes, String(body.fileName), mime, { isReplace });
+          await recordAudit(env, isReplace ? "replace_file_base64" : "upload_file_base64", "ok", fileKey, `${stored.sizeBytes} bytes (${mime}) [${stored.storageBackend}]`);
+          logEvent("info", "file_uploaded_base64", { fileKey, sizeBytes: stored.sizeBytes, mime, storageBackend: stored.storageBackend });
 
           const finalKey = stored.fileKey || fileKey;
           return jsonResp({
             ok: true,
             success: true,
             verified: true,
+            storageBackend: stored.storageBackend || (env.ROTALI_FILES_R2 ? "r2" : "kv"),
             deduplicated: Boolean(stored.deduplicated),
             savedBytes: Number(stored.savedBytes || 0),
             fileKey: finalKey,
@@ -1821,6 +2885,24 @@ async function handleApi(request, env, ctx, url) {
             contentType: mime,
             sizeBytes: stored.sizeBytes
           });
+        }
+
+        // B2b. Controlled Binary File Delete (R2/KV) — Strictly Admin Authorized + Explicit confirmDelete
+        if (body.action === "delete_file") {
+          const authCheck = await verifyAdminFileAccess(request, env);
+          if (!authCheck.ok) {
+            await recordAudit(env, "delete_file_denied", "blocked", String(body.fileKey || body.key || ""), authCheck.code);
+            return jsonResp({ ok: false, code: authCheck.code, error: authCheck.error }, authCheck.status);
+          }
+          const rl = checkRateLimit(request, "file_write", 30, 60_000);
+          if (!rl.allowed) {
+            return jsonResp({ ok: false, code: "RATE_LIMITED", error: "Çok fazla dosya işlemi isteği. Lütfen biraz bekleyin." }, 429, { "Retry-After": String(rl.retryAfterSec) });
+          }
+          const delFileRes = await deleteBinaryFile(env, body.fileKey || body.key || "", {
+            confirmDelete: Boolean(body.confirmDelete === true),
+            allowDetach: Boolean(body.allowDetach === true)
+          });
+          return jsonResp(delFileRes.body, delFileRes.status);
         }
 
         // B3. Atomic Upsert Material(s) (Add or Edit)
@@ -1934,7 +3016,8 @@ async function handleApi(request, env, ctx, url) {
     logEvent("error", "api_exception", { path: url.pathname, method: request.method, error: msg });
     await recordAudit(env, url.pathname, "error", "", msg);
     const st = Number(err && err.statusCode) || 500;
-    return jsonResp({ ok: false, error: msg, zeroCostHardStop: st === 507 || st === 429 }, st);
+    const code = err && err.code ? err.code : undefined;
+    return jsonResp({ ok: false, error: msg, ...(code ? { code } : {}), zeroCostHardStop: st === 507 || st === 429 || st === 503 }, st);
   }
 }
 

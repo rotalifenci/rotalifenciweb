@@ -186,6 +186,17 @@
             }
         },
 
+        getAdminHeaders(extraHeaders = {}) {
+            const headers = { "X-Rotali-Admin": "1", ...extraHeaders };
+            try {
+                if (typeof localStorage !== "undefined") {
+                    const tok = (localStorage.getItem("rotali_admin_token") || "").trim();
+                    if (tok) headers["Authorization"] = "Bearer " + tok;
+                }
+            } catch (e) {}
+            return headers;
+        },
+
         // 📤 BULUTA MATERYAL VEYA LINK KAYDET / GÜNCELLE (Merkezi D1 API + isteğe bağlı Supabase)
         async saveMaterial(mat) {
             if (!mat || mat.id === "sys-deleted-registry") return false;
@@ -200,7 +211,7 @@
                 const syncEndpoint = this.resolveSyncEndpoint();
                 const res = await fetch(syncEndpoint, {
                     method: "POST",
-                    headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
+                    headers: this.getAdminHeaders({ "Content-Type": "application/json" }),
                     body: JSON.stringify({
                         action: "upsert_material",
                         material: {
@@ -257,7 +268,7 @@
                 const syncEndpoint = this.resolveSyncEndpoint();
                 const res = await fetch(syncEndpoint, {
                     method: "POST",
-                    headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
+                    headers: this.getAdminHeaders({ "Content-Type": "application/json" }),
                     body: JSON.stringify({ action: "delete", deleteId: id, confirmDelete: true, confirmProtectedDelete: true })
                 });
                 const data = await res.json().catch(() => null);
@@ -316,12 +327,12 @@
 
                     const res = await fetch(syncEndpoint, {
                         method: "POST",
-                        headers: { "X-Rotali-Admin": "1" },
+                        headers: this.getAdminHeaders(),
                         body: formData
                     });
                     const data = await res.json().catch(() => null);
                     if (res.ok && data && (data.ok || data.success) && data.publicUrl) {
-                        console.log("✅ Dosya kalıcı bulut depolamaya yüklendi ve doğrulandı:", data.publicUrl);
+                        console.log("✅ Dosya kalıcı bulut depolamaya yüklendi ve doğrulandı:", data.publicUrl, data.storageBackend || "");
                         return {
                             path: data.path || data.fileKey,
                             fileKey: data.fileKey || data.path,
@@ -330,11 +341,19 @@
                             fileName: file.name,
                             fileSize: file.size,
                             fileType: data.contentType || file.type,
+                            storageBackend: data.storageBackend || "r2",
                             verified: Boolean(data.verified !== false)
                         };
                     }
+                    if (res.status === 401 || res.status === 403 || res.status === 400 || res.status === 413 || res.status === 429 || res.status === 503 || res.status === 507) {
+                        const err = new Error((data && data.error) ? data.error : `Sunucu dosya yükleme hatası (HTTP ${res.status})`);
+                        err.statusCode = res.status;
+                        err.code = data && data.code ? data.code : undefined;
+                        throw err;
+                    }
                     lastErrorMsg = (data && data.error) ? data.error : `Sunucu dosya yükleme hatası (HTTP ${res.status})`;
                 } catch (mpErr) {
+                    if (mpErr && [400, 401, 403, 413, 429, 503, 507].includes(mpErr.statusCode)) throw mpErr;
                     lastErrorMsg = mpErr && mpErr.message ? mpErr.message : String(mpErr);
                     console.warn("Multipart upload error, trying base64 fallback:", lastErrorMsg);
                 }
@@ -354,7 +373,7 @@
 
                 const res = await fetch(syncEndpoint, {
                     method: "POST",
-                    headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
+                    headers: this.getAdminHeaders({ "Content-Type": "application/json" }),
                     body: JSON.stringify({
                         action: "upload_file",
                         fileName: file.name || cleanName,
@@ -364,7 +383,7 @@
                 });
                 const data = await res.json().catch(() => null);
                 if (res.ok && data && (data.ok || data.success) && data.publicUrl) {
-                    console.log("✅ Dosya (Base64) kalıcı bulut depolamaya yüklendi:", data.publicUrl);
+                    console.log("✅ Dosya (Base64) kalıcı bulut depolamaya yüklendi:", data.publicUrl, data.storageBackend || "");
                     return {
                         path: data.path || data.fileKey,
                         fileKey: data.fileKey || data.path,
@@ -373,13 +392,40 @@
                         fileName: file.name,
                         fileSize: file.size,
                         fileType: data.contentType || file.type,
+                        storageBackend: data.storageBackend || "r2",
                         verified: Boolean(data.verified !== false)
                     };
                 }
-                lastErrorMsg = (data && data.error) ? data.error : `Sunucu dosya yükleme hatası (HTTP ${res.status})`;
+                const err = new Error((data && data.error) ? data.error : `Sunucu dosya yükleme hatası (HTTP ${res.status})`);
+                err.statusCode = res.status;
+                err.code = data && data.code ? data.code : undefined;
+                throw err;
             }
 
             throw new Error(lastErrorMsg || "Dosya kalıcı bulut depolamaya yüklenemedi.");
+        },
+
+        async deleteFile(fileKey, options = {}) {
+            if (!fileKey) throw new Error("Silinecek dosya anahtarı (fileKey) belirtilmedi.");
+            const syncEndpoint = this.resolveSyncEndpoint();
+            const res = await fetch(syncEndpoint, {
+                method: "POST",
+                headers: this.getAdminHeaders({ "Content-Type": "application/json" }),
+                body: JSON.stringify({
+                    action: "delete_file",
+                    fileKey: String(fileKey).trim(),
+                    confirmDelete: true,
+                    allowDetach: Boolean(options.allowDetach)
+                })
+            });
+            const data = await res.json().catch(() => null);
+            if (!res.ok || !data || !data.ok) {
+                const err = new Error((data && data.error) ? data.error : `Dosya silme hatası (HTTP ${res.status})`);
+                err.statusCode = res.status;
+                err.code = data && data.code ? data.code : undefined;
+                throw err;
+            }
+            return data;
         },
 
         // 🔄 YERELDEKİ (TELEFON / BİLGİSAYAR) TÜM MATERYALLERİ BULUTA EŞİTLE
