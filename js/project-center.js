@@ -712,6 +712,16 @@
                       '</button>'
                     : ''))) +
         '</div>' +
+        (isAdminUser()
+          ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-top:0.5rem;padding-top:0.5rem;border-top:1px solid var(--rf-border,#e2e8f0);">' +
+              '<button type="button" onclick="event.stopPropagation(); window.RotaliProjectCenter.openMaterialModal(\'' + escapeHtml(mat.id) + '\')" style="min-height:38px;padding:0.45rem 0.75rem;border:none;border-radius:0.75rem;background:#2563eb;color:#ffffff;font-weight:800;font-size:0.75rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.375rem;">' +
+                '<i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> <span>Düzenle</span>' +
+              '</button>' +
+              '<button type="button" onclick="event.stopPropagation(); (window.RotaliAdminActions ? window.RotaliAdminActions.openDeleteConfirm(\'' + escapeHtml(mat.id) + '\', \'' + escapeHtml(mat.cleanTitle || mat.title || '').replace(/'/g, '\\\'') + '\') : deleteCustomMaterial(\'' + escapeHtml(mat.id) + '\'))" style="min-height:38px;padding:0.45rem 0.75rem;border:none;border-radius:0.75rem;background:#dc2626;color:#ffffff;font-weight:800;font-size:0.75rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.375rem;">' +
+                '<i class="fa-solid fa-trash-can" aria-hidden="true"></i> <span>Sil</span>' +
+              '</button>' +
+            '</div>'
+          : '') +
       '</article>';
   }
 
@@ -1125,7 +1135,8 @@
                       '<td style="white-space:nowrap;">' +
                         '<button type="button" class="rf-pc-btn rf-pc-btn-secondary" style="min-height:36px;padding:0.25rem 0.5rem;" onclick="window.RotaliProjectCenter.moveOrder(\'' + escapeHtml(m.id) + '\', -1)" title="Yukarı Taşı">↑</button> ' +
                         '<button type="button" class="rf-pc-btn rf-pc-btn-secondary" style="min-height:36px;padding:0.25rem 0.5rem;" onclick="window.RotaliProjectCenter.moveOrder(\'' + escapeHtml(m.id) + '\', 1)" title="Aşağı Taşı">↓</button> ' +
-                        '<button type="button" class="rf-pc-btn rf-pc-btn-primary" style="min-height:36px;padding:0.25rem 0.65rem;" onclick="window.RotaliProjectCenter.openMaterialModal(\'' + escapeHtml(m.id) + '\')">Düzenle</button>' +
+                        '<button type="button" class="rf-pc-btn rf-pc-btn-primary" style="min-height:36px;padding:0.25rem 0.65rem;background:#2563eb;border-color:#2563eb;" onclick="window.RotaliProjectCenter.openMaterialModal(\'' + escapeHtml(m.id) + '\')">Düzenle</button> ' +
+                        '<button type="button" class="rf-pc-btn" style="min-height:36px;padding:0.25rem 0.65rem;background:#dc2626;color:#fff;border:1px solid #dc2626;" onclick="(window.RotaliAdminActions ? window.RotaliAdminActions.openDeleteConfirm(\'' + escapeHtml(m.id) + '\', \'' + escapeHtml(m.cleanTitle || m.title || '').replace(/'/g, '\\\'') + '\') : deleteCustomMaterial(\'' + escapeHtml(m.id) + '\'))">Sil</button>' +
                       '</td>' +
                     '</tr>';
                 }).join('') +

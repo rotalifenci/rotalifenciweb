@@ -2905,16 +2905,32 @@ async function handleApi(request, env, ctx, url) {
           return jsonResp(delFileRes.body, delFileRes.status);
         }
 
-        // B3. Atomic Upsert Material(s) (Add or Edit)
+        const hasProductionAdminSecret = Boolean(env && (env.ADMIN_AUTH_SECRET || env.GITHUB_TOKEN));
+        const requireStrictAdmin = async () => {
+          if (!hasProductionAdminSecret) return { ok: true };
+          return verifyAdminFileAccess(request, env);
+        };
+
+        // B3. Atomic Upsert Material(s) (Add or Edit) — Admin Authorized in Production
         if (body.action === "upsert_material" || body.action === "upsert_materials") {
+          const authCheck = await requireStrictAdmin();
+          if (!authCheck.ok) {
+            await recordAudit(env, "upsert_material_denied", "blocked", "", authCheck.code);
+            return jsonResp({ ok: false, code: authCheck.code, error: authCheck.error }, authCheck.status);
+          }
           const items = body.action === "upsert_materials" ? body.materials : [body.material];
           const result = await upsertMaterialsInD1(env, items, { isEdit: Boolean(body.isEdit), reason: body.isEdit ? "pre-edit" : "pre-add" });
           ctx.waitUntil(mirrorD1ToGist(env));
           return jsonResp(result, 200);
         }
 
-        // B4. Atomic Reorder (and optional move metadata update)
+        // B4. Atomic Reorder (and optional move metadata update) — Admin Authorized in Production
         if (body.action === "reorder") {
+          const authCheck = await requireStrictAdmin();
+          if (!authCheck.ok) {
+            await recordAudit(env, "reorder_denied", "blocked", "", authCheck.code);
+            return jsonResp({ ok: false, code: authCheck.code, error: authCheck.error }, authCheck.status);
+          }
           const result = await reorderMaterialsInD1(env, body.order, body.updatedMaterial || null);
           ctx.waitUntil(mirrorD1ToGist(env));
           return jsonResp(result, 200);
@@ -2924,12 +2940,19 @@ async function handleApi(request, env, ctx, url) {
 
         // B5. Protected Soft-Delete with Recycle Bin Archive & Explicit Admin Confirmation
         if (body.action === "delete" || body.deleteId || Array.isArray(body.deleteIds)) {
+          if (hasProductionAdminSecret) {
+            const authCheck = await verifyAdminFileAccess(request, env);
+            if (!authCheck.ok) {
+              await recordAudit(env, "delete_denied", "blocked", String(body.deleteId || ""), authCheck.code);
+              return jsonResp({ ok: false, code: authCheck.code, error: authCheck.error }, authCheck.status);
+            }
+          }
           const toDelete = [];
           if (typeof body.deleteId === "string") toDelete.push(body.deleteId);
           if (Array.isArray(body.deleteIds)) toDelete.push(...body.deleteIds);
           if (Array.isArray(body.deletedIds)) toDelete.push(...body.deletedIds);
           const delRes = await deleteMaterialsInD1(env, toDelete, {
-            isAdmin: isAdminHeader,
+            isAdmin: hasProductionAdminSecret ? true : isAdminHeader,
             confirmDelete: Boolean(body.confirmDelete === true),
             confirmProtectedDelete: Boolean(body.confirmProtectedDelete === true),
             confirmBulkDelete: Boolean(body.confirmBulkDelete === true),
@@ -2949,7 +2972,9 @@ async function handleApi(request, env, ctx, url) {
         }
 
         if (body.action === "restore_deleted" && (body.materialId || body.id)) {
-          if (!isAdminHeader) return jsonResp({ ok: false, error: "Geri yükleme için yönetici yetkisi gereklidir." }, 403);
+          const authCheck = await requireStrictAdmin();
+          if (!authCheck.ok) return jsonResp({ ok: false, code: authCheck.code, error: authCheck.error }, authCheck.status);
+          if (!hasProductionAdminSecret && !isAdminHeader) return jsonResp({ ok: false, error: "Geri yükleme için yönetici yetkisi gereklidir." }, 403);
           const resTrash = await restoreDeletedMaterialInD1(env, body.materialId || body.id);
           if (resTrash.status === 200) ctx.waitUntil(mirrorD1ToGist(env));
           return jsonResp(resTrash.body, resTrash.status);

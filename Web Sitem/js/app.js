@@ -925,7 +925,9 @@ const CloudSyncManager = {
         try {
             const res = await fetch(this.apiEndpoint, {
                 method: "POST",
-                headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
+                headers: (typeof RotaliCloud !== "undefined" && typeof RotaliCloud.getAdminHeaders === "function")
+                    ? RotaliCloud.getAdminHeaders({ "Content-Type": "application/json" })
+                    : { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
                 body: JSON.stringify({
                     action: "upsert_materials",
                     isEdit: Boolean(options.isEdit),
@@ -973,7 +975,9 @@ const CloudSyncManager = {
             }
             const res = await fetch(this.apiEndpoint, {
                 method: "POST",
-                headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
+                headers: (typeof RotaliCloud !== "undefined" && typeof RotaliCloud.getAdminHeaders === "function")
+                    ? RotaliCloud.getAdminHeaders({ "Content-Type": "application/json" })
+                    : { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
                 body: JSON.stringify(payload)
             });
             const data = await res.json().catch(() => null);
@@ -1028,7 +1032,9 @@ const CloudSyncManager = {
 
             const res = await fetch(this.apiEndpoint, {
                 method: "POST",
-                headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
+                headers: (typeof RotaliCloud !== "undefined" && typeof RotaliCloud.getAdminHeaders === "function")
+                    ? RotaliCloud.getAdminHeaders({ "Content-Type": "application/json" })
+                    : { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
                 body: JSON.stringify(payload)
             });
             const data = await res.json().catch(() => null);
@@ -1054,7 +1060,9 @@ const CloudSyncManager = {
         try {
             const res = await fetch(this.apiEndpoint, {
                 method: "POST",
-                headers: { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
+                headers: (typeof RotaliCloud !== "undefined" && typeof RotaliCloud.getAdminHeaders === "function")
+                    ? RotaliCloud.getAdminHeaders({ "Content-Type": "application/json" })
+                    : { "Content-Type": "application/json", "X-Rotali-Admin": "1" },
                 body: JSON.stringify(deletePayload)
             });
             const data = await res.json().catch(() => null);
@@ -12203,24 +12211,134 @@ async function moveCustomMaterial(id, direction) {
 }
 window.moveCustomMaterial = moveCustomMaterial;
 
-function deleteCustomMaterial(id) {
-    checkAdminAccess(async () => {
-        const targetMat = (getCustomMaterialsList() || []).find(item => item && item.id === id);
-        const targetTitle = targetMat ? (targetMat.title || id) : id;
-        if (!confirm(`"${targetTitle}" içeriğini yayından kaldırmak istediğinize emin misiniz?\n\nNot: Dosya ve kayıt bilgileri otomatik olarak Çöp Kutusu & Yedek Arşivine alınır; istediğiniz zaman Yedekler & Kurtarma panelinden geri yükleyebilirsiniz.`)) return;
+// -------------------------------------------------------------
+// 🛠️ ORTAK DÜZENLEME & SİLME BİLEŞENİ (TÜM İÇERİK KARTLARI İÇİN)
+// -------------------------------------------------------------
+window.RotaliAdminActions = {
+    isAdmin() {
+        try {
+            return typeof localStorage !== "undefined" && localStorage.getItem("rotali_is_admin") === "true";
+        } catch (e) {
+            return false;
+        }
+    },
 
-        showToast("⏳ Materyal merkezi sunucudan siliniyor...", "info");
+    escAttr(val) {
+        return String(val || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    },
+
+    escHtml(val) {
+        return String(val || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    },
+
+    renderRow(id, opts = {}) {
+        if (!this.isAdmin() || !id) return "";
+        const safeId = this.escAttr(id);
+        const editFn = opts.editFn || `editCustomMaterial('${safeId}')`;
+        const deleteFn = opts.deleteFn || `window.RotaliAdminActions.openDeleteConfirm('${safeId}')`;
+        const extraClass = opts.className || "mt-2 pt-2 border-t border-slate-100";
+        return `
+            <div class="grid grid-cols-2 gap-2 ${extraClass}">
+                <button type="button" onclick="event.stopPropagation(); ${editFn}" class="w-full min-h-[38px] py-2 px-3 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer active:scale-95" title="Düzenle">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>Düzenle</span>
+                </button>
+                <button type="button" onclick="event.stopPropagation(); ${deleteFn}" class="w-full min-h-[38px] py-2 px-3 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer active:scale-95" title="Sil">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span>Sil</span>
+                </button>
+            </div>`;
+    },
+
+    openEdit(id) {
+        if (!id) return;
+        checkAdminAccess(() => editCustomMaterial(id));
+    },
+
+    openDeleteConfirm(id, titleOverride = "") {
+        if (!id) return;
+        checkAdminAccess(() => {
+            const targetMat = (getCustomMaterialsList() || []).find(item => item && item.id === id);
+            const targetTitle = titleOverride || (targetMat ? (targetMat.title || id) : id);
+
+            const old = document.getElementById("rotali-delete-confirm-modal");
+            if (old) old.remove();
+
+            const modal = document.createElement("div");
+            modal.id = "rotali-delete-confirm-modal";
+            modal.className = "fixed inset-0 z-[99998] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4";
+            modal.innerHTML = `
+                <div class="bg-white rounded-3xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden" onclick="event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="rf-del-modal-title">
+                    <div class="px-6 py-4 bg-gradient-to-r from-red-600 to-rose-700 text-white flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center"><i class="fa-solid fa-trash-can"></i></span>
+                            <h3 id="rf-del-modal-title" class="font-black text-base">İçeriği Sil</h3>
+                        </div>
+                        <button type="button" id="rf-del-close-btn" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-black text-slate-900 break-words">
+                            ${this.escHtml(targetTitle)}
+                        </div>
+                        <p class="text-sm font-bold text-slate-800 leading-relaxed">
+                            Bu içeriği silmek istediğinizden emin misiniz?
+                        </p>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            Silinen içerik Yönetici Panelindeki <strong>Çöp Kutusu</strong> bölümüne taşınır ve istediğiniz zaman geri yüklenebilir. Başka içerikler tarafından kullanılan dosyalar silinmez.
+                        </p>
+                        <div class="grid grid-cols-2 gap-3 pt-2">
+                            <button type="button" id="rf-del-cancel-btn" class="w-full min-h-[42px] py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl transition-all cursor-pointer">
+                                Vazgeç
+                            </button>
+                            <button type="button" id="rf-del-confirm-btn" class="w-full min-h-[42px] py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white font-black text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-trash-can"></i>
+                                <span>Evet, Sil</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+
+            const close = () => modal.remove();
+            modal.addEventListener("click", close);
+            document.body.appendChild(modal);
+
+            modal.querySelector("#rf-del-close-btn").onclick = close;
+            modal.querySelector("#rf-del-cancel-btn").onclick = close;
+            const confirmBtn = modal.querySelector("#rf-del-confirm-btn");
+            confirmBtn.onclick = async () => {
+                confirmBtn.disabled = true;
+                confirmBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Siliniyor...</span>`;
+                await this.executeDelete(id, targetTitle, modal);
+            };
+        });
+    },
+
+    async executeDelete(id, targetTitle, modalEl) {
         let customList = getCustomMaterialsList();
         const nextList = customList.filter(item => item && item.id !== id);
 
         let deletedOk = false;
-        if (typeof CloudSyncManager !== "undefined" && CloudSyncManager.deleteMaterial) {
-            deletedOk = await CloudSyncManager.deleteMaterial(id, nextList);
+        let lastErr = "";
+        try {
+            if (typeof CloudSyncManager !== "undefined" && CloudSyncManager.deleteMaterial) {
+                deletedOk = await CloudSyncManager.deleteMaterial(id, nextList);
+            }
+            if (!deletedOk && typeof RotaliCloud !== "undefined" && RotaliCloud.deleteMaterial) {
+                deletedOk = await RotaliCloud.deleteMaterial(id);
+            }
+        } catch (err) {
+            lastErr = err && err.message ? err.message : String(err);
         }
 
         if (!deletedOk) {
-            const errText = (typeof CloudSyncManager !== "undefined" && CloudSyncManager.lastError) ? CloudSyncManager.lastError : "Sunucu yanıt vermedi.";
-            showToast(`❌ Silme Hatası: Materyal sunucudan silinemedi (${errText}). Değişiklik geri alındı.`, "error");
+            const errText = lastErr || (typeof CloudSyncManager !== "undefined" && CloudSyncManager.lastError) || "Sunucu yanıt vermedi veya yetki doğrulanamadı.";
+            if (modalEl) modalEl.remove();
+            showToast(`❌ Silme Hatası: "${targetTitle}" silinemedi (${errText}).`, "error");
+            if (/401|403|yönetici oturumu|ADMIN_TOKEN/i.test(errText)) {
+                openAdminLoginModal(() => {
+                    showToast("✅ Yönetici oturumu yenilendi. Tekrar silebilirsiniz.", "info");
+                });
+            }
             return;
         }
 
@@ -12230,12 +12348,17 @@ function deleteCustomMaterial(id) {
         notifyAllTabsAndDevices({ action: "delete", id });
 
         if (typeof RotaliDB !== "undefined" && RotaliDB.deleteFile) {
-            try { await RotaliDB.deleteFile(id); } catch(e) {}
+            try { await RotaliDB.deleteFile(id); } catch (e) {}
         }
 
-        showToast("🗑️ Materyal merkezi sunucudan kalıcı olarak silindi (tüm cihazlara yansıdı).", "success");
-        handleRouteChange({ preserveScroll: true });
-    });
+        if (modalEl) modalEl.remove();
+        showToast(`🗑️ "${targetTitle}" Çöp Kutusu'na taşındı (tüm cihazlara yansıdı).`, "success");
+        if (typeof handleRouteChange === "function") handleRouteChange({ preserveScroll: true });
+    }
+};
+
+function deleteCustomMaterial(id) {
+    window.RotaliAdminActions.openDeleteConfirm(id);
 }
 window.deleteCustomMaterial = deleteCustomMaterial;
 window.triggerDeleteMaterial = deleteCustomMaterial;
