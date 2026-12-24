@@ -2677,11 +2677,37 @@ async function ensureTubitakPoolTable(env) {
       student_name TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL,
       deleted_at TEXT DEFAULT NULL,
-      deleted_by TEXT DEFAULT ''
+      deleted_by TEXT DEFAULT '',
+      deleted_by_name TEXT DEFAULT '',
+      restored_at TEXT DEFAULT NULL,
+      restored_by TEXT DEFAULT ''
+    )`
+  ).run();
+  // Geriye uyumlu (additive) migrasyonlar — mevcut satırları etkilemez
+  const alterStmts = [
+    `ALTER TABLE tubitak_pool_resources ADD COLUMN deleted_by_name TEXT DEFAULT ''`,
+    `ALTER TABLE tubitak_pool_resources ADD COLUMN restored_at TEXT DEFAULT NULL`,
+    `ALTER TABLE tubitak_pool_resources ADD COLUMN restored_by TEXT DEFAULT ''`
+  ];
+  for (const sql of alterStmts) {
+    await env.ROTALI_DB.prepare(sql).run().catch(() => {});
+  }
+  await env.ROTALI_DB.prepare(
+    `CREATE TABLE IF NOT EXISTS tubitak_pool_assignments (
+      project_id TEXT NOT NULL,
+      item_id TEXT NOT NULL,
+      student_id TEXT NOT NULL,
+      student_name TEXT DEFAULT '',
+      updated_by TEXT DEFAULT '',
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (project_id, item_id)
     )`
   ).run();
   await env.ROTALI_DB.prepare(
     `CREATE INDEX IF NOT EXISTS idx_tubitak_pool_proj_item ON tubitak_pool_resources (project_id, item_id, deleted_at, created_at DESC)`
+  ).run().catch(() => {});
+  await env.ROTALI_DB.prepare(
+    `CREATE INDEX IF NOT EXISTS idx_tubitak_pool_proj_deleted ON tubitak_pool_resources (project_id, deleted_at DESC)`
   ).run().catch(() => {});
   isolateTubitakPoolTableReady = true;
 }
@@ -2777,7 +2803,12 @@ function mapPoolRow(row) {
     sizeBytes: Number(row.size_bytes || 0),
     studentId: row.student_id || "",
     studentName: row.student_name || "Araştırmacı",
-    createdAt: row.created_at
+    createdAt: row.created_at,
+    deletedAt: row.deleted_at || null,
+    deletedBy: row.deleted_by || "",
+    deletedByName: row.deleted_by_name || "",
+    restoredAt: row.restored_at || null,
+    restoredBy: row.restored_by || ""
   };
 }
 
@@ -2801,7 +2832,9 @@ async function handleTubitakPool(request, env, ctx, url, secret) {
     if (!resourceId) return jsonResp({ ok: false, error: "Geçersiz dosya kimliği." }, 400);
 
     const row = await env.ROTALI_DB.prepare(
-      `SELECT * FROM tubitak_pool_resources WHERE id = ? AND resource_type = 'file' AND deleted_at IS NULL LIMIT 1`
+      isTeacher
+        ? `SELECT * FROM tubitak_pool_resources WHERE id = ? AND resource_type = 'file' LIMIT 1`
+        : `SELECT * FROM tubitak_pool_resources WHERE id = ? AND resource_type = 'file' AND deleted_at IS NULL LIMIT 1`
     ).bind(resourceId).first();
     if (!row) return jsonResp({ ok: false, error: "Dosya bulunamadı veya silinmiş." }, 404);
     if (!isTeacher && row.project_id !== session.projectId) {
@@ -2898,8 +2931,34 @@ async function handleTubitakPool(request, env, ctx, url, secret) {
     const offset = Math.max(0, parseInt(url.searchParams.get("offset") || "0", 10) || 0);
     const limit = Math.min(200, Math.max(1, parseInt(url.searchParams.get("limit") || "50", 10) || 50));
 
-    // Per-item counts & per-student counts across project (lightweight GROUP BY)
-    const [itemCountsRes, studentCountsRes, totalsRow] = await Promise.all([
+    // Öğretmen Çöp Kutusu (Soft-deleted kayıtlar)
+    const isTrashReq = url.searchParams.get("trash") === "1";
+    if (isTrashReq) {
+      if (!isTeacher) {
+        return jsonResp({ ok: false, error: "Çöp kutusunu yalnızca öğretmen görüntüleyebilir." }, 403);
+      }
+      const trashRes = await env.ROTALI_DB.prepare(
+        `SELECT * FROM tubitak_pool_resources WHERE project_id = ? AND deleted_at IS NOT NULL ORDER BY deleted_at DESC, id DESC LIMIT ? OFFSET ?`
+      ).bind(reqPid, limit, offset).all();
+      const trashCntRow = await env.ROTALI_DB.prepare(
+        `SELECT COUNT(*) AS cnt FROM tubitak_pool_resources WHERE project_id = ? AND deleted_at IS NOT NULL`
+      ).bind(reqPid).first();
+      const items = (trashRes.results || []).map(mapPoolRow);
+      return jsonResp({
+        ok: true,
+        projectId: reqPid,
+        trash: true,
+        trashCount: Number(trashCntRow?.cnt || 0),
+        filteredTotal: Number(trashCntRow?.cnt || 0),
+        offset,
+        limit,
+        hasMore: offset + items.length < Number(trashCntRow?.cnt || 0),
+        resources: items
+      });
+    }
+
+    // Per-item counts, per-student counts, totals, assignments & trashCount
+    const [itemCountsRes, studentCountsRes, totalsRow, assignRes, trashCntRow] = await Promise.all([
       env.ROTALI_DB.prepare(
         `SELECT item_id,
                 SUM(CASE WHEN resource_type = 'file' THEN 1 ELSE 0 END) AS files,
@@ -2925,8 +2984,28 @@ async function handleTubitakPool(request, env, ctx, url, secret) {
                 COUNT(*) AS total
          FROM tubitak_pool_resources
          WHERE project_id = ? AND deleted_at IS NULL`
-      ).bind(reqPid).first()
+      ).bind(reqPid).first(),
+      env.ROTALI_DB.prepare(
+        `SELECT item_id, student_id, student_name, updated_by, updated_at
+         FROM tubitak_pool_assignments
+         WHERE project_id = ?`
+      ).bind(reqPid).all().catch(() => ({ results: [] })),
+      isTeacher
+        ? env.ROTALI_DB.prepare(
+            `SELECT COUNT(*) AS cnt FROM tubitak_pool_resources WHERE project_id = ? AND deleted_at IS NOT NULL`
+          ).bind(reqPid).first().catch(() => ({ cnt: 0 }))
+        : Promise.resolve({ cnt: 0 })
     ]);
+
+    const assignments = {};
+    for (const r of (assignRes.results || [])) {
+      assignments[r.item_id] = {
+        studentId: r.student_id || "",
+        studentName: r.student_name || "",
+        updatedBy: r.updated_by || "",
+        updatedAt: r.updated_at || ""
+      };
+    }
 
     const countsByItem = {};
     for (const r of (itemCountsRes.results || [])) {
@@ -2974,6 +3053,21 @@ async function handleTubitakPool(request, env, ctx, url, secret) {
       resources = (listRes.results || []).map(mapPoolRow);
     }
 
+    let recentResources = [];
+    if (isTeacher && url.searchParams.get("includeRecent") === "1") {
+      const recRes = await env.ROTALI_DB.prepare(
+        `SELECT * FROM tubitak_pool_resources WHERE project_id = ? AND deleted_at IS NULL ORDER BY created_at DESC, id DESC LIMIT 12`
+      ).bind(reqPid).all().catch(() => ({ results: [] }));
+      recentResources = (recRes.results || []).map(mapPoolRow);
+    }
+
+    const storageStatus = isTeacher ? {
+      d1Connected: Boolean(env.ROTALI_DB),
+      r2Connected: Boolean(env.ROTALI_FILES_R2),
+      kvConnected: Boolean(env.ROTALI_FILES_KV),
+      softDeleteActive: true
+    } : undefined;
+
     return jsonResp({
       ok: true,
       projectId: reqPid,
@@ -2989,6 +3083,9 @@ async function handleTubitakPool(request, env, ctx, url, secret) {
       hasMore: !skipRows && (offset + resources.length < filteredTotal),
       countsByItem,
       countsByStudent,
+      assignments,
+      ...(isTeacher ? { trashCount: Number(trashCntRow?.cnt || 0), storageStatus } : {}),
+      ...(isTeacher && url.searchParams.get("includeRecent") === "1" ? { recentResources } : {}),
       resources
     });
   }
@@ -3011,17 +3108,23 @@ async function handleTubitakPool(request, env, ctx, url, secret) {
     }
     const now = new Date().toISOString();
     await env.ROTALI_DB.prepare(
-      `UPDATE tubitak_pool_resources SET deleted_at = ?, deleted_by = ? WHERE id = ?`
-    ).bind(now, String(session.studentId || "admin"), id).run();
+      `UPDATE tubitak_pool_resources SET deleted_at = ?, deleted_by = ?, deleted_by_name = ? WHERE id = ?`
+    ).bind(
+      now,
+      String(session.studentId || "admin"),
+      String(session.studentName || (isTeacher ? "Öğretmen" : "Öğrenci")),
+      id
+    ).run();
 
-    if (row.resource_type === "file" && row.file_key && env.ROTALI_FILES_R2) {
-      await env.ROTALI_FILES_R2.delete(row.file_key).catch(() => {});
-      if (Number(row.size_bytes || 0) > 0) {
-        trackR2Usage({ bytesDeleted: Number(row.size_bytes) });
-        await flushR2MonthlyUsage(env, true);
-      }
-    }
-    return jsonResp({ ok: true, deletedId: id, projectId: row.project_id, itemId: row.item_id });
+    // SOFT DELETE KURALI: R2 üzerindeki fiziksel dosya ASLA silinmez!
+    return jsonResp({
+      ok: true,
+      softDeleted: true,
+      deletedId: id,
+      projectId: row.project_id,
+      itemId: row.item_id,
+      deletedAt: now
+    });
   }
 
   if (request.method === "DELETE") {
@@ -3145,12 +3248,77 @@ async function handleTubitakPool(request, env, ctx, url, secret) {
       }
     }
 
-    // 4B. JSON Actions: add_links | delete
+    // 4B. JSON Actions: add_links | delete | restore | assign_item
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== "object") return jsonResp({ ok: false, error: "Geçersiz JSON gövdesi." }, 400);
 
     if (body.action === "delete" || body.action === "delete_file") {
       return performPoolDelete(body.id || body.resourceId || "");
+    }
+
+    if (body.action === "restore" || body.action === "restore_resource") {
+      if (!isTeacher) {
+        return jsonResp({ ok: false, error: "Silinen kaynakları yalnızca öğretmen geri yükleyebilir." }, 403);
+      }
+      const rid = String(body.id || body.resourceId || "").trim();
+      if (!rid) return jsonResp({ ok: false, error: "Geri yüklenecek kaynak kimliği belirtilmedi." }, 400);
+      const existing = await env.ROTALI_DB.prepare(
+        `SELECT * FROM tubitak_pool_resources WHERE id = ? LIMIT 1`
+      ).bind(rid).first();
+      if (!existing) return jsonResp({ ok: false, error: "Kaynak bulunamadı." }, 404);
+      if (!existing.deleted_at) return jsonResp({ ok: false, error: "Bu kaynak zaten aktif durumda." }, 400);
+      const now = new Date().toISOString();
+      await env.ROTALI_DB.prepare(
+        `UPDATE tubitak_pool_resources SET deleted_at = NULL, restored_at = ?, restored_by = ? WHERE id = ?`
+      ).bind(now, String(session.studentId || "admin"), rid).run();
+      return jsonResp({
+        ok: true,
+        restoredId: rid,
+        projectId: existing.project_id,
+        itemId: existing.item_id,
+        restoredAt: now
+      });
+    }
+
+    if (body.action === "assign_item" || body.action === "update_assignment") {
+      if (!isTeacher) {
+        return jsonResp({ ok: false, error: "Görevlendirme değişikliği yalnızca öğretmen tarafından yapılabilir." }, 403);
+      }
+      const target = normalizePoolProjectAndItem(body.projectId, body.itemId);
+      if (!target || target.projectId === "proje-siyer") {
+        return jsonResp({ ok: false, error: "Geçersiz proje veya görev kimliği." }, 400);
+      }
+      const newStudentId = String(body.studentId || "").trim().slice(0, 80);
+      const newStudentName = String(body.studentName || "").trim().slice(0, 120);
+      if (!newStudentId) {
+        return jsonResp({ ok: false, error: "Atanacak öğrenci seçilmedi." }, 400);
+      }
+      const now = new Date().toISOString();
+      // Görev değişikliği yalnızca tubitak_pool_assignments tablosunu günceller;
+      // daha önce yüklenmiş hiçbir kaynak ve yükleyen öğrenci bilgisi değiştirilmez!
+      await env.ROTALI_DB.prepare(
+        `INSERT INTO tubitak_pool_assignments (project_id, item_id, student_id, student_name, updated_by, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT(project_id, item_id) DO UPDATE SET
+           student_id = excluded.student_id,
+           student_name = excluded.student_name,
+           updated_by = excluded.updated_by,
+           updated_at = excluded.updated_at`
+      ).bind(
+        target.projectId, target.itemId, newStudentId, newStudentName,
+        String(session.studentId || "admin"), now
+      ).run();
+      return jsonResp({
+        ok: true,
+        projectId: target.projectId,
+        itemId: target.itemId,
+        assignment: {
+          studentId: newStudentId,
+          studentName: newStudentName,
+          updatedBy: String(session.studentId || "admin"),
+          updatedAt: now
+        }
+      });
     }
 
     if (body.action === "add_links") {

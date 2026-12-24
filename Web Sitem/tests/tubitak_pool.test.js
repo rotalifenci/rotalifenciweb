@@ -67,12 +67,14 @@ function createMockDb(opts = {}) {
   const r2Monthly = new Map();
   let extraR2Bytes = Number(opts.extraR2Bytes || 0);
   let failUsageQuery = Boolean(opts.failUsageQuery);
+  const assignmentRows = new Map();
 
   function filterRows(sql, params) {
     let idx = 0;
     let rows = poolRows.slice();
     const wherePart = (sql.split(/\bWHERE\b/i)[1] || "").split(/\bORDER BY\b|\bGROUP BY\b|\bLIMIT\b/i)[0];
     if (wherePart.includes("deleted_at IS NULL")) rows = rows.filter(r => !r.deleted_at);
+    if (wherePart.includes("deleted_at IS NOT NULL")) rows = rows.filter(r => Boolean(r.deleted_at));
     if (wherePart.includes("resource_type = 'file'")) rows = rows.filter(r => r.resource_type === "file");
     if (wherePart.includes("resource_type = 'link'")) rows = rows.filter(r => r.resource_type === "link");
     const tokenRe = /(id = \?|project_id = \?|item_id = \?|resource_type = \?|student_id = \?|LOWER\(title\) LIKE \?)/g;
@@ -137,10 +139,17 @@ function createMockDb(opts = {}) {
                 created_at: params[7], deleted_at: null, deleted_by: ""
               });
             }
-          } else if (q.startsWith("UPDATE tubitak_pool_resources SET deleted_at = ?")) {
-            const [delAt, delBy, id] = params;
+          } else if (q.startsWith("UPDATE tubitak_pool_resources SET deleted_at = ?, deleted_by = ?, deleted_by_name = ?")) {
+            const [delAt, delBy, delByName, id] = params;
             const row = poolRows.find(r => r.id === id);
-            if (row) { row.deleted_at = delAt; row.deleted_by = delBy; }
+            if (row) { row.deleted_at = delAt; row.deleted_by = delBy; row.deleted_by_name = delByName; }
+          } else if (q.startsWith("UPDATE tubitak_pool_resources SET deleted_at = NULL")) {
+            const [restoredAt, restoredBy, id] = params;
+            const row = poolRows.find(r => r.id === id);
+            if (row) { row.deleted_at = null; row.restored_at = restoredAt; row.restored_by = restoredBy; }
+          } else if (q.startsWith("INSERT INTO tubitak_pool_assignments")) {
+            const [project_id, item_id, student_id, student_name, updated_by, updated_at] = params;
+            assignmentRows.set(`${project_id}||${item_id}`, { project_id, item_id, student_id, student_name, updated_by, updated_at });
           } else if (q.startsWith("INSERT INTO r2_usage_monthly")) {
             const [month, dA, dB, dUp, dDel, updatedAt] = params;
             const prev = r2Monthly.get(month) || { class_a_ops: 0, class_b_ops: 0, bytes_uploaded: 0, bytes_deleted: 0, updated_at: updatedAt };
@@ -215,6 +224,10 @@ function createMockDb(opts = {}) {
               map.set(k, e);
             }
             return { results: Array.from(map.values()) };
+          }
+          if (q.includes("FROM tubitak_pool_assignments")) {
+            const pid = params[0];
+            return { results: Array.from(assignmentRows.values()).filter(r => r.project_id === pid) };
           }
           if (q.startsWith("SELECT * FROM tubitak_pool_resources")) {
             const { rows, nextIdx } = filterRows(q, params);
@@ -414,11 +427,56 @@ test("4. Yetkilendirme: öğrenci yalnızca kendi kaynağını silebilir, başka
   assert.equal((await mod.default.fetch(new Request(`https://rotalifenci.com/api/tubitak-pool?id=${resId}`, { method: "DELETE", headers: { Authorization: `Bearer ${stuB}` } }), env, ctx)).status, 403);
   assert.ok(r2.store.has(fKey));
 
-  // Teacher can view all & delete any resource (200)
+  // Teacher can view all & soft-delete any resource (200) — R2 physical file MUST be preserved!
   assert.equal((await mod.default.fetch(new Request("https://rotalifenci.com/api/tubitak-pool?projectId=proje-tarih", { headers: { Authorization: `Bearer ${teacher}` } }), env, ctx)).status, 200);
   const delTeacher = await mod.default.fetch(new Request(`https://rotalifenci.com/api/tubitak-pool?id=${resId}`, { method: "DELETE", headers: { Authorization: `Bearer ${teacher}` } }), env, ctx);
   assert.equal(delTeacher.status, 200);
-  assert.equal(r2.store.has(fKey), false);
+  const delJson = await delTeacher.json();
+  assert.equal(delJson.softDeleted, true);
+  assert.equal(r2.store.has(fKey), true);
+
+  // Student cannot view trash or restore (403)
+  assert.equal((await mod.default.fetch(new Request("https://rotalifenci.com/api/tubitak-pool?projectId=proje-tarih&trash=1", { headers: { Authorization: `Bearer ${stuA}` } }), env, ctx)).status, 403);
+  assert.equal((await mod.default.fetch(new Request("https://rotalifenci.com/api/tubitak-pool", {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${stuA}` },
+    body: JSON.stringify({ action: "restore", id: resId })
+  }), env, ctx)).status, 403);
+
+  // Student cannot access soft-deleted file (404), teacher CAN (200)
+  assert.equal((await mod.default.fetch(new Request(`https://rotalifenci.com/api/tubitak-pool/file/${resId}`, { headers: { Authorization: `Bearer ${stuA}` } }), env, ctx)).status, 404);
+  assert.equal((await mod.default.fetch(new Request(`https://rotalifenci.com/api/tubitak-pool/file/${resId}`, { headers: { Authorization: `Bearer ${teacher}` } }), env, ctx)).status, 200);
+
+  // Teacher sees resource in trash with deleter audit info & can restore it
+  const trashData = await (await mod.default.fetch(new Request("https://rotalifenci.com/api/tubitak-pool?projectId=proje-tarih&trash=1", { headers: { Authorization: `Bearer ${teacher}` } }), env, ctx)).json();
+  assert.equal(trashData.trashCount, 1);
+  assert.equal(trashData.resources[0].id, resId);
+  assert.equal(trashData.resources[0].deletedByName, "rotali58");
+
+  const restoreRes = await mod.default.fetch(new Request("https://rotalifenci.com/api/tubitak-pool", {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${teacher}` },
+    body: JSON.stringify({ action: "restore", id: resId })
+  }), env, ctx);
+  assert.equal(restoreRes.status, 200);
+
+  // After restore, student can see the file again
+  assert.equal((await mod.default.fetch(new Request(`https://rotalifenci.com/api/tubitak-pool/file/${resId}`, { headers: { Authorization: `Bearer ${stuA}` } }), env, ctx)).status, 200);
+
+  // Teacher reassigns item to stuB; student cannot reassign (403); existing file owner stays stuA
+  assert.equal((await mod.default.fetch(new Request("https://rotalifenci.com/api/tubitak-pool", {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${stuA}` },
+    body: JSON.stringify({ action: "assign_item", projectId: "proje-tarih", itemId: "gok-medrese", studentId: "stu-b", studentName: "Öğrenci B" })
+  }), env, ctx)).status, 403);
+
+  const assignRes = await mod.default.fetch(new Request("https://rotalifenci.com/api/tubitak-pool", {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${teacher}` },
+    body: JSON.stringify({ action: "assign_item", projectId: "proje-tarih", itemId: "gok-medrese", studentId: "stu-b", studentName: "Öğrenci B" })
+  }), env, ctx);
+  assert.equal(assignRes.status, 200);
+
+  const afterAssign = await (await mod.default.fetch(new Request("https://rotalifenci.com/api/tubitak-pool?projectId=proje-tarih&itemId=gok-medrese", { headers: { Authorization: `Bearer ${teacher}` } }), env, ctx)).json();
+  assert.equal(afterAssign.assignments["gok-medrese"].studentId, "stu-b");
+  assert.equal(afterAssign.resources[0].studentId, "stu-a");
+  assert.equal(afterAssign.resources[0].studentName, "Öğrenci A");
 });
 
 test("5. Proje 3 genel havuzunda 105 kaynak sayfalama (hasMore) eksiksiz çalışmalı", async () => {
