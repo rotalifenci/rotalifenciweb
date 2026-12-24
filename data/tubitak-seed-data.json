@@ -1734,24 +1734,6 @@
             39,
             56
           ]
-        },
-        {
-          "id": "stu2-mustafa",
-          "name": "Mustafa Emin YERLİKAYA",
-          "groupLabel": "4. GRUP",
-          "range": [
-            57,
-            74
-          ]
-        },
-        {
-          "id": "stu2-muhammed",
-          "name": "Muhammed Enes YERLİKAYA",
-          "groupLabel": "5. GRUP",
-          "range": [
-            75,
-            92
-          ]
         }
       ],
       "archivedItems": [
@@ -2382,24 +2364,6 @@
             597,
             608
           ]
-        },
-        {
-          "id": "stu3-yusuf",
-          "name": "Yusuf Aras KUZU",
-          "groupLabel": "4. GRUP",
-          "range": [
-            609,
-            620
-          ]
-        },
-        {
-          "id": "stu3-asaf",
-          "name": "Asaf HAZIRBULAN",
-          "groupLabel": "5. GRUP",
-          "range": [
-            621,
-            632
-          ]
         }
       ]
     },
@@ -2413,7 +2377,52 @@
       "color": "from-slate-900 via-teal-700 to-emerald-600",
       "criteriaList": [],
       "items": [],
-      "studentTeam": []
+      "studentTeam": [
+        {
+          "id": "stu3-asaf",
+          "name": "Asaf HAZIRBULAN",
+          "groupLabel": "1. GRUP",
+          "previousProjectId": "proje-siyer",
+          "previousGroupLabel": "5. GRUP",
+          "previousRange": [
+            621,
+            632
+          ]
+        },
+        {
+          "id": "stu2-muhammed",
+          "name": "Muhammed Enes YERLİKAYA",
+          "groupLabel": "2. GRUP",
+          "previousProjectId": "proje-bilim",
+          "previousGroupLabel": "5. GRUP",
+          "previousRange": [
+            75,
+            92
+          ]
+        },
+        {
+          "id": "stu2-mustafa",
+          "name": "Mustafa Emin YERLİKAYA",
+          "groupLabel": "3. GRUP",
+          "previousProjectId": "proje-bilim",
+          "previousGroupLabel": "4. GRUP",
+          "previousRange": [
+            57,
+            74
+          ]
+        },
+        {
+          "id": "stu3-yusuf",
+          "name": "Yusuf Aras KUZU",
+          "groupLabel": "4. GRUP",
+          "previousProjectId": "proje-siyer",
+          "previousGroupLabel": "4. GRUP",
+          "previousRange": [
+            609,
+            620
+          ]
+        }
+      ]
     }
   }
 }
