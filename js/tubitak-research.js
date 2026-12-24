@@ -82,6 +82,9 @@
         runtimeComparisons = {};
         lastSyncError = null;
         lastSavedTimeString = "";
+        if (typeof window !== "undefined" && window.RotaliTubitakPool && typeof window.RotaliTubitakPool.resetState === "function") {
+            window.RotaliTubitakPool.resetState();
+        }
     }
 
     function isValidTeamStudentId(stuId, projectId = activeProjectId) {
@@ -999,7 +1002,7 @@
                         🏛️ Tarihî Eserler
                     </button>
                     <button onclick="window.RotaliTubitak.switchProject('proje-bilim')" class="px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap ${activeProjectId === 'proje-bilim' ? 'bg-cyan-500 text-slate-950 shadow-sm' : 'text-slate-400 hover:text-white'}">
-                        🔬 Bilim İnsanları
+                        🔬 Asya’nın Kandilleri
                     </button>
                     <button onclick="window.RotaliTubitak.switchProject('proje-siyer')" class="px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap ${activeProjectId === 'proje-siyer' ? 'bg-emerald-500 text-slate-950 shadow-sm' : 'text-slate-400 hover:text-white'}">
                         📜 Siyer Kronolojisi
@@ -1096,7 +1099,7 @@
                     <div class="flex items-center justify-between px-1 pt-1">
                         <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
                             <i class="fa-solid fa-atom text-amber-600"></i>
-                            <span>Bilim İnsanları</span>
+                            <span>Asya’nın Kandilleri</span>
                         </h3>
                         <span class="text-[11px] font-bold text-amber-700">${items.length} Bilim İnsanı</span>
                     </div>
@@ -3210,7 +3213,7 @@ function renderActiveItemForm(item, projData) {
     function renderTeacherDataIntegrityMatrix() {
         const projects = [
             { id: "proje-tarih", label: "Proje 1 (Tarihî Eserler)", unit: "Eser" },
-            { id: "proje-bilim", label: "Proje 2 (Bilim İnsanları)", unit: "Bilim İnsanı" },
+            { id: "proje-bilim", label: "Proje 2 (Asya’nın Kandilleri)", unit: "Bilim İnsanı" },
             { id: "proje-siyer", label: "Proje 3 (Siyer 571–632)", unit: "Yıl" }
         ];
         const rows = [];

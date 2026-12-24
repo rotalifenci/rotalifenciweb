@@ -784,9 +784,9 @@
     },
     "proje-bilim": {
       "id": "proje-bilim",
-      "title": "Matematik Tarihinde Bilim İnsanları Dijital Araştırma Portalı",
+      "title": "Asya’nın Kandilleri",
       "code": "TUBITAK-2204-BILIM",
-      "badge": "TÜBİTAK 2204-B Matematik Tarihi Araştırması",
+      "badge": "Matematik | TÜBİTAK Araştırma Projesi",
       "description": "Matematik tarihinde iz bırakmış 98 bilim insanının hayatları, bilimsel çalışmaları, matematiğe katkıları, eserleri ve matematik tarihindeki etkilerinin kaynaklara dayalı araştırma portalı.",
       "icon": "fa-solid fa-atom",
       "color": "from-cyan-600 via-blue-600 to-indigo-700",
@@ -2402,6 +2402,18 @@
           ]
         }
       ]
+    },
+    "proje-fen": {
+      "id": "proje-fen",
+      "title": "Bilimin Rotasını Çizenler",
+      "code": "TUBITAK-2204-FEN",
+      "badge": "Fen Bilimleri | TÜBİTAK Araştırma Projesi",
+      "description": "Fen Bilimleri alanı bilimsel araştırma kaynak havuzu. Bilim insanı ve öğrenci görevlendirmeleri öğretmen panelinden yönetilir.",
+      "icon": "fa-solid fa-microscope",
+      "color": "from-slate-900 via-teal-700 to-emerald-600",
+      "criteriaList": [],
+      "items": [],
+      "studentTeam": []
     }
   }
 }

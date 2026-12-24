@@ -411,8 +411,45 @@ export function createTubitakHandlers(deps) {
     }
     if (request.method === "POST") {
       const body = await request.json().catch(() => ({}));
-      const cleanPass = normalizeTr(body.password || "").replace(/\s+/g, "");
+      const rawPass = String(body.password || "").trim();
+      const cleanPass = normalizeTr(rawPass).replace(/\s+/g, "");
       if (!cleanPass) return jsonResp({ ok: false, error: "Lütfen şifrenizi giriniz." }, 400);
+
+      // 4. Proje: Bilimin Rotasını Çizenler (Fen Bilimleri) — fenrota bağımsız girişi
+      // Güvenlik: Şifre kaynak kodunda asla açık saklanmaz; sunucu env sırrı (SHA-256 hash) kullanılır.
+      const cleanUser = normalizeTr(body.username || body.studentName || "").replace(/\s+/g, "");
+      if (cleanUser === "fenrota") {
+        const expectedHash = String(env.TUBITAK_FEN_PASS_HASH || "").trim().toLowerCase();
+        const expectedPlain = String(env.TUBITAK_FEN_PASS || "").trim();
+        let fenMatched = false;
+        if (expectedHash && globalThis.crypto && crypto.subtle) {
+          const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rawPass));
+          const gotHash = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+          fenMatched = gotHash === expectedHash;
+        } else if (expectedPlain) {
+          fenMatched = rawPass === expectedPlain;
+        } else {
+          return jsonResp({ ok: false, error: "Bilimin Rotasını Çizenler giriş sırrı (TUBITAK_FEN_PASS_HASH) sunucuda tanımlı değil." }, 503);
+        }
+        if (!fenMatched) {
+          return jsonResp({ ok: false, error: "Hatalı şifre! Lütfen öğretmeninizden aldığınız şifreyi kontrol ediniz." }, 401);
+        }
+        const iat = Date.now(), exp = iat + 24 * 3600 * 1000;
+        const payload = {
+          role: "student",
+          projectId: "proje-fen",
+          projectName: "Bilimin Rotasını Çizenler",
+          studentId: "fenrota-team",
+          studentName: "Fen Bilimleri Araştırma Ekibi",
+          studentPin: "FEN",
+          isSharedAccount: true,
+          iat,
+          exp
+        };
+        const token = await generateToken(payload, secret);
+        return jsonResp({ ok: true, token, ...payload, expiresAt: exp });
+      }
+
       const pAuth = PROJECT_PASSWORDS[cleanPass];
       if (!pAuth) return jsonResp({ ok: false, error: "Hatalı şifre! Lütfen öğretmeninizden aldığınız şifreyi kontrol ediniz." }, 401);
       const isTeacher = pAuth.role === "teacher";
