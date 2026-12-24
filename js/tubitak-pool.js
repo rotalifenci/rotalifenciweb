@@ -642,9 +642,32 @@
     }
   }
 
+  function resetState() {
+    if (state.searchDebounce) {
+      clearTimeout(state.searchDebounce);
+      state.searchDebounce = null;
+    }
+    state.projectId = null;
+    state.session = null;
+    state.projData = null;
+    state.totals = { files: 0, links: 0, total: 0 };
+    state.countsByItem = {};
+    state.countsByStudent = [];
+    state.expandedItemIds = new Set();
+    state.itemResources = {};
+    state.itemSearch = "";
+    state.itemFilterMode = "all";
+    state.studentFilter = "all";
+    state.genelType = "all";
+    state.genelSort = "newest";
+    state.genelQuery = "";
+    state.uploadsByItem = {};
+  }
+
   window.RotaliTubitakPool = {
     renderWorkspace,
     afterRender,
+    resetState,
     toggleItem(itemId) {
       if (state.expandedItemIds.has(itemId)) {
         state.expandedItemIds.delete(itemId);

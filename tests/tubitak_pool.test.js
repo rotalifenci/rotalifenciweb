@@ -5,7 +5,9 @@ const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
 const webDir = path.resolve(__dirname, "..");
-const rootDir = path.resolve(webDir, "..");
+const rootDir = fs.existsSync(path.join(webDir, "cloudflare", "worker.js"))
+  ? webDir
+  : path.resolve(webDir, "..");
 
 function createMockR2() {
   const store = new Map();

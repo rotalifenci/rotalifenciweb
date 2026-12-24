@@ -82,6 +82,9 @@
         runtimeComparisons = {};
         lastSyncError = null;
         lastSavedTimeString = "";
+        if (typeof window !== "undefined" && window.RotaliTubitakPool && typeof window.RotaliTubitakPool.resetState === "function") {
+            window.RotaliTubitakPool.resetState();
+        }
     }
 
     function isValidTeamStudentId(stuId, projectId = activeProjectId) {
