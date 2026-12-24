@@ -151,7 +151,7 @@
                 <button type="button" onclick="window.RotaliTubitak.switchProject('proje-siyer')" class="px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap cursor-pointer ${activeProjectId === "proje-siyer" ? "bg-emerald-500 text-slate-950" : "text-slate-300 hover:text-white"}">📚 Genel Havuz</button>
               </div>
             ` : ""}
-            <button type="button" onclick="window.RotaliTubitak.logout()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer">
+            <button type="button" onclick="window.RotaliTubitak.handleLogout()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer">
               <i class="fa-solid fa-arrow-right-from-bracket"></i> <span>Çıkış</span>
             </button>
           </div>
