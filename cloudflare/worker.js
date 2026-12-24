@@ -350,16 +350,26 @@ async function getR2UsageSnapshot(env) {
   await ensureR2UsageTable(env);
   const month = new Date().toISOString().slice(0, 7);
   resetR2IsolateStateForMonth(month);
-  const [r2Agg, monthRow] = await Promise.all([
+  const [r2Agg, poolAgg, monthRow] = await Promise.all([
     env.ROTALI_DB.prepare(
       `SELECT COUNT(*) AS cnt, COALESCE(SUM(size_bytes), 0) AS total_bytes, MAX(created_at) AS last_file_at FROM uploaded_files WHERE storage_backend = 'r2'`
     ).first(),
+    (async () => {
+      try {
+        await ensureTubitakPoolTable(env);
+        return await env.ROTALI_DB.prepare(
+          `SELECT COUNT(*) AS cnt, COALESCE(SUM(size_bytes), 0) AS total_bytes, MAX(created_at) AS last_file_at FROM tubitak_pool_resources WHERE resource_type = 'file' AND deleted_at IS NULL`
+        ).first();
+      } catch {
+        return { cnt: 0, total_bytes: 0, last_file_at: null };
+      }
+    })(),
     env.ROTALI_DB.prepare(
       `SELECT class_a_ops, class_b_ops, bytes_uploaded, bytes_deleted, updated_at FROM r2_usage_monthly WHERE month = ?`
     ).bind(month).first()
   ]);
-  const usedBytes = Number(r2Agg?.total_bytes);
-  const fileCount = Number(r2Agg?.cnt);
+  const usedBytes = Number(r2Agg?.total_bytes) + Number(poolAgg?.total_bytes || 0);
+  const fileCount = Number(r2Agg?.cnt) + Number(poolAgg?.cnt || 0);
   if (!Number.isFinite(usedBytes) || usedBytes < 0 || !Number.isFinite(fileCount) || fileCount < 0) {
     const err = new Error("R2 depolama kullanım bilgisi doğrulanamadığı için riskli yeni yükleme durduruldu.");
     err.statusCode = 503;
@@ -380,7 +390,7 @@ async function getR2UsageSnapshot(env) {
     fileCount,
     classAUsed,
     classBUsed,
-    lastUpdatedAt: monthRow?.updated_at || r2Agg?.last_file_at || null
+    lastUpdatedAt: monthRow?.updated_at || poolAgg?.last_file_at || r2Agg?.last_file_at || null
   };
 }
 
@@ -2632,6 +2642,588 @@ async function buildQuotaStatus(env) {
   };
 }
 
+// ============================================================================
+// TÜBİTAK 2204-B KAYNAK HAVUZU (R2 DEPOLAMA + D1 METADATA + PROJE İZOLASYONU)
+// ============================================================================
+const TUBITAK_POOL_ALLOWED_EXT = new Set([
+  "pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx",
+  "jpg", "jpeg", "png", "webp", "txt"
+]);
+const TUBITAK_POOL_PROJECT_FOLDERS = {
+  "proje-tarih": "proje-1",
+  "proje-bilim": "proje-2",
+  "proje-siyer": "proje-3"
+};
+let isolateTubitakPoolTableReady = false;
+
+async function ensureTubitakPoolTable(env) {
+  if (!env.ROTALI_DB) throw new Error("ROTALI_DB veritabanı bağlı değil.");
+  if (isolateTubitakPoolTableReady) return;
+  await env.ROTALI_DB.prepare(
+    `CREATE TABLE IF NOT EXISTS tubitak_pool_resources (
+      id TEXT PRIMARY KEY,
+      project_id TEXT NOT NULL,
+      item_id TEXT NOT NULL,
+      resource_type TEXT NOT NULL,
+      title TEXT NOT NULL,
+      url TEXT NOT NULL DEFAULT '',
+      file_key TEXT NOT NULL DEFAULT '',
+      original_name TEXT NOT NULL DEFAULT '',
+      mime_type TEXT NOT NULL DEFAULT '',
+      file_ext TEXT NOT NULL DEFAULT '',
+      size_bytes INTEGER NOT NULL DEFAULT 0,
+      sha256 TEXT NOT NULL DEFAULT '',
+      student_id TEXT NOT NULL DEFAULT '',
+      student_name TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      deleted_at TEXT DEFAULT NULL,
+      deleted_by TEXT DEFAULT ''
+    )`
+  ).run();
+  await env.ROTALI_DB.prepare(
+    `CREATE INDEX IF NOT EXISTS idx_tubitak_pool_proj_item ON tubitak_pool_resources (project_id, item_id, deleted_at, created_at DESC)`
+  ).run().catch(() => {});
+  isolateTubitakPoolTableReady = true;
+}
+
+function normalizePoolProjectAndItem(projectId, itemId) {
+  const pid = String(projectId || "").trim();
+  if (!TUBITAK_POOL_PROJECT_FOLDERS[pid]) return null;
+  let iid = String(itemId || "").trim();
+  if (pid === "proje-siyer") {
+    iid = "genel";
+  } else {
+    iid = iid.replace(/[^a-zA-Z0-9._-]/g, "-").replace(/-+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+    if (!iid || iid.includes("..")) return null;
+  }
+  return { projectId: pid, itemId: iid, folder: TUBITAK_POOL_PROJECT_FOLDERS[pid] };
+}
+
+function extractTubitakPoolToken(request, url) {
+  const auth = request.headers.get("authorization") || "";
+  if (auth.toLowerCase().startsWith("bearer ")) return auth.slice(7).trim();
+  const qTok = url.searchParams.get("token") || "";
+  return qTok.trim();
+}
+
+function normalizeHttpUrl(rawUrl) {
+  const trimmed = String(rawUrl || "").trim();
+  if (!trimmed) return null;
+  let parsed;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+  if (!parsed.hostname || !parsed.hostname.includes(".")) return null;
+  return parsed.toString();
+}
+
+function decodeHtmlEntitiesBasic(str) {
+  return String(str || "")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(parseInt(d, 10)))
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+async function fetchPageTitleSafe(urlStr) {
+  let fallback = urlStr;
+  try {
+    const u = new URL(urlStr);
+    const shortPath = u.pathname && u.pathname !== "/" ? u.pathname.slice(0, 32) : "";
+    fallback = `${u.hostname.replace(/^www\./i, "")}${shortPath}`;
+  } catch {}
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3000);
+    const res = await fetch(urlStr, {
+      method: "GET",
+      redirect: "follow",
+      signal: ctrl.signal,
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; RotaliFenciPool/1.0)", "Accept": "text/html,application/xhtml+xml" }
+    });
+    clearTimeout(timer);
+    const ct = (res.headers.get("content-type") || "").toLowerCase();
+    if (!res.ok || !ct.includes("html")) return fallback;
+    const text = (await res.text()).slice(0, 32768);
+    const m = text.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    if (m && m[1]) {
+      const cleaned = decodeHtmlEntitiesBasic(m[1]).slice(0, 140);
+      if (cleaned.length >= 2) return cleaned;
+    }
+  } catch {}
+  return fallback;
+}
+
+function mapPoolRow(row) {
+  return {
+    id: row.id,
+    projectId: row.project_id,
+    itemId: row.item_id,
+    resourceType: row.resource_type,
+    title: row.title,
+    url: row.url || "",
+    fileKey: row.file_key || "",
+    originalName: row.original_name || "",
+    mimeType: row.mime_type || "",
+    fileExt: row.file_ext || "",
+    sizeBytes: Number(row.size_bytes || 0),
+    studentId: row.student_id || "",
+    studentName: row.student_name || "Araştırmacı",
+    createdAt: row.created_at
+  };
+}
+
+async function handleTubitakPool(request, env, ctx, url, secret) {
+  if (request.method === "OPTIONS") return jsonResp({ ok: true }, 200);
+
+  const tok = extractTubitakPoolToken(request, url);
+  const session = await verifyToken(tok, secret);
+  if (!session) {
+    return jsonResp({ ok: false, error: "Oturumunuz geçersiz veya süresi dolmuş. Lütfen tekrar giriş yapınız." }, 401);
+  }
+  const isTeacher = session.role === "teacher" && session.projectId === "all";
+  await ensureTubitakPoolTable(env);
+
+  // 1. Controlled R2 File Download / Preview: GET /api/tubitak-pool/file/<resourceId>
+  if (url.pathname.startsWith("/api/tubitak-pool/file/")) {
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return jsonResp({ ok: false, error: "Method not allowed" }, 405);
+    }
+    const resourceId = decodeURIComponent(url.pathname.replace(/^\/api\/tubitak-pool\/file\//, "")).trim();
+    if (!resourceId) return jsonResp({ ok: false, error: "Geçersiz dosya kimliği." }, 400);
+
+    const row = await env.ROTALI_DB.prepare(
+      `SELECT * FROM tubitak_pool_resources WHERE id = ? AND resource_type = 'file' AND deleted_at IS NULL LIMIT 1`
+    ).bind(resourceId).first();
+    if (!row) return jsonResp({ ok: false, error: "Dosya bulunamadı veya silinmiş." }, 404);
+    if (!isTeacher && row.project_id !== session.projectId) {
+      return jsonResp({ ok: false, error: "Bu proje ekibinin dosyasına erişim yetkiniz bulunmamaktadır." }, 403);
+    }
+    if (!env.ROTALI_FILES_R2) {
+      return jsonResp({ ok: false, error: "Cloudflare R2 depolama bağlantısı aktif değil." }, 503);
+    }
+
+    const isDownload = url.searchParams.get("download") === "1";
+    const safeName = sanitizeFileName(row.original_name || row.title || "dosya");
+    const disposition = `${isDownload ? "attachment" : "inline"}; filename="${safeName}"`;
+    const rangeHeader = request.headers.get("range");
+    const isRangeReq = Boolean(rangeHeader && rangeHeader.startsWith("bytes="));
+
+    // Check monthly Class B hard stop
+    const month = new Date().toISOString().slice(0, 7);
+    resetR2IsolateStateForMonth(month);
+    try {
+      await ensureR2UsageTable(env);
+      const mRow = await env.ROTALI_DB.prepare(`SELECT class_b_ops FROM r2_usage_monthly WHERE month = ?`).bind(month).first();
+      if (Number(mRow?.class_b_ops || 0) + isolateR2Pending.classB >= R2_QUOTA_POLICY.hardStopClassBMonthly) {
+        return jsonResp({ ok: false, code: "R2_CLASS_B_HARD_STOP", error: "Aylık Class B güvenli sınırı doldu." }, 429);
+      }
+    } catch {}
+
+    const baseHeaders = {
+      "Content-Type": row.mime_type || getMime(safeName),
+      "Content-Disposition": disposition,
+      "Accept-Ranges": "bytes",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "SAMEORIGIN",
+      "Cache-Control": "private, max-age=3600",
+      "X-Rotali-Storage": "r2"
+    };
+
+    if (request.method === "HEAD") {
+      const h = await env.ROTALI_FILES_R2.head(row.file_key);
+      trackR2Usage({ classB: 1 });
+      if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(flushR2MonthlyUsage(env, false));
+      if (!h) return jsonResp({ ok: false, error: "R2 nesnesi bulunamadı." }, 404);
+      return new Response(null, { status: 200, headers: { ...baseHeaders, "Content-Length": String(h.size) } });
+    }
+
+    let r2Opts = undefined;
+    let parsedRange = null;
+    if (isRangeReq) {
+      const m = rangeHeader.match(/bytes=(\d*)-(\d*)/);
+      if (m && m[1] !== "") {
+        const s = parseInt(m[1], 10);
+        const e = m[2] !== "" ? parseInt(m[2], 10) : null;
+        parsedRange = { start: s, end: e };
+        r2Opts = e !== null && e >= s ? { range: { offset: s, length: e - s + 1 } } : { range: { offset: s } };
+      }
+    }
+    const obj = await env.ROTALI_FILES_R2.get(row.file_key, r2Opts);
+    trackR2Usage({ classB: 1 });
+    if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(flushR2MonthlyUsage(env, false));
+    if (!obj) return jsonResp({ ok: false, error: "R2 nesnesi bulunamadı." }, 404);
+
+    if (parsedRange) {
+      const total = Number(obj.size || row.size_bytes || 0);
+      const start = parsedRange.start;
+      const end = parsedRange.end !== null ? Math.min(parsedRange.end, total - 1) : total - 1;
+      if (start >= total || start > end) {
+        return new Response(null, { status: 416, headers: { ...baseHeaders, "Content-Range": `bytes */${total}` } });
+      }
+      return new Response(obj.body, {
+        status: 206,
+        headers: { ...baseHeaders, "Content-Length": String(end - start + 1), "Content-Range": `bytes ${start}-${end}/${total}` }
+      });
+    }
+    return new Response(obj.body, {
+      status: 200,
+      headers: { ...baseHeaders, "Content-Length": String(obj.size || row.size_bytes || 0) }
+    });
+  }
+
+  // 2. List & Stats: GET /api/tubitak-pool
+  if (request.method === "GET") {
+    const reqPid = String(url.searchParams.get("projectId") || session.projectId || "").trim();
+    if (!TUBITAK_POOL_PROJECT_FOLDERS[reqPid]) {
+      return jsonResp({ ok: false, error: "Geçersiz proje kimliği." }, 400);
+    }
+    if (!isTeacher && reqPid !== session.projectId) {
+      return jsonResp({ ok: false, error: "Başka bir proje ekibinin kaynak havuzuna erişim yetkiniz yoktur." }, 403);
+    }
+
+    const reqItemId = String(url.searchParams.get("itemId") || "").trim();
+    const filterType = String(url.searchParams.get("type") || "all").trim(); // all | file | link
+    const filterStudent = String(url.searchParams.get("studentId") || "all").trim();
+    const q = String(url.searchParams.get("q") || "").trim().toLowerCase();
+    const sort = url.searchParams.get("sort") === "oldest" ? "ASC" : "DESC";
+    const offset = Math.max(0, parseInt(url.searchParams.get("offset") || "0", 10) || 0);
+    const limit = Math.min(200, Math.max(1, parseInt(url.searchParams.get("limit") || "50", 10) || 50));
+
+    // Per-item counts & per-student counts across project (lightweight GROUP BY)
+    const [itemCountsRes, studentCountsRes, totalsRow] = await Promise.all([
+      env.ROTALI_DB.prepare(
+        `SELECT item_id,
+                SUM(CASE WHEN resource_type = 'file' THEN 1 ELSE 0 END) AS files,
+                SUM(CASE WHEN resource_type = 'link' THEN 1 ELSE 0 END) AS links,
+                COUNT(*) AS total
+         FROM tubitak_pool_resources
+         WHERE project_id = ? AND deleted_at IS NULL
+         GROUP BY item_id`
+      ).bind(reqPid).all(),
+      env.ROTALI_DB.prepare(
+        `SELECT student_id, student_name,
+                SUM(CASE WHEN resource_type = 'file' THEN 1 ELSE 0 END) AS files,
+                SUM(CASE WHEN resource_type = 'link' THEN 1 ELSE 0 END) AS links,
+                COUNT(*) AS total
+         FROM tubitak_pool_resources
+         WHERE project_id = ? AND deleted_at IS NULL
+         GROUP BY student_id, student_name
+         ORDER BY total DESC, student_name ASC`
+      ).bind(reqPid).all(),
+      env.ROTALI_DB.prepare(
+        `SELECT SUM(CASE WHEN resource_type = 'file' THEN 1 ELSE 0 END) AS files,
+                SUM(CASE WHEN resource_type = 'link' THEN 1 ELSE 0 END) AS links,
+                COUNT(*) AS total
+         FROM tubitak_pool_resources
+         WHERE project_id = ? AND deleted_at IS NULL`
+      ).bind(reqPid).first()
+    ]);
+
+    const countsByItem = {};
+    for (const r of (itemCountsRes.results || [])) {
+      countsByItem[r.item_id] = { files: Number(r.files || 0), links: Number(r.links || 0), total: Number(r.total || 0) };
+    }
+    const countsByStudent = (studentCountsRes.results || []).map(r => ({
+      studentId: r.student_id || "",
+      studentName: r.student_name || "Araştırmacı",
+      files: Number(r.files || 0),
+      links: Number(r.links || 0),
+      total: Number(r.total || 0)
+    }));
+
+    // Build filtered resource list query (no artificial cap on total resources!)
+    const whereParts = ["project_id = ?", "deleted_at IS NULL"];
+    const params = [reqPid];
+    if (reqItemId && reqItemId !== "all") {
+      whereParts.push("item_id = ?");
+      params.push(reqPid === "proje-siyer" ? "genel" : reqItemId);
+    }
+    if (filterType === "file" || filterType === "link") {
+      whereParts.push("resource_type = ?");
+      params.push(filterType);
+    }
+    if (filterStudent && filterStudent !== "all") {
+      whereParts.push("student_id = ?");
+      params.push(filterStudent);
+    }
+    if (q) {
+      whereParts.push("(LOWER(title) LIKE ? OR LOWER(original_name) LIKE ? OR LOWER(url) LIKE ? OR LOWER(student_name) LIKE ?)");
+      const likeQ = `%${q}%`;
+      params.push(likeQ, likeQ, likeQ, likeQ);
+    }
+    const whereSql = whereParts.join(" AND ");
+    const skipRows = url.searchParams.get("statsOnly") === "1";
+
+    let resources = [];
+    let filteredTotal = Number(totalsRow?.total || 0);
+    if (!skipRows) {
+      const [cntRow, listRes] = await Promise.all([
+        env.ROTALI_DB.prepare(`SELECT COUNT(*) AS cnt FROM tubitak_pool_resources WHERE ${whereSql}`).bind(...params).first(),
+        env.ROTALI_DB.prepare(`SELECT * FROM tubitak_pool_resources WHERE ${whereSql} ORDER BY created_at ${sort}, id ${sort} LIMIT ? OFFSET ?`).bind(...params, limit, offset).all()
+      ]);
+      filteredTotal = Number(cntRow?.cnt || 0);
+      resources = (listRes.results || []).map(mapPoolRow);
+    }
+
+    return jsonResp({
+      ok: true,
+      projectId: reqPid,
+      itemId: reqItemId || null,
+      totals: {
+        files: Number(totalsRow?.files || 0),
+        links: Number(totalsRow?.links || 0),
+        total: Number(totalsRow?.total || 0)
+      },
+      filteredTotal,
+      offset,
+      limit,
+      hasMore: !skipRows && (offset + resources.length < filteredTotal),
+      countsByItem,
+      countsByStudent,
+      resources
+    });
+  }
+
+  // 3. Delete helper (ownership enforced: student only deletes own; teacher deletes any)
+  async function performPoolDelete(resourceId) {
+    const id = String(resourceId || "").trim();
+    if (!id) return jsonResp({ ok: false, error: "Silinecek kaynak kimliği belirtilmedi." }, 400);
+    const row = await env.ROTALI_DB.prepare(
+      `SELECT * FROM tubitak_pool_resources WHERE id = ? AND deleted_at IS NULL LIMIT 1`
+    ).bind(id).first();
+    if (!row) return jsonResp({ ok: false, error: "Kaynak bulunamadı veya zaten silinmiş." }, 404);
+    if (!isTeacher) {
+      if (row.project_id !== session.projectId) {
+        return jsonResp({ ok: false, error: "Başka proje ekibinin kaynağını silemezsiniz." }, 403);
+      }
+      if (row.student_id !== session.studentId) {
+        return jsonResp({ ok: false, error: "Yalnızca kendi eklediğiniz kaynakları silebilirsiniz." }, 403);
+      }
+    }
+    const now = new Date().toISOString();
+    await env.ROTALI_DB.prepare(
+      `UPDATE tubitak_pool_resources SET deleted_at = ?, deleted_by = ? WHERE id = ?`
+    ).bind(now, String(session.studentId || "admin"), id).run();
+
+    if (row.resource_type === "file" && row.file_key && env.ROTALI_FILES_R2) {
+      await env.ROTALI_FILES_R2.delete(row.file_key).catch(() => {});
+      if (Number(row.size_bytes || 0) > 0) {
+        trackR2Usage({ bytesDeleted: Number(row.size_bytes) });
+        await flushR2MonthlyUsage(env, true);
+      }
+    }
+    return jsonResp({ ok: true, deletedId: id, projectId: row.project_id, itemId: row.item_id });
+  }
+
+  if (request.method === "DELETE") {
+    return performPoolDelete(url.searchParams.get("id") || "");
+  }
+
+  // 4. POST: File Upload (multipart) OR Link Add / Delete (JSON)
+  if (request.method === "POST") {
+    const ct = (request.headers.get("content-type") || "").toLowerCase();
+
+    // 4A. Multipart File Upload to R2 (tubitak/proje-X/<itemId>/...)
+    if (ct.includes("multipart/form-data")) {
+      const rl = checkRateLimit(request, "tubitak_pool_write", 60, 60_000);
+      if (!rl.allowed) return jsonResp({ ok: false, error: "Çok hızlı dosya yükleme isteği. Kısa süre bekleyin." }, 429);
+      if (!env.ROTALI_FILES_R2) return jsonResp({ ok: false, error: "Cloudflare R2 depolama alanı bağlı değil." }, 503);
+
+      const form = await request.formData();
+      const target = normalizePoolProjectAndItem(form.get("projectId") || session.projectId, form.get("itemId") || "genel");
+      if (!target) return jsonResp({ ok: false, error: "Geçersiz proje veya eser kimliği." }, 400);
+      if (!isTeacher && target.projectId !== session.projectId) {
+        return jsonResp({ ok: false, error: "Yalnızca kendi proje ekibinizin havuzuna dosya ekleyebilirsiniz." }, 403);
+      }
+
+      const file = form.get("file");
+      if (!file || typeof file.arrayBuffer !== "function") {
+        return jsonResp({ ok: false, error: "Yüklenecek dosya bulunamadı." }, 400);
+      }
+      const originalName = String(file.name || form.get("fileName") || "dosya").trim().slice(0, 200);
+      const safeName = sanitizeFileName(originalName);
+      const extParts = safeName.split(".");
+      const ext = extParts.length > 1 ? extParts.pop().toLowerCase() : "";
+      if (!ext || !TUBITAK_POOL_ALLOWED_EXT.has(ext)) {
+        return jsonResp({
+          ok: false,
+          code: "UNSAFE_FILE_TYPE",
+          error: `Bu dosya türü (.${ext || "uzantisiz"}) desteklenmiyor. İzin verilen türler: PDF, DOC/DOCX, PPT/PPTX, XLS/XLSX, JPG/JPEG/PNG/WEBP, TXT.`
+        }, 400);
+      }
+
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const mime = (file.type && file.type !== "application/octet-stream") ? file.type : getMime(safeName);
+      validateUploadFile(originalName, mime, bytes, request.headers.get("content-length"));
+
+      // R2 quota protection (fail-closed if usage unverifiable!)
+      let usage;
+      try {
+        usage = await getR2UsageSnapshot(env);
+      } catch (usageErr) {
+        return jsonResp({
+          ok: false,
+          code: "R2_USAGE_UNVERIFIABLE",
+          error: "Cloudflare R2 kullanım bilgisi doğrulanamadığı için güvenlik nedeniyle yükleme durduruldu."
+        }, 503);
+      }
+      const projectedBytes = usage.usedBytes + inFlightR2UploadBytes + bytes.byteLength;
+      if (usage.usedBytes >= R2_QUOTA_POLICY.hardStopBytes || projectedBytes > R2_QUOTA_POLICY.hardStopBytes) {
+        return jsonResp({
+          ok: false,
+          code: "R2_STORAGE_HARD_STOP_9GB",
+          error: "Cloudflare R2 güvenli depolama sınırı (9 GB) dolu. Yeni yükleme otomatik durduruldu."
+        }, 507);
+      }
+      if (usage.classAUsed + inFlightR2ClassAOps + 1 > R2_QUOTA_POLICY.hardStopClassAMonthly) {
+        return jsonResp({ ok: false, code: "R2_CLASS_A_HARD_STOP", error: "Aylık Class A işlem sınırı doldu." }, 429);
+      }
+
+      const rand = crypto.randomUUID().slice(0, 8);
+      const fileKey = `tubitak/${target.folder}/${target.itemId}/${Date.now()}_${rand}_${safeName}`;
+      const sha256 = await sha256Hex(bytes);
+      const now = new Date().toISOString();
+      const resourceId = `tpf-${Date.now()}-${rand}`;
+
+      inFlightR2UploadBytes += bytes.byteLength;
+      inFlightR2ClassAOps += 1;
+      try {
+        const putObj = await env.ROTALI_FILES_R2.put(fileKey, bytes, {
+          httpMetadata: {
+            contentType: mime,
+            contentDisposition: `inline; filename="${safeName}"`,
+            cacheControl: "private, max-age=3600"
+          },
+          customMetadata: {
+            projectId: target.projectId,
+            itemId: target.itemId,
+            originalName: originalName.slice(0, 180),
+            studentId: String(session.studentId || ""),
+            uploadedAt: now
+          }
+        });
+        if (!putObj || (putObj.size !== undefined && Number(putObj.size) !== bytes.byteLength)) {
+          throw new Error("R2 yazma doğrulaması başarısız oldu.");
+        }
+
+        await env.ROTALI_DB.prepare(
+          `INSERT INTO tubitak_pool_resources (
+            id, project_id, item_id, resource_type, title, url, file_key, original_name,
+            mime_type, file_ext, size_bytes, sha256, student_id, student_name, created_at
+          ) VALUES (?, ?, ?, 'file', ?, '', ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        ).bind(
+          resourceId, target.projectId, target.itemId, originalName, fileKey, originalName,
+          mime, ext, bytes.byteLength, sha256,
+          String(session.studentId || ""), String(session.studentName || "Araştırmacı"), now
+        ).run();
+
+        trackR2Usage({ classA: 1, bytesUploaded: bytes.byteLength });
+        await flushR2MonthlyUsage(env, true);
+
+        return jsonResp({
+          ok: true,
+          resource: mapPoolRow({
+            id: resourceId, project_id: target.projectId, item_id: target.itemId,
+            resource_type: "file", title: originalName, url: "", file_key: fileKey,
+            original_name: originalName, mime_type: mime, file_ext: ext,
+            size_bytes: bytes.byteLength, student_id: session.studentId,
+            student_name: session.studentName, created_at: now
+          })
+        });
+      } finally {
+        inFlightR2UploadBytes = Math.max(0, inFlightR2UploadBytes - bytes.byteLength);
+        inFlightR2ClassAOps = Math.max(0, inFlightR2ClassAOps - 1);
+      }
+    }
+
+    // 4B. JSON Actions: add_links | delete
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") return jsonResp({ ok: false, error: "Geçersiz JSON gövdesi." }, 400);
+
+    if (body.action === "delete" || body.action === "delete_file") {
+      return performPoolDelete(body.id || body.resourceId || "");
+    }
+
+    if (body.action === "add_links") {
+      const target = normalizePoolProjectAndItem(body.projectId || session.projectId, body.itemId || "genel");
+      if (!target) return jsonResp({ ok: false, error: "Geçersiz proje veya eser kimliği." }, 400);
+      if (!isTeacher && target.projectId !== session.projectId) {
+        return jsonResp({ ok: false, error: "Yalnızca kendi proje ekibinizin havuzuna bağlantı ekleyebilirsiniz." }, 403);
+      }
+
+      const rawList = Array.isArray(body.urls) ? body.urls : String(body.url || "").split(/\r?\n/);
+      const trimmedList = rawList.map(s => String(s || "").trim()).filter(Boolean);
+      if (trimmedList.length === 0) return jsonResp({ ok: false, error: "Lütfen en az bir geçerli bağlantı (http/https) girin." }, 400);
+
+      // Existing URLs in the same pool for duplicate detection
+      const existingRes = await env.ROTALI_DB.prepare(
+        `SELECT LOWER(url) AS lurl FROM tubitak_pool_resources WHERE project_id = ? AND item_id = ? AND resource_type = 'link' AND deleted_at IS NULL`
+      ).bind(target.projectId, target.itemId).all();
+      const existingSet = new Set((existingRes.results || []).map(r => r.lurl));
+
+      const added = [];
+      const duplicates = [];
+      const invalid = [];
+      const now = new Date().toISOString();
+
+      for (const rawUrl of trimmedList.slice(0, 100)) {
+        const normUrl = normalizeHttpUrl(rawUrl);
+        if (!normUrl) { invalid.push(rawUrl); continue; }
+        const keyLower = normUrl.toLowerCase();
+        if (existingSet.has(keyLower)) { duplicates.push(normUrl); continue; }
+        existingSet.add(keyLower);
+
+        // Auto-fetch page title (cap live title fetches to 10 per bulk request to stay fast!)
+        let title;
+        if (added.length < 10) {
+          title = await fetchPageTitleSafe(normUrl);
+        } else {
+          try { const u = new URL(normUrl); title = `${u.hostname.replace(/^www\./i, "")}${u.pathname !== "/" ? u.pathname.slice(0, 32) : ""}`; } catch { title = normUrl; }
+        }
+
+        const rid = `tpl-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
+        await env.ROTALI_DB.prepare(
+          `INSERT INTO tubitak_pool_resources (
+            id, project_id, item_id, resource_type, title, url, file_key, original_name,
+            mime_type, file_ext, size_bytes, sha256, student_id, student_name, created_at
+          ) VALUES (?, ?, ?, 'link', ?, ?, '', '', 'text/url', 'link', 0, '', ?, ?, ?)`
+        ).bind(
+          rid, target.projectId, target.itemId, title, normUrl,
+          String(session.studentId || ""), String(session.studentName || "Araştırmacı"), now
+        ).run();
+
+        added.push(mapPoolRow({
+          id: rid, project_id: target.projectId, item_id: target.itemId,
+          resource_type: "link", title, url: normUrl, file_key: "",
+          original_name: "", mime_type: "text/url", file_ext: "link",
+          size_bytes: 0, student_id: session.studentId, student_name: session.studentName, created_at: now
+        }));
+      }
+
+      return jsonResp({
+        ok: true,
+        added,
+        duplicates,
+        invalid,
+        message: `${added.length} bağlantı eklendi${duplicates.length ? `, ${duplicates.length} tekrar eden atlandı` : ""}${invalid.length ? `, ${invalid.length} geçersiz bağlantı reddedildi` : ""}.`
+      });
+    }
+
+    return jsonResp({ ok: false, error: "Bilinmeyen kaynak havuzu işlemi." }, 400);
+  }
+
+  return jsonResp({ ok: false, error: "Method not allowed" }, 405);
+}
+
 // ----------------------------------------------------------------------------
 // API ROUTER (/api/*)
 // ----------------------------------------------------------------------------
@@ -3038,6 +3630,9 @@ async function handleApi(request, env, ctx, url) {
     }
     if (route === "tubitak-records") {
       return handleTubitakRecords(request, env, ctx, url, secret);
+    }
+    if (route === "tubitak-pool") {
+      return await handleTubitakPool(request, env, ctx, url, secret);
     }
 
     return jsonResp({ ok: false, error: "Bilinmeyen API uç noktası: " + route }, 404);

@@ -875,6 +875,10 @@
 
         // Oturum Varsa -> Araştırma Platformu Arayüzü
         targetEl.innerHTML = renderResearchWorkspace();
+        if (typeof window !== "undefined" && window.RotaliTubitakPool && document.getElementById("rf-tubitak-pool-root")) {
+            window.RotaliTubitakPool.afterRender(activeProjectId, currentSession);
+            return;
+        }
         bindWorkspaceEvents();
         updateProgressBadge();
     }
@@ -942,6 +946,14 @@
     function renderResearchWorkspace() {
         const isTeacher = currentSession.role === "teacher";
         const projData = seedData?.projects?.[activeProjectId] || {};
+        if (typeof window !== "undefined" && window.RotaliTubitakPool && typeof window.RotaliTubitakPool.renderWorkspace === "function") {
+            return window.RotaliTubitakPool.renderWorkspace({
+                session: currentSession,
+                activeProjectId,
+                projData,
+                escapeHtml
+            });
+        }
         const items = getFilteredItems();
 
         if (!activeItemId && items.length > 0) {
