@@ -27,6 +27,8 @@
     countsByItem: {},
     countsByStudent: [],
     assignments: {},         // server overrides from tubitak_pool_assignments { [itemId]: { studentId, studentName, updatedAt } }
+    customItems: [],         // dynamic scientists/topics from tubitak_pool_custom_items
+    memberships: [],         // reversible team memberships from tubitak_pool_memberships
     trashCount: 0,
     trashResources: [],
     trashLoading: false,
@@ -54,6 +56,7 @@
   function authHeader() { return state.session && state.session.token ? { Authorization: "Bearer " + state.session.token } : {}; }
   function isTeacher() { return Boolean(state.session && state.session.role === "teacher" && state.session.projectId === "all"); }
   function isGenelProject() { return state.projectId === "proje-siyer"; }
+  function isFenProject() { return state.projectId === "proje-fen"; }
 
   function canDelete(res) {
     if (!state.session || !res) return false;
@@ -73,11 +76,33 @@
   }
 
   function getTeam() {
-    return (state.projData && Array.isArray(state.projData.studentTeam)) ? state.projData.studentTeam : [];
+    const base = (state.projData && Array.isArray(state.projData.studentTeam)) ? state.projData.studentTeam : [];
+    const byId = new Map();
+    for (const s of base) byId.set(s.id, { ...s });
+    for (const m of (state.memberships || [])) {
+      if (m.status === "removed" || m.status === "transferred") {
+        byId.delete(m.studentId);
+      } else if (m.status === "active") {
+        const prev = byId.get(m.studentId) || {};
+        byId.set(m.studentId, {
+          ...prev,
+          id: m.studentId,
+          name: m.studentName || prev.name || m.studentId,
+          groupLabel: m.groupLabel || prev.groupLabel || "EKİP"
+        });
+      }
+    }
+    return Array.from(byId.values());
   }
 
   function getItems() {
-    return (state.projData && Array.isArray(state.projData.items)) ? state.projData.items : [];
+    const base = (state.projData && Array.isArray(state.projData.items)) ? state.projData.items : [];
+    const byId = new Map();
+    for (const it of base) byId.set(it.id, it);
+    for (const ci of (state.customItems || [])) {
+      byId.set(ci.id, { ...(byId.get(ci.id) || {}), id: ci.id, title: ci.title, name: ci.title, notes: ci.notes || "", isCustom: true });
+    }
+    return Array.from(byId.values());
   }
 
   function getItemAssignedStudentId(it) {
@@ -89,6 +114,12 @@
 
   function getStudentById(stuId) {
     return getTeam().find(s => s.id === stuId) || null;
+  }
+
+  function isPendingReassignment(it) {
+    const sid = getItemAssignedStudentId(it);
+    if (!sid) return true;
+    return !getStudentById(sid);
   }
 
   function getItemLabel(itemId) {
@@ -114,8 +145,9 @@
 
   function getProjectLabel(pid) {
     if (pid === "proje-tarih") return "Sivas Tarihî Eserleri — Kaynak Havuzu";
-    if (pid === "proje-bilim") return "Bilim İnsanları — Kaynak Havuzu";
+    if (pid === "proje-bilim") return "Asya’nın Kandilleri — Matematik";
     if (pid === "proje-siyer") return "Dijital Siyer ve Değerler — Kaynak Havuzu";
+    if (pid === "proje-fen") return "Bilimin Rotasını Çizenler — Fen Bilimleri";
     return "Kaynak Havuzu";
   }
 
@@ -186,6 +218,8 @@
     state.countsByItem = {};
     state.countsByStudent = [];
     state.assignments = {};
+    state.customItems = [];
+    state.memberships = [];
     state.trashCount = 0;
     state.trashResources = [];
     state.trashLoading = false;
@@ -219,32 +253,42 @@
     if (typeof escapeHtml === "function") state.escapeHtml = escapeHtml;
 
     const teacher = isTeacher();
+    const isFen = activeProjectId === "proje-fen";
+    const headerCls = isFen
+      ? "rounded-3xl bg-gradient-to-r from-slate-950 via-teal-950 to-emerald-950 text-white p-4 sm:p-5 border border-teal-700/50 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+      : "rounded-3xl bg-slate-900 text-white p-4 sm:p-5 border border-slate-800 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-4";
+    const badgeText = isFen
+      ? "FEN BİLİMLERİ | TÜBİTAK ARAŞTIRMA PROJESİ"
+      : (activeProjectId === "proje-bilim" ? "MATEMATİK | TÜBİTAK ARAŞTIRMA PROJESİ" : "KAYNAK HAVUZU");
+
     return `
       <div id="rf-tubitak-pool-root" class="max-w-[1440px] mx-auto px-3 sm:px-6 py-5 sm:py-6 space-y-5">
         <!-- Üst Oturum ve Proje Geçiş Çubuğu -->
-        <div class="rounded-3xl bg-slate-900 text-white p-4 sm:p-5 border border-slate-800 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="${headerCls}">
           <div class="flex items-center gap-3.5 min-w-0">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr ${projData?.color || "from-amber-500 to-orange-600"} text-white flex items-center justify-center text-lg shadow-md shrink-0">
-              <i class="${projData?.icon || "fa-solid fa-folder-open"}"></i>
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr ${isFen ? "from-teal-500 to-emerald-500" : (projData?.color || "from-amber-500 to-orange-600")} text-white flex items-center justify-center text-lg shadow-md shrink-0">
+              <i class="${isFen ? "fa-solid fa-microscope" : (projData?.icon || "fa-solid fa-folder-open")}"></i>
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-white/10 text-amber-300 border border-white/15 uppercase">KAYNAK HAVUZU</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-white/10 ${isFen ? "text-teal-200 border-teal-400/30" : "text-amber-300 border-white/15"} border uppercase">${badgeText}</span>
                 ${teacher
                   ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-200 border border-rose-500/30">👑 ÖĞRETMEN: ${esc(session.studentName || "rotali58")}</span>`
                   : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-cyan-500/20 text-cyan-200 border border-cyan-500/30">👤 ${esc(session.studentName || "Öğrenci")}</span>`
                 }
               </div>
-              <h2 class="text-base sm:text-xl font-black text-white tracking-tight truncate">${esc(projData?.title || getProjectLabel(activeProjectId))}</h2>
+              <h2 class="text-base sm:text-xl font-black text-white tracking-tight truncate">${esc(isFen ? "BİLİMİN ROTASINI ÇİZENLER" : (projData?.title || getProjectLabel(activeProjectId)))}</h2>
+              ${isFen ? `<p class="text-[11px] font-bold text-teal-200/90 mt-0.5 flex items-center gap-2"><span><i class="fa-solid fa-atom mr-1"></i>Atom</span><span><i class="fa-solid fa-microscope mr-1"></i>Mikroskop</span><span><i class="fa-solid fa-satellite mr-1"></i>Teleskop</span></p>` : ""}
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
             ${teacher ? `
-              <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-2xl border border-slate-800 overflow-x-auto max-w-full">
+              <div class="flex items-center gap-1 bg-slate-950/90 p-1 rounded-2xl border border-slate-800 overflow-x-auto max-w-full">
                 <button type="button" onclick="window.RotaliTubitak.switchProject('proje-tarih')" class="px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap cursor-pointer ${activeProjectId === "proje-tarih" ? "bg-amber-500 text-slate-950" : "text-slate-300 hover:text-white"}">🏛️ 1. Tarihî Eserler</button>
-                <button type="button" onclick="window.RotaliTubitak.switchProject('proje-bilim')" class="px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap cursor-pointer ${activeProjectId === "proje-bilim" ? "bg-cyan-500 text-slate-950" : "text-slate-300 hover:text-white"}">🔬 2. Bilim İnsanları</button>
+                <button type="button" onclick="window.RotaliTubitak.switchProject('proje-bilim')" class="px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap cursor-pointer ${activeProjectId === "proje-bilim" ? "bg-cyan-500 text-slate-950" : "text-slate-300 hover:text-white"}">📐 2. Asya’nın Kandilleri</button>
                 <button type="button" onclick="window.RotaliTubitak.switchProject('proje-siyer')" class="px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap cursor-pointer ${activeProjectId === "proje-siyer" ? "bg-emerald-500 text-slate-950" : "text-slate-300 hover:text-white"}">📚 3. Siyer &amp; Değerler</button>
+                <button type="button" onclick="window.RotaliTubitak.switchProject('proje-fen')" class="px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap cursor-pointer ${activeProjectId === "proje-fen" ? "bg-teal-400 text-slate-950" : "text-teal-200 hover:text-white"}">🔬 4. Bilimin Rotasını Çizenler</button>
               </div>
             ` : ""}
             <button type="button" onclick="window.RotaliTubitak.handleLogout()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer">
@@ -309,7 +353,8 @@
 
     const tabs = [
       { id: "students", label: "👥 Öğrenciler", show: true },
-      { id: genel ? "genel" : "all_items", label: genel ? "📚 Genel Kaynak Havuzu" : (state.projectId === "proje-bilim" ? "🔬 Tüm Bilim İnsanları" : "🏛️ Tüm Eserler"), show: true },
+      { id: genel ? "genel" : "all_items", label: genel ? "📚 Genel Kaynak Havuzu" : (state.projectId === "proje-bilim" || state.projectId === "proje-fen" ? "🔬 Tüm Bilim İnsanları" : "🏛️ Tüm Eserler"), show: true },
+      { id: "genel", label: "📚 Genel Havuz", show: state.projectId === "proje-fen" },
       { id: "recent", label: "🕒 Son Eklenenler", show: teacher },
       { id: "trash", label: `🗑️ Çöp Kutusu${state.trashCount ? ` (${state.trashCount})` : ""}`, show: teacher },
       { id: "unmatched", label: `⚠️ Eşleştirme Bekleyenler (${unmatchedTotal})`, show: teacher && unmatchedTotal > 0 }
@@ -395,15 +440,32 @@
   function renderStudentCardsGrid(host) {
     const team = getTeam();
     const genel = isGenelProject();
-    const itemNoun = state.projectId === "proje-bilim" ? "Bilim İnsanı" : "Eser";
+    const itemNoun = (state.projectId === "proje-bilim" || state.projectId === "proje-fen") ? "Bilim İnsanı" : "Eser";
     const missingStudents = team.filter(s => getStudentCounts(s.id).total === 0);
 
     host.innerHTML = `
       <div class="space-y-4">
+        ${isTeacher() ? `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-slate-600">
+              ${team.length === 0 ? "Bu projede henüz tanımlı öğrenci bulunmuyor. Onayınız sonrası ekip aktarımı veya öğretmen eklemesi yapılabilir." : `Toplam ${team.length} aktif öğrenci`}
+            </div>
+            <button type="button" onclick="window.RotaliTubitakPool.openAddStudentModal()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-user-plus"></i> <span>Öğrenci Ekle</span>
+            </button>
+          </div>
+        ` : ""}
         ${isTeacher() && missingStudents.length > 0 ? `
           <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900 font-bold flex items-start gap-2">
             <i class="fa-solid fa-circle-info text-amber-600 mt-0.5"></i>
             <div>Henüz kaynak eklemeyen öğrenci (${missingStudents.length}): ${missingStudents.map(s => esc(s.name)).join(", ")}</div>
+          </div>
+        ` : ""}
+        ${team.length === 0 ? `
+          <div class="rounded-3xl bg-white border border-teal-200 p-8 text-center space-y-3">
+            <div class="text-3xl text-teal-600"><i class="fa-solid fa-atom"></i></div>
+            <div class="text-sm font-black text-slate-900">${isFenProject() ? "Bilimin Rotasını Çizenler Ekibi Henüz Atanmadı" : "Bu Projede Henüz Öğrenci Kartı Yok"}</div>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">Onayınız olmadan hiçbir öğrenci aktarımı yapılmamıştır. İsterseniz Genel Havuz sekmesinden hemen dosya veya bağlantı ekleyebilirsiniz.</p>
           </div>
         ` : ""}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
@@ -507,15 +569,18 @@
 
   function renderAllItemsTeacherView(host) {
     const allItems = getItems();
-    const noun = state.projectId === "proje-bilim" ? "Bilim İnsanı" : "Eser";
+    const noun = (state.projectId === "proje-bilim" || state.projectId === "proje-fen") ? "Bilim İnsanı" : "Eser";
+    const pendingCount = allItems.filter(it => isPendingReassignment(it)).length;
     host.innerHTML = `
       <div class="space-y-3">
         <div class="rounded-2xl bg-white border border-slate-200 shadow-sm p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <input id="rf-item-search-input" type="search" value="${esc(state.itemSearch)}" placeholder="${noun} adına göre ara..." class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 text-xs font-semibold outline-none w-full sm:w-80">
           <div class="flex flex-wrap items-center gap-1.5">
+            ${isTeacher() ? `<button type="button" onclick="window.RotaliTubitakPool.openAddCustomItemModal()" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>${noun} Ekle</button>` : ""}
             <button type="button" onclick="window.RotaliTubitakPool.setItemFilterMode('all')" class="rf-item-filter-btn px-3 py-1.5 rounded-xl text-xs font-black border cursor-pointer" data-mode="all">Tümü (${allItems.length})</button>
             <button type="button" onclick="window.RotaliTubitakPool.setItemFilterMode('has')" class="rf-item-filter-btn px-3 py-1.5 rounded-xl text-xs font-black border cursor-pointer" data-mode="has">Kaynaklı</button>
             <button type="button" onclick="window.RotaliTubitakPool.setItemFilterMode('empty')" class="rf-item-filter-btn px-3 py-1.5 rounded-xl text-xs font-black border cursor-pointer" data-mode="empty">Kaynak Yok</button>
+            ${pendingCount > 0 ? `<button type="button" onclick="window.RotaliTubitakPool.setItemFilterMode('pending')" class="rf-item-filter-btn px-3 py-1.5 rounded-xl text-xs font-black border cursor-pointer" data-mode="pending">Yeniden Görevlendirme Bekliyor (${pendingCount})</button>` : ""}
           </div>
         </div>
         <div id="rf-pool-accordion-list" class="space-y-2.5"></div>
@@ -542,6 +607,7 @@
       const cnt = state.countsByItem[it.id] || { files: 0, links: 0, total: 0 };
       if (state.itemFilterMode === "has" && cnt.total === 0) return false;
       if (state.itemFilterMode === "empty" && cnt.total > 0) return false;
+      if (state.itemFilterMode === "pending" && !isPendingReassignment(it)) return false;
       return true;
     });
 
@@ -580,7 +646,7 @@
                   <span class="text-emerald-700">📁 ${cnt.files} Dosya</span>
                   <span class="text-blue-700">🔗 ${cnt.links} Bağlantı</span>
                   <span class="px-2 py-0.5 rounded-full text-[10px] ${cnt.total > 0 ? "bg-slate-100 text-slate-700" : "bg-amber-100 text-amber-900"}">${cnt.total > 0 ? "Toplam: " + cnt.total : "Henüz kaynak yok"}</span>
-                  ${assignedStu ? `<span class="px-2 py-0.5 rounded-full text-[10px] bg-indigo-50 text-indigo-800 border border-indigo-200">👤 ${esc(assignedStu.name)}</span>` : ""}
+                  ${assignedStu ? `<span class="px-2 py-0.5 rounded-full text-[10px] bg-indigo-50 text-indigo-800 border border-indigo-200">👤 ${esc(assignedStu.name)}</span>` : `<span class="px-2 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-900 border border-amber-300 font-black">⏳ Yeniden Görevlendirme Bekliyor</span>`}
                 </div>
               </div>
             </div>
@@ -917,6 +983,8 @@
       state.countsByItem = data.countsByItem || {};
       state.countsByStudent = data.countsByStudent || [];
       if (data.assignments) state.assignments = data.assignments;
+      if (Array.isArray(data.customItems)) state.customItems = data.customItems;
+      if (Array.isArray(data.memberships)) state.memberships = data.memberships;
       if (typeof data.trashCount === "number") state.trashCount = data.trashCount;
       if (Array.isArray(data.recentResources)) state.recentResources = data.recentResources;
       if (data.storageStatus) state.storageStatus = data.storageStatus;
@@ -972,6 +1040,8 @@
       state.countsByItem = data.countsByItem || state.countsByItem;
       state.countsByStudent = data.countsByStudent || state.countsByStudent;
       if (data.assignments) state.assignments = data.assignments;
+      if (Array.isArray(data.customItems)) state.customItems = data.customItems;
+      if (Array.isArray(data.memberships)) state.memberships = data.memberships;
       if (typeof data.trashCount === "number") state.trashCount = data.trashCount;
       if (Array.isArray(data.recentResources)) state.recentResources = data.recentResources;
       if (data.storageStatus) state.storageStatus = data.storageStatus;
@@ -1449,6 +1519,97 @@
       } catch (err) {
         toast("Hata: " + (err.message || err), "error");
       }
+    },
+    openAddCustomItemModal() {
+      if (!isTeacher()) return;
+      const old = document.getElementById("rf-pool-custom-item-modal");
+      if (old) old.remove();
+      const noun = (state.projectId === "proje-bilim" || state.projectId === "proje-fen") ? "Bilim İnsanı" : "Konu / Eser";
+      const modal = document.createElement("div");
+      modal.id = "rf-pool-custom-item-modal";
+      modal.className = "fixed inset-0 z-[99998] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4";
+      modal.innerHTML = `
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-3" onclick="event.stopPropagation()">
+          <h3 class="font-black text-base text-slate-900">Yeni ${noun} Ekle</h3>
+          <input id="rf-pci-title" type="text" placeholder="${noun} adı..." class="w-full p-3 rounded-xl border border-slate-300 text-xs font-bold outline-none focus:border-teal-600">
+          <textarea id="rf-pci-notes" rows="2" placeholder="Kısa not (isteğe bağlı)" class="w-full p-3 rounded-xl border border-slate-300 text-xs outline-none focus:border-teal-600"></textarea>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button type="button" id="rf-pci-cancel" class="py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold cursor-pointer">İptal</button>
+            <button type="button" id="rf-pci-save" class="py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black cursor-pointer">Kaydet</button>
+          </div>
+        </div>
+      `;
+      const close = () => modal.remove();
+      modal.onclick = close;
+      document.body.appendChild(modal);
+      modal.querySelector("#rf-pci-cancel").onclick = close;
+      modal.querySelector("#rf-pci-save").onclick = async () => {
+        const title = String(modal.querySelector("#rf-pci-title").value || "").trim();
+        const notes = String(modal.querySelector("#rf-pci-notes").value || "").trim();
+        if (!title) { toast("Lütfen bir isim giriniz.", "error"); return; }
+        try {
+          const res = await fetch("/api/tubitak-pool", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", ...authHeader() },
+            body: JSON.stringify({ action: "upsert_custom_item", projectId: state.projectId, title, notes })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || "Kayıt başarısız");
+          close();
+          toast(`${noun} eklendi.`, "success");
+          await fetchStatsOnly();
+        } catch (err) {
+          toast("Hata: " + (err.message || err), "error");
+        }
+      };
+    },
+    openAddStudentModal() {
+      if (!isTeacher()) return;
+      const old = document.getElementById("rf-pool-student-modal");
+      if (old) old.remove();
+      const modal = document.createElement("div");
+      modal.id = "rf-pool-student-modal";
+      modal.className = "fixed inset-0 z-[99998] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4";
+      modal.innerHTML = `
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-3" onclick="event.stopPropagation()">
+          <h3 class="font-black text-base text-slate-900">Ekibe Öğrenci Ekle</h3>
+          <input id="rf-ps-name" type="text" placeholder="Öğrenci Adı Soyadı" class="w-full p-3 rounded-xl border border-slate-300 text-xs font-bold outline-none focus:border-teal-600">
+          <input id="rf-ps-id" type="text" placeholder="Öğrenci ID (isteğe bağlı, ör. stu-busenur)" class="w-full p-3 rounded-xl border border-slate-300 text-xs outline-none focus:border-teal-600">
+          <input id="rf-ps-group" type="text" placeholder="Grup etiketi (isteğe bağlı, ör. 1. GRUP)" class="w-full p-3 rounded-xl border border-slate-300 text-xs outline-none focus:border-teal-600">
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button type="button" id="rf-ps-cancel" class="py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold cursor-pointer">İptal</button>
+            <button type="button" id="rf-ps-save" class="py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black cursor-pointer">Ekle</button>
+          </div>
+        </div>
+      `;
+      const close = () => modal.remove();
+      modal.onclick = close;
+      document.body.appendChild(modal);
+      modal.querySelector("#rf-ps-cancel").onclick = close;
+      modal.querySelector("#rf-ps-save").onclick = async () => {
+        const studentName = String(modal.querySelector("#rf-ps-name").value || "").trim();
+        const rawId = String(modal.querySelector("#rf-ps-id").value || "").trim();
+        const groupLabel = String(modal.querySelector("#rf-ps-group").value || "").trim() || "EKİP";
+        if (!studentName) { toast("Lütfen öğrenci adı soyadı giriniz.", "error"); return; }
+        const slug = studentName.toLocaleLowerCase("tr-TR")
+          .replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ç/g, "c")
+          .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24);
+        const studentId = rawId || `stu-custom-${slug}`;
+        try {
+          const res = await fetch("/api/tubitak-pool", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", ...authHeader() },
+            body: JSON.stringify({ action: "upsert_membership", projectId: state.projectId, studentId, studentName, groupLabel, status: "active" })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || "Öğrenci eklenemedi");
+          close();
+          toast("Öğrenci ekibe eklendi.", "success");
+          await fetchStatsOnly();
+        } catch (err) {
+          toast("Hata: " + (err.message || err), "error");
+        }
+      };
     }
   };
 })();

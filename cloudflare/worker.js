@@ -594,11 +594,11 @@ const PROJECT_PASSWORDS = {
   "tarih2026": { role: "student", projectId: "proje-tarih", projectName: "Sivas Tarihî Eserler Araştırma Sistemi" },
   "eser2026": { role: "student", projectId: "proje-tarih", projectName: "Sivas Tarihî Eserler Araştırma Sistemi" },
   "tubitak-eser": { role: "student", projectId: "proje-tarih", projectName: "Sivas Tarihî Eserler Araştırma Sistemi" },
-  "bilim1453": { role: "student", projectId: "proje-bilim", projectName: "Türk-İslam Bilim İnsanları Araştırma Sistemi" },
-  "bilim2026": { role: "student", projectId: "proje-bilim", projectName: "Türk-İslam Bilim İnsanları Araştırma Sistemi" },
-  "islam2026": { role: "student", projectId: "proje-bilim", projectName: "Türk-İslam Bilim İnsanları Araştırma Sistemi" },
-  "alim2026": { role: "student", projectId: "proje-bilim", projectName: "Türk-İslam Bilim İnsanları Araştırma Sistemi" },
-  "tubitak-bilim": { role: "student", projectId: "proje-bilim", projectName: "Türk-İslam Bilim İnsanları Araştırma Sistemi" },
+  "bilim1453": { role: "student", projectId: "proje-bilim", projectName: "Asya’nın Kandilleri (Matematik)" },
+  "bilim2026": { role: "student", projectId: "proje-bilim", projectName: "Asya’nın Kandilleri (Matematik)" },
+  "islam2026": { role: "student", projectId: "proje-bilim", projectName: "Asya’nın Kandilleri (Matematik)" },
+  "alim2026": { role: "student", projectId: "proje-bilim", projectName: "Asya’nın Kandilleri (Matematik)" },
+  "tubitak-bilim": { role: "student", projectId: "proje-bilim", projectName: "Asya’nın Kandilleri (Matematik)" },
   "siyer571": { role: "student", projectId: "proje-siyer", projectName: "Siyer Kronolojik Araştırma Sistemi (571–632)" },
   "siyer2026": { role: "student", projectId: "proje-siyer", projectName: "Siyer Kronolojik Araştırma Sistemi (571–632)" },
   "kronoloji2026": { role: "student", projectId: "proje-siyer", projectName: "Siyer Kronolojik Araştırma Sistemi (571–632)" },
@@ -2652,7 +2652,8 @@ const TUBITAK_POOL_ALLOWED_EXT = new Set([
 const TUBITAK_POOL_PROJECT_FOLDERS = {
   "proje-tarih": "proje-1",
   "proje-bilim": "proje-2",
-  "proje-siyer": "proje-3"
+  "proje-siyer": "proje-3",
+  "proje-fen": "proje-4"
 };
 let isolateTubitakPoolTableReady = false;
 
@@ -2701,6 +2702,31 @@ async function ensureTubitakPoolTable(env) {
       updated_by TEXT DEFAULT '',
       updated_at TEXT NOT NULL,
       PRIMARY KEY (project_id, item_id)
+    )`
+  ).run();
+  await env.ROTALI_DB.prepare(
+    `CREATE TABLE IF NOT EXISTS tubitak_pool_custom_items (
+      id TEXT PRIMARY KEY,
+      project_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      notes TEXT DEFAULT '',
+      created_by TEXT DEFAULT '',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      archived_at TEXT DEFAULT NULL
+    )`
+  ).run();
+  await env.ROTALI_DB.prepare(
+    `CREATE TABLE IF NOT EXISTS tubitak_pool_memberships (
+      student_id TEXT NOT NULL,
+      project_id TEXT NOT NULL,
+      student_name TEXT NOT NULL DEFAULT '',
+      group_label TEXT DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'active',
+      source_project_id TEXT DEFAULT '',
+      updated_by TEXT DEFAULT '',
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (student_id, project_id)
     )`
   ).run();
   await env.ROTALI_DB.prepare(
@@ -2957,8 +2983,8 @@ async function handleTubitakPool(request, env, ctx, url, secret) {
       });
     }
 
-    // Per-item counts, per-student counts, totals, assignments & trashCount
-    const [itemCountsRes, studentCountsRes, totalsRow, assignRes, trashCntRow] = await Promise.all([
+    // Per-item counts, per-student counts, totals, assignments, customItems, memberships & trashCount
+    const [itemCountsRes, studentCountsRes, totalsRow, assignRes, customItemsRes, membershipsRes, trashCntRow] = await Promise.all([
       env.ROTALI_DB.prepare(
         `SELECT item_id,
                 SUM(CASE WHEN resource_type = 'file' THEN 1 ELSE 0 END) AS files,
@@ -2990,6 +3016,17 @@ async function handleTubitakPool(request, env, ctx, url, secret) {
          FROM tubitak_pool_assignments
          WHERE project_id = ?`
       ).bind(reqPid).all().catch(() => ({ results: [] })),
+      env.ROTALI_DB.prepare(
+        `SELECT id, project_id, title, notes, created_by, created_at, updated_at
+         FROM tubitak_pool_custom_items
+         WHERE project_id = ? AND archived_at IS NULL
+         ORDER BY created_at ASC`
+      ).bind(reqPid).all().catch(() => ({ results: [] })),
+      env.ROTALI_DB.prepare(
+        `SELECT student_id, project_id, student_name, group_label, status, source_project_id, updated_by, updated_at
+         FROM tubitak_pool_memberships
+         WHERE project_id = ?`
+      ).bind(reqPid).all().catch(() => ({ results: [] })),
       isTeacher
         ? env.ROTALI_DB.prepare(
             `SELECT COUNT(*) AS cnt FROM tubitak_pool_resources WHERE project_id = ? AND deleted_at IS NOT NULL`
@@ -3006,6 +3043,27 @@ async function handleTubitakPool(request, env, ctx, url, secret) {
         updatedAt: r.updated_at || ""
       };
     }
+
+    const customItems = (customItemsRes.results || []).map(r => ({
+      id: r.id,
+      projectId: r.project_id,
+      title: r.title,
+      notes: r.notes || "",
+      createdBy: r.created_by || "",
+      createdAt: r.created_at,
+      updatedAt: r.updated_at
+    }));
+
+    const memberships = (membershipsRes.results || []).map(r => ({
+      studentId: r.student_id,
+      projectId: r.project_id,
+      studentName: r.student_name || "",
+      groupLabel: r.group_label || "",
+      status: r.status || "active",
+      sourceProjectId: r.source_project_id || "",
+      updatedBy: r.updated_by || "",
+      updatedAt: r.updated_at
+    }));
 
     const countsByItem = {};
     for (const r of (itemCountsRes.results || [])) {
@@ -3084,6 +3142,8 @@ async function handleTubitakPool(request, env, ctx, url, secret) {
       countsByItem,
       countsByStudent,
       assignments,
+      customItems,
+      memberships,
       ...(isTeacher ? { trashCount: Number(trashCntRow?.cnt || 0), storageStatus } : {}),
       ...(isTeacher && url.searchParams.get("includeRecent") === "1" ? { recentResources } : {}),
       resources
@@ -3318,6 +3378,85 @@ async function handleTubitakPool(request, env, ctx, url, secret) {
           updatedBy: String(session.studentId || "admin"),
           updatedAt: now
         }
+      });
+    }
+
+    if (body.action === "upsert_custom_item") {
+      if (!isTeacher) {
+        return jsonResp({ ok: false, error: "Bilim insanı/görev ekleme ve düzenleme yalnızca öğretmen tarafından yapılabilir." }, 403);
+      }
+      const targetPid = String(body.projectId || "").trim();
+      if (!TUBITAK_POOL_PROJECT_FOLDERS[targetPid] || targetPid === "proje-siyer") {
+        return jsonResp({ ok: false, error: "Geçersiz proje kimliği." }, 400);
+      }
+      const title = String(body.title || "").trim().slice(0, 140);
+      if (!title) return jsonResp({ ok: false, error: "Lütfen bir başlık/isim giriniz." }, 400);
+      const notes = String(body.notes || "").trim().slice(0, 500);
+      const slug = title.toLocaleLowerCase("tr-TR")
+        .replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ç/g, "c")
+        .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "konu";
+      const rawId = String(body.id || "").trim();
+      const id = rawId
+        ? rawId.replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 80)
+        : `${targetPid === "proje-fen" ? "fen" : "custom"}-${slug}-${crypto.randomUUID().slice(0, 6)}`;
+      const now = new Date().toISOString();
+      await env.ROTALI_DB.prepare(
+        `INSERT INTO tubitak_pool_custom_items (id, project_id, title, notes, created_by, created_at, updated_at, archived_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, NULL)
+         ON CONFLICT(id) DO UPDATE SET
+           title = excluded.title,
+           notes = excluded.notes,
+           updated_at = excluded.updated_at,
+           archived_at = NULL`
+      ).bind(id, targetPid, title, notes, String(session.studentId || "admin"), now, now).run();
+      return jsonResp({
+        ok: true,
+        item: { id, projectId: targetPid, title, notes, createdBy: String(session.studentId || "admin"), createdAt: now, updatedAt: now }
+      });
+    }
+
+    if (body.action === "link_resource_item") {
+      if (!isTeacher) {
+        return jsonResp({ ok: false, error: "Kaynak ilişkilendirme yalnızca öğretmen tarafından yapılabilir." }, 403);
+      }
+      const rid = String(body.id || body.resourceId || "").trim();
+      const newItemId = String(body.itemId || "").trim().replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 80);
+      if (!rid || !newItemId) return jsonResp({ ok: false, error: "Kaynak ve hedef görev kimliği zorunludur." }, 400);
+      const row = await env.ROTALI_DB.prepare(`SELECT * FROM tubitak_pool_resources WHERE id = ? LIMIT 1`).bind(rid).first();
+      if (!row) return jsonResp({ ok: false, error: "Kaynak bulunamadı." }, 404);
+      // Yükleyen öğrenci bilgisi ve proje kimliği ASLA değiştirilmez; yalnızca item_id ilişkilendirilir!
+      await env.ROTALI_DB.prepare(`UPDATE tubitak_pool_resources SET item_id = ? WHERE id = ?`).bind(newItemId, rid).run();
+      return jsonResp({ ok: true, id: rid, projectId: row.project_id, itemId: newItemId });
+    }
+
+    if (body.action === "upsert_membership") {
+      if (!isTeacher) {
+        return jsonResp({ ok: false, error: "Öğrenci ekip yönetimi yalnızca öğretmen tarafından yapılabilir." }, 403);
+      }
+      const targetPid = String(body.projectId || "").trim();
+      if (!TUBITAK_POOL_PROJECT_FOLDERS[targetPid]) return jsonResp({ ok: false, error: "Geçersiz proje kimliği." }, 400);
+      const stuId = String(body.studentId || "").trim().replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 80);
+      const stuName = String(body.studentName || "").trim().slice(0, 120);
+      const status = body.status === "removed" || body.status === "transferred" ? body.status : "active";
+      const groupLabel = String(body.groupLabel || "").trim().slice(0, 40);
+      const sourcePid = String(body.sourceProjectId || "").trim().slice(0, 40);
+      if (!stuId || !stuName) return jsonResp({ ok: false, error: "Öğrenci kimliği ve adı zorunludur." }, 400);
+      const now = new Date().toISOString();
+      // Geri alınabilir üyelik kaydı: önceki projedeki kaynaklar veya görevler ASLA silinmez!
+      await env.ROTALI_DB.prepare(
+        `INSERT INTO tubitak_pool_memberships (student_id, project_id, student_name, group_label, status, source_project_id, updated_by, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(student_id, project_id) DO UPDATE SET
+           student_name = excluded.student_name,
+           group_label = excluded.group_label,
+           status = excluded.status,
+           source_project_id = excluded.source_project_id,
+           updated_by = excluded.updated_by,
+           updated_at = excluded.updated_at`
+      ).bind(stuId, targetPid, stuName, groupLabel, status, sourcePid, String(session.studentId || "admin"), now).run();
+      return jsonResp({
+        ok: true,
+        membership: { studentId: stuId, projectId: targetPid, studentName: stuName, groupLabel, status, sourceProjectId: sourcePid, updatedBy: String(session.studentId || "admin"), updatedAt: now }
       });
     }
 
