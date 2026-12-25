@@ -4054,7 +4054,7 @@ export default {
     const isCodeAsset = reqPath.endsWith(".js") || reqPath.endsWith(".css");
     const isNoCache = isHtmlOrManifest || (isCodeAsset && !hasVersionQuery) || reqPath.endsWith(".json");
     const cacheTtl = isNoCache ? 0 : (hasVersionQuery ? 86400 : 3600);
-    const versionSuffix = hasVersionQuery ? `?v=${encodeURIComponent(vParam)}` : "";
+    const versionSuffix = hasVersionQuery ? `?v=${encodeURIComponent(vParam)}` : (isNoCache ? `?cb=${Date.now()}` : "");
 
     const primaryUrl = `${RAW_BASE}/Web%20Sitem${decodedSegs}${versionSuffix}`;
     let upstream = await fetch(primaryUrl, {
