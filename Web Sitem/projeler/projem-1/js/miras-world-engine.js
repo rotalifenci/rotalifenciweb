@@ -29,9 +29,9 @@ window.MirasWorldEngine = {
   keys: {},
   joyVec: { x: 0, y: 0 },
   touchRun: false,
-  camYaw: Math.PI,
-  camPitch: 0.36,
-  camDist: 10.5,
+  camYaw: 0,
+  camPitch: 0.16,
+  camDist: 7.4,
   isDraggingCam: false,
   lastPointer: { x: 0, y: 0 },
   inspectYaw: 0,
@@ -180,13 +180,13 @@ window.MirasWorldEngine = {
     this.colliders = [];
     this.clearHotspots();
 
-    // 1. Doğal Anadolu Çayır & Toprak Zemin (PBR Dokulu — Plastik Düz Yeşil Yok!)
-    const gTex = window.MirasPBR ? window.MirasPBR.getNaturalGround(22, 22) : null;
+    // 1. Doğal Zemin (Sokak dışı toprak/bahçe geçişi)
+    const gTex = window.MirasPBR ? window.MirasPBR.getNaturalGround(20, 20) : null;
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(240, 240),
       new THREE.MeshStandardMaterial({
         map: gTex?.map || null,
-        color: gTex ? 0xffffff : 0x737d57,
+        color: gTex ? 0xded8c8 : 0x7a7558,
         roughness: 0.96,
         metalness: 0.02
       })
@@ -195,53 +195,8 @@ window.MirasWorldEngine = {
     ground.receiveShadow = true;
     this.envGroup.add(ground);
 
-    // 2. Gerçekçi Kesme Taş Meydan (Base Color + Bump PBR)
-    const pTex = window.MirasPBR ? window.MirasPBR.getStonePlaza(9, 9) : null;
-    const plazaMat = new THREE.MeshStandardMaterial({
-      map: pTex?.map || null,
-      bumpMap: pTex?.bumpMap || null,
-      bumpScale: 0.06,
-      color: pTex ? 0xffffff : 0xd0c2ab,
-      roughness: 0.86,
-      metalness: 0.04
-    });
-    const plaza = new THREE.Mesh(new THREE.CylinderGeometry(16, 16.6, 0.14, 64), plazaMat);
-    plaza.position.y = 0.03;
-    plaza.receiveShadow = true;
-    this.envGroup.add(plaza);
-
-    // Geleneksel taş bordür çemberi
-    const borderMat = new THREE.MeshStandardMaterial({ color: 0x8b7e6b, roughness: 0.88 });
-    const border = new THREE.Mesh(new THREE.TorusGeometry(15.9, 0.24, 8, 64), borderMat);
-    border.rotation.x = Math.PI / 2;
-    border.position.y = 0.09;
-    border.receiveShadow = true;
-    this.envGroup.add(border);
-
-    // Meydan ortası zarif bronz-turkuaz Selçuklu yıldız madalyon
-    const medOuter = new THREE.Mesh(
-      new THREE.RingGeometry(2.5, 3.2, 8),
-      new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.52, metalness: 0.45 })
-    );
-    medOuter.rotation.x = -Math.PI / 2;
-    medOuter.position.y = 0.11;
-    const medInner = new THREE.Mesh(
-      new THREE.RingGeometry(1.7, 2.35, 8),
-      new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.42, metalness: 0.2 })
-    );
-    medInner.rotation.x = -Math.PI / 2;
-    medInner.position.y = 0.115;
-    this.envGroup.add(medOuter, medInner);
-
-    // Uzak planda Anadolu tepe/dağ silüeti (boş ufuk çizgisi görünmesin!)
-    const hillMat = new THREE.MeshStandardMaterial({ color: 0x8c8a79, roughness: 0.98 });
-    for (let i = 0; i < 14; i++) {
-      const a = (i / 14) * Math.PI * 2;
-      const dist = 92 + (i % 3) * 14;
-      const hill = new THREE.Mesh(new THREE.ConeGeometry(28 + (i % 4) * 8, 16 + (i % 3) * 9, 10), hillMat);
-      hill.position.set(Math.cos(a) * dist, 5.5, Math.sin(a) * dist);
-      this.envGroup.add(hill);
-    }
+    // 2. GERÇEKÇİ SİVAS TARİHÎ SOKAĞI (Dar taş yol, iki yanda geleneksel 2 katlı konaklar, meydancık)
+    this.buildHistoricStreet();
 
     // 3. İsteğe bağlı özel yüklenmiş çevre .glb modeli (Yönetim Panelinden)
     const customEnvBlob = await window.MirasAssetDB.getBlob("env_glb");
@@ -256,61 +211,170 @@ window.MirasWorldEngine = {
       });
     }
 
-    // 4. Ağaçlar, Banklar, Fenerler (meydan çevresinde doğal düzen)
-    const treePos = [
-      [-15, 4], [15, 4], [-17, -24], [17, -24], [-34, 0], [34, 0],
-      [-12, 30], [12, 30], [-30, 22], [30, 22], [0, -34]
-    ];
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4f35, roughness: 0.9 });
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x4d7c4f, roughness: 0.85 });
-    treePos.forEach(([x, z]) => {
-      const t = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 2.2, 8), trunkMat);
-      trunk.position.y = 1.1;
-      trunk.castShadow = true;
-      const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(1.55, 0), leafMat);
-      crown.position.y = 3.1;
-      crown.castShadow = true;
-      t.add(trunk, crown);
-      t.position.set(x, 0, z);
-      this.envGroup.add(t);
-    });
-
-    // Oturma bankları (dinlenme ve gözlem alanları)
-    const benchMat = new THREE.MeshStandardMaterial({ color: 0x9c8970, roughness: 0.85 });
-    [[-9, 6, 0.6], [9, 6, -0.6], [-8, -8, -0.7], [8, -8, 0.7]].forEach(([x, z, ry]) => {
-      const b = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.45, 0.65), benchMat);
-      b.position.set(x, 0.24, z);
-      b.rotation.y = ry;
-      b.castShadow = true;
-      b.receiveShadow = true;
-      this.envGroup.add(b);
-    });
-
-    // Tarihî fener direkleri
-    const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.5 });
-    const lampMat = new THREE.MeshBasicMaterial({ color: 0xfde68a });
-    [[-11, -2], [11, -2], [0, -10], [0, 14]].forEach(([x, z]) => {
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.2, 8), poleMat);
-      pole.position.set(x, 1.6, z);
-      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), lampMat);
-      lamp.position.set(x, 3.3, z);
-      this.envGroup.add(pole, lamp);
-    });
-
-    // 5. Bölgedeki Durakları ve Gezi Güzergâhını Oluştur
+    // 4. Bölgedeki Durakları ve Altın Chevron Gezi Rotasını Oluştur
     const zoneStops = this.getZoneStops(zoneId);
     this.buildRoutePaths(zoneStops);
     zoneStops.forEach((stop) => this.buildStopNode(stop));
 
-    // Karakter konumu sıfırla (ilk girişte meydan merkezi)
-    if (!this.progress.pos || this.progress.zone !== zoneId) {
-      this.characterGroup.position.set(0, 0, 8);
-    } else {
-      this.characterGroup.position.set(this.progress.pos.x || 0, 0, this.progress.pos.z || 8);
-    }
+    // Karakter sokağın giriş ortasında, doğrudan Çifte Minareli Medrese'ye bakarak başlar!
+    this.characterGroup.position.set(0, 0, 11);
+    this.characterGroup.rotation.y = Math.PI;
+    this.progress.pos = { x: 0, z: 11 };
     this.updateHUD();
     this.saveProgress();
+  },
+
+  buildHistoricStreet() {
+    const cobble = window.MirasPBR?.getCobblePath(3, 14);
+    const plazaTex = window.MirasPBR?.getStonePlaza(6, 6);
+    const facadeTex = window.MirasPBR?.getTraditionalFacade();
+    const wallTex = window.MirasPBR?.getStoneWall(6, 1);
+
+    const streetMat = new THREE.MeshStandardMaterial({
+      map: cobble?.map || null, bumpMap: cobble?.bumpMap || null, bumpScale: 0.08,
+      color: cobble ? 0xffffff : 0xbcae98, roughness: 0.88
+    });
+    const sidewalkMat = new THREE.MeshStandardMaterial({
+      map: plazaTex?.map || null, bumpMap: plazaTex?.bumpMap || null, bumpScale: 0.05,
+      color: plazaTex ? 0xeae2d2 : 0xd0c2ab, roughness: 0.85
+    });
+    const wallMat = new THREE.MeshStandardMaterial({
+      map: wallTex?.map || null, bumpMap: wallTex?.bumpMap || null, bumpScale: 0.07,
+      color: wallTex ? 0xffffff : 0x9c8d77, roughness: 0.9
+    });
+    const roofMat = new THREE.MeshStandardMaterial({ color: 0x8d4a2d, roughness: 0.86 });
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x4b311f, roughness: 0.82 });
+    const ironMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.4 });
+    const facadeMat = new THREE.MeshStandardMaterial({ map: facadeTex?.map || null, color: 0xffffff, roughness: 0.86 });
+
+    // Ana taş döşeli tarihî sokak (z: -12 → +30)
+    const road = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.08, 44), streetMat);
+    road.position.set(0, 0.02, 9);
+    road.receiveShadow = true;
+    this.envGroup.add(road);
+
+    // İki yanda yükseltilmiş taş kaldırım ve bordür
+    [-4.6, 4.6].forEach((sx) => {
+      const sw = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.22, 42), sidewalkMat);
+      sw.position.set(sx, 0.09, 10);
+      sw.receiveShadow = true;
+      this.envGroup.add(sw);
+    });
+
+    // Sokağın açıldığı tarihî eser meydancığı (Çifte Minareli Medrese önü)
+    const court = new THREE.Mesh(new THREE.BoxGeometry(36, 0.08, 22), sidewalkMat);
+    court.position.set(0, 0.025, -18);
+    court.receiveShadow = true;
+    this.envGroup.add(court);
+
+    // Geleneksel 2 katlı Sivas konak/ev sırası (sol ve sağ sokak cepheleri)
+    const houseRows = [
+      { x: -9.0, z: 18, w: 6.8, h: 7.4, d: 8.6, ry: Math.PI / 2 },
+      { x: -9.2, z: 8, w: 6.6, h: 8.0, d: 8.8, ry: Math.PI / 2 },
+      { x: -9.6, z: -2, w: 6.8, h: 7.2, d: 7.8, ry: Math.PI / 2 },
+      { x: 9.0, z: 18, w: 6.8, h: 7.6, d: 8.6, ry: -Math.PI / 2 },
+      { x: 9.2, z: 8, w: 6.6, h: 7.8, d: 8.8, ry: -Math.PI / 2 },
+      { x: 9.6, z: -2, w: 6.8, h: 7.0, d: 7.8, ry: -Math.PI / 2 }
+    ];
+    houseRows.forEach((hr) => {
+      const hGrp = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(hr.d, hr.h, hr.w), facadeMat);
+      body.position.y = hr.h / 2;
+      body.castShadow = true;
+      body.receiveShadow = true;
+      hGrp.add(body);
+
+      // Kırma kiremit çatı
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(hr.d * 0.72, 2.3, 4), roofMat);
+      roof.position.y = hr.h + 1.1;
+      roof.rotation.y = Math.PI / 4;
+      roof.scale.set(1.0, 1.0, hr.w / hr.d);
+      roof.castShadow = true;
+      hGrp.add(roof);
+
+      hGrp.position.set(hr.x, 0, hr.z);
+      hGrp.rotation.y = hr.ry;
+      this.envGroup.add(hGrp);
+
+      // Sokaktan evlerin içine girilmesini önle
+      this.colliders.push(new THREE.Box3(
+        new THREE.Vector3(hr.x - 3.6, 0, hr.z - hr.d / 2),
+        new THREE.Vector3(hr.x + 3.6, hr.h, hr.z + hr.d / 2)
+      ));
+    });
+
+    // Sol duvara asılı ferforje ahşap "Sivas Tarihî Sokağı" tabelası
+    const signTex = window.MirasPBR?.createStreetSignTexture("Sivas", "Tarihî Sokağı");
+    if (signTex) {
+      const bracket = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 0.08), ironMat);
+      bracket.position.set(-4.85, 3.65, 9.2);
+      const board = new THREE.Mesh(
+        new THREE.BoxGeometry(1.25, 0.92, 0.08),
+        new THREE.MeshBasicMaterial({ map: signTex })
+      );
+      board.position.set(-4.4, 3.12, 9.2);
+      this.envGroup.add(bracket, board);
+    }
+
+    // Meydan çevresi geleneksel taş duvarlar (üçgen dağlar yerine!)
+    [[-16, -28, 18, 3.6, 0.8], [16, -28, 18, 3.6, 0.8], [-22, -16, 0.8, 3.2, 22], [22, -16, 0.8, 3.2, 22]].forEach(([x, z, w, h, d]) => {
+      const wMesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+      wMesh.position.set(x, h / 2, z);
+      wMesh.castShadow = true;
+      wMesh.receiveShadow = true;
+      this.envGroup.add(wMesh);
+    });
+
+    // Uzak tarihî şehir dokusu silüeti (boş ufku doğal şehir kütleleriyle doldur)
+    const cityMat = new THREE.MeshStandardMaterial({ color: 0xb7aa96, roughness: 0.94 });
+    [[-26, -42, 12, 9, 10], [-8, -46, 14, 7.5, 9], [14, -44, 15, 8.5, 10], [32, -38, 12, 10, 11], [-36, -18, 10, 8, 14], [36, -18, 11, 8.5, 14]].forEach(([x, z, w, h, d]) => {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), cityMat);
+      b.position.set(x, h / 2, z);
+      this.envGroup.add(b);
+    });
+
+    // Sokak boyunca ferforje tarihî sokak lambaları
+    const lampGlow = new THREE.MeshBasicMaterial({ color: 0xffe49e });
+    [[-4.1, 16], [4.1, 16], [-4.1, 4], [4.1, 4], [-5.2, -9], [5.2, -9]].forEach(([x, z]) => {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 4.1, 8), ironMat);
+      pole.position.set(x, 2.05, z);
+      const lantern = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.32), lampGlow);
+      lantern.position.set(x, 4.25, z);
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.24, 4), ironMat);
+      cap.position.set(x, 4.56, z);
+      this.envGroup.add(pole, lantern, cap);
+    });
+
+    // Ahşap + döküm tarihî banklar
+    [[-4.6, 12, Math.PI / 2], [4.6, 12, -Math.PI / 2], [4.6, 0, -Math.PI / 2]].forEach(([x, z, ry]) => {
+      const bench = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.46, 0.62), woodMat);
+      bench.position.set(x, 0.34, z);
+      bench.rotation.y = ry;
+      bench.castShadow = true;
+      this.envGroup.add(bench);
+    });
+
+    // Doğal katmanlı ağaçlar ve taş saksılar (sokak girişini ve meydanı çerçeveler)
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5d4029, roughness: 0.92 });
+    const leafMats = [
+      new THREE.MeshStandardMaterial({ color: 0x3f6b3e, roughness: 0.88 }),
+      new THREE.MeshStandardMaterial({ color: 0x527d48, roughness: 0.86 })
+    ];
+    [[-6.8, -12, 1.2], [6.8, -12, 1.15], [-13, -23, 1.35], [13, -23, 1.3], [-5.2, 22, 1.1], [5.2, 22, 1.1]].forEach(([x, z, sc], i) => {
+      const t = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * sc, 0.28 * sc, 2.5 * sc, 8), trunkMat);
+      trunk.position.y = 1.25 * sc;
+      trunk.castShadow = true;
+      const c1 = new THREE.Mesh(new THREE.SphereGeometry(1.45 * sc, 10, 8), leafMats[0]);
+      c1.position.set(0, 3.3 * sc, 0);
+      c1.scale.set(1.15, 0.9, 1.1);
+      c1.castShadow = true;
+      const c2 = new THREE.Mesh(new THREE.SphereGeometry(1.05 * sc, 9, 7), leafMats[1]);
+      c2.position.set((i % 2 ? 0.5 : -0.5) * sc, 3.8 * sc, 0.3 * sc);
+      t.add(trunk, c1, c2);
+      t.position.set(x, 0, z);
+      this.envGroup.add(t);
+    });
   },
 
   getZoneStops(zoneId) {
@@ -320,43 +384,45 @@ window.MirasWorldEngine = {
   },
 
   buildRoutePaths(stops) {
-    // Gerçekçi Arnavut Kaldırımı Taş Yol + İnce Altın/Bronz Rota Çizgisi (Pembe Üçgenler Kaldırıldı!)
-    const cTex = window.MirasPBR ? window.MirasPBR.getCobblePath(2, 7) : null;
-    const stoneMat = new THREE.MeshStandardMaterial({
-      map: cTex?.map || null,
-      bumpMap: cTex?.bumpMap || null,
-      bumpScale: 0.05,
-      color: cTex ? 0xffffff : 0xbcae98,
-      roughness: 0.9
+    // Sokağın ortasından Çifte Minareli Medrese'ye giden parlak altın chevron (ok) rota izleri!
+    const chevronMat = new THREE.MeshBasicMaterial({
+      color: 0xfbbf24,
+      transparent: true,
+      opacity: 0.85,
+      side: THREE.DoubleSide
     });
-    const bronzeLineMat = new THREE.MeshStandardMaterial({
-      color: 0xd97706,
-      emissive: 0x92400e,
-      emissiveIntensity: 0.25,
-      metalness: 0.6,
-      roughness: 0.35
-    });
-    let prev = new THREE.Vector3(0, 0.05, 8);
+    const addChevron = (x, z, angle) => {
+      const grp = new THREE.Group();
+      const l = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.025, 0.14), chevronMat);
+      l.position.set(-0.22, 0, 0.12);
+      l.rotation.y = Math.PI / 5;
+      const r = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.025, 0.14), chevronMat);
+      r.position.set(0.22, 0, 0.12);
+      r.rotation.y = -Math.PI / 5;
+      grp.add(l, r);
+      grp.position.set(x, 0.09, z);
+      grp.rotation.y = angle;
+      this.routeGroup.add(grp);
+    };
 
-    stops.forEach((stop) => {
-      const next = new THREE.Vector3(stop.x, 0.05, stop.z + (stop.z < 0 ? 5.2 : -5.2));
+    // Giriş sokağından ilk durağa altın chevron izi
+    for (let z = 7; z >= -11; z -= 2.8) {
+      addChevron(0, z, 0);
+    }
+    // İlk duraktan diğer duraklara hafif bronz/altın yol izi
+    const stripMat = new THREE.MeshStandardMaterial({
+      color: 0xd97706, emissive: 0x92400e, emissiveIntensity: 0.25, metalness: 0.6, roughness: 0.35
+    });
+    let prev = new THREE.Vector3(0, 0.08, -12);
+    stops.slice(1).forEach((stop) => {
+      const next = new THREE.Vector3(stop.x, 0.08, stop.z);
       const dist = prev.distanceTo(next);
       const mid = prev.clone().add(next).multiplyScalar(0.5);
-      const angle = Math.atan2(next.x - prev.x, next.z - prev.z);
-
-      // Taş döşeli yürüyüş yolu
-      const path = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.06, Math.max(1, dist)), stoneMat);
-      path.position.set(mid.x, 0.04, mid.z);
-      path.rotation.y = angle;
-      path.receiveShadow = true;
-      this.routeGroup.add(path);
-
-      // Zemine uyumlu ince bronz/altın gezi güzergâhı şeridi
-      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.025, Math.max(1, dist - 0.8)), bronzeLineMat);
-      strip.position.set(mid.x, 0.085, mid.z);
-      strip.rotation.y = angle;
+      const ang = Math.atan2(next.x - prev.x, next.z - prev.z);
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, Math.max(1, dist - 2)), stripMat);
+      strip.position.copy(mid);
+      strip.rotation.y = ang;
       this.routeGroup.add(strip);
-
       prev = next;
     });
   },
@@ -444,7 +510,8 @@ window.MirasWorldEngine = {
           const b1 = new THREE.Box3().setFromObject(root);
           const s1 = b1.getSize(new THREE.Vector3());
           const maxDim = Math.max(s1.x, s1.y, s1.z) || 1;
-          const sc = (7.8 / maxDim) * (stop.scale || 1);
+          const targetSize = stop.id === "cifte-minareli-medrese" ? 13.8 : 9.0;
+          const sc = (targetSize / maxDim) * (stop.scale || 1);
           root.scale.setScalar(sc);
           root.updateMatrixWorld(true);
           const b2 = new THREE.Box3().setFromObject(root);
