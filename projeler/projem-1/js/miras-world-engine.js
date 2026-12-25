@@ -473,28 +473,28 @@ window.MirasWorldEngine = {
     ring.position.y = 0.06;
     group.add(ring);
 
-    // Yönlendirme levhası (sıra no + gerçek yapı bilgisi)
+    // Yönlendirme levhası (sağ kenarda, karakteri ve eserin taçkapısını kapatmaz!)
     const signCanvas = document.createElement("canvas");
     signCanvas.width = 512;
     signCanvas.height = 128;
     const sctx = signCanvas.getContext("2d");
-    sctx.fillStyle = "#0f172a";
+    sctx.fillStyle = "rgba(11, 22, 40, 0.94)";
     sctx.fillRect(0, 0, 512, 128);
     sctx.strokeStyle = "#f59e0b";
     sctx.lineWidth = 8;
     sctx.strokeRect(4, 4, 504, 120);
     sctx.fillStyle = "#fcd34d";
-    sctx.font = "bold 26px Arial";
-    sctx.fillText(`DURAK ${stop.order} • ${stop.period}`, 24, 46);
+    sctx.font = "bold 22px Arial";
+    sctx.fillText(`DURAK ${stop.order} • ${stop.period}`, 20, 44);
     sctx.fillStyle = "#ffffff";
-    sctx.font = "bold 30px Arial";
-    sctx.fillText(stop.name.slice(0, 28), 24, 92);
+    sctx.font = "bold 24px Arial";
+    sctx.fillText(stop.name.slice(0, 34), 20, 90);
     const signTex = new THREE.CanvasTexture(signCanvas);
     const sign = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.4, 0.85),
+      new THREE.PlaneGeometry(2.5, 0.62),
       new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide })
     );
-    sign.position.set(0, 1.5, 4.8);
+    sign.position.set(6.2, 1.35, 5.2);
     group.add(sign);
 
     // Kayıtlı gerçek .glb varsa IndexedDB veya URL'den yükle; YOKSA SAHTE BİNA ÇİZME!
@@ -540,17 +540,35 @@ window.MirasWorldEngine = {
           const b1 = new THREE.Box3().setFromObject(root);
           const s1 = b1.getSize(new THREE.Vector3());
           const maxDim = Math.max(s1.x, s1.y, s1.z) || 1;
-          const targetSize = stop.id === "cifte-minareli-medrese" ? 13.8 : 9.0;
+          const targetSize = stop.id === "cifte-minareli-medrese" ? 13.8 : (stop.id === "divrigi-ulu-camii" ? 19.0 : 9.5);
           const sc = (targetSize / maxDim) * (stop.scale || 1);
           root.scale.setScalar(sc);
+          // Divriği Ulu Camii Blender +Y ön cephesi Three.js export sonrası -Z'ye baktığı için 180° çevir!
+          if (stop.id === "divrigi-ulu-camii") {
+            root.rotation.y = Math.PI;
+          }
           root.updateMatrixWorld(true);
           const b2 = new THREE.Box3().setFromObject(root);
           const c2 = b2.getCenter(new THREE.Vector3());
           root.position.x -= c2.x;
           root.position.z -= c2.z;
           root.position.y -= b2.min.y;
+          const fineStone = (stop.id === "divrigi-ulu-camii" && window.MirasPBR) ? window.MirasPBR.getStonePlaza(6, 2) : null;
           root.traverse((ch) => {
-            if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; }
+            if (ch.isMesh) {
+              ch.castShadow = true;
+              ch.receiveShadow = true;
+              if (fineStone && ch.name && /MainBuilding|Minaret|Portal|Ornaments/i.test(ch.name) && ch.material) {
+                ch.material = new THREE.MeshStandardMaterial({
+                  map: fineStone.map,
+                  bumpMap: fineStone.bumpMap,
+                  bumpScale: 0.05,
+                  color: /Portal|Ornaments/i.test(ch.name) ? 0xd29760 : 0xe4ba8a,
+                  roughness: 0.84,
+                  metalness: 0.02
+                });
+              }
+            }
           });
           group.add(root);
 
