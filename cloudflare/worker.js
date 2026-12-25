@@ -3992,7 +3992,7 @@ export default {
     const projGateMatch = url.pathname.match(/^\/projeler\/(projem-\d+)(\/.*)?$/);
     if (projGateMatch) {
       const pid = projGateMatch[1];
-      const sub = projGateMatch[2] || "/";
+      const sub = projGateMatch[2] || "";
       const isPublicGateAsset = sub === "/giris.html" || sub.endsWith(".jpg") || sub.endsWith(".png") || sub.endsWith(".webp") || sub.endsWith(".css");
       if (!isPublicGateAsset) {
         const sessUser = await getSessionUser(request, env);
@@ -4009,6 +4009,9 @@ export default {
         }
       }
       if (sub === "" || sub === "/") {
+        if (!url.pathname.endsWith("/")) {
+          return Response.redirect(`${url.origin}/projeler/${pid}/`, 302);
+        }
         url.pathname = `/projeler/${pid}/index.html`;
       }
     }

@@ -111,7 +111,7 @@ export async function handleProjectRoutes(request, env, url, verifyAdminFn) {
 
     const cookie = `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_TTL_DAYS * 86400}`;
     return jsonResp(
-      { ok: true, user: { id: user.id, username: user.username, displayName: user.display_name, role: user.role }, redirect: `/projeler/${projectId}` },
+      { ok: true, user: { id: user.id, username: user.username, displayName: user.display_name, role: user.role }, redirect: `/projeler/${projectId}/` },
       200,
       { "Set-Cookie": cookie }
     );
