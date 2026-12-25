@@ -86,14 +86,14 @@ window.MirasWorldData = {
       id: "eren",
       name: "Eren",
       role: "Tarihî Keşif Rehberi",
-      defaultGlb: "/models/eren.glb",
+      defaultGlb: "models/eren.glb",
       greeting: "Merhaba! Ben Eren. Atlas bölümünde öğrendiğimiz tarihî eserleri şimdi üç boyutlu meydanda birlikte keşfedelim."
     },
     aybuke: {
       id: "aybuke",
       name: "Aybüke",
       role: "Kültürel Miras Rehberi",
-      defaultGlb: "/models/aybuke.glb",
+      defaultGlb: "models/aybuke.glb",
       greeting: "Merhaba! Ben Aybüke. Tarihî yapıların süslemelerini, kitabelerini ve korunma hikâyelerini yakından incelemeye hazır mısın?"
     }
   },
@@ -135,7 +135,7 @@ window.MirasWorldData = {
   },
 
   _makeStopObj(m, layout) {
-    const defaultGlb = m.id === "cifte-minareli-medrese" ? "/models/cifte-minareli-medrese.glb" : (m.glbUrl || "");
+    const defaultGlb = m.id === "cifte-minareli-medrese" ? "models/cifte-minareli-medrese.glb" : (m.glbUrl || "");
     const rawHotspots = (m.hotspots && m.hotspots.length ? m.hotspots : [
       {
         id: `${m.id}-tackapi`,

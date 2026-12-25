@@ -445,12 +445,22 @@ window.MirasWorldEngine = {
 
     const onLoaded = (gltf) => {
       const model = gltf.scene;
+      const rawBox = new THREE.Box3().setFromObject(model);
+      const rawSize = rawBox.getSize(new THREE.Vector3());
+      // Yatan referans düzlem/Z-Up karakter modeli gelirse otomatik dikey eksene al
+      if ((rawSize.y < 0.05 && rawSize.z > 0.1) || (rawSize.z > rawSize.y * 1.4 && rawSize.z > 0.1)) {
+        model.rotation.x = -Math.PI / 2;
+        model.updateMatrixWorld(true);
+      }
       const box = new THREE.Box3().setFromObject(model);
       const size = box.getSize(new THREE.Vector3());
-      const scale = 1.72 / (size.y || 1);
+      const scale = 1.72 / (Math.max(size.y, 0.1));
       model.scale.setScalar(scale);
       model.updateMatrixWorld(true);
       const b2 = new THREE.Box3().setFromObject(model);
+      const c2 = b2.getCenter(new THREE.Vector3());
+      model.position.x -= c2.x;
+      model.position.z -= c2.z;
       model.position.y -= b2.min.y;
       model.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
       this.characterGroup.add(model);
