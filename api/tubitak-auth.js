@@ -46,12 +46,12 @@ const PROJECT_PASSWORDS = {
     "eser2026": { role: "student", projectId: "proje-tarih", projectName: "Sivas Tarihî Eserler Araştırma Sistemi" },
     "tubitak-eser": { role: "student", projectId: "proje-tarih", projectName: "Sivas Tarihî Eserler Araştırma Sistemi" },
 
-    // 2. Proje - Türk-İslam Bilim İnsanları
-    "bilim1453": { role: "student", projectId: "proje-bilim", projectName: "Türk-İslam Bilim İnsanları Araştırma Sistemi" },
-    "bilim2026": { role: "student", projectId: "proje-bilim", projectName: "Türk-İslam Bilim İnsanları Araştırma Sistemi" },
-    "islam2026": { role: "student", projectId: "proje-bilim", projectName: "Türk-İslam Bilim İnsanları Araştırma Sistemi" },
-    "alim2026": { role: "student", projectId: "proje-bilim", projectName: "Türk-İslam Bilim İnsanları Araştırma Sistemi" },
-    "tubitak-bilim": { role: "student", projectId: "proje-bilim", projectName: "Türk-İslam Bilim İnsanları Araştırma Sistemi" },
+    // 2. Proje - Asya’nın Kandilleri (Matematik)
+    "bilim1453": { role: "student", projectId: "proje-bilim", projectName: "Asya’nın Kandilleri (Matematik)" },
+    "bilim2026": { role: "student", projectId: "proje-bilim", projectName: "Asya’nın Kandilleri (Matematik)" },
+    "islam2026": { role: "student", projectId: "proje-bilim", projectName: "Asya’nın Kandilleri (Matematik)" },
+    "alim2026": { role: "student", projectId: "proje-bilim", projectName: "Asya’nın Kandilleri (Matematik)" },
+    "tubitak-bilim": { role: "student", projectId: "proje-bilim", projectName: "Asya’nın Kandilleri (Matematik)" },
 
     // 3. Proje - Siyer Kronolojik Araştırma
     "siyer571": { role: "student", projectId: "proje-siyer", projectName: "Siyer Kronolojik Araştırma Sistemi (571–632)" },
@@ -129,11 +129,47 @@ module.exports = async function handler(req, res) {
     try {
         const { password, studentName, studentPin, studentId: reqStudentId, username } = req.body || {};
         const effectiveName = String(username || studentName || "").trim();
-        const cleanPass = normalizeTr(password || "").replace(/\s+/g, '');
-        const projectAuth = PROJECT_PASSWORDS[cleanPass] || PROJECT_PASSWORDS[String(password || "").trim().toLowerCase()];
-
+        const rawPass = String(password || "").trim();
+        const cleanPass = normalizeTr(rawPass).replace(/\s+/g, '');
         if (!cleanPass) {
             return res.status(400).json({ ok: false, error: "Lütfen şifrenizi giriniz." });
+        }
+
+        // 4. Proje: Bilimin Rotasını Çizenler (Fen Bilimleri) — fenrota veya şifre-only girişi
+        const cleanUser = normalizeTr(effectiveName).replace(/\s+/g, '');
+        const fenHashEnv = String(process.env.TUBITAK_FEN_PASS_HASH || "").trim().toLowerCase();
+        const fenPlainEnv = String(process.env.TUBITAK_FEN_PASS || "").trim();
+        const hasFenSecret = Boolean(fenHashEnv || fenPlainEnv);
+        const projectAuth = PROJECT_PASSWORDS[cleanPass] || PROJECT_PASSWORDS[rawPass.toLowerCase()];
+
+        if (cleanUser === "fenrota" || (!cleanUser && !projectAuth && hasFenSecret)) {
+            let fenMatched = false;
+            if (fenHashEnv) {
+                const gotHash = crypto.createHash("sha256").update(rawPass, "utf8").digest("hex");
+                fenMatched = gotHash === fenHashEnv;
+            } else if (fenPlainEnv) {
+                fenMatched = rawPass === fenPlainEnv;
+            } else if (cleanUser === "fenrota") {
+                return res.status(503).json({ ok: false, error: "Bilimin Rotasını Çizenler giriş sırrı (TUBITAK_FEN_PASS_HASH) sunucuda tanımlı değil." });
+            }
+            if (fenMatched) {
+                const iat = Date.now(), exp = iat + 24 * 3600 * 1000;
+                const payload = {
+                    role: "student",
+                    projectId: "proje-fen",
+                    projectName: "Bilimin Rotasını Çizenler",
+                    studentId: "fenrota-team",
+                    studentName: "Fen Bilimleri Araştırma Ekibi",
+                    studentPin: "FEN",
+                    isSharedAccount: true,
+                    iat,
+                    exp
+                };
+                return res.status(200).json({ ok: true, token: generateToken(payload), ...payload, expiresAt: exp });
+            }
+            if (cleanUser === "fenrota") {
+                return res.status(401).json({ ok: false, error: "Hatalı şifre! Lütfen öğretmeninizden aldığınız şifreyi kontrol ediniz." });
+            }
         }
 
         if (!projectAuth) {

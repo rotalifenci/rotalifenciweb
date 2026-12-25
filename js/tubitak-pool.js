@@ -968,6 +968,22 @@
     });
   }
 
+  let _authExpiredHandled = false;
+  function handlePoolUnauthorized(res, data) {
+    if (res && res.status === 401 && !_authExpiredHandled) {
+      _authExpiredHandled = true;
+      toast((data && data.error) || "Oturumunuzun süresi doldu. Lütfen tekrar giriş yapınız.", "error");
+      setTimeout(() => {
+        _authExpiredHandled = false;
+        if (window.RotaliTubitak && typeof window.RotaliTubitak.handleLogout === "function") {
+          window.RotaliTubitak.handleLogout();
+        }
+      }, 900);
+      return true;
+    }
+    return false;
+  }
+
   async function fetchStatsOnly() {
     if (!state.session || !state.projectId) return;
     try {
@@ -977,8 +993,12 @@
         ...(isTeacher() ? { includeRecent: "1" } : {})
       });
       const res = await fetch(`/api/tubitak-pool?${qs.toString()}`, { headers: authHeader() });
-      const data = await res.json();
-      if (!res.ok || !data.ok) return;
+      const data = await res.json().catch(() => ({}));
+      if (handlePoolUnauthorized(res, data)) return;
+      if (!res.ok || !data.ok) {
+        toast("Veriler güncellenemedi: " + (data.error || `HTTP ${res.status}`), "error");
+        return;
+      }
       state.totals = data.totals || { files: 0, links: 0, total: 0 };
       state.countsByItem = data.countsByItem || {};
       state.countsByStudent = data.countsByStudent || [];
@@ -992,7 +1012,9 @@
       renderTabs();
       renderSecurityStrip();
       renderBody();
-    } catch {}
+    } catch (err) {
+      toast("Bağlantı hatası: Kaynak sayıları yüklenemedi.", "error");
+    }
   }
 
   async function fetchTrash() {
@@ -1001,7 +1023,8 @@
     renderBody();
     try {
       const res = await fetch(`/api/tubitak-pool?projectId=${encodeURIComponent(state.projectId)}&trash=1&limit=100`, { headers: authHeader() });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (handlePoolUnauthorized(res, data)) return;
       if (!res.ok || !data.ok) throw new Error(data.error || "Çöp kutusu yüklenemedi");
       state.trashResources = data.resources || [];
       state.trashCount = Number(data.trashCount || state.trashResources.length);
@@ -1034,7 +1057,8 @@
     });
     try {
       const res = await fetch(`/api/tubitak-pool?${qs.toString()}`, { headers: authHeader() });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (handlePoolUnauthorized(res, data)) return;
       if (!res.ok || !data.ok) throw new Error(data.error || "Kaynaklar yüklenemedi");
       state.totals = data.totals || state.totals;
       state.countsByItem = data.countsByItem || state.countsByItem;
