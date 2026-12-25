@@ -78,7 +78,7 @@ window.MirasAssetDB = {
 
 window.MirasWorldData = {
   STATE_KEY: "sivas_miras_3d_progress_v2",
-  CONFIG_KEY: "sivas_miras_3d_world_config_v2",
+  CONFIG_KEY: "sivas_miras_3d_world_config_v3",
 
   normalizeModelUrl(url) {
     const u = String(url || "").trim();
@@ -142,7 +142,11 @@ window.MirasWorldData = {
   },
 
   _makeStopObj(m, layout) {
-    const defaultGlb = m.id === "cifte-minareli-medrese" ? "models/cifte-minareli-medrese.glb" : (m.glbUrl || "");
+    const builtInGlb = {
+      "cifte-minareli-medrese": "models/cifte-minareli-medrese.glb",
+      "divrigi-ulu-camii": "models/divrigi-ulu-camii.glb"
+    };
+    const defaultGlb = builtInGlb[m.id] || this.normalizeModelUrl(m.glbUrl || "");
     const rawHotspots = (m.hotspots && m.hotspots.length ? m.hotspots : [
       {
         id: `${m.id}-tackapi`,
