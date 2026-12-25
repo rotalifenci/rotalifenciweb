@@ -780,6 +780,35 @@
           '<div class="rf-pc-cat-grid">' + cardsHtml + '</div>' +
         '</section>' +
 
+        '<section aria-label="Özel Projelerim" style="margin-top:2rem;">' +
+          '<div class="rf-pc-section-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:1rem;">' +
+            '<h2 class="rf-pc-section-title" style="display:flex;align-items:center;gap:8px;margin:0;font-size:1.3rem;font-weight:900;color:#0f172a;">' +
+              '<i class="fa-solid fa-lock" style="color:#c8102e;" aria-hidden="true"></i> ÖZEL PROJELERİM' +
+            '</h2>' +
+            '<span style="font-size:12px;font-weight:700;color:#64748b;background:#f1f5f9;border:1px solid #cbd5e1;padding:4px 10px;border-radius:999px;">Yetkili Öğrenci Girişi</span>' +
+          '</div>' +
+          '<div class="rf-pc-cat-grid">' +
+            '<article class="rf-pc-cat-card" onclick="window.location.href=\'/projeler/projem-1\'" role="link" tabindex="0" style="cursor:pointer;--rf-cat-accent:#c8102e;--rf-cat-soft:#fef2f2;--rf-cat-border:#fecaca;position:relative;overflow:hidden;">' +
+              '<div style="height:132px;margin:-1.1rem -1.1rem 0.9rem;overflow:hidden;position:relative;background:linear-gradient(135deg,#0f172a,#c8102e);">' +
+                '<img src="/projeler/projem-1/assets/images/cifte_minareli_3d.jpg" alt="Sivas Kültürel Mirası" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display=\'none\'">' +
+                '<span style="position:absolute;top:10px;left:10px;background:rgba(15,23,42,0.85);color:#fcd34d;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;">TÜBİTAK 2204-B</span>' +
+                '<span style="position:absolute;top:10px;right:10px;background:#c8102e;color:#fff;width:30px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,0.3);" title="Şifre Korumalı Alan"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>' +
+              '</div>' +
+              '<div>' +
+                '<h2 class="rf-pc-cat-title" style="margin:0 0 2px;">PROJEM 1</h2>' +
+                '<div style="font-size:13px;font-weight:800;color:#c8102e;margin-bottom:6px;">Sivas Kültürel Mirası</div>' +
+                '<p class="rf-pc-cat-desc">Dijital Tarih Atlası ve 3B Etkileşimli Keşif Platformu</p>' +
+              '</div>' +
+              '<div class="rf-pc-cat-foot">' +
+                '<span class="rf-pc-count-pill"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Korumalı Giriş</span>' +
+                '<a href="/projeler/projem-1" class="rf-pc-btn rf-pc-btn-primary" onclick="event.stopPropagation();">' +
+                  '<span>Projeye Giriş Yap</span> <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>' +
+                '</a>' +
+              '</div>' +
+            '</article>' +
+          '</div>' +
+        '</section>' +
+
         (recentTop3.length > 0
           ? '<section aria-label="Son Eklenen Proje Materyalleri">' +
               '<div class="rf-pc-section-head">' +

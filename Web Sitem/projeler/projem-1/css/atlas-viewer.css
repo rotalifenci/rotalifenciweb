@@ -1,0 +1,315 @@
+/* ==========================================================================
+   TÜBİTAK 2204-B – TARİHİ ESERLER ATLASI (CANVA, TEK SATIR ARAÇ ÇUBUĞU,
+   GERÇEK TAM EKRAN + YEDEK MOD, MOBİL ÇEKMECE & AKILLI TAHTA UYUMU)
+   ========================================================================== */
+
+#tab-map.content-tab.active {
+  height: calc(100dvh - 64px) !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+
+#tab-map .lt-map-layout {
+  display: grid !important;
+  grid-template-columns: 330px minmax(0, 1fr) !important;
+  gap: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  position: relative;
+}
+
+#tab-map .lt-sidebar-card {
+  height: 100% !important;
+  min-height: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  border-right: 1px solid #E2E8F0 !important;
+  box-shadow: none !important;
+  overflow-y: auto;
+  background: #FFFFFF;
+}
+
+/* Masaüstü: Sol panel gizlenince atlas %100 genişliğe yayılır */
+#tab-map .lt-map-layout.atlas-sidebar-collapsed {
+  grid-template-columns: 1fr !important;
+}
+
+#tab-map .lt-map-layout.atlas-sidebar-collapsed .lt-sidebar-card {
+  display: none !important;
+}
+
+/* Sağ Atlas Paneli — Sıfır padding, açık zemin, sıfır siyah kenar */
+.atlas-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: #FFFFFF;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Tek Satır Dokunmatik Uyumlu Araç Çubuğu (min-height: 44px) */
+.atlas-single-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 52px;
+  padding: 4px 10px;
+  background: #F8FAFC;
+  border-bottom: 1px solid #E2E8F0;
+  flex-shrink: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.atlas-bar-left,
+.atlas-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.atlas-tb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.atlas-tb-btn:hover:not(:disabled) {
+  background: #FDF2F4;
+  border-color: #C8102E;
+  color: #C8102E;
+}
+
+.atlas-tb-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.atlas-tb-btn.primary {
+  background: #C8102E;
+  border-color: #C8102E;
+  color: #FFFFFF;
+}
+
+.atlas-tb-btn.primary:hover:not(:disabled) {
+  background: #9E0C24;
+  color: #FFFFFF;
+}
+
+.atlas-tb-btn.active {
+  background: #0F172A;
+  border-color: #0F172A;
+  color: #FFFFFF;
+}
+
+.atlas-audio-target {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0F172A;
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-left: 4px;
+}
+
+.atlas-audio-status {
+  display: none;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #475569;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 999px;
+  padding: 4px 9px;
+  white-space: nowrap;
+}
+
+.atlas-audio-status.is-missing {
+  color: #9A3412;
+  background: #FFF7ED;
+  border-color: #FED7AA;
+}
+
+.atlas-audio-seek-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 999px;
+  padding: 0 10px;
+  min-height: 36px;
+}
+
+.atlas-audio-seek {
+  width: 90px;
+  height: 5px;
+  accent-color: #C8102E;
+  cursor: pointer;
+}
+
+.atlas-audio-time {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #334155;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.atlas-rate-select {
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 9px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Kenarlıksız, Açık Zeminli Esnek Iframe Kapsayıcısı */
+.atlas-iframe-wrap {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: #F1F5F9;
+  position: relative;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+.atlas-canva-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #F1F5F9;
+}
+
+.atlas-fallback-box {
+  position: absolute;
+  inset: 0;
+  background: rgba(248, 250, 252, 0.98);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  z-index: 20;
+}
+
+/* Gerçek Tam Ekran + iOS/Pardus Yedek Tam Ekran Modu */
+.atlas-panel:fullscreen,
+.atlas-panel.is-pseudo-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  z-index: 9999 !important;
+  background: #FFFFFF !important;
+  border: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+body.atlas-is-fullscreen .lt-header,
+body.atlas-is-fullscreen .lt-sidebar-card,
+body.atlas-is-fullscreen #guideFloatingWidget {
+  display: none !important;
+}
+
+body.atlas-is-fullscreen #atlasToggleSidebarBtn,
+body.atlas-is-fullscreen .atlas-audio-seek-wrap,
+body.atlas-is-fullscreen .atlas-rate-select,
+body.atlas-is-fullscreen #atlasExternalLink {
+  display: none !important;
+}
+
+.atlas-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.atlas-mobile-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 1040;
+}
+
+/* Telefon ve Tablet (< 1024px): Sol panel varsayılan gizli, çekmece olarak açılır */
+@media (max-width: 1023px) {
+  #tab-map .lt-map-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  #tab-map .lt-sidebar-card {
+    position: fixed !important;
+    top: 64px !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    width: min(330px, 88vw) !important;
+    height: calc(100dvh - 64px) !important;
+    z-index: 1050 !important;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28) !important;
+    transform: translateX(-105%);
+    transition: transform 0.22s ease;
+    display: flex !important;
+    flex-direction: column;
+  }
+
+  #tab-map .lt-map-layout.mobile-drawer-open .lt-sidebar-card {
+    transform: translateX(0);
+  }
+
+  #tab-map .lt-map-layout.mobile-drawer-open .atlas-mobile-backdrop {
+    display: block;
+  }
+
+  .atlas-audio-target,
+  .atlas-audio-seek-wrap,
+  .atlas-btn-txt {
+    display: none;
+  }
+}

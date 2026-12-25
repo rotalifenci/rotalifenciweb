@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sivas'ın Dijital Tarih Atlası – TÜBİTAK 2204-B</title>
+  
+  <!-- Fontlar & İkonlar -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Three.js ve Eklentileri -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
+
+  <!-- Leaflet & MarkerCluster (Gerçek Coğrafi Harita) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+
+  <!-- Stil Dosyaları -->
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/cinematic-discovery.css">
+  <link rel="stylesheet" href="css/light-theme.css?v=8">
+  <link rel="stylesheet" href="css/atlas-viewer.css?v=17">
+  <link rel="stylesheet" href="css/leaflet-atlas.css?v=8">
+  <link rel="stylesheet" href="css/lab3d.css?v=13">
+  <link rel="stylesheet" href="css/miras-world.css?v=18">
+</head>
+<body class="theme-sivas theme-light-atlas">
+
+  <!-- ==================================================================== -->
+  <!-- TEK SATIRLI KURUMSAL ÜST MENÜ (HEADER ~72px) -->
+  <!-- ==================================================================== -->
+  <header class="atlas-header lt-header">
+    <div class="lt-header-inner">
+      <!-- Sol Kırmızı Kavisli Kurumsal Blok -->
+      <div class="lt-brand-block" onclick="SivasApp.switchTab('tab-map')" role="button" tabindex="0" title="Ana Sayfaya Dön">
+        <div class="lt-brand-logo">
+          <i class="fa-solid fa-landmark"></i>
+        </div>
+        <div class="lt-brand-text">
+          <span class="lt-brand-title">SİVAS'IN DİJİTAL TARİH ATLASI</span>
+          <span class="lt-brand-badge">TÜBİTAK 2204-B</span>
+        </div>
+      </div>
+
+      <!-- Orta Yatay Menü Bağlantıları -->
+      <nav class="lt-nav main-navigation" aria-label="Ana Menü">
+        <button class="nav-btn active" data-tab="tab-map">Tarihi Eserler Atlası</button>
+        <button class="nav-btn" data-tab="tab-monuments">Tarihi Eserler</button>
+        <button class="nav-btn" data-tab="tab-3d">3B Keşif</button>
+        <button class="nav-btn" data-tab="tab-comparison">Karşılaştırmalı Tarih</button>
+        <button class="nav-btn" data-tab="tab-timeline">Zaman Çizelgesi</button>
+        <button class="nav-btn" data-tab="tab-fieldwork">Okul Dışı Öğrenme</button>
+        <button class="nav-btn" data-tab="tab-sources">Kaynakça</button>
+      </nav>
+
+      <!-- Sağ Kırmızı Kavisli Aksiyon Alanı -->
+      <div class="lt-header-actions">
+        <button type="button" class="lt-route-pill" id="btnToggleRouteDrawer" title="Gezi Rotamı Aç/Kapat">
+          <i class="fa-solid fa-route"></i>
+          <span>Gezi Rotam</span>
+        </button>
+        <button type="button" class="lt-admin-btn btn-admin" id="btnOpenAdmin" title="Yönetim Paneli">
+          <i class="fa-solid fa-gear"></i>
+          <span>Yönetim Paneli</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================================================================== -->
+  <!-- ANA İÇERİK ALANI -->
+  <!-- ==================================================================== -->
+  <main class="atlas-main">
+
+    <!-- ------------------------------------------------------------------ -->
+    <!-- 1. SEKMELİK ALAN: 2 SÜTUNLU FERAH HARİTA EKRANI -->
+    <!-- ------------------------------------------------------------------ -->
+    <section id="tab-map" class="content-tab active">
+      <div class="lt-map-layout">
+        <!-- A) SOL PANEL: "Keşfetmeye Başla" & Seçilebilir Eser Listesi -->
+        <aside class="lt-sidebar-card" aria-label="Eser Filtreleme ve Liste">
+          <div class="lt-sidebar-head">
+            <h1 class="lt-sidebar-title">Keşfetmeye Başla</h1>
+            <p class="lt-sidebar-desc">
+              Tüm alanların seçilmesi zorunlu değildir. Aşağıdan filtreleyebilir veya doğrudan eser seçebilirsiniz.
+            </p>
+          </div>
+
+          <div class="lt-filter-stack">
+            <div class="lt-field">
+              <label for="districtFilter">İlçe</label>
+              <select id="districtFilter" class="lt-select">
+                <option value="all">Tümü (17 İlçe)</option>
+                <option value="merkez">Merkez</option>
+                <option value="divrigi">Divriği</option>
+                <option value="akincilar">Akıncılar</option>
+                <option value="altinyayla">Altınyayla</option>
+                <option value="dogansar">Doğanşar</option>
+                <option value="gemerek">Gemerek</option>
+                <option value="golova">Gölova</option>
+                <option value="gurun">Gürün</option>
+                <option value="hafik">Hafik</option>
+                <option value="imranli">İmranlı</option>
+                <option value="kangal">Kangal</option>
+                <option value="koyulhisar">Koyulhisar</option>
+                <option value="susehri">Suşehri</option>
+                <option value="sarkisla">Şarkışla</option>
+                <option value="ulas">Ulaş</option>
+                <option value="yildizeli">Yıldızeli</option>
+                <option value="zara">Zara</option>
+              </select>
+            </div>
+
+            <div class="lt-field">
+              <label for="periodSelectFilter">Dönem</label>
+              <select id="periodSelectFilter" class="lt-select">
+                <option value="all">Tümü</option>
+                <option value="selcuklu">Anadolu Selçuklu</option>
+                <option value="mengucekli">Mengücekli</option>
+                <option value="ilhanli">İlhanlı</option>
+                <option value="osmanli">Osmanlı</option>
+                <option value="diger">Cumhuriyet / Diğer</option>
+              </select>
+            </div>
+
+            <div class="lt-field">
+              <label for="typeFilter">Eser Türü</label>
+              <select id="typeFilter" class="lt-select">
+                <option value="all">Tümü (39 Eser)</option>
+                <option value="cami">Camii &amp; Mescit</option>
+                <option value="medrese">Medrese / Dârülhadis</option>
+                <option value="darussifa">Darüşşifa</option>
+                <option value="konak">Tarihî Konak</option>
+                <option value="han">Han / Kervansaray</option>
+                <option value="kopru">Tarihî Köprü</option>
+                <option value="hamam">Hamam</option>
+                <option value="turbe">Türbe / Kümbet</option>
+                <option value="kale">Kale &amp; Mescit</option>
+                <option value="muze">Tarihî Müze Binası</option>
+                <option value="idari">Tarihî İdari Yapı</option>
+                <option value="diger">Diğer Tarihî Yapı</option>
+              </select>
+            </div>
+
+            <div class="lt-field">
+              <label for="searchMonumentInput">Tarihi Eser Ara / Seç</label>
+              <div class="lt-search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="searchMonumentInput" class="lt-input" placeholder="Eser adı yazın..." autocomplete="off" />
+              </div>
+            </div>
+          </div>
+
+          <div class="lt-list-header">
+            <span>Tarihi Eserler</span>
+            <span class="lt-list-count" id="sidebarMonumentCount">39 eser</span>
+          </div>
+
+          <div class="lt-monument-list" id="sidebarMonumentList" role="list">
+            <!-- JS ile seçilebilir eser kartları doldurulur -->
+          </div>
+        </aside>
+
+        <!-- B) SAĞ PANEL: Tek Satır Araç Çubuklu, Kenarlıksız & Gerçek Tam Ekran Canva Atlas -->
+        <div class="atlas-panel" id="atlasPanel" aria-label="Tarihi Eserler Atlası Görüntüleyici">
+          <!-- Tek Satır, Dokunmatik Uyumlu (min 44px) Araç Çubuğu -->
+          <div class="atlas-single-bar" role="toolbar" aria-label="Atlas Kontrolleri">
+            <div class="atlas-bar-left">
+              <button type="button" class="atlas-tb-btn" id="atlasToggleSidebarBtn" aria-label="Sol Paneli Gizle veya Göster">
+                <i class="fa-solid fa-angles-left"></i> <span>Paneli Gizle</span>
+              </button>
+              <span class="atlas-audio-target" id="atlasAudioTarget">Tarihi Eserler Atlası</span>
+              <span id="atlasAudioStatus" class="atlas-audio-status" aria-live="polite"></span>
+            </div>
+
+            <div class="atlas-bar-right">
+              <button type="button" class="atlas-tb-btn primary" id="atlasSpeechPlay" aria-label="Sesli Dinle veya Devam Et">
+                <i class="fa-solid fa-volume-high"></i> <span class="atlas-btn-txt">Sesli Dinle</span>
+              </button>
+              <button type="button" class="atlas-tb-btn" id="atlasSpeechPause" aria-label="Duraklat" style="display:none;">
+                <i class="fa-solid fa-pause"></i> <span class="atlas-btn-txt">Duraklat</span>
+              </button>
+              <button type="button" class="atlas-tb-btn" id="atlasSpeechStop" aria-label="Durdur ve Başa Sar" style="display:none;">
+                <i class="fa-solid fa-stop"></i>
+              </button>
+              <div class="atlas-audio-seek-wrap" title="Sesi ileri veya geri sar">
+                <input type="range" id="atlasAudioSeek" class="atlas-audio-seek" min="0" max="100" step="0.5" value="0" disabled aria-label="Ses ilerleme çubuğu">
+                <span id="atlasAudioTime" class="atlas-audio-time">00:00 / 00:00</span>
+              </div>
+              <select id="atlasSpeechRate" class="atlas-rate-select" aria-label="Oynatma hızı">
+                <option value="0.75">0.75x</option>
+                <option value="1" selected>1x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+              </select>
+              <a id="atlasExternalLink" class="atlas-tb-btn" href="https://canva.link/7rkfjwst81dx5fo" target="_blank" rel="noopener" aria-label="Yeni Sekmede Aç" title="Yeni Sekmede Aç">
+                <i class="fa-solid fa-up-right-from-square"></i> <span class="atlas-btn-txt">Yeni Sekmede Aç</span>
+              </a>
+              <button type="button" class="atlas-tb-btn active" id="atlasFullscreenBtn" aria-label="Tam Ekran">
+                <i class="fa-solid fa-expand"></i> <span class="atlas-btn-txt">Tam Ekran</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="atlasAriaLive" class="atlas-sr-only" aria-live="polite"></div>
+
+          <!-- Esnek, Kenarlıksız, Açık Zeminli Canva Iframe Alanı (Overlay Yok!) -->
+          <div class="atlas-iframe-wrap" id="atlasViewport">
+            <iframe
+              id="atlasCanvaIframe"
+              class="atlas-canva-iframe"
+              title="Sivas Tarihi Eserler Atlası"
+              allow="fullscreen; autoplay"
+              allowfullscreen
+              loading="eager"
+              referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+
+            <div class="atlas-fallback-box" id="atlasFallbackBox" style="display: none;">
+              <i class="fa-solid fa-book-open" style="font-size:2.4rem;color:#C8102E;"></i>
+              <h3 style="margin:0;color:#0F172A;">Atlas Gömülü Görünümü Engellendi</h3>
+              <p style="margin:0;max-width:440px;color:#475569;font-size:14px;">
+                Okul ağı veya tarayıcı güvenlik ayarları nedeniyle atlas bu pencerede açılamadı. Aşağıdaki butonla yeni sekmede tam ekran açabilirsiniz.
+              </p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+                <a class="atlas-tb-btn primary" href="https://canva.link/7rkfjwst81dx5fo" target="_blank" rel="noopener">
+                  <i class="fa-solid fa-up-right-from-square"></i> Yeni Sekmede Aç
+                </a>
+                <button type="button" class="atlas-tb-btn" id="atlasFallbackClose">Kapat</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Mobil Çekmece Karartma Katmanı -->
+        <div id="atlasMobileBackdrop" class="atlas-mobile-backdrop" aria-hidden="true"></div>
+
+        <!-- Sağ Taraf: Seçilen İlçe Bilgi Çekmecesi (Drawer) -->
+        <aside class="district-info-panel" id="districtInfoPanel" style="display: none;">
+          <div class="district-panel-header">
+            <div class="district-title-wrap">
+              <span class="district-badge-tag"><i class="fa-solid fa-map-pin"></i> Sivas İlçesi</span>
+              <h3 id="panelDistrictTitle">DİVRİĞİ</h3>
+              <span id="panelMonumentCount" class="district-count-pill">1 Kayıtlı Eser</span>
+            </div>
+            <button id="btnCloseDistrictPanel" class="btn-close-panel" title="Paneli Kapat">&times;</button>
+          </div>
+
+          <div class="district-panel-body">
+            <p class="district-summary-text" id="panelDistrictDesc"></p>
+
+            <div class="district-monuments-section">
+              <div class="section-title-flex">
+                <h4><i class="fa-solid fa-landmark"></i> Tarihî Kültürel Miraslar</h4>
+                <span id="panelActiveFilterTag" class="active-filter-badge"></span>
+              </div>
+              <div class="district-monuments-list" id="panelMonumentsList">
+                <!-- Dinamik eser kartları JS ile doldurulur -->
+              </div>
+            </div>
+          </div>
+
+          <div class="district-panel-footer">
+            <button class="btn-panel-action" id="btnAddMonumentForDistrict">
+              <i class="fa-solid fa-plus-circle"></i> Bu İlçeye Eser Ekle
+            </button>
+            <button class="btn-panel-action secondary" id="btnResetFromPanel">
+              <i class="fa-solid fa-arrows-rotate"></i> Tüm Sivas'ı Göster
+            </button>
+          </div>
+        </aside>
+
+        <!-- Açılır/Kapanır Tarihî Gezi Rotası Çekmecesi -->
+        <aside class="route-planner-drawer" id="routePlannerDrawer" style="display: none;">
+          <div class="route-drawer-header">
+            <h3><i class="fa-solid fa-route"></i> Tarihî Gezi Rotası Planlayıcı</h3>
+            <button class="btn-close-panel" id="btnCloseRouteDrawer">&times;</button>
+          </div>
+          <p class="card-hint">Haritadaki eserlere tıklayarak veya listeye basarak okul dışı öğrenme gezi rotanızı oluşturun.</p>
+          <ul class="route-list" id="routeList">
+            <li class="route-empty">Henüz rota noktası eklenmedi. Eser kartlarındaki 'Rotaya Ekle' butonunu kullanın.</li>
+          </ul>
+          <div class="route-footer" id="routeFooter" style="display: none;">
+            <div class="route-summary">
+              <span id="routeStopCount">0 Durak</span> • <span id="routeDistance">~1.2 km Yürüme</span>
+            </div>
+            <div class="route-action-buttons">
+              <button class="btn-action-primary" id="btnPrintRoute">
+                <i class="fa-solid fa-print"></i> Gezi Kılavuzunu İndir
+              </button>
+              <button class="btn-action-secondary" id="btnClearRoute">
+                <i class="fa-solid fa-trash-can"></i> Temizle
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------ -->
+    <!-- 2. SEKMELİK ALAN: TARİHÎ ESERLER VE ÇİFTE MİNARELİ ÖZEL İNCELEME -->
+    <!-- ------------------------------------------------------------------ -->
+    <section id="tab-monuments" class="content-tab">
+      <div class="section-container">
+        <!-- İnce ve Kompakt Filtre Çubuğu (Harita + Alt Katalog Eş Zamanlı) -->
+        <div class="lf-filter-bar" role="region" aria-label="Tarihi Eserler Filtre Çubuğu">
+          <div class="lf-filter-item">
+            <label for="lfFilterDistrict">İlçe:</label>
+            <select id="lfFilterDistrict" class="lf-select">
+              <option value="all">Tümü (17 İlçe)</option>
+              <option value="Merkez">Merkez</option>
+              <option value="Divriği">Divriği</option>
+              <option value="Kangal">Kangal</option>
+              <option value="Ulaş">Ulaş</option>
+              <option value="Yıldızeli">Yıldızeli</option>
+              <option value="Altınyayla">Altınyayla</option>
+              <option value="Gürün">Gürün</option>
+            </select>
+          </div>
+          <div class="lf-filter-item">
+            <label for="lfFilterType">Tür:</label>
+            <select id="lfFilterType" class="lf-select">
+              <option value="all">Tümü</option>
+              <option value="cami">Camii &amp; Mescit</option>
+              <option value="medrese">Medrese</option>
+              <option value="darussifa">Darüşşifa</option>
+              <option value="konak">Tarihî Konak</option>
+              <option value="han">Han / Kervansaray</option>
+              <option value="kopru">Tarihî Köprü</option>
+              <option value="hamam">Hamam</option>
+              <option value="turbe">Türbe / Kümbet</option>
+              <option value="kale">Kale &amp; Mescit</option>
+              <option value="muze">Müze Binası</option>
+              <option value="idari">İdari Yapı</option>
+              <option value="diger">Diğer</option>
+            </select>
+          </div>
+          <div class="lf-filter-item">
+            <input type="search" id="lfFilterSearch" class="lf-search-input" placeholder="Eser veya ilçe ara..." autocomplete="off" />
+          </div>
+          <span class="lf-count-pill" id="lfResultCount">39 eser</span>
+        </div>
+
+        <!-- Tam Genişlik Gerçek Coğrafi Harita (Leaflet + MarkerCluster) -->
+        <div class="lf-map-shell">
+          <div id="sivasLeafletMap" aria-label="Sivas 39 Tarihi Eser Gerçek Haritası"></div>
+
+          <button type="button" id="lfBtnResetView" class="lf-reset-floating" title="Sivas'a Odakla (Sıfırla)">
+            <i class="fa-solid fa-crosshairs"></i> Sivas'a Odakla
+          </button>
+
+          <div class="lf-layer-toggle" role="group" aria-label="Harita Katmanı">
+            <button type="button" id="lfBtnMapLayer" class="lf-layer-btn active">Harita</button>
+            <button type="button" id="lfBtnSatLayer" class="lf-layer-btn">Uydu</button>
+          </div>
+        </div>
+
+        <!-- 39 Eserin Tam Kart Listesi (Temiz 3/4 Sütun Grid) -->
+        <div class="monuments-header-bar">
+          <h3>Sivas Türk-İslam Tarihî Eserleri (39 Eser)</h3>
+          <p>Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçütle seçilen tarihî ve mimari eserlerin tamamı.</p>
+        </div>
+
+        <div class="monuments-grid" id="monumentsGrid">
+          <!-- JS tarafından 39 eser kartı doldurulur -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------ -->
+    <!-- 3. SEKME: EREN VE AYBÜKE İLE MİRASIN İZİNDE (3B GEZİ VE KEŞİF)     -->
+    <!-- ------------------------------------------------------------------ -->
+    <section id="tab-3d" class="content-tab">
+      <div class="mw-shell" id="mwShell">
+        <!-- Three.js 3B Tarihî Dünya Tuvali -->
+        <div id="mwCanvasHost" aria-label="3B Tarihî Gezi ve Keşif Dünyası"></div>
+        <!-- Etkileşim Noktaları (26px Ekran-İzdüşümlü Katman) -->
+        <div id="mwHotspotLayer"></div>
+
+        <!-- Temsili Çevre Notu -->
+        <div class="mw-rep-badge">
+          <i class="fa-solid fa-circle-info"></i> Eğitim amaçlı temsili keşif çevresi &bull; Gerçek eser .glb modelleriyle gezi
+        </div>
+
+        <!-- Sol Üst HUD: Karakter & Gezi İlerlemesi & Bölge Seçimi -->
+        <div class="mw-hud-tl">
+          <div class="mw-hud-card">
+            <div class="mw-char-row">
+              <div class="mw-avatar-dot" id="mwHudAvatar">E</div>
+              <div style="min-width:0;">
+                <div id="mwHudCharName" style="font-size:14.5px;font-weight:800;line-height:1.1;">Eren</div>
+                <div style="font-size:11px;color:#64748b;font-weight:700;">Mirasın İzinde • 3B Gezi</div>
+              </div>
+              <button type="button" class="mw-pill-btn" id="mwBtnChangeChar" style="margin-left:auto;padding:0 8px;" title="Karakteri veya Modu Değiştir">
+                <i class="fa-solid fa-user-pen"></i>
+              </button>
+            </div>
+            <div class="mw-progress-mini" id="mwHudProgress">
+              <span>Eser: 0/13</span><span>Görev: 0</span><span>Mühür: 0</span>
+            </div>
+            <select id="mwZoneSelect" class="mw-zone-select" aria-label="Keşif Bölgesi Seç"></select>
+          </div>
+        </div>
+
+        <!-- Sağ Üst HUD: Mini Harita + Araçlar -->
+        <div class="mw-hud-tr">
+          <div class="mw-top-tools">
+            <select id="mwQualitySelect" class="mw-pill-btn" aria-label="Grafik Kalitesi">
+              <option value="auto">Kalite: Otomatik</option>
+              <option value="low">Düşük</option>
+              <option value="medium">Orta</option>
+              <option value="high">Yüksek</option>
+            </select>
+            <button type="button" class="mw-pill-btn dark" id="mwBtnFullscreen" title="Tam Ekran">
+              <i class="fa-solid fa-expand"></i> Tam Ekran
+            </button>
+          </div>
+          <div class="mw-minimap-box" id="mwMinimapBox">
+            <div class="mw-minimap-head">
+              <span><i class="fa-solid fa-map"></i> Gezi Haritası (M)</span>
+              <button type="button" class="mw-pill-btn" id="mwBtnExpandMap" style="min-height:24px;padding:0 7px;font-size:10.5px;">Büyüt</button>
+            </div>
+            <canvas id="mwMinimapCanvas" width="220" height="220"></canvas>
+            <div class="mw-minimap-actions">
+              <button type="button" class="mw-pill-btn" id="mwBtnReturnRoute" style="flex:1;justify-content:center;">Rotaya Dön</button>
+              <button type="button" class="mw-pill-btn primary" id="mwBtnNextStop" style="flex:1;justify-content:center;">Sonraki Eser</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Yaklaşma Banner: Esere yaklaşınca çıkar -->
+        <div class="mw-approach-banner" id="mwApproachBanner">
+          <div>
+            <div style="font-size:10.5px;color:#fcd34d;font-weight:800;text-transform:uppercase;">Yaklaştığınız Tarihî Eser</div>
+            <div id="mwApproachName" style="font-size:15px;font-weight:800;">Eser Adı</div>
+          </div>
+          <button type="button" class="mw-pill-btn primary" id="mwBtnApproachInspect">
+            <i class="fa-solid fa-magnifying-glass"></i> Eseri İncele (E)
+          </button>
+        </div>
+
+        <!-- Dokunmatik Sanal Joystick ve Butonlar (Mobil/Tablet/Akıllı Tahta) -->
+        <div class="mw-touch-controls" aria-label="Dokunmatik Karakter Kontrolleri">
+          <div class="mw-joystick" id="mwJoystick">
+            <div class="mw-joystick-knob" id="mwJoystickKnob"></div>
+          </div>
+          <div class="mw-touch-btns">
+            <button type="button" class="mw-pill-btn dark" id="mwBtnTouchRun"><i class="fa-solid fa-person-running"></i> Koş</button>
+          </div>
+        </div>
+
+        <!-- Alt HUD: Aktif Keşif Görevi, Rehber Konuşması ve Aksiyonlar -->
+        <div class="mw-hud-bottom">
+          <div>
+            <div class="mw-guide-toast" id="mwGuideToast" style="display:none;"></div>
+            <div class="mw-quest-bar">
+              <div class="mw-quest-tag"><i class="fa-solid fa-compass"></i> Aktif Keşif Görevi</div>
+              <div id="mwQuestText" style="font-size:13px;font-weight:700;line-height:1.4;">Başlamak için karakterini seç ve gezi rotasına katıl.</div>
+            </div>
+          </div>
+
+          <div class="mw-bottom-actions">
+            <button type="button" class="mw-pill-btn" id="mwExitInspectBtn" style="display:none;background:#0f172a;color:#fff;border-color:#0f172a;">
+              <i class="fa-solid fa-person-walking"></i> Karakter Kontrolüne Dön
+            </button>
+            <button type="button" class="mw-pill-btn primary" id="mwBtnInteract"><i class="fa-solid fa-eye"></i> İncele (E)</button>
+            <button type="button" class="mw-pill-btn" id="mwBtnQuest"><i class="fa-solid fa-flag-checkered"></i> Görevi Yap</button>
+            <button type="button" class="mw-pill-btn" id="mwBtnHint"><i class="fa-solid fa-lightbulb"></i> İpucu</button>
+            <button type="button" class="mw-pill-btn dark" id="mwBtnPassport"><i class="fa-solid fa-passport"></i> Kültürel Miras Pasaportu</button>
+            <button type="button" class="mw-pill-btn" onclick="SivasApp.switchTab('tab-map')"><i class="fa-solid fa-book-open"></i> Atlas</button>
+          </div>
+        </div>
+
+        <!-- Karakter Seçim ve Keşif Modu Giriş Ekranı -->
+        <div class="mw-entry-overlay" id="mwEntryOverlay">
+          <div class="mw-entry-card">
+            <div class="mw-entry-head">
+              <span class="mw-entry-kicker">TÜBİTAK 2204-B • 3B Okul Dışı Öğrenme Oyunu</span>
+              <h2>Eren ve Aybüke ile Mirasın İzinde</h2>
+              <p>Atlas bölümünde öğrendiğin tarihî eserleri 3B meydanda gezerek, inceleyerek ve keşif mühürleri toplayarak pekiştir.</p>
+            </div>
+
+            <div class="mw-char-grid">
+              <div class="mw-char-card selected" data-char="eren" role="button" tabindex="0">
+                <div class="mw-char-preview">
+                  <i class="fa-solid fa-user-graduate"></i>
+                  <span class="mw-glb-pill">/models/eren.glb (Yönetim Panelinden Yüklenebilir)</span>
+                </div>
+                <h3>Eren</h3>
+                <p>Tarihî Keşif Rehberi • Yüklenen .glb modeli birebir kullanılır.</p>
+              </div>
+              <div class="mw-char-card" data-char="aybuke" role="button" tabindex="0">
+                <div class="mw-char-preview">
+                  <i class="fa-solid fa-user-tie"></i>
+                  <span class="mw-glb-pill">/models/aybuke.glb (Yönetim Panelinden Yüklenebilir)</span>
+                </div>
+                <h3>Aybüke</h3>
+                <p>Kültürel Miras Rehberi • Yüklenen .glb modeli birebir kullanılır.</p>
+              </div>
+            </div>
+
+            <div class="mw-mode-row">
+              <div class="mw-mode-group">
+                <button type="button" class="mw-mode-btn active" data-mode="guided">
+                  <i class="fa-solid fa-route"></i> Rehberli Gezi
+                </button>
+                <button type="button" class="mw-mode-btn" data-mode="free">
+                  <i class="fa-solid fa-compass"></i> Serbest Keşif
+                </button>
+              </div>
+              <span style="font-size:12px;color:#64748b;">Bilgisayar: <strong>WASD</strong> / Yön • <strong>Shift</strong> Koş • <strong>E</strong> İncele • <strong>M</strong> Harita</span>
+            </div>
+
+            <button type="button" class="mw-start-btn" id="mwStartBtn">
+              <i class="fa-solid fa-play"></i> Keşfe Başla
+            </button>
+          </div>
+        </div>
+
+        <!-- Etkileşim Noktası / Görev / Pasaport Ortak Modalı -->
+        <div class="mw-modal-backdrop" id="mwInfoModal" role="dialog" aria-modal="true">
+          <div class="mw-modal-card">
+            <div class="mw-modal-head">
+              <h3 id="mwInfoModalTitle">Bilgi</h3>
+              <button type="button" id="mwBtnCloseInfo" style="background:none;border:none;font-size:24px;line-height:1;cursor:pointer;color:#475569;" aria-label="Kapat">&times;</button>
+            </div>
+            <div id="mwInfoModalBody"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------ -->
+    <!-- 4. SEKMELİK ALAN: KARŞILAŞTIRMALI TARİH İNCELEME MODÜLÜ (10 KRİTER) -->
+    <!-- ------------------------------------------------------------------ -->
+    <section id="tab-comparison" class="content-tab">
+      <div class="section-container">
+        <div class="comparison-header">
+          <h2><i class="fa-solid fa-code-compare"></i> Karşılaştırmalı Tarih İnceleme Modülü</h2>
+          <p>
+            Sivas'taki farklı dönem ve işlevlere sahip tarihî yapıları bilimsel 10 ölçüt üzerinden yan yana karşılaştırın; tarihsel değişim, süreklilik ve mimari tercihlere dair çıkarımlarınızı kaydedin.
+          </p>
+
+          <!-- Hızlı Kıyaslama Seçeneği -->
+          <div class="comparison-preset-bar">
+            <strong>Tavsiye Edilen Kıyaslama:</strong>
+            <button class="btn-preset" id="btnPreset1271">
+              <i class="fa-solid fa-bolt"></i> 1271 Yılı Üçlüsü: Çifte Minareli vs Gök Medrese vs Buruciye
+            </button>
+            <button class="btn-preset" id="btnPresetDarussifa">
+              <i class="fa-solid fa-heart-pulse"></i> Tıp & Şifa Mirası: Şifaiye vs Divriği Darüşşifası
+            </button>
+          </div>
+        </div>
+
+        <!-- Eser Seçim Seçicileri -->
+        <div class="comparison-selector-row">
+          <div class="selector-col">
+            <label>1. Tarihî Eser:</label>
+            <select id="compareSelect1" class="custom-select"></select>
+          </div>
+          <div class="selector-col">
+            <label>2. Tarihî Eser:</label>
+            <select id="compareSelect2" class="custom-select"></select>
+          </div>
+          <div class="selector-col">
+            <label>3. Tarihî Eser (Opsiyonel):</label>
+            <select id="compareSelect3" class="custom-select"></select>
+          </div>
+        </div>
+
+        <!-- Karşılaştırma Tablosu (10 Ölçüt) -->
+        <div class="comparison-table-wrapper">
+          <table class="comparison-table" id="comparisonTable">
+            <thead>
+              <tr>
+                <th class="crit-col">Karşılaştırma Ölçütü</th>
+                <th id="thEser1">1. Eser</th>
+                <th id="thEser2">2. Eser</th>
+                <th id="thEser3">3. Eser</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonTableBody">
+              <!-- JS ile 10 kriter satırı doldurulur -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Öğrenci Bilimsel Çıkarım ve Not Alanı -->
+        <div class="student-inference-card">
+          <div class="card-title-row">
+            <h4><i class="fa-solid fa-pen-nib"></i> Bilimsel Tarihsel Çıkarım Şablonu (TÜBİTAK 2204-B)</h4>
+            <span class="badge-hint"><i class="fa-solid fa-scale-balanced"></i> İddia • Kanıt • Gerekçe • Sonuç</span>
+          </div>
+          <p class="inference-help">
+            Yukarıdaki karşılaştırmadan hareketle; tarihsel düşünme basamaklarını kullanarak hipotezinizi ve kanıtlarınızı yapılandırılmış şablona kaydediniz:
+          </p>
+
+          <div class="structured-inquiry-grid">
+            <div class="inquiry-field">
+              <label><i class="fa-solid fa-lightbulb"></i> 1. İddiam (Tez / Varsayım):</label>
+              <input type="text" id="txtInferenceClaim" placeholder="Örn: 1271 yılında aynı meydanda yapılan medreseler, İlhanlı ve Selçuklu atölyelerinin farklı bezeme anlayışlarını yansıtır." />
+            </div>
+
+            <div class="inquiry-field">
+              <label><i class="fa-solid fa-scroll"></i> 2. Kanıtım (Tarihî Belge / Taş İşçiliği / Kitabe):</label>
+              <textarea id="txtInferenceEvidence" rows="2" placeholder="Örn: Gök Medrese taçkapısındaki Hayat Ağacı kabartması ile Çifte Minare'nin mukarnaslı derin geometrik yıldız geçmeleri..."></textarea>
+            </div>
+
+            <div class="inquiry-field">
+              <label><i class="fa-solid fa-brain"></i> 3. Gerekçem (Tarihsel Akıl Yürütme):</label>
+              <textarea id="txtInferenceReasoning" rows="2" placeholder="Örn: Banilerin farklı siyasi kimlikleri (Sahip Ata ve Cüveynî) ve farklı usta gruplarıyla çalışmaları bu üslup çeşitliliğine yol açmıştır..."></textarea>
+            </div>
+
+            <div class="inquiry-field">
+              <label><i class="fa-solid fa-flag-checkered"></i> 4. Sonucum (Tarihsel Çıkarım):</label>
+              <textarea id="txtStudentInference" rows="2" placeholder="Örn: Sivas, 13. yüzyılda yalnızca bir ticaret merkezi değil; farklı mimari ekollerin buluştuğu bir kültür ve sanat başkentidir."></textarea>
+            </div>
+          </div>
+
+          <div class="inference-actions">
+            <button class="btn-action-primary" id="btnSaveInference">
+              <i class="fa-solid fa-floppy-disk"></i> Çıkarımımı Kaydet
+            </button>
+            <button class="btn-action-secondary" id="btnExportInference">
+              <i class="fa-solid fa-print"></i> TÜBİTAK Raporu Yazdır / PDF
+            </button>
+            <span id="saveStatusInference" class="save-status"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------ -->
+    <!-- 5. SEKMELİK ALAN: TARİHSEL ZAMAN ÇİZELGESİ -->
+    <!-- ------------------------------------------------------------------ -->
+    <section id="tab-timeline" class="content-tab">
+      <div class="section-container">
+        <div class="timeline-intro">
+          <h2><i class="fa-solid fa-timeline"></i> Sivas Tarihsel Zaman Çizelgesi (1196 – 1919)</h2>
+          <p>
+            Sivas'ın 800 yılı aşan imar serüveninde Danişmendliler, Selçuklular, Mengücekliler, İlhanlılar, Osmanlılar ve Milli Mücadele dönemlerinin mimari tanıkları kronolojik olarak dizilmiştir.
+          </p>
+        </div>
+
+        <!-- Zaman Çizelgesi Gövdesi -->
+        <div class="timeline-wrapper">
+          <div class="timeline-track" id="timelineTrack">
+            <!-- JS tarafından kronolojik sırada basılır -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------ -->
+    <!-- 6. SEKMELİK ALAN: OKUL DIŞI ÖĞRENME ("Dijital Gezi" & "Yerinde Keşif" + Ön/Son Test) -->
+    <!-- ------------------------------------------------------------------ -->
+    <section id="tab-fieldwork" class="content-tab">
+      <div class="section-container">
+        <div class="fieldwork-header">
+          <h2><i class="fa-solid fa-graduation-cap"></i> Okul Dışı Öğrenme Modülü</h2>
+          <p>
+            Müze ve tarihî alanları yalnızca gezilen bir yer olmaktan çıkarıp aktif bir araştırma laboratuvarına dönüştürün.
+          </p>
+
+          <!-- Dijital Gezi vs Yerinde Keşif Mod Geçişi -->
+          <div class="fieldwork-mode-switch">
+            <button class="mode-btn active" id="btnModeDigital">
+              <i class="fa-solid fa-laptop"></i> 1. Dijital Gezi Modu (Sınıfta / Evde 3B İnceleme)
+            </button>
+            <button class="mode-btn" id="btnModePhysical">
+              <i class="fa-solid fa-person-walking"></i> 2. Yerinde Keşif Modu (Tarihî Mekânda Sahada)
+            </button>
+          </div>
+        </div>
+
+        <div class="fieldwork-content-grid">
+          <!-- Sol Sütun: Gözlem ve Saha Görevleri -->
+          <div class="fieldwork-tasks-card">
+            <h3 id="modeCardTitle"><i class="fa-solid fa-clipboard-check"></i> Tarihî Mekân Gözlem Görevleri</h3>
+            <p id="modeCardDesc">Sivas Kent Meydanı'ndaki eserleri yerinde veya dijital model üzerinde incelerken bu görevleri tamamlayınız:</p>
+            
+            <div class="checklist-container" id="tasksChecklist">
+              <!-- JS ile görevler listelenir -->
+            </div>
+
+            <div class="field-notes-box">
+              <label><i class="fa-solid fa-note-sticky"></i> Saha / Model Gözlem Notlarım:</label>
+              <textarea id="txtFieldNotes" placeholder="Gözlemlerinizi, yapının taş rengini, ortam seslerini ve kitabe durumunu buraya yazınız..."></textarea>
+              <button class="btn-action-secondary" id="btnSaveFieldNotes">
+                <i class="fa-solid fa-floppy-disk"></i> Notları Kaydet
+              </button>
+            </div>
+          </div>
+
+          <!-- Sağ Sütun: TÜBİTAK 2204-B Ön Test & Son Test Değerlendirme Bölümü -->
+          <div class="assessment-card">
+            <div class="card-header-flex">
+              <h3><i class="fa-solid fa-spell-check"></i> Ön Test / Son Test Değerlendirme</h3>
+              <div class="test-type-toggle">
+                <button class="test-pill active" id="btnTogglePreTest">Ön Test</button>
+                <button class="test-pill" id="btnTogglePostTest">Son Test</button>
+              </div>
+            </div>
+            <p class="test-info-text" id="testInfoText">
+              Gezi öncesinde mevcut tarihsel bilgi düzeyinizi ölçmek için 5 soruyu yanıtlayınız.
+            </p>
+
+            <form id="assessmentForm" class="assessment-questions-list">
+              <!-- JS ile 5 soru basılır -->
+            </form>
+
+            <div class="assessment-actions">
+              <button type="button" class="btn-action-primary" id="btnSubmitTest">
+                <i class="fa-solid fa-check-double"></i> Testi Tamamla ve Değerlendir
+              </button>
+            </div>
+
+            <!-- Test Sonuç Özeti -->
+            <div id="testResultBox" class="test-result-box" style="display: none;">
+              <div class="score-display">
+                <span class="score-num" id="scoreNum">0 / 5</span>
+                <span class="score-label" id="scoreLabel">Başarı Puanı</span>
+              </div>
+              <p id="scoreFeedback">Geri bildirim</p>
+              <div class="test-export-btns">
+                <button class="btn-action-secondary" id="btnExportTestResults">
+                  <i class="fa-solid fa-download"></i> TÜBİTAK Raporu İçin CSV/Veri İndir
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------ -->
+    <!-- 7. SEKMELİK ALAN: KAYNAKÇA (AKADEMİK VE TESCİLLİ LİTERATÜR) -->
+    <!-- ------------------------------------------------------------------ -->
+    <section id="tab-sources" class="content-tab">
+      <div class="section-container">
+        <div class="sources-card">
+          <div style="background:#FDF2F4;border:1px solid #FECACA;border-left:5px solid #C8102E;border-radius:12px;padding:16px 18px;margin-bottom:20px;">
+            <h3 style="margin:0 0 6px;color:#0F172A;font-size:1.05rem;">
+              <i class="fa-solid fa-filter" style="color:#C8102E;"></i> Bilimsel Kapsam ve Eser Seçim Metodolojisi (81 → 39 Eser)
+            </h3>
+            <p style="margin:0 0 8px;color:#334155;font-size:14px;">
+              Bu platformdaki nihai <strong>39 eser</strong>, <strong>T.C. Kültür ve Turizm Bakanlığı Türkiye Kültür Portalı</strong>'ndaki <strong>81 Sivas kaydı</strong> arasından aşağıdaki 3 bilimsel ölçüt uygulanarak seçilmiştir:
+            </p>
+            <ol style="margin:0;padding-left:20px;color:#0F172A;font-size:14px;line-height:1.55;">
+              <li><strong>Tarihî ve mimari yapı</strong> niteliği taşıması (doğal alanlar kapsam dışı bırakılmıştır).</li>
+              <li>İlk inşa tarihinin <strong>1900 öncesi</strong> olması (1900 sonrası yapılar kapsam dışıdır).</li>
+              <li><strong>Türk-İslam medeniyetine</strong> ait kültürel miras yapısı olması.</li>
+            </ol>
+          </div>
+          <h2><i class="fa-solid fa-book-bookmark"></i> Bilimsel Kaynakça ve Arşiv Belgeleri</h2>
+          <p>
+            "Sivas'ın Dijital Tarih Atlası" platformundaki bütün tarihsel dönemler, kitabe transkripsiyonları, baniler ve mimari plan verileri aşağıdaki akademik kaynaklar ve resmî kültür varlıkları envanterleri üzerinden doğrulanmıştır:
+          </p>
+
+          <div class="sources-category">
+            <h4><i class="fa-solid fa-graduation-cap"></i> Temel Monografiler ve Akademik Eserler</h4>
+            <ul class="sources-list">
+              <li><strong>Karamağara, H. (1964).</strong> <em>Sivas Çifte Minareli Medrese Kazısı.</em> Türk Arkeoloji Dergisi, Sayı XIII-2, s. 220–235.</li>
+              <li><strong>Kuran, A. (1969).</strong> <em>Anadolu Medreseleri, Cilt I.</em> Ankara: Orta Doğu Teknik Üniversitesi Mimarlık Fakültesi Yayınları.</li>
+              <li><strong>Sözen, M. (1970).</strong> <em>Anadolu Medreseleri: Selçuklu ve Beylikler Devri (Cilt 1-2).</em> İstanbul: İTÜ Mimarlık Fakültesi.</li>
+              <li><strong>Kuban, D. (2001).</strong> <em>Cennetin Kapıları: Divriği Ulu Camii ve Şifahanesi.</em> İstanbul: Yapı Kredi Yayınları.</li>
+              <li><strong>Cantay, G. (1992).</strong> <em>Anadolu Selçuklu Dönemi Şifahaneleri.</em> Ankara: Atatürk Kültür Merkezi Yayınları.</li>
+              <li><strong>Gabriel, A. (1934).</strong> <em>Monuments Turcs d'Anatolie, Tome II: Sivas, Amasya.</em> Paris: De Boccard.</li>
+              <li><strong>Öney, G. (1992).</strong> <em>Anadolu Selçuklu Çini Sanatı.</em> Ankara: Türkiye İş Bankası Kültür Yayınları.</li>
+              <li><strong>Çulpan, C. (1975).</strong> <em>Türk Taş Köprüleri (Ortaçağdan Osmanlı Devri Sonuna Kadar).</em> Ankara: Türk Tarih Kurumu Basımevi.</li>
+            </ul>
+          </div>
+
+          <div class="sources-category">
+            <h4><i class="fa-solid fa-building-columns"></i> Resmî Kurum Envanterleri ve Arşiv Kayıtları</h4>
+            <ul class="sources-list">
+              <li><strong>T.C. Kültür ve Turizm Bakanlığı</strong>, Sivas Kültür Varlıklarını Koruma Bölge Kurulu Tescil Fişleri ve Rölöve Raporları.</li>
+              <li><strong>Vakıflar Genel Müdürlüğü</strong>, Sivas Vakıf Eserleri Kitabe Külliyatı ve Vakfiyeler Arşivi.</li>
+              <li><strong>UNESCO World Heritage Centre</strong>, <em>Divriği Great Mosque and Hospital</em> (Ref: 358, Inscribed 1985).</li>
+              <li><strong>Atatürk Araştırma Merkezi</strong>, <em>Sivas Kongresi Tutanakları ve Heyet-i Temsiliye Belgeleri</em>, Ankara.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================================================================== -->
+  <!-- MODAL: DİJİTAL BİLGİ KİTABESİ (8 ALANLI TAŞ LEVHA TASARIMI) -->
+  <!-- ==================================================================== -->
+  <div id="modalDigitalTablet" class="atlas-modal" style="display: none;">
+    <div class="modal-backdrop" onclick="SivasApp.closeModals()"></div>
+    <div class="modal-panel stone-tablet-panel">
+      <button class="modal-close" onclick="SivasApp.closeModals()">&times;</button>
+      <div class="tablet-header">
+        <div class="tablet-ornament"><i class="fa-solid fa-scroll"></i></div>
+        <h3>DİJİTAL BİLGİ KİTABESİ</h3>
+        <p class="tablet-sub">Tarihî yapının önündeki etkileşimli bilgilendirme levhası (Özgün tarihî kitabe ile karıştırılmamalıdır)</p>
+      </div>
+
+      <div class="tablet-content-grid" id="tabletContentGrid">
+        <!-- JS ile 8 zorunlu alan doldurulur -->
+      </div>
+
+      <div class="tablet-footer">
+        <button class="btn-action-primary" id="btnSwitchToRealInscription">
+          <i class="fa-solid fa-feather-pointed"></i> Eserin Gerçek Tarihî Kitabesini İncele
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- MODAL: GERÇEK TARİHÎ KİTABE İNCELEMESİ (ORİJİNAL ARAPÇA / TRANSKRİPSİYON / ANLAM) -->
+  <!-- ==================================================================== -->
+  <div id="modalRealInscription" class="atlas-modal" style="display: none;">
+    <div class="modal-backdrop" onclick="SivasApp.closeModals()"></div>
+    <div class="modal-panel inscription-panel">
+      <button class="modal-close" onclick="SivasApp.closeModals()">&times;</button>
+      
+      <div class="inscription-header">
+        <div class="ins-badge"><i class="fa-solid fa-scroll"></i> Gerçek Tarihî Epigrafi ve Taş Yazıt İncelemesi</div>
+        <h3 id="insTitle">Çifte Minareli Medrese Kitabesi</h3>
+        <span id="insLocation" class="ins-location">Doğu taçkapısı mukarnas kavsara kuşağı üzerinde</span>
+      </div>
+
+      <div class="inscription-grid">
+        <!-- Sol: Kitabe Görseli ve Epigrafik Filtreler -->
+        <div class="ins-visual-col">
+          <div class="ins-img-wrapper" id="insImgWrapper">
+            <img id="insPhoto" src="assets/images/cifte_minareli_3d.jpg" alt="Gerçek Taş Kitabe Fotoğrafı" class="ins-filter-normal" />
+            <div class="epigraphic-badge">Epigrafik İnceleme Alanı</div>
+          </div>
+          
+          <!-- Epigrafik Filtreleme Araçları (Aşınmış Yazıları Okumak İçin) -->
+          <div class="epigraphic-tools-bar">
+            <span class="tool-label"><i class="fa-solid fa-sliders"></i> Taş Filtresi:</span>
+            <div class="epigraphic-btn-group">
+              <button class="btn-filter-epigraphy active" data-filter="normal" id="btnFilterNormal" title="Doğal Fotoğraf Görünümü">
+                <i class="fa-solid fa-eye"></i> Normal
+              </button>
+              <button class="btn-filter-epigraphy" data-filter="contrast" id="btnFilterContrast" title="Yüksek Kontrast: Silik Harfleri Belirginleştirir">
+                <i class="fa-solid fa-circle-half-stroke"></i> Yüksek Kontrast
+              </button>
+              <button class="btn-filter-epigraphy" data-filter="emboss" id="btnFilterEmboss" title="Kabartma / Gölge Vurgusu: Oyma Hatları Vurgular">
+                <i class="fa-solid fa-mountain"></i> Kabartma Vurgusu
+              </button>
+              <button class="btn-filter-epigraphy" data-filter="invert" id="btnFilterInvert" title="Negatif: Tebeşir Kopyası Etkisi">
+                <i class="fa-solid fa-moon"></i> Negatif / Ters Renk
+              </button>
+            </div>
+          </div>
+          
+          <div class="ins-verification-card" id="insVerification">
+            <i class="fa-solid fa-shield-halved"></i>
+            <div>
+              <strong>Bilimsel Tescil & Doğrulama:</strong>
+              <p>Kitabe yerinde mevcuttur; Vakıflar Genel Müdürlüğü ve Türk Tarih Kurumu tescilli kitabe korpusuyla birebir doğrulanmıştır.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sağ: Yazıt Analizi, Transkripsiyon ve Kanıt Değerlendirmesi -->
+        <div class="ins-text-col">
+          <div class="ins-block arabic-block">
+            <div class="ins-block-header">
+              <label><i class="fa-solid fa-pen-fancy"></i> Özgün Kitabe Metni (Arapça / Sülüs Hat):</label>
+              <span class="script-type-badge">Arapça Sülüs Hat (RTL)</span>
+            </div>
+            <div class="arabic-text" id="insArabic" dir="rtl">...</div>
+          </div>
+
+          <div class="ins-block trans-block">
+            <label><i class="fa-solid fa-font"></i> Bilimsel Latin Harfli Transkripsiyon:</label>
+            <div class="trans-text" id="insTranscription">...</div>
+          </div>
+
+          <div class="ins-block mean-block">
+            <label><i class="fa-solid fa-language"></i> Günümüz Türkçesindeki Tam Anlamı:</label>
+            <div class="mean-text" id="insTranslation">...</div>
+          </div>
+
+          <!-- Kitabenin Sunduğu Tarihsel Kanıtlar Özeti -->
+          <div class="ins-evidence-summary">
+            <h5><i class="fa-solid fa-magnifying-glass"></i> Kitabeden Elde Edilen Tarihsel Kanıtlar:</h5>
+            <ul class="evidence-list" id="insEvidenceList">
+              <li><strong>Bani (Yaptıran):</strong> İlhanlı Başveziri Şemseddin Cüveynî</li>
+              <li><strong>Dönem Hükümdarı:</strong> Selçuklu Sultanı III. Gıyaseddin Keyhüsrev</li>
+              <li><strong>İnşa Yılı:</strong> Hicri 670 (Miladi 1271–1272)</li>
+              <li><strong>Özgün İşlev:</strong> Dârülhadis (Hadis Yüksek İhtisas Medresesi)</li>
+            </ul>
+          </div>
+
+          <!-- Öğrenci Etkileşimli Araştırma Sorusu -->
+          <div class="ins-student-inquiry-box">
+            <label for="txtInscriptionInference">
+              <i class="fa-solid fa-question-circle"></i> 
+              <strong>Araştırma Sorusu:</strong> "Bu kitabe, eserin yapıldığı dönem hakkında bize hangi kanıtları sunmaktadır?"
+            </label>
+            <textarea id="txtInscriptionInference" rows="3" placeholder="Kitabeden edindiğiniz kanıtları (hükümdar, vezir, yapılış amacı) kendi cümlelerinizle değerlendiriniz..."></textarea>
+            <div class="inquiry-btn-row">
+              <button class="btn-action-primary" id="btnSaveInscriptionInference">
+                <i class="fa-solid fa-floppy-disk"></i> Kitabe Yorumumu Kaydet
+              </button>
+              <span id="saveStatusInscription" class="save-status-pill"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- MODAL: ESER AYRINTILI İNCELEME SAYFASI (YAZILI / İŞİTSEL / GÖRSEL) -->
+  <!-- ==================================================================== -->
+  <div id="modalMonumentDetail" class="atlas-modal" style="display: none;">
+    <div class="modal-backdrop" onclick="SivasApp.closeModals()"></div>
+    <div class="modal-panel detail-panel">
+      <button class="modal-close" onclick="SivasApp.closeModals()">&times;</button>
+      
+      <div class="detail-header-flex">
+        <div class="detail-title-col">
+          <div class="detail-badge-row">
+            <span id="detailPeriod" class="period-badge">Dönem</span>
+            <span class="evidence-tag verified"><i class="fa-solid fa-check-double"></i> Kanıtlanmış Tarihî Bilgi</span>
+            <span id="detailDistrictTag" class="detail-district-tag"><i class="fa-solid fa-map-pin"></i> Merkez</span>
+          </div>
+          <h2 id="detailTitle">Eser Adı</h2>
+          <span id="detailMeta" class="detail-meta">Yapım Yılı • Bani • Mimarlık</span>
+        </div>
+        <div class="detail-header-actions">
+          <button class="btn-tool primary" id="btnDetailOpen3D"><i class="fa-solid fa-cube"></i> 3B Keşif & Model</button>
+          <button class="btn-tool" id="btnDetailOpenTablet"><i class="fa-solid fa-scroll"></i> Kitabe İncele</button>
+        </div>
+      </div>
+
+      <!-- 6 Kapsamlı Sekme (14 İnceleme Başlığı) -->
+      <div class="learning-tabs-nav">
+        <button class="l-tab-btn active" data-ltab="ltab-identity">
+          <i class="fa-solid fa-landmark"></i> 1. Kimlik ve Tarihsel Bağlam
+        </button>
+        <button class="l-tab-btn" data-ltab="ltab-architecture">
+          <i class="fa-solid fa-shapes"></i> 2. Mimari, Plan ve Süsleme
+        </button>
+        <button class="l-tab-btn" data-ltab="ltab-inscription">
+          <i class="fa-solid fa-scroll"></i> 3. Kitabeler ve Yazılı Kanıtlar
+        </button>
+        <button class="l-tab-btn" data-ltab="ltab-evolution">
+          <i class="fa-solid fa-clock-rotate-left"></i> 4. Değişim, Kazı ve Restorasyon
+        </button>
+        <button class="l-tab-btn" data-ltab="ltab-gallery">
+          <i class="fa-solid fa-images"></i> 5. Gerçek Fotoğraf Galerisi
+        </button>
+        <button class="l-tab-btn" data-ltab="ltab-sources">
+          <i class="fa-solid fa-book-bookmark"></i> 6. Çıkarım Soruları & Kaynakça
+        </button>
+      </div>
+
+      <div class="learning-tabs-content">
+        <!-- 1. Sekme: Tarihsel Kimlik ve Bağlam (Maddeler 1, 2, 3, 4) -->
+        <div id="ltab-identity" class="l-tab-pane active">
+          <div class="identity-grid">
+            <div class="identity-card main-text-card">
+              <div class="evidence-legend-bar">
+                <span class="ev-badge verified"><i class="fa-solid fa-circle-check"></i> Kanıtlanmış Bilgi</span>
+                <span class="ev-badge academic"><i class="fa-solid fa-graduation-cap"></i> Akademik Yorum</span>
+              </div>
+              <h4><i class="fa-solid fa-scroll"></i> Yapılış Hikâyesi ve Tarihsel Bağlam</h4>
+              <div class="written-body" id="detailWrittenText">Metin yükleniyor...</div>
+            </div>
+
+            <div class="identity-sidebar">
+              <div class="meta-spec-card">
+                <h5><i class="fa-solid fa-circle-info"></i> Temel Tarihsel Kimlik</h5>
+                <ul class="meta-spec-list">
+                  <li><strong>Yapı Türü:</strong> <span id="specType">-</span></li>
+                  <li><strong>İnşa Yılı:</strong> <span id="specYear">-</span></li>
+                  <li><strong>Dönem / Devlet:</strong> <span id="specPeriod">-</span></li>
+                  <li><strong>Banisi (Yaptıran):</strong> <span id="specBuilder">-</span></li>
+                  <li><strong>Mimarı:</strong> <span id="specArchitect">-</span></li>
+                  <li><strong>Özgün İşlevi:</strong> <span id="specFunction">-</span></li>
+                </ul>
+              </div>
+
+              <div class="audio-guide-mini-card">
+                <h5><i class="fa-solid fa-headphones"></i> Sesli Rehber Dinle</h5>
+                <div class="audio-controls-row">
+                  <button class="btn-audio-circle" id="btnAudioPlay"><i class="fa-solid fa-play"></i></button>
+                  <div class="audio-wave-bar">
+                    <span id="audioStatusText">Sesli anlatımı başlatmak için dokun</span>
+                  </div>
+                </div>
+                <p class="audio-transcript-mini" id="detailAudioTranscript"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Sekme: Mimari, Plan ve Süsleme (Maddeler 5, 6) -->
+        <div id="ltab-architecture" class="l-tab-pane">
+          <div class="arch-content-grid">
+            <div class="arch-card">
+              <h4><i class="fa-solid fa-compass-drafting"></i> Mimari Plan ve Taşıyıcı Sistem</h4>
+              <p id="archPlanDesc">Plan özellikleri...</p>
+              <div class="material-pills-row" id="archMaterialsPills">
+                <span class="material-pill"><i class="fa-solid fa-gem"></i> Kesme Mermer</span>
+                <span class="material-pill"><i class="fa-solid fa-cubes"></i> Kalker Taş</span>
+                <span class="material-pill"><i class="fa-solid fa-border-all"></i> Firuze Çini Tuğla</span>
+              </div>
+            </div>
+
+            <div class="arch-card">
+              <h4><i class="fa-solid fa-wand-magic-sparkles"></i> Taş İşçiliği, Mukarnas ve Motifler</h4>
+              <p id="archStoneworkDesc">Taş oymacılığı ve süsleme özellikleri...</p>
+              <div class="hotspots-preview-list">
+                <h5><i class="fa-solid fa-eye"></i> Önemli Mimari Odak Noktaları:</h5>
+                <div class="hotspots-chips" id="detailHotspotsChips">
+                  <!-- JS ile doldurulur -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Sekme: Kitabeler ve Yazılı Kanıtlar (Maddeler 7, 12) -->
+        <div id="ltab-inscription" class="l-tab-pane">
+          <div class="detail-inscription-preview-card">
+            <div class="ins-preview-header">
+              <div>
+                <h4><i class="fa-solid fa-scroll"></i> Eserin Özgün Taş Kitabesi</h4>
+                <p id="detailInsLocation" class="text-sm">Konum bilgisi...</p>
+              </div>
+              <button class="btn-action-primary" id="btnOpenFullInscriptionFromDetail">
+                <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Epigrafik İnceleme Ekranını Aç
+              </button>
+            </div>
+            
+            <div class="ins-mini-grid">
+              <div class="ins-box">
+                <label>Özgün Arapça Metin:</label>
+                <div class="arabic-quote" id="detailInsArabic" dir="rtl">...</div>
+              </div>
+              <div class="ins-box">
+                <label>Günümüz Türkçesi:</label>
+                <div class="turkish-meaning" id="detailInsTranslation">...</div>
+              </div>
+            </div>
+            
+            <div class="ins-evidence-box">
+              <label><i class="fa-solid fa-key"></i> Kitabenin Kanıtladığı Gerçekler:</label>
+              <p id="detailInsEvidenceText">Kitabe; baninin vezir Cüveyni olduğunu ve sultan III. Gıyaseddin Keyhüsrev döneminde 1271'de yapıldığını birinci elden kanıtlar.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Sekme: Değişim, Kazı ve Restorasyon (Maddeler 8, 9, 11) -->
+        <div id="ltab-evolution" class="l-tab-pane">
+          <div class="evolution-grid">
+            <div class="evo-card">
+              <div class="ev-badge reconstruction"><i class="fa-solid fa-screwdriver-wrench"></i> Varsayımsal Rekonstrüksiyon</div>
+              <h4><i class="fa-solid fa-clock-rotate-left"></i> Yüzyıllar İçindeki Değişimler ve Yıkılan Bölümler</h4>
+              <p id="evoSurvivingNote">Günümüze cephe ve minareler ulaşmıştır; arka açık avlu 19. yüzyıl sonlarında yıkılmıştır.</p>
+              <div class="excavation-note-box">
+                <strong><i class="fa-solid fa-trowel-bricks"></i> Arkeolojik Kazı Verisi (1963):</strong>
+                <p>1963 kazılarında Haluk Karamağara başkanlığında yapılan çalışmalarda yapının iki katlı, dört eyvanlı medrese temelleri tespit edilmiştir.</p>
+              </div>
+            </div>
+
+            <div class="evo-card">
+              <h4><i class="fa-solid fa-shield-halved"></i> Restorasyon ve Günümüzdeki Durumu</h4>
+              <p id="evoCurrentStatus">Vakıflar Genel Müdürlüğü tarafından restore edilerek koruma altına alınmış anıt eserdir.</p>
+              <div class="evo-3d-cta">
+                <p>Eserin günümüze ulaşan cephesi ile yıkılmış avlu rekonstrüksiyonunu 3B ortamda karşılaştırın:</p>
+                <button class="btn-action-primary" id="btnEvoGo3D">
+                  <i class="fa-solid fa-cube"></i> 3B Sahnesine Git
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Sekme: Gerçek Fotoğraf Galerisi (Madde 10) -->
+        <div id="ltab-gallery" class="l-tab-pane">
+          <div class="gallery-container">
+            <div class="gallery-main-view">
+              <img id="detailGalleryMainImg" src="assets/images/cifte_minareli_3d.jpg" alt="Ana Görsel" />
+            </div>
+            <div class="gallery-grid" id="detailGalleryGrid">
+              <!-- JS ile yüklenir -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. Sekme: Çıkarım Soruları & Kaynakça (Maddeler 13, 14) -->
+        <div id="ltab-sources" class="l-tab-pane">
+          <div class="sources-inquiry-grid">
+            <div class="inquiry-card">
+              <h4><i class="fa-solid fa-brain"></i> Tarihsel Çıkarım ve Araştırma Soruları</h4>
+              <ul class="inquiry-questions-list" id="detailInquiryList">
+                <li>1. Bu eserin taçkapısındaki süslemeler ile döneminin siyasi kudreti arasında nasıl bir ilişki kurulabilir?</li>
+                <li>2. Aynı meydanda yer alan Şifaiye ve Buruciye Medreseleriyle karşılaştırıldığında taş işçiliğindeki özgün yönler nelerdir?</li>
+              </ul>
+            </div>
+
+            <div class="academic-sources-card">
+              <h4><i class="fa-solid fa-book"></i> Bilimsel Kaynakça ve Tescil Kayıtları</h4>
+              <ul class="monument-sources-list" id="detailSourcesList">
+                <!-- JS ile kaynaklar basılır -->
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- MODAL: YÖNETİM PANELİ VE İÇERİK YÜKLEME (10. BÖLÜM) -->
+  <!-- ==================================================================== -->
+  <div id="modalAdmin" class="atlas-modal" style="display: none;">
+    <div class="modal-backdrop" onclick="SivasApp.closeModals()"></div>
+    <div class="modal-panel admin-panel">
+      <button class="modal-close" onclick="SivasApp.closeModals()">&times;</button>
+      <div class="admin-header">
+        <div class="admin-header-title">
+          <h3><i class="fa-solid fa-gear"></i> İçerik ve 3B Model Yönetim Paneli</h3>
+          <p>TÜBİTAK 2204-B Öğretmen ve Proje Yöneticisi CMS Paneli</p>
+        </div>
+        <div class="admin-quick-backup-row">
+          <button type="button" class="btn-sm-action" id="btnExportJsonData" title="Tüm Eser Veritabanını JSON Olarak İndir">
+            <i class="fa-solid fa-download"></i> Verileri Yedekle (JSON)
+          </button>
+          <label class="btn-sm-action file-btn" title="JSON Yedeğinden Geri Yükle">
+            <i class="fa-solid fa-upload"></i> Yedekten Yükle
+            <input type="file" id="fileImportJson" accept=".json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Yönetici Giriş / Kilit Ekranı (Yetkilendirme) -->
+      <div id="adminAuthLock" class="admin-auth-overlay">
+        <div class="auth-card">
+          <div class="auth-icon"><i class="fa-solid fa-lock"></i></div>
+          <h4>Yönetici Girişi</h4>
+          <p class="text-sm">İçerik eklemek veya düzenlemek için yönetici şifresini giriniz:</p>
+          <div class="auth-input-row">
+            <input type="password" id="txtAdminPassword" placeholder="Şifre: tubitak2204" />
+            <button type="button" class="btn-action-primary" id="btnUnlockAdmin">
+              <i class="fa-solid fa-key"></i> Giriş Yap
+            </button>
+          </div>
+          <span id="authErrorMsg" class="auth-error-text" style="display: none;">Hatalı şifre! (Varsayılan: tubitak2204)</span>
+        </div>
+      </div>
+
+      <div class="admin-mode-tabs">
+        <button type="button" class="admin-mode-tab active" data-admin-pane="adminPaneGeneral">
+          <i class="fa-solid fa-landmark"></i> Eser Bilgileri &amp; Harita
+        </button>
+        <button type="button" class="admin-mode-tab" data-admin-pane="adminPaneHotspotEditor">
+          <i class="fa-solid fa-draw-polygon"></i> Etkileşimli Görsel Düzenleyici
+        </button>
+        <button type="button" class="admin-mode-tab" data-admin-pane="adminPaneResearch18">
+          <i class="fa-solid fa-list-ol"></i> 18 Kriter Araştırma Verisi
+        </button>
+        <button type="button" class="admin-mode-tab" data-admin-pane="adminPaneMiras3D">
+          <i class="fa-solid fa-cubes"></i> 3B Keşif Yönetimi
+        </button>
+      </div>
+
+      <div id="adminPaneGeneral" class="admin-tab-pane active">
+      <form id="adminMonumentForm" class="admin-form-grid">
+        <!-- 1. İşlem Türü / Kayıtlı Eser Seçimi (Düzenleme / Silme için) -->
+        <div class="form-group full-span monument-select-group">
+          <label><i class="fa-solid fa-list-check"></i> İşlem Yapılacak Eser:</label>
+          <select id="admSelectMonument" class="custom-select">
+            <option value="new">+ Yeni Tarihî Eser Ekle</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Eser Adı:</label>
+            <input type="text" id="admName" required placeholder="Örn: Divriği Kalesi">
+          </div>
+          <div class="form-group">
+            <label>Bulunduğu İlçe (17 İlçe):</label>
+            <select id="admDistrict" class="custom-select">
+              <option value="Merkez">Merkez</option>
+              <option value="Divriği">Divriği</option>
+              <option value="Gürün">Gürün</option>
+              <option value="Kangal">Kangal</option>
+              <option value="Ulaş">Ulaş</option>
+              <option value="Altınyayla">Altınyayla</option>
+              <option value="Şarkışla">Şarkışla</option>
+              <option value="Gemerek">Gemerek</option>
+              <option value="Yıldızeli">Yıldızeli</option>
+              <option value="Hafik">Hafik</option>
+              <option value="Zara">Zara</option>
+              <option value="İmranlı">İmranlı</option>
+              <option value="Suşehri">Suşehri</option>
+              <option value="Akıncılar">Akıncılar</option>
+              <option value="Gölova">Gölova</option>
+              <option value="Koyulhisar">Koyulhisar</option>
+              <option value="Doğanşar">Doğanşar</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Tarihî Dönem / Devlet:</label>
+            <select id="admPeriod" class="custom-select">
+              <option value="mengucekli">Mengücekliler Beyliği</option>
+              <option value="selcuklu">Anadolu Selçuklu Devleti</option>
+              <option value="ilhanli">İlhanlı Dönemi</option>
+              <option value="osmanli">Osmanlı İmparatorluğu</option>
+              <option value="diger">Diğer / Cumhuriyet / Danişmendli</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Yapım Yılı / Tarih:</label>
+            <input type="text" id="admBuildYear" placeholder="Örn: 1228 (H. 626)">
+          </div>
+          <div class="form-group">
+            <label>Yapı Türü:</label>
+            <input type="text" id="admType" placeholder="Örn: Cami, Medrese, Köprü, Kale">
+          </div>
+        </div>
+
+        <!-- 3. Harita Üzerinden Konum Belirleme Butonu -->
+        <div class="form-group full-span location-picker-box">
+          <label><i class="fa-solid fa-map-location-dot"></i> Harita Coğrafi Konumu:</label>
+          <div class="location-btn-row">
+            <button type="button" class="btn-pick-location" id="btnOpenMapPicker">
+              <i class="fa-solid fa-crosshairs"></i> Haritada Konum Seç (İnteraktif)
+            </button>
+            <span id="lblPickedCoords" class="picked-coords-pill">
+              <i class="fa-solid fa-info-circle"></i> Konum: İlçe Merkezine Otomatik Bağlı
+            </span>
+          </div>
+          <input type="hidden" id="admSvgX" value="">
+          <input type="hidden" id="admSvgY" value="">
+          <input type="hidden" id="admLat" value="">
+          <input type="hidden" id="admLon" value="">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Yaptıran Kişi (Bani):</label>
+            <input type="text" id="admBuilder" placeholder="Örn: Mengücek Beyi Ahmed Şah">
+          </div>
+          <div class="form-group">
+            <label>Eser Görseli (Görsel URL veya Dosya):</label>
+            <input type="text" id="admImgUrl" placeholder="https://... (boş bırakılabilir)">
+            <input type="file" id="admImgFile" accept="image/*" style="margin-top: 5px;">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Ayrıntılı Tarihçe, Mimari Açıklama ve Kaynakça:</label>
+          <textarea id="admHistory" rows="3" placeholder="Bilimsel kaynaklara dayalı açıklama, mimari özellikler ve kaynakça..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>3B Model Dosyası (.GLB / .GLTF):</label>
+            <input type="file" id="admFile3D" accept=".glb,.gltf">
+          </div>
+          <div class="form-group">
+            <label>Sesli Anlatım Metni (Sesli Rehber):</label>
+            <input type="text" id="admAudioText" placeholder="Öğrenciler için sesli rehber metni...">
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-action-primary" id="btnSaveMonument">
+            <i class="fa-solid fa-floppy-disk"></i> Eseri Platforma Kaydet
+          </button>
+          <button type="button" class="btn-action-danger" id="btnDeleteMonument" style="display: none;">
+            <i class="fa-solid fa-trash-can"></i> Bu Eseri Sil
+          </button>
+          <button type="button" class="btn-action-secondary" id="btnExportJSON">
+            <i class="fa-solid fa-download"></i> JSON Dışa Aktar
+          </button>
+        </div>
+      </form>
+
+      <!-- GERÇEK SES DOSYASI YÖNETİMİ VE ANLIK ÖNİZLEME (HTML5 <audio>) -->
+      <div class="admin-audio-box" style="margin-top:16px;padding:14px;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;">
+        <h4 style="margin:0 0 8px;font-size:14px;font-weight:800;color:#0f172a;">
+          <i class="fa-solid fa-headphones" style="color:#c8102e;"></i> Ses Kayıtları Yönetimi (.mp3 / .m4a / .wav)
+        </h4>
+        <div class="form-row" style="margin-bottom:8px;">
+          <div class="form-group">
+            <label for="adminAudioKind">Kategori:</label>
+            <select id="adminAudioKind" class="custom-select">
+              <option value="monument">Tarihî Eser (39 Eser)</option>
+              <option value="page">Atlas Sayfası (Giriş & 1–39)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="adminAudioItem">Eser / Sayfa Seç:</label>
+            <select id="adminAudioItem" class="custom-select"></select>
+          </div>
+        </div>
+        <div class="form-row" style="margin-bottom:8px;align-items:flex-end;">
+          <div class="form-group" style="flex:2;">
+            <label for="adminAudioUrlInput">Ses Dosyası Yolu (ör. /audio/cifte-minareli-medrese.mp3):</label>
+            <input type="text" id="adminAudioUrlInput" placeholder="/audio/eser-adi.mp3">
+          </div>
+          <button type="button" class="btn-action-primary" id="btnSaveAdminAudio" style="height:38px;">
+            <i class="fa-solid fa-floppy-disk"></i> Kaydet
+          </button>
+        </div>
+        <div class="form-row" style="align-items:center;gap:10px;flex-wrap:wrap;">
+          <label class="btn-sm-action" style="cursor:pointer;">
+            <i class="fa-solid fa-upload"></i> Bilgisayardan Test Et (.mp3/.m4a/.wav)
+            <input type="file" id="adminAudioLocalFile" accept=".mp3,.m4a,.wav,.ogg,audio/*" style="display:none;">
+          </label>
+          <audio id="adminAudioPreview" controls preload="none" style="height:34px;flex:1;min-width:200px;"></audio>
+        </div>
+        <div id="adminAudioSaveStatus" style="margin-top:6px;font-size:12px;font-weight:700;color:#0f766e;"></div>
+      </div>
+      </div> <!-- /#adminPaneGeneral -->
+
+      <!-- SEKME 4: 3B KEŞİF YÖNETİMİ (EREN / AYBÜKE GLB, ÇEVRE, ROTA & HOTSPOT) -->
+      <div id="adminPaneMiras3D" class="admin-tab-pane">
+        <div class="adm3d-grid">
+          <div class="adm3d-card">
+            <h5><i class="fa-solid fa-person"></i> Karakter &amp; Tarihî Çevre .GLB Yükleme</h5>
+            <label class="form-group" style="display:block;margin-bottom:8px;font-size:12.5px;">Eren GLB Modeli:<input type="file" id="adm3dErenFile" accept=".glb,.gltf"></label>
+            <label class="form-group" style="display:block;margin-bottom:8px;font-size:12.5px;">Aybüke GLB Modeli:<input type="file" id="adm3dAybukeFile" accept=".glb,.gltf"></label>
+            <label class="form-group" style="display:block;font-size:12.5px;">Tarihî Çevre GLB Modeli:<input type="file" id="adm3dEnvFile" accept=".glb,.gltf"></label>
+          </div>
+          <div class="adm3d-card">
+            <h5><i class="fa-solid fa-landmark"></i> Eser Konumlandırma &amp; Gezi Rotası</h5>
+            <select id="adm3dStopSelect" class="custom-select" style="width:100%;margin-bottom:8px;"></select>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+              <select id="adm3dZone" class="custom-select">
+                <option value="merkez">Merkez Meydanı</option>
+                <option value="divrigi">Divriği</option>
+                <option value="kangal">Kangal</option>
+                <option value="diger">Diğer İlçeler</option>
+              </select>
+              <input type="number" id="adm3dOrder" placeholder="Rota Sıra" min="1">
+              <input type="number" id="adm3dX" step="0.5" placeholder="X">
+              <input type="number" id="adm3dZ" step="0.5" placeholder="Z">
+              <input type="number" id="adm3dY" step="0.1" placeholder="Yükseklik Y">
+              <input type="number" id="adm3dRot" step="5" placeholder="Açı (°)">
+              <input type="number" id="adm3dScale" step="0.1" placeholder="Ölçek (1.0)">
+              <input type="text" id="adm3dGlbUrl" placeholder="/models/eser.glb">
+            </div>
+            <label style="display:block;font-size:12px;margin-bottom:6px;">Eser .GLB Dosyası:<input type="file" id="adm3dStopGlbFile" accept=".glb,.gltf"></label>
+            <input type="text" id="adm3dGuideLine" placeholder="Rehber konuşması (Eren/Aybüke)" style="width:100%;margin-bottom:8px;">
+            <button type="button" class="btn-action-primary" id="adm3dSaveStopBtn" style="width:100%;"><i class="fa-solid fa-floppy-disk"></i> Kaydet &amp; Yayınla</button>
+          </div>
+        </div>
+        <div class="adm3d-card" style="margin-top:10px;">
+          <h5><i class="fa-solid fa-location-dot"></i> Seçili Esere Etkileşim Noktası Ekle</h5>
+          <div style="display:grid;grid-template-columns:1fr 2fr auto;gap:8px;align-items:center;">
+            <input type="text" id="adm3dHsName" placeholder="Bölüm Adı (ör. Taçkapı)">
+            <input type="text" id="adm3dHsDesc" placeholder="Doğrulanmış kısa açıklama">
+            <button type="button" class="btn-sm-action" id="adm3dAddHotspotBtn">+ Ekle</button>
+          </div>
+        </div>
+        <div id="adm3dStatus" style="margin-top:8px;font-size:12.5px;font-weight:700;color:#047857;"></div>
+      </div>
+
+      <!-- SEKME 2: ETKİLEŞİMLİ GÖRSEL DÜZENLEYİCİ (NO-CODE HOTSPOT EDİTÖRÜ) -->
+      <div id="adminPaneHotspotEditor" class="admin-tab-pane">
+        <div class="he-top-bar">
+          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <label style="font-size:0.8rem;color:#c8b89a;font-weight:700;">Eser:</label>
+            <select id="heMonumentSelect" class="custom-select" style="min-width:220px;"></select>
+            <label class="btn-sm-action" style="cursor:pointer;">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Yeni Görsel Yükle
+              <input type="file" id="heNewSceneFile" accept="image/*" style="display:none;" />
+            </label>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+            <span id="heSaveStatus" class="he-save-status saved"><i class="fa-solid fa-check-circle"></i> Kayıtlı</span>
+            <button type="button" class="btn-sm-action" id="heBtnPreview"><i class="fa-solid fa-eye"></i> Önizleme</button>
+            <button type="button" class="btn-sm-action" id="heBtnSaveDraft"><i class="fa-solid fa-floppy-disk"></i> Taslak Kaydet</button>
+            <button type="button" class="btn-action-primary" id="heBtnPublish" style="padding:0.38rem 0.85rem;font-size:0.78rem;"><i class="fa-solid fa-paper-plane"></i> Yayınla</button>
+          </div>
+        </div>
+
+        <div class="he-tools-row">
+          <button type="button" class="he-tool-btn active" data-tool="select"><i class="fa-solid fa-arrow-pointer"></i> Seç / Taşı</button>
+          <button type="button" class="he-tool-btn" data-tool="polygon"><i class="fa-solid fa-draw-polygon"></i> Çokgen</button>
+          <button type="button" class="he-tool-btn" data-tool="rect"><i class="fa-regular fa-square"></i> Dikdörtgen</button>
+          <button type="button" class="he-tool-btn" data-tool="circle"><i class="fa-regular fa-circle"></i> Daire</button>
+          <button type="button" class="he-tool-btn" data-tool="ellipse"><i class="fa-solid fa-ellipsis"></i> Elips</button>
+          <button type="button" class="he-tool-btn" data-tool="point"><i class="fa-solid fa-location-dot"></i> Nokta</button>
+          <button type="button" class="he-tool-btn" id="heBtnFinishPoly" style="display:none;background:#0d9488;color:#fff;border-color:#2dd4bf;"><i class="fa-solid fa-check"></i> Çokgeni Bitir</button>
+          <span style="font-size:0.72rem;color:#94a3b8;margin-left:auto;">Çokgen için köşelere sırayla tıklayın, çift tık veya "Çokgeni Bitir" ile kapatın.</span>
+        </div>
+
+        <div class="he-workspace">
+          <div class="he-scenes-col">
+            <h5 style="margin:0 0 0.5rem;font-size:0.76rem;color:#f5d36c;">Sahneler</h5>
+            <div id="heScenesList"></div>
+          </div>
+
+          <div class="he-canvas-col">
+            <div id="heCanvasEmpty" class="he-empty-note" style="display:flex;flex-direction:column;align-items:center;gap:0.4rem;">
+              <i class="fa-solid fa-image" style="font-size:2rem;color:#d4af37;"></i>
+              <span>Görsel yükleyin veya kayıtlı bir sahne seçin.</span>
+            </div>
+            <div class="he-canvas-stage">
+              <img id="heCanvasImg" src="" alt="Düzenlenen Sahne" style="display:none;" />
+              <svg id="heCanvasSvg" style="display:none;"></svg>
+            </div>
+          </div>
+
+          <div class="he-inspector-col">
+            <div id="heInspectorEmpty" class="he-empty-note">Düzenlemek için görseldeki bir alanı seçin veya yeni alan çizin.</div>
+            <div id="heInspectorForm" class="he-inspector-form" style="display:none;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.2rem;">
+                <strong style="font-size:0.78rem;color:#f5d36c;">Alan Özellikleri</strong>
+                <div style="display:flex;gap:0.3rem;">
+                  <button type="button" class="btn-sm-action" id="heBtnDuplicateHs" title="Kopyala"><i class="fa-solid fa-copy"></i></button>
+                  <button type="button" class="btn-sm-action" id="heBtnDeleteHs" title="Sil" style="color:#fca5a5;"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              </div>
+              <label>Başlık<input type="text" id="heHsTitle" /></label>
+              <label>Kategori<input type="text" id="heHsCategory" placeholder="Minare, Taç Kapı, Kitabe..." /></label>
+              <div id="heSizeRow" class="he-size-row" style="display:none;"></div>
+              <label>Tarihsel Açıklama<textarea id="heHsDesc" rows="2"></textarea></label>
+              <label>Mimari Özellikler<textarea id="heHsFeatures" rows="2"></textarea></label>
+              <label>Yapım Malzemeleri<input type="text" id="heHsMaterials" /></label>
+              <label>Kullanım Amacı<input type="text" id="heHsPurpose" /></label>
+              <label>Motif ve Süsleme Anlamı<textarea id="heHsMotifs" rows="2"></textarea></label>
+              <label>Tarihsel ve Kültürel Önemi<textarea id="heHsImportance" rows="2"></textarea></label>
+              <label>Sesli Anlatım Metni<textarea id="heHsAudioText" rows="2"></textarea></label>
+              <label>Ses Dosyası (.mp3/.wav)<input type="file" id="heHsAudioFile" accept="audio/*" /></label>
+              <label>Yakın Plan Görsel<input type="file" id="heHsCloseUpFile" accept="image/*" /></label>
+              <label>Bilgi Kaynakları (her satıra bir kaynak)<textarea id="heHsSources" rows="2"></textarea></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEKME 3: 18 KRİTER ARAŞTIRMA VERİSİ -->
+      <div id="adminPaneResearch18" class="admin-tab-pane">
+        <div class="he-top-bar">
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <label style="font-size:0.8rem;color:#c8b89a;font-weight:700;">Eser:</label>
+            <select id="r18MonumentSelect" class="custom-select" style="min-width:240px;"></select>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.6rem;">
+            <span id="r18SaveMsg" style="font-size:0.78rem;color:#6ee7b7;font-weight:600;"></span>
+            <button type="button" class="btn-action-primary" id="r18BtnSave" style="padding:0.42rem 0.9rem;font-size:0.8rem;">
+              <i class="fa-solid fa-floppy-disk"></i> 18 Kriteri Kaydet &amp; Yayınla
+            </button>
+          </div>
+        </div>
+        <div id="r18FieldsContainer" class="r18-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- MODAL: HARİTADA KONUM SEÇ (3. BÖLÜM - SVG NORMALİZE KOORDİNAT BELİRLEYİCİ) -->
+  <!-- ==================================================================== -->
+  <div id="modalMapPicker" class="atlas-modal" style="display: none;">
+    <div class="modal-backdrop" onclick="SivasApp.closeMapPicker()"></div>
+    <div class="modal-panel map-picker-panel">
+      <button class="modal-close" onclick="SivasApp.closeMapPicker()">&times;</button>
+      <div class="picker-header">
+        <h3><i class="fa-solid fa-map-location-dot"></i> Haritada Eser Konumu Belirle</h3>
+        <p>Eserin bulunacağı noktaya tıklayarak konum işaretçisini yerleştiriniz.</p>
+        <div class="picker-target-badge" id="pickerTargetDistrictLabel">
+          <i class="fa-solid fa-compass"></i> Hedef İlçe: <strong>Merkez</strong>
+        </div>
+      </div>
+
+      <div class="picker-svg-container" id="pickerSvgContainer">
+        <svg id="pickerSvgMap" viewBox="0 0 1000 760" preserveAspectRatio="xMidYMid meet">
+          <rect width="1000" height="760" fill="#fbf5e8" stroke="#d5b88c" stroke-width="2" />
+          <g id="pickerDistrictsGroup"></g>
+          <g id="pickerPinMarker" style="display: none;">
+            <circle class="pin-halo" r="22" fill="#f59e0b" opacity="0.4"></circle>
+            <path d="M 0,-24 C -10,-24 -15,-16 -15,-9 C -15,4 0,20 0,20 C 0,20 15,4 15,-9 C 15,-16 10,-24 0,-24 Z" fill="#d97706" stroke="#ffffff" stroke-width="2"></path>
+            <circle cx="0" cy="-9" r="5" fill="#ffffff"></circle>
+            <circle cx="0" cy="-9" r="3" fill="#f59e0b"></circle>
+            <rect x="-45" y="22" width="90" height="20" rx="4" fill="rgba(15, 23, 42, 0.9)" stroke="#f59e0b" stroke-width="1"></rect>
+            <text x="0" y="36" text-anchor="middle" font-size="9" font-weight="700" fill="#ffffff">Seçilen Konum</text>
+          </g>
+        </svg>
+      </div>
+
+      <div id="pickerDistrictWarning" class="picker-warning-banner" style="display: none;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span id="pickerWarningText"></span>
+      </div>
+
+      <div class="picker-footer">
+        <div class="picker-coords-info">
+          Seçilen Koordinat: <strong id="lblPickerCoords">X: —, Y: —</strong>
+        </div>
+        <div class="picker-actions">
+          <button type="button" class="btn-action-secondary" onclick="SivasApp.closeMapPicker()">İptal</button>
+          <button type="button" class="btn-action-primary" id="btnConfirmMapPicker">
+            <i class="fa-solid fa-check"></i> Konumu Onayla & Kaydet
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- MODAL: SİNEMATİK ETKİLEŞİMLİ TARİHÎ ESER KEŞİF EKRANI -->
+  <!-- ==================================================================== -->
+  <div id="modalCinematicDiscovery" class="cd-modal" style="display: none;" role="dialog" aria-modal="true" aria-label="Sinematik Tarihî Eser Keşif Ekranı">
+    <!-- Üst Bilgi ve Kontrol Çubuğu -->
+    <div class="cd-topbar">
+      <div class="cd-meta-block">
+        <h2 class="cd-title" id="cdMonumentName">Çifte Minareli Medrese</h2>
+        <div class="cd-meta-pills">
+          <span class="cd-meta-pill"><i class="fa-solid fa-calendar-days"></i> <span id="cdBuildDate">1271–1272</span></span>
+          <span class="cd-meta-pill"><i class="fa-solid fa-landmark"></i> <span id="cdCivilization">İlhanlı / Selçuklu</span></span>
+          <span class="cd-meta-pill"><i class="fa-solid fa-location-dot"></i> <span id="cdDistrict">Merkez</span></span>
+        </div>
+      </div>
+
+      <div class="cd-progress-wrap">
+        <span class="cd-progress-text" id="cdProgressText">0 / 0 unsur keşfedildi</span>
+        <div class="cd-progress-bar"><div class="cd-progress-fill" id="cdProgressFill"></div></div>
+      </div>
+
+      <div class="cd-toolbar">
+        <label class="cd-tool-btn" style="cursor:pointer;" title="Unsura tıklandığında kamerayı yumuşakça yakınlaştır">
+          <input type="checkbox" id="cdAutoFocusChk" checked style="accent-color:#14b8a6;" /> <span>Odaklan</span>
+        </label>
+        <button type="button" class="cd-tool-btn" id="cdBtnGeneralAudio" title="Genel Tanıtımı Sesli Dinle">
+          <i class="fa-solid fa-headphones"></i> <span>Genel Anlatım</span>
+        </button>
+        <button type="button" class="cd-tool-btn" id="cdBtnToggleHotspots" title="Etkileşimli alanları göster veya gizle">
+          <i class="fa-solid fa-eye"></i> <span>Alanları Göster</span>
+        </button>
+        <button type="button" class="cd-tool-btn" id="cdBtnZoomIn" title="Yakınlaştır (+)"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+        <span class="cd-zoom-badge" id="cdZoomLevel">100%</span>
+        <button type="button" class="cd-tool-btn" id="cdBtnZoomOut" title="Uzaklaştır (-)"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+        <button type="button" class="cd-tool-btn" id="cdBtnResetView" title="Genel Görünüme Dön (0)">
+          <i class="fa-solid fa-rotate-left"></i> <span>Genel Görünüm</span>
+        </button>
+        <button type="button" class="cd-tool-btn" id="cdBtnFullscreen" title="Tam Ekran"><i class="fa-solid fa-expand"></i></button>
+        <button type="button" class="cd-tool-btn" id="cdBtnToggleGuide" title="Rehber Karakteri Göster/Gizle"><i class="fa-solid fa-user-graduate"></i></button>
+        <button type="button" class="cd-tool-btn cd-btn-close" id="cdBtnClose" title="Kapat (ESC)"><i class="fa-solid fa-xmark"></i> <span>Kapat</span></button>
+      </div>
+    </div>
+
+    <!-- Orta Sahne + Sağ Bilgi Paneli -->
+    <div class="cd-body">
+      <div class="cd-stage-viewport" id="cdStageViewport">
+        <span class="cd-source-badge" id="cdSourceTypeBadge" style="display:none;"></span>
+
+        <div id="cdEmptyScene" class="cd-empty-scene" style="display:none;">
+          <i class="fa-solid fa-image"></i>
+          <h3>Bu eser için henüz etkileşimli sahne görseli yüklenmedi</h3>
+          <p>Yönetim Paneli &rarr; <strong>Etkileşimli Görsel Düzenleyici</strong> sekmesinden yüksek çözünürlüklü görsel yükleyip mimari alanlar tanımlayabilirsiniz.</p>
+        </div>
+
+        <div class="cd-transform-box" id="cdTransformBox">
+          <img id="cdStageImage" class="cd-stage-img" src="" alt="Tarihî eser etkileşimli sahnesi" draggable="false" />
+          <svg id="cdHotspotSvg" class="cd-hotspot-svg" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+
+        <!-- Eren & Aybüke Dijital Rehber Köşe Penceresi -->
+        <div class="cd-guide-widget" id="cdGuideWidget">
+          <div class="cd-guide-avatar" id="cdGuideAvatar"></div>
+          <div class="cd-guide-body">
+            <div class="cd-guide-top">
+              <strong id="cdGuideName">Eren</strong>
+              <div>
+                <button type="button" class="cd-guide-mini-btn" id="cdBtnSwitchGuide" title="Rehberi Değiştir (Eren / Aybüke)"><i class="fa-solid fa-repeat"></i></button>
+                <button type="button" class="cd-guide-mini-btn" id="cdBtnGuideHide" title="Rehberi Gizle"><i class="fa-solid fa-eye-slash"></i></button>
+              </div>
+            </div>
+            <p class="cd-guide-text" id="cdGuideText">İncelemek istediğin mimari unsurun üzerine tıklayabilirsin.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sağ Bilgi Paneli (10 Bölüm) -->
+      <aside class="cd-info-panel" id="cdInfoPanel" aria-label="Mimari Unsur Bilgi Paneli">
+        <div class="cd-panel-header">
+          <div>
+            <span class="cd-panel-cat" id="cdPanelCategory">Kategori</span>
+            <h3 class="cd-panel-title" id="cdPanelTitle">Mimari Unsur</h3>
+          </div>
+          <button type="button" class="cd-panel-close" id="cdBtnPanelClose" title="Paneli Kapat">&times;</button>
+        </div>
+
+        <div class="cd-closeup-box">
+          <img id="cdPanelCloseUpImg" src="" alt="Yakın plan görseli" style="display:none;" />
+          <canvas id="cdPanelCloseUpCanvas" style="display:none;"></canvas>
+          <p class="cd-closeup-note" id="cdPanelCloseUpNote"></p>
+        </div>
+
+        <div class="cd-audio-box">
+          <div class="cd-audio-top">
+            <strong><i class="fa-solid fa-volume-high"></i> Sesli Anlatım</strong>
+            <span class="cd-audio-status" id="cdAudioStatus">Hazır</span>
+          </div>
+          <div class="cd-audio-btns">
+            <button type="button" class="cd-audio-btn" id="cdAudioPlay"><i class="fa-solid fa-play"></i> Başlat</button>
+            <button type="button" class="cd-audio-btn" id="cdAudioPause"><i class="fa-solid fa-pause"></i> Duraklat</button>
+            <button type="button" class="cd-audio-btn" id="cdAudioResume"><i class="fa-solid fa-forward"></i> Devam</button>
+            <button type="button" class="cd-audio-btn" id="cdAudioStop"><i class="fa-solid fa-stop"></i> Durdur</button>
+            <button type="button" class="cd-audio-btn" id="cdAudioReplay"><i class="fa-solid fa-rotate-right"></i> Baştan</button>
+          </div>
+          <div class="cd-audio-sliders">
+            <label>Ses Seviyesi <input type="range" id="cdAudioVolume" min="0" max="1" step="0.05" value="1" /></label>
+            <label>Hız (<span id="cdAudioRateLbl">1.00x</span>) <input type="range" id="cdAudioRate" min="0.75" max="1.5" step="0.05" value="1" /></label>
+          </div>
+          <div class="cd-audio-transcript" id="cdAudioTranscript"></div>
+        </div>
+
+        <div class="cd-info-section"><h5><i class="fa-solid fa-clock-rotate-left"></i> Tarihsel Açıklama</h5><p id="cdPanelDesc"></p></div>
+        <div class="cd-info-section"><h5><i class="fa-solid fa-compass-drafting"></i> Mimari Özellikler</h5><p id="cdPanelFeatures"></p></div>
+        <div class="cd-info-section"><h5><i class="fa-solid fa-cubes"></i> Yapım Malzemeleri</h5><p id="cdPanelMaterials"></p></div>
+        <div class="cd-info-section"><h5><i class="fa-solid fa-bullseye"></i> Kullanım Amacı</h5><p id="cdPanelPurpose"></p></div>
+        <div class="cd-info-section"><h5><i class="fa-solid fa-star-of-life"></i> Motif ve Süslemelerin Anlamları</h5><p id="cdPanelMotifs"></p></div>
+        <div class="cd-info-section"><h5><i class="fa-solid fa-award"></i> Tarihsel ve Kültürel Önemi</h5><p id="cdPanelImportance"></p></div>
+        <div class="cd-info-section"><h5><i class="fa-solid fa-book-bookmark"></i> Bilgi Kaynakları</h5><ul class="cd-sources-list" id="cdPanelSources"></ul></div>
+      </aside>
+    </div>
+
+    <!-- Alt Sahne Önizleme Şeridi -->
+    <div class="cd-scene-strip" id="cdSceneStrip"></div>
+  </div>
+
+  <!-- Sabit Sağ Alt Büyük Eser Önizleme Kartı (Tıklanabilir, Kapatılabilir, Layout Shift = 0) -->
+  <div id="mapHoverPreviewCard" class="lt-hover-preview-card" role="dialog" aria-label="Eser Önizleme" aria-hidden="true">
+    <div class="lt-hpc-img-wrap">
+      <img id="hpcImg" src="" alt="" />
+      <span id="hpcPeriod" class="lt-hpc-badge"></span>
+      <button type="button" id="btnCloseHpc" class="lt-hpc-close" title="Önizlemeyi Kapat" aria-label="Önizlemeyi Kapat">&times;</button>
+    </div>
+    <div class="lt-hpc-body">
+      <h4 id="hpcTitle">Eser Adı</h4>
+      <p id="hpcMeta" class="lt-hpc-meta"></p>
+      <p id="hpcDesc" class="lt-hpc-desc"></p>
+      <button type="button" id="btnHpcOpenDetail" class="lt-hpc-action-btn">
+        <i class="fa-solid fa-arrow-right-to-bracket"></i> Esere Git / Detayı İncele
+      </button>
+    </div>
+  </div>
+
+  <!-- Tekil Hover Bilgi Baloncuğu -->
+  <div id="cdHoverTooltip" class="cd-hover-tooltip"></div>
+
+  <!-- Leaflet & MarkerCluster JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+  <!-- Sivas Scriptleri -->
+  <script src="js/cifte-image.js"></script>
+  <script src="js/cifte-glb-data.js"></script>
+  <script src="js/sivas-antique-map.js"></script>
+  <script src="js/sivas-map-data.js"></script>
+  <script src="js/sivas-monuments-data.js?v=8"></script>
+  <script src="js/sivas-borders-geojson.js?v=11"></script>
+  <script src="js/leaflet-map.js?v=11"></script>
+  <script src="js/audio-tracks.js?v=14"></script>
+  <script src="js/atlas-viewer.js?v=17"></script>
+  <script src="js/discovery-scenes-data.js"></script>
+  <script src="js/cinematic-discovery.js?v=14"></script>
+  <script src="js/hotspot-editor.js"></script>
+  <script src="js/guides-data.js?v=14"></script>
+  <script src="js/evaluation-data.js"></script>
+  <script src="js/viewer3d.js?v=15"></script>
+  <script src="js/lab3d-controller.js?v=15"></script>
+  <script src="js/miras-world-data.js?v=18"></script>
+  <script src="js/miras-world-engine.js?v=18"></script>
+  <script src="js/miras-admin-3d.js?v=18"></script>
+  <script src="js/app.js?v=18"></script>
+</body>
+</html>

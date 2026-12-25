@@ -1,0 +1,434 @@
+// ============================================================================
+// TÜBİTAK 2204-B – SİVAS KÜLTÜREL MİRAS ATLASI
+// Gerçek Coğrafi Harita (Leaflet + MarkerCluster) Kontrolörü
+// 39 Türk-İslam Tarihî Eseri • Gerçek Enlem/Boylam Koordinatları
+// ============================================================================
+
+window.SivasLeafletMap = {
+  map: null,
+  clusterGroup: null,
+  streetLayer: null,
+  satelliteLayer: null,
+  satelliteLabelsLayer: null,
+  maskLayer: null,
+  outerBorderLayer: null,
+  districtsBorderLayer: null,
+  sivasBounds: null,
+  activeBaseLayer: "street",
+  initialized: false,
+  filters: {
+    district: "all",
+    type: "all",
+    search: ""
+  },
+
+  DEFAULT_CENTER: [39.48, 37.32],
+  DEFAULT_ZOOM: 8,
+
+  FALLBACK_SVG: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="320" viewBox="0 0 600 320">
+      <rect width="600" height="320" fill="#f1f5f9"/>
+      <g fill="#94a3b8" transform="translate(300,145)">
+        <rect x="-40" y="-10" width="80" height="48" rx="4"/>
+        <polygon points="-50,-10 0,-46 50,-10"/>
+      </g>
+      <text x="300" y="232" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="700" fill="#475569">Sivas Kültürel Miras Eseri</text>
+    </svg>`
+  ),
+
+  init() {
+    if (this.initialized) return;
+    const container = document.getElementById("sivasLeafletMap");
+    if (!container || typeof L === "undefined") return;
+
+    this.initialized = true;
+
+    // 1. Harita Başlat (Sivas İl Geneline Kilitli)
+    this.map = L.map("sivasLeafletMap", {
+      center: this.DEFAULT_CENTER,
+      zoom: this.DEFAULT_ZOOM,
+      minZoom: 8,
+      maxZoom: 18,
+      maxBoundsViscosity: 1.0,
+      zoomControl: false, // Özel sade zoom kontrollerimizi sol üstte kullanıyoruz
+      scrollWheelZoom: true,
+      doubleClickZoom: true,
+      touchZoom: true,
+      dragging: true
+    });
+
+    // Özel Katman Sıralaması (z-index: 1. Harita → 2. Maske 340 → 3. Sınırlar 350 → 4. Pin/Popup 600+)
+    this.map.createPane("sivasMaskPane");
+    this.map.getPane("sivasMaskPane").style.zIndex = 340;
+    this.map.getPane("sivasMaskPane").style.pointerEvents = "none";
+
+    this.map.createPane("sivasBorderPane");
+    this.map.getPane("sivasBorderPane").style.zIndex = 350;
+
+    // 2. API Anahtarsız Ücretsiz Harita Katmanları: OpenStreetMap & Esri Uydu + Etiketler
+    this.streetLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap katkıda bulunanlar",
+      maxZoom: 19
+    }).addTo(this.map);
+
+    this.satelliteLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      attribution: "Tiles &copy; Esri",
+      maxZoom: 18
+    });
+
+    this.satelliteLabelsLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 18
+    });
+
+    // 2b. "Sadece Sivas Görünümü" — Ters Maske + İl & 17 İlçe Sınırları + Kamera Kilidi
+    this.buildSivasMaskAndBorders();
+
+    // 3. Sol Üst Sade Zoom + Sıfırla Kontrolleri
+    L.control.zoom({ position: "topleft" }).addTo(this.map);
+
+    // 4. Akıllı Kümeleme (MarkerClusterGroup)
+    if (typeof L.markerClusterGroup === "function") {
+      this.clusterGroup = L.markerClusterGroup({
+        showCoverageOnHover: false,
+        maxClusterRadius: 48,
+        spiderfyOnMaxZoom: true,
+        zoomToBoundsOnClick: true,
+        iconCreateFunction: (cluster) => {
+          const count = cluster.getChildCount();
+          const size = count >= 15 ? 48 : count >= 5 ? 42 : 36;
+          return L.divIcon({
+            html: `<div class="lf-cluster-bubble ${count >= 15 ? "lg" : ""}"><span>${count}</span></div>`,
+            className: "lf-cluster-wrapper",
+            iconSize: L.point(size, size)
+          });
+        }
+      });
+      this.map.addLayer(this.clusterGroup);
+    } else {
+      this.clusterGroup = L.layerGroup().addTo(this.map);
+    }
+
+    this.bindControls();
+    this.renderMarkersAndGrid();
+
+    // Sekme açıldığında boyutu tazele
+    setTimeout(() => this.invalidate(), 200);
+  },
+
+  buildSivasMaskAndBorders() {
+    if (!this.map || !window.SIVAS_OUTER_GEOJSON) return;
+
+    const geom = window.SIVAS_OUTER_GEOJSON.geometry;
+    // GeoJSON [lon, lat] -> Leaflet [lat, lon]
+    let outerRingLonLat = [];
+    if (geom.type === "Polygon") {
+      outerRingLonLat = geom.coordinates[0];
+    } else if (geom.type === "MultiPolygon") {
+      outerRingLonLat = geom.coordinates[0][0];
+    }
+    const sivasHole = outerRingLonLat.map(([lon, lat]) => [lat, lon]);
+
+    // Dış dünya halkası + Sivas iç boşluğu (Inverse Mask)
+    const worldRing = [[-90, -180], [-90, 180], [90, 180], [90, -180], [-90, -180]];
+    this.maskLayer = L.polygon([worldRing, sivasHole], {
+      pane: "sivasMaskPane",
+      stroke: false,
+      fillColor: "#F8FAFC",
+      fillOpacity: 1,
+      interactive: false
+    }).addTo(this.map);
+
+    // 17 İlçe İç Sınırları (zarif kesikli çizgiler, hafif hover vurgusu, filtre senkronizasyonu)
+    if (window.SIVAS_DISTRICTS_GEOJSON) {
+      this.districtsBorderLayer = L.geoJSON(window.SIVAS_DISTRICTS_GEOJSON, {
+        pane: "sivasBorderPane",
+        style: () => this.getDistrictBorderStyle(),
+        onEachFeature: (feature, layer) => {
+          layer.on("mouseover", () => {
+            layer.setStyle({
+              weight: 2.2,
+              opacity: 0.95,
+              fillOpacity: 0.08,
+              fillColor: this.activeBaseLayer === "satellite" ? "#FDE68A" : "#C8102E"
+            });
+          });
+          layer.on("mouseout", () => {
+            this.districtsBorderLayer?.resetStyle(layer);
+          });
+          layer.on("click", () => {
+            const distName = feature.properties?.name;
+            const distSel = document.getElementById("lfFilterDistrict");
+            if (distSel && distName) {
+              const hasOption = Array.from(distSel.options).some((o) => o.value === distName);
+              if (hasOption) {
+                distSel.value = distName;
+                this.filters.district = distName;
+                this.renderMarkersAndGrid();
+                this.fitFilteredBounds();
+              }
+            }
+          });
+        }
+      }).addTo(this.map);
+    }
+
+    // Sivas İl Dış Sınırı (Net Kesintisiz Kırmızı Çizgi)
+    this.outerBorderLayer = L.geoJSON(window.SIVAS_OUTER_GEOJSON, {
+      pane: "sivasBorderPane",
+      interactive: false,
+      style: {
+        color: "#C8102E",
+        weight: 2.5,
+        opacity: 0.95,
+        fillOpacity: 0
+      }
+    }).addTo(this.map);
+
+    // Kamerayı Sivas Sınırlarına Kilitle
+    this.sivasBounds = this.outerBorderLayer.getBounds();
+    this.map.fitBounds(this.sivasBounds, { padding: [20, 20] });
+    this.map.setMaxBounds(this.sivasBounds.pad(0.12));
+  },
+
+  getDistrictBorderStyle() {
+    if (this.activeBaseLayer === "satellite") {
+      return {
+        color: "#FDE68A",
+        weight: 1.2,
+        opacity: 0.75,
+        dashArray: "4 4",
+        fillOpacity: 0
+      };
+    }
+    return {
+      color: "#991B1B",
+      weight: 1.2,
+      opacity: 0.55,
+      dashArray: "4 4",
+      fillOpacity: 0
+    };
+  },
+
+  invalidate() {
+    if (this.map) {
+      this.map.invalidateSize(true);
+      if (this.sivasBounds && this.filters.district === "all") {
+        this.map.fitBounds(this.sivasBounds, { padding: [20, 20] });
+      }
+    }
+  },
+
+  resetView() {
+    if (!this.map) return;
+    if (this.sivasBounds) {
+      this.map.fitBounds(this.sivasBounds, { padding: [20, 20], animate: true });
+    } else {
+      this.map.setView(this.DEFAULT_CENTER, this.DEFAULT_ZOOM, { animate: true });
+    }
+  },
+
+  setLayer(mode) {
+    if (!this.map) return;
+    this.activeBaseLayer = mode;
+    if (mode === "satellite") {
+      if (this.map.hasLayer(this.streetLayer)) this.map.removeLayer(this.streetLayer);
+      if (!this.map.hasLayer(this.satelliteLayer)) this.satelliteLayer.addTo(this.map);
+      if (!this.map.hasLayer(this.satelliteLabelsLayer)) this.satelliteLabelsLayer.addTo(this.map);
+      this.maskLayer?.setStyle({ fillColor: "#0F172A" });
+    } else {
+      if (this.map.hasLayer(this.satelliteLayer)) this.map.removeLayer(this.satelliteLayer);
+      if (this.map.hasLayer(this.satelliteLabelsLayer)) this.map.removeLayer(this.satelliteLabelsLayer);
+      if (!this.map.hasLayer(this.streetLayer)) this.streetLayer.addTo(this.map);
+      this.maskLayer?.setStyle({ fillColor: "#F8FAFC" });
+    }
+    this.districtsBorderLayer?.setStyle(() => this.getDistrictBorderStyle());
+    document.getElementById("lfBtnMapLayer")?.classList.toggle("active", mode === "street");
+    document.getElementById("lfBtnSatLayer")?.classList.toggle("active", mode === "satellite");
+  },
+
+  bindControls() {
+    document.getElementById("lfBtnResetView")?.addEventListener("click", () => this.resetView());
+    document.getElementById("lfBtnMapLayer")?.addEventListener("click", () => this.setLayer("street"));
+    document.getElementById("lfBtnSatLayer")?.addEventListener("click", () => this.setLayer("satellite"));
+
+    const distSel = document.getElementById("lfFilterDistrict");
+    const typeSel = document.getElementById("lfFilterType");
+    const searchInp = document.getElementById("lfFilterSearch");
+
+    distSel?.addEventListener("change", (e) => {
+      this.filters.district = e.target.value;
+      this.renderMarkersAndGrid();
+      this.fitFilteredBounds();
+    });
+
+    typeSel?.addEventListener("change", (e) => {
+      this.filters.type = e.target.value;
+      this.renderMarkersAndGrid();
+    });
+
+    searchInp?.addEventListener("input", (e) => {
+      this.filters.search = (e.target.value || "").trim().toLocaleLowerCase("tr");
+      this.renderMarkersAndGrid();
+    });
+  },
+
+  getFilteredMonuments() {
+    const mons = window.SIVAS_MONUMENTS || [];
+    const q = this.filters.search;
+    return mons.filter((m) => {
+      const matchDist =
+        this.filters.district === "all" ||
+        (m.district || "").toLocaleLowerCase("tr") === this.filters.district.toLocaleLowerCase("tr");
+      const matchType =
+        this.filters.type === "all" ||
+        m.typeGroup === this.filters.type;
+      const matchQ =
+        !q ||
+        (m.name || "").toLocaleLowerCase("tr").includes(q) ||
+        (m.district || "").toLocaleLowerCase("tr").includes(q) ||
+        (m.type || "").toLocaleLowerCase("tr").includes(q);
+      return matchDist && matchType && matchQ;
+    });
+  },
+
+  createPinIcon(mon) {
+    return L.divIcon({
+      className: "lf-pin-icon",
+      html: `<div class="lf-pin-drop" title="${mon.name}"><span></span></div>`,
+      iconSize: [28, 36],
+      iconAnchor: [14, 36],
+      popupAnchor: [0, -34]
+    });
+  },
+
+  buildPopupHtml(mon) {
+    const imgSrc = mon.id === "cifte-minareli-medrese"
+      ? "assets/images/cifte_minareli_3d.jpg"
+      : (mon.thumbnail || this.FALLBACK_SVG);
+    const summary =
+      mon.digitalTablet?.architecturalFeatures ||
+      (mon.writtenHistory ? mon.writtenHistory.slice(0, 115) + "..." : "Sivas tarihî ve kültürel miras yapısı.");
+
+    return `
+      <div class="lf-popup-card">
+        <div class="lf-popup-img-wrap">
+          <img src="${imgSrc}" alt="${mon.name}" onerror="this.onerror=null;this.src='${this.FALLBACK_SVG}'" />
+          <span class="lf-popup-period">${mon.period || "1900 Öncesi"}</span>
+        </div>
+        <div class="lf-popup-body">
+          <h4>${mon.name}</h4>
+          <p class="lf-popup-meta"><i class="fa-solid fa-location-dot"></i> ${mon.district || "Sivas"} • ${mon.buildYear || "1900 Öncesi"}</p>
+          <p class="lf-popup-desc">${summary}</p>
+          <div class="lf-popup-actions">
+            <button type="button" class="lf-btn-primary" onclick="SivasApp.openMonumentDetail('${mon.id}')">
+              <i class="fa-solid fa-book-open"></i> Esere Git / Detayı İncele
+            </button>
+            <button type="button" class="lf-btn-secondary" onclick="SivasApp.open3DForMonument('${mon.id}')">
+              <i class="fa-solid fa-cube"></i> 3B Modelini İncele
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  renderMarkersAndGrid() {
+    const list = this.getFilteredMonuments();
+
+    // Sayaç güncelle
+    const countBadge = document.getElementById("lfResultCount");
+    if (countBadge) countBadge.textContent = `${list.length} eser`;
+
+    // Harita pinlerini yenile
+    if (this.clusterGroup) {
+      this.clusterGroup.clearLayers();
+      const markers = list.map((mon) => {
+        const lat = Number(mon.lat) || 39.7483;
+        const lng = Number(mon.lng ?? mon.lon) || 37.0142;
+        const marker = L.marker([lat, lng], { icon: this.createPinIcon(mon) });
+
+        // Hover'da hafif tooltip (yalnızca ad + ilçe)
+        marker.bindTooltip(`<strong>${mon.name}</strong><br><span style="color:#475569;">${mon.district || "Sivas"}</span>`, {
+          direction: "top",
+          offset: [0, -32],
+          className: "lf-hover-tooltip"
+        });
+
+        // Tıklandığında 2 net aksiyonlu temiz Popup
+        marker.bindPopup(this.buildPopupHtml(mon), {
+          maxWidth: 320,
+          minWidth: 280,
+          closeButton: true,
+          className: "lf-custom-popup"
+        });
+
+        return marker;
+      });
+
+      if (typeof this.clusterGroup.addLayers === "function") {
+        this.clusterGroup.addLayers(markers);
+      } else {
+        markers.forEach((m) => this.clusterGroup.addLayer(m));
+      }
+    }
+
+    // Alt 39 Eser Kataloğu Gridini senkronize yenile
+    this.renderCatalogGrid(list);
+  },
+
+  fitFilteredBounds() {
+    if (!this.map) return;
+    const list = this.getFilteredMonuments();
+    if (list.length === 0) return;
+    if (this.filters.district === "all") {
+      this.resetView();
+      return;
+    }
+    const coords = list.map((m) => [Number(m.lat) || 39.7483, Number(m.lng ?? m.lon) || 37.0142]);
+    const bounds = L.latLngBounds(coords);
+    this.map.fitBounds(bounds, { padding: [60, 60], maxZoom: 15, animate: true });
+  },
+
+  renderCatalogGrid(list) {
+    const grid = document.getElementById("monumentsGrid");
+    if (!grid) return;
+
+    if (list.length === 0) {
+      grid.innerHTML = `<div class="lf-grid-empty"><i class="fa-solid fa-magnifying-glass"></i><p>Seçilen filtrelere uygun tarihi eser bulunamadı.</p></div>`;
+      return;
+    }
+
+    grid.innerHTML = list
+      .map((m) => {
+        const imgSrc = m.id === "cifte-minareli-medrese"
+          ? "assets/images/cifte_minareli_3d.jpg"
+          : (m.thumbnail || this.FALLBACK_SVG);
+        const summary = m.digitalTablet?.architecturalFeatures || "Sivas tarihî ve kültürel miras yapısı.";
+        return `
+          <article class="monument-card lf-catalog-card">
+            <div class="card-img-wrap">
+              <img src="${imgSrc}" alt="${m.name}" loading="lazy" onerror="this.onerror=null;this.src='${this.FALLBACK_SVG}'" />
+              <span class="card-period-tag">${m.district || "Sivas"}</span>
+            </div>
+            <div class="card-body">
+              <h4>${m.name}</h4>
+              <div class="card-meta">
+                <span><i class="fa-solid fa-calendar-days"></i> ${m.buildYear || "1900 Öncesi"}</span>
+                <span><i class="fa-solid fa-landmark"></i> ${m.type || "Tarihî Yapı"}</span>
+              </div>
+              <p class="card-desc">${summary}</p>
+              <div class="card-actions">
+                <button type="button" class="btn-action-primary" onclick="SivasApp.openMonumentDetail('${m.id}')">
+                  <i class="fa-solid fa-book-open"></i> Detayı İncele
+                </button>
+                <button type="button" class="btn-action-secondary" onclick="SivasApp.open3DForMonument('${m.id}')">
+                  <i class="fa-solid fa-cube"></i> 3B Keşif
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+  }
+};

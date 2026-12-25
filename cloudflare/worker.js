@@ -1,4 +1,5 @@
 import { createTubitakHandlers } from "./tubitak.js";
+import { handleProjectRoutes, getSessionUser } from "./projeler.js";
 
 // ============================================================================
 // ROTALI FENCİ — CLOUDFLARE WORKER (D1 CENTRAL DB + KV FILE STORAGE + EDGE)
@@ -3976,9 +3977,40 @@ export default {
       });
     }
 
+    // PROJEM 1 / 2 / 3 Sunucu Tarafı Kimlik Doğrulama & Kayıt API
+    if (url.pathname.startsWith("/api/projeler/")) {
+      const projResp = await handleProjectRoutes(request, env, url, verifyAdminFileAccess);
+      if (projResp) return projResp;
+    }
+
     // All /api/* endpoints
     if (url.pathname.startsWith("/api/")) {
       return handleApi(request, env, ctx, url);
+    }
+
+    // Sunucu Tarafı Proje Koruma Kapısı: Yetkisiz kullanıcı /projeler/projem-1 içeriğine erişemez!
+    const projGateMatch = url.pathname.match(/^\/projeler\/(projem-\d+)(\/.*)?$/);
+    if (projGateMatch) {
+      const pid = projGateMatch[1];
+      const sub = projGateMatch[2] || "/";
+      const isPublicGateAsset = sub === "/giris.html" || sub.endsWith(".jpg") || sub.endsWith(".png") || sub.endsWith(".webp") || sub.endsWith(".css");
+      if (!isPublicGateAsset) {
+        const sessUser = await getSessionUser(request, env);
+        if (!sessUser) {
+          return Response.redirect(`${url.origin}/projeler/${pid}/giris.html`, 302);
+        }
+        if (sessUser.role !== "admin" && env.ROTALI_DB) {
+          const perm = await env.ROTALI_DB.prepare(
+            `SELECT 1 FROM project_permissions WHERE user_id = ? AND project_id = ? LIMIT 1`
+          ).bind(sessUser.id, pid).first();
+          if (!perm) {
+            return Response.redirect(`${url.origin}/projeler/${pid}/giris.html?yetki=0`, 302);
+          }
+        }
+      }
+      if (sub === "" || sub === "/") {
+        url.pathname = `/projeler/${pid}/index.html`;
+      }
     }
 
     // Live D1-backed /data/materials.json (ZERO stale cache across all devices!)

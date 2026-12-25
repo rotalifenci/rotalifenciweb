@@ -1,0 +1,1190 @@
+/* ==========================================================================
+   SİVAS'IN DİJİTAL TARİH ATLASI (TÜBİTAK 2204-B)
+   Modern Açık Renkli Kurumsal Eğitim Platformu Teması
+   Dış Zemin: #F4F6F9 • Kartlar: #FFFFFF • Kenarlık: #E2E8F0
+   Ana Vurgu: #C8102E (Koyu Kırmızı/Bordo)
+   Başlık: #0F172A • Yardımcı Metin: #475569
+   ========================================================================== */
+
+:root {
+  --lt-bg: #F4F6F9;
+  --lt-surface: #FFFFFF;
+  --lt-border: #E2E8F0;
+  --lt-primary: #C8102E;
+  --lt-primary-dark: #9E0C24;
+  --lt-primary-soft: #FDF2F4;
+  --lt-text: #0F172A;
+  --lt-muted: #475569;
+  --lt-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --lt-shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
+}
+
+/* --------------------------------------------------------------------------
+   1. GENEL AÇIK TEMA & OKUNABİLİRLİK
+   -------------------------------------------------------------------------- */
+body.theme-light-atlas {
+  background: var(--lt-bg) !important;
+  background-image: none !important;
+  color: var(--lt-text) !important;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+body.theme-light-atlas .atlas-main {
+  width: 100%;
+  max-width: 100%;
+  padding: 64px 0 0 0 !important;
+  margin: 0;
+  background: var(--lt-bg);
+  min-height: 100vh;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+body.theme-light-atlas .content-tab:not(#tab-map) {
+  padding: 1.5rem 2rem;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+/* Diğer sekmelerdeki kart & tabloları açık temaya uyarla */
+body.theme-light-atlas .section-container,
+body.theme-light-atlas .monument-card,
+body.theme-light-atlas .comparison-card,
+body.theme-light-atlas .student-inference-card,
+body.theme-light-atlas .fieldwork-tasks-card,
+body.theme-light-atlas .assessment-card,
+body.theme-light-atlas .sources-card,
+body.theme-light-atlas .timeline-wrapper,
+body.theme-light-atlas .cifte-showcase-card,
+body.theme-light-atlas .viewer-3d-layout,
+body.theme-light-atlas .viewer-top-bar {
+  background: var(--lt-surface) !important;
+  color: var(--lt-text) !important;
+  border: 1px solid var(--lt-border) !important;
+  box-shadow: var(--lt-shadow) !important;
+}
+
+body.theme-light-atlas .monument-card h4,
+body.theme-light-atlas .comparison-header h2,
+body.theme-light-atlas .fieldwork-header h2,
+body.theme-light-atlas .sources-card h2,
+body.theme-light-atlas .showcase-info h2,
+body.theme-light-atlas .monuments-header-bar h3,
+body.theme-light-atlas .student-inference-card h4,
+body.theme-light-atlas .fieldwork-tasks-card h3,
+body.theme-light-atlas .assessment-card h3 {
+  color: var(--lt-text) !important;
+}
+
+body.theme-light-atlas .card-desc,
+body.theme-light-atlas .card-meta,
+body.theme-light-atlas .comparison-header p,
+body.theme-light-atlas .fieldwork-header p,
+body.theme-light-atlas .sources-card p,
+body.theme-light-atlas .showcase-info p,
+body.theme-light-atlas .inference-help,
+body.theme-light-atlas .test-info-text {
+  color: var(--lt-muted) !important;
+}
+
+body.theme-light-atlas .comparison-table th {
+  background: #F1F5F9 !important;
+  color: var(--lt-text) !important;
+  border-color: var(--lt-border) !important;
+  font-size: 14px;
+}
+
+body.theme-light-atlas .comparison-table td {
+  background: #FFFFFF !important;
+  color: var(--lt-text) !important;
+  border-color: var(--lt-border) !important;
+  font-size: 14px;
+}
+
+body.theme-light-atlas .custom-select,
+body.theme-light-atlas input[type="text"],
+body.theme-light-atlas input[type="search"],
+body.theme-light-atlas textarea {
+  background: #FFFFFF !important;
+  color: var(--lt-text) !important;
+  border: 1px solid #CBD5E1 !important;
+  font-size: 14px !important;
+}
+
+body.theme-light-atlas .custom-select:focus,
+body.theme-light-atlas input:focus,
+body.theme-light-atlas textarea:focus {
+  border-color: var(--lt-primary) !important;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.14) !important;
+}
+
+body.theme-light-atlas .btn-action-primary {
+  background: var(--lt-primary) !important;
+  border-color: var(--lt-primary) !important;
+  color: #FFFFFF !important;
+  font-weight: 700;
+}
+
+body.theme-light-atlas .btn-action-primary:hover {
+  background: var(--lt-primary-dark) !important;
+}
+
+body.theme-light-atlas .btn-action-secondary {
+  background: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+  color: var(--lt-text) !important;
+  font-weight: 600;
+}
+
+body.theme-light-atlas .btn-action-secondary:hover {
+  border-color: var(--lt-primary) !important;
+  color: var(--lt-primary) !important;
+  background: var(--lt-primary-soft) !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. TEK SATIRLI SABİT KURUMSAL ÜST MENÜ (FIXED, 64px, SIFIR KESİLME)
+   -------------------------------------------------------------------------- */
+.atlas-header.lt-header {
+  height: 64px !important;
+  min-height: 64px !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  max-width: 100vw !important;
+  background: #FFFFFF !important;
+  border-bottom: 1px solid var(--lt-border) !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
+  z-index: 1200 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+
+.lt-header-inner {
+  height: 64px;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 0.4rem;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Sol Kırmızı Kavisli Blok (Kompakt, Kesilmesiz) */
+.lt-brand-block {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: var(--lt-primary);
+  color: #FFFFFF;
+  padding: 0 1.15rem 0 0.9rem;
+  border-bottom-right-radius: 22px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+
+.lt-brand-block:hover {
+  background: var(--lt-primary-dark);
+}
+
+.lt-brand-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.lt-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.12;
+}
+
+.lt-brand-title {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+
+.lt-brand-badge {
+  display: inline-block;
+  width: fit-content;
+  margin-top: 2px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+/* Orta Yatay Menü Bağlantıları — Kesilmeden Tek Satır */
+.lt-nav.main-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  flex: 1 1 0%;
+  min-width: 0;
+  padding: 0 0.35rem;
+  background: transparent !important;
+  flex-wrap: nowrap;
+  overflow: visible !important;
+}
+
+.lt-nav .nav-btn {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 3px solid transparent !important;
+  border-radius: 0 !important;
+  color: #334155 !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  padding: 0 0.52rem !important;
+  height: 64px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap !important;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  box-shadow: none !important;
+}
+
+.lt-nav .nav-btn:hover {
+  color: var(--lt-primary) !important;
+  background: var(--lt-primary-soft) !important;
+}
+
+.lt-nav .nav-btn.active {
+  color: var(--lt-primary) !important;
+  border-bottom-color: var(--lt-primary) !important;
+  font-weight: 700 !important;
+  background: transparent !important;
+}
+
+/* Sağ Kırmızı Kavisli Aksiyon Alanı (Kompakt) */
+.lt-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--lt-primary);
+  padding: 0 0.9rem 0 1.15rem;
+  border-bottom-left-radius: 22px;
+  flex-shrink: 0;
+}
+
+.lt-route-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  background: #FFFFFF;
+  color: var(--lt-primary);
+  border: none;
+  border-radius: 99px;
+  padding: 0.4rem 0.85rem;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lt-route-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18);
+}
+
+.lt-admin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  border-radius: 99px;
+  padding: 0.38rem 0.72rem;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.lt-admin-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* --------------------------------------------------------------------------
+   3. ANA EKRAN: 2 SÜTUNLU FERAH DÜZEN (100vh - 64px, SIFIR TAŞMA)
+   -------------------------------------------------------------------------- */
+#tab-map.content-tab.active {
+  display: block;
+  height: calc(100vh - 64px);
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 14px;
+  box-sizing: border-box;
+  background: var(--lt-bg);
+}
+
+.lt-map-layout {
+  display: grid;
+  grid-template-columns: 350px minmax(0, 1fr);
+  gap: 14px;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+/* Sol Panel: Keşfetmeye Başla */
+.lt-sidebar-card {
+  background: #FFFFFF;
+  border: 1px solid var(--lt-border);
+  border-radius: 16px;
+  box-shadow: var(--lt-shadow);
+  padding: 18px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.lt-sidebar-head {
+  margin-bottom: 12px;
+}
+
+.lt-sidebar-title {
+  margin: 0 0 4px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--lt-text);
+  letter-spacing: -0.2px;
+}
+
+.lt-sidebar-desc {
+  margin: 0;
+  font-size: 14px;
+  color: var(--lt-muted);
+  line-height: 1.4;
+}
+
+.lt-filter-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--lt-border);
+}
+
+.lt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lt-field label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--lt-text);
+}
+
+.lt-select,
+.lt-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: var(--lt-text);
+  font-size: 14px;
+  font-weight: 500;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lt-search-wrap {
+  position: relative;
+}
+
+.lt-search-wrap i {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748B;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.lt-search-wrap .lt-input {
+  padding-left: 36px;
+}
+
+.lt-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 2px 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--lt-text);
+}
+
+.lt-list-count {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--lt-primary);
+  background: var(--lt-primary-soft);
+  padding: 2px 10px;
+  border-radius: 99px;
+}
+
+/* Kaydırılabilir Eser Kartları Listesi */
+.lt-monument-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+}
+
+.lt-monument-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.lt-monument-list::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 99px;
+}
+
+.lt-mon-item {
+  width: 100%;
+  text-align: left;
+  background: #F8FAFC;
+  border: 1.5px solid var(--lt-border);
+  border-radius: 12px;
+  padding: 11px 13px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lt-mon-item:hover {
+  background: var(--lt-primary-soft);
+  border-color: rgba(200, 16, 46, 0.45);
+  transform: translateY(-1px);
+}
+
+.lt-mon-item.active {
+  background: var(--lt-primary-soft);
+  border-color: var(--lt-primary);
+  box-shadow: 0 0 0 2px rgba(200, 16, 46, 0.12);
+}
+
+.lt-mon-item-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--lt-text);
+  line-height: 1.25;
+}
+
+.lt-mon-item-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--lt-muted);
+}
+
+.lt-mon-item-period {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--lt-primary);
+  background: #FFFFFF;
+  border: 1px solid rgba(200, 16, 46, 0.25);
+  padding: 1px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+.lt-list-empty {
+  text-align: center;
+  color: var(--lt-muted);
+  font-size: 14px;
+  padding: 20px 10px;
+}
+
+/* Sağ Panel: Geniş Aydınlık Harita */
+.lt-map-panel {
+  position: relative;
+  background: #FFFFFF !important;
+  border: 1px solid var(--lt-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--lt-shadow) !important;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lt-svg-wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F8FAFC;
+  position: relative;
+  overflow: hidden;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.lt-svg-wrap svg#sivasSvgMap {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  background: transparent !important;
+}
+
+/* İlçe Poligonları — Açık Kurumsal Renkler */
+body.theme-light-atlas .district-polygon {
+  fill: #EEF2F7;
+  stroke: #94A3B8;
+  stroke-width: 1.25px;
+}
+
+body.theme-light-atlas .district-polygon:hover {
+  fill: #FEE2E2 !important;
+  stroke: #C8102E !important;
+  stroke-width: 2.4px !important;
+  filter: none !important;
+}
+
+body.theme-light-atlas .district-polygon.selected-district {
+  fill: #FECACA !important;
+  stroke: #C8102E !important;
+  stroke-width: 3px !important;
+  filter: drop-shadow(0 0 8px rgba(200, 16, 46, 0.25)) !important;
+}
+
+body.theme-light-atlas .district-svg-label {
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  fill: #0F172A !important;
+  stroke: #FFFFFF !important;
+  stroke-width: 3.5px !important;
+}
+
+body.theme-light-atlas .district-svg-count {
+  fill: #C8102E !important;
+  stroke: #FFFFFF !important;
+  font-weight: 800 !important;
+}
+
+body.theme-light-atlas .river-path {
+  stroke: #60A5FA !important;
+  stroke-width: 1.8px !important;
+  opacity: 0.65 !important;
+  filter: none !important;
+}
+
+/* Sol Üst Yakınlaştırma Butonları */
+.lt-map-zoom-controls {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lt-map-btn {
+  height: 40px;
+  min-width: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  color: var(--lt-text);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  transition: all 0.15s ease;
+}
+
+.lt-map-btn:hover {
+  border-color: var(--lt-primary);
+  color: var(--lt-primary);
+  background: var(--lt-primary-soft);
+}
+
+/* Sağ Üst Hızlı Odak Sekmeleri */
+.lt-map-quick-tabs {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lt-quick-tab {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 99px;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  color: #334155;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  transition: all 0.15s ease;
+}
+
+.lt-quick-tab:hover {
+  border-color: var(--lt-primary);
+  color: var(--lt-primary);
+}
+
+.lt-quick-tab.active {
+  background: var(--lt-primary);
+  border-color: var(--lt-primary);
+  color: #FFFFFF;
+}
+
+/* Hover Tooltip — Açık Tema, Sıfır Kayma (Absolute + Pointer-Events None) */
+body.theme-light-atlas .district-hover-tooltip,
+body.theme-light-atlas .district-hover-tooltip.lt-tooltip {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  z-index: 45 !important;
+  pointer-events: none !important;
+  max-width: 260px !important;
+  background: #FFFFFF !important;
+  color: var(--lt-text) !important;
+  border: 1px solid #CBD5E1 !important;
+  border-left: 4px solid var(--lt-primary) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--lt-shadow-lg) !important;
+  padding: 10px 14px !important;
+  font-size: 13.5px !important;
+  line-height: 1.38 !important;
+}
+
+/* Pin Pulse Kaymasını Tamamen Engelle & Hover'da Sadece Renk/Gölge Vurgusu */
+.monument-pin {
+  cursor: pointer !important;
+  pointer-events: all !important;
+}
+
+.monument-pin:hover .pin-core {
+  filter: brightness(1.12) drop-shadow(0 0 7px rgba(200, 16, 46, 0.55));
+  stroke: #FFFFFF !important;
+  stroke-width: 2.5px !important;
+}
+
+.monument-pin:hover .pin-halo-static {
+  opacity: 0.36 !important;
+}
+
+.monument-pin .pin-pulse,
+.monument-pin .pin-halo-static {
+  animation: none !important;
+  pointer-events: none !important;
+}
+
+/* Sağ Alt Köşe: Büyük Sabit Eser Önizleme Kartı (Tıklanabilir, Kapatılabilir, Layout Shift = 0) */
+.lt-hover-preview-card {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 400px;
+  max-width: calc(100vw - 32px);
+  z-index: 90;
+  pointer-events: auto;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+  background: #FFFFFF;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 16px;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22);
+  overflow: hidden;
+}
+
+.lt-hpc-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(15, 23, 42, 0.78);
+  color: #FFFFFF;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.lt-hpc-close:hover {
+  background: #C8102E;
+}
+
+.lt-hpc-action-btn {
+  width: 100%;
+  height: 40px;
+  border: none;
+  border-radius: 10px;
+  background: #C8102E;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.15s ease;
+}
+
+.lt-hpc-action-btn:hover {
+  background: #9E0C24;
+}
+
+.lt-hover-preview-card.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.lt-hpc-img-wrap {
+  position: relative;
+  width: 100%;
+  height: 190px;
+  background: #F1F5F9;
+  overflow: hidden;
+}
+
+.lt-hpc-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lt-hpc-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(15, 23, 42, 0.86);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 99px;
+}
+
+.lt-hpc-body {
+  padding: 14px 16px 13px;
+}
+
+.lt-hpc-body h4 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 800;
+  color: #0F172A;
+  line-height: 1.25;
+}
+
+.lt-hpc-meta {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #C8102E;
+}
+
+.lt-hpc-desc {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #475569;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.lt-hpc-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #334155;
+  padding-top: 8px;
+  border-top: 1px solid #E2E8F0;
+}
+
+.lt-hpc-hint i {
+  color: #C8102E;
+}
+
+.monument-pin text,
+.district-badge-group,
+.district-svg-label,
+.district-svg-count {
+  pointer-events: none !important;
+}
+
+/* Harita Kapsayıcısı & Hızlı Odak Butonları — Taşma ve Kayma Yok */
+.lt-map-panel {
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+.lt-svg-wrap {
+  position: relative !important;
+  overflow: hidden !important;
+  cursor: default !important;
+}
+
+.lt-svg-wrap.is-zoomed {
+  cursor: grab !important;
+}
+
+.lt-svg-wrap.is-zoomed.is-dragging {
+  cursor: grabbing !important;
+}
+
+.lt-map-zoom-controls {
+  position: absolute !important;
+  top: 12px !important;
+  left: 12px !important;
+  z-index: 20 !important;
+}
+
+.lt-map-quick-tabs {
+  position: absolute !important;
+  top: 12px !important;
+  right: 12px !important;
+  z-index: 20 !important;
+  max-width: calc(100% - 190px);
+  justify-content: flex-end;
+}
+
+/* Eser Önizleme Popup — Açık Tema */
+body.theme-light-atlas .map-info-popup.lt-popup {
+  background: #FFFFFF !important;
+  color: var(--lt-text) !important;
+  border: 1px solid var(--lt-border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--lt-shadow-lg) !important;
+  z-index: 40;
+}
+
+body.theme-light-atlas .map-info-popup.lt-popup h4 {
+  color: var(--lt-text) !important;
+  font-size: 16px !important;
+}
+
+body.theme-light-atlas .map-info-popup.lt-popup .popup-sub,
+body.theme-light-atlas .map-info-popup.lt-popup .popup-desc {
+  color: var(--lt-muted) !important;
+  font-size: 13.5px !important;
+}
+
+body.theme-light-atlas .btn-popup-explore {
+  background: var(--lt-primary) !important;
+  color: #FFFFFF !important;
+  font-size: 13.5px !important;
+}
+
+body.theme-light-atlas .btn-popup-3d,
+body.theme-light-atlas .btn-popup-add-route {
+  background: #F1F5F9 !important;
+  color: var(--lt-text) !important;
+  border: 1px solid #CBD5E1 !important;
+  font-size: 13.5px !important;
+}
+
+/* Yan İlçe Paneli ve Rota Çekmecesi — Açık Tema */
+body.theme-light-atlas .district-info-panel,
+body.theme-light-atlas .route-planner-drawer {
+  background: #FFFFFF !important;
+  color: var(--lt-text) !important;
+  border: 1px solid var(--lt-border) !important;
+  box-shadow: var(--lt-shadow-lg) !important;
+}
+
+body.theme-light-atlas .district-panel-header,
+body.theme-light-atlas .route-drawer-header {
+  border-bottom: 1px solid var(--lt-border) !important;
+}
+
+body.theme-light-atlas .district-panel-header h3,
+body.theme-light-atlas .route-drawer-header h3 {
+  color: var(--lt-text) !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. SOL ALT: AÇILIP KAPANABİLEN KEŞİF REHBERİ (EREN / AYŞEGÜL)
+   (Sağ alt köşe tamamen büyük eser önizleme kartına ayrılmıştır)
+   -------------------------------------------------------------------------- */
+.lt-guide-dock {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  right: auto;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.lt-guide-fab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  color: var(--lt-text);
+  border: 1.5px solid #CBD5E1;
+  border-radius: 99px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  transition: all 0.18s ease;
+}
+
+.lt-guide-fab i {
+  color: var(--lt-primary);
+  font-size: 16px;
+}
+
+.lt-guide-fab:hover {
+  border-color: var(--lt-primary);
+  background: var(--lt-primary-soft);
+  color: var(--lt-primary);
+}
+
+.lt-guide-popover {
+  width: 310px;
+  max-width: calc(100vw - 40px);
+  background: #FFFFFF;
+  border: 1px solid var(--lt-border);
+  border-radius: 14px;
+  box-shadow: var(--lt-shadow-lg);
+  padding: 14px;
+  color: var(--lt-text);
+}
+
+.lt-guide-pop-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.lt-guide-avatar {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--lt-primary-soft);
+}
+
+.lt-guide-avatar svg {
+  width: 100%;
+  height: 100%;
+}
+
+.lt-guide-pop-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.lt-guide-pop-meta h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--lt-text);
+}
+
+.lt-guide-pop-meta span {
+  font-size: 12.5px;
+  color: var(--lt-muted);
+}
+
+.lt-icon-btn {
+  background: #F1F5F9;
+  border: 1px solid var(--lt-border);
+  color: var(--lt-text);
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lt-icon-btn:hover {
+  border-color: var(--lt-primary);
+  color: var(--lt-primary);
+}
+
+.lt-guide-switch-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.lt-guide-chip {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #CBD5E1;
+  background: #F8FAFC;
+  color: var(--lt-text);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lt-guide-chip.active {
+  background: var(--lt-primary);
+  border-color: var(--lt-primary);
+  color: #FFFFFF;
+}
+
+.lt-guide-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: #334155;
+  background: #F8FAFC;
+  border: 1px solid var(--lt-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+/* --------------------------------------------------------------------------
+   5. MOBİL & TABLET UYUMU
+   -------------------------------------------------------------------------- */
+@media (max-width: 1120px) {
+  .lt-brand-title {
+    font-size: 0.84rem;
+  }
+  .lt-nav .nav-btn {
+    font-size: 14px !important;
+    padding: 0.45rem 0.5rem !important;
+  }
+}
+
+@media (max-width: 920px) {
+  .atlas-header.lt-header,
+  .lt-header-inner {
+    height: auto;
+    flex-wrap: wrap;
+  }
+  .lt-brand-block {
+    border-bottom-right-radius: 0;
+    padding: 10px 14px;
+    flex: 1;
+  }
+  .lt-header-actions {
+    border-bottom-left-radius: 0;
+    padding: 10px 14px;
+  }
+  .lt-nav.main-navigation {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    border-top: 1px solid var(--lt-border);
+    padding: 0 8px;
+  }
+  .lt-nav .nav-btn {
+    height: 46px;
+  }
+
+  #tab-map.content-tab.active {
+    height: auto;
+    overflow: visible;
+    padding: 12px;
+  }
+  .lt-map-layout {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .lt-sidebar-card {
+    height: auto;
+    max-height: 520px;
+  }
+  .lt-map-panel {
+    height: 460px;
+  }
+  .lt-map-quick-tabs {
+    top: auto;
+    bottom: 62px;
+    right: 12px;
+  }
+}
