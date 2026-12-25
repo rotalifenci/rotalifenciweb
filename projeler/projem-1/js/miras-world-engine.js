@@ -42,6 +42,8 @@ window.MirasWorldEngine = {
   isInitialized: false,
   saveTimer: 0,
   animId: null,
+  walkPhase: 0,
+  charModelRef: null,
   activeObjectUrls: [],
 
   // --------------------------------------------------------------------------
@@ -77,8 +79,8 @@ window.MirasWorldEngine = {
 
   setupScene() {
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x88b4d8);
-    this.scene.fog = new THREE.FogExp2(0xd9d2c5, 0.0082);
+    this.scene.background = new THREE.Color(0x5f9bd1);
+    this.scene.fog = new THREE.FogExp2(0xd8e6f2, 0.0036); // Yıkanmış sis kaldırıldı — canlı derinlik!
 
     // Sinematik gökyüzü kubbesi ve bulutlar
     if (window.MirasPBR?.createSkyDome) {
@@ -94,7 +96,7 @@ window.MirasWorldEngine = {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.02;
+    this.renderer.toneMappingExposure = 0.94; // Beyaz patlamayı önler, taş & ahşap renklerini canlandırır!
     if ("outputColorSpace" in this.renderer && THREE.SRGBColorSpace) {
       this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     } else if ("outputEncoding" in this.renderer && THREE.sRGBEncoding) {
@@ -110,12 +112,12 @@ window.MirasWorldEngine = {
       } catch (_) {}
     }
 
-    // Sinematik Anadolu gün ışığı (sıcak güneş + yumuşak mavi gökyüzü dolgu ışığı)
-    const hemi = new THREE.HemisphereLight(0xcbe2fa, 0x8f7c60, 0.78);
+    // Canlı, sıcak, kontrastlı Anadolu öğleden sonra ışığı
+    const hemi = new THREE.HemisphereLight(0x9ec9f5, 0x73593a, 0.55);
     this.scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xffe9c7, 1.75);
-    sun.position.set(32, 40, 26);
+    const sun = new THREE.DirectionalLight(0xffdfa8, 1.55);
+    sun.position.set(28, 36, 24);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.camera.near = 2;
@@ -129,8 +131,8 @@ window.MirasWorldEngine = {
     this.scene.add(sun);
     this.sunLight = sun;
 
-    const rim = new THREE.DirectionalLight(0x9ec5eb, 0.45);
-    rim.position.set(-28, 18, -24);
+    const rim = new THREE.DirectionalLight(0x74a9e0, 0.34);
+    rim.position.set(-28, 16, -24);
     this.scene.add(rim);
 
     this.envGroup = new THREE.Group();
@@ -267,30 +269,50 @@ window.MirasWorldEngine = {
     court.receiveShadow = true;
     this.envGroup.add(court);
 
-    // Geleneksel 2 katlı Sivas konak/ev sırası (sol ve sağ sokak cepheleri)
-    const houseRows = [
-      { x: -9.0, z: 18, w: 6.8, h: 7.4, d: 8.6, ry: Math.PI / 2 },
-      { x: -9.2, z: 8, w: 6.6, h: 8.0, d: 8.8, ry: Math.PI / 2 },
-      { x: -9.6, z: -2, w: 6.8, h: 7.2, d: 7.8, ry: Math.PI / 2 },
-      { x: 9.0, z: 18, w: 6.8, h: 7.6, d: 8.6, ry: -Math.PI / 2 },
-      { x: 9.2, z: 8, w: 6.6, h: 7.8, d: 8.8, ry: -Math.PI / 2 },
-      { x: 9.6, z: -2, w: 6.8, h: 7.0, d: 7.8, ry: -Math.PI / 2 }
+    // Geleneksel 2 katlı Sivas konak/ev sırası (3 farklı sıcak renk tonu — kopyala-yapıştır görünüm yok!)
+    const facadeTints = [0xfff6e8, 0xf2d3b1, 0xe8d5b5];
+    const flowerMats = [
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.7 }),
+      new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.7 }),
+      new THREE.MeshStandardMaterial({ color: 0xdb2777, roughness: 0.7 })
     ];
-    houseRows.forEach((hr) => {
+    const potGreen = new THREE.MeshStandardMaterial({ color: 0x2f7d32, roughness: 0.85 });
+    const terraMat = new THREE.MeshStandardMaterial({ color: 0x9a4727, roughness: 0.88 });
+
+    const houseRows = [
+      { x: -9.0, z: 18, w: 6.8, h: 7.4, d: 8.6, ry: Math.PI / 2, tint: 0 },
+      { x: -9.2, z: 8, w: 6.6, h: 8.1, d: 8.8, ry: Math.PI / 2, tint: 1 },
+      { x: -9.6, z: -2, w: 6.8, h: 7.2, d: 7.8, ry: Math.PI / 2, tint: 2 },
+      { x: 9.0, z: 18, w: 6.8, h: 7.6, d: 8.6, ry: -Math.PI / 2, tint: 2 },
+      { x: 9.2, z: 8, w: 6.6, h: 7.9, d: 8.8, ry: -Math.PI / 2, tint: 0 },
+      { x: 9.6, z: -2, w: 6.8, h: 7.0, d: 7.8, ry: -Math.PI / 2, tint: 1 }
+    ];
+    houseRows.forEach((hr, idx) => {
       const hGrp = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.BoxGeometry(hr.d, hr.h, hr.w), facadeMat);
+      const mat = facadeMat.clone();
+      mat.color.setHex(facadeTints[hr.tint]);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(hr.d, hr.h, hr.w), mat);
       body.position.y = hr.h / 2;
       body.castShadow = true;
       body.receiveShadow = true;
       hGrp.add(body);
 
-      // Kırma kiremit çatı
+      // Kırma kiremit çatı (canlı terracotta tonu)
       const roof = new THREE.Mesh(new THREE.ConeGeometry(hr.d * 0.72, 2.3, 4), roofMat);
       roof.position.y = hr.h + 1.1;
       roof.rotation.y = Math.PI / 4;
       roof.scale.set(1.0, 1.0, hr.w / hr.d);
       roof.castShadow = true;
       hGrp.add(roof);
+
+      // Kapı önü canlı çiçek saksısı (sardunya / yeşil)
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.62, 10), terraMat);
+      pot.position.set(1.8, 0.32, hr.w / 2 + 0.55);
+      const bush = new THREE.Mesh(new THREE.SphereGeometry(0.46, 8, 7), potGreen);
+      bush.position.set(1.8, 0.78, hr.w / 2 + 0.55);
+      const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.24, 7, 6), flowerMats[idx % flowerMats.length]);
+      bloom.position.set(1.8, 1.1, hr.w / 2 + 0.62);
+      hGrp.add(pot, bush, bloom);
 
       hGrp.position.set(hr.x, 0, hr.z);
       hGrp.rotation.y = hr.ry;
@@ -302,6 +324,14 @@ window.MirasWorldEngine = {
         new THREE.Vector3(hr.x + 3.6, hr.h, hr.z + hr.d / 2)
       ));
     });
+
+    // Kırmızı kültürel rota flaması (sokağa sıcaklık ve tarihî canlılık katar)
+    const bannerMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.75, side: THREE.DoubleSide });
+    const bPole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 4.6, 8), ironMat);
+    bPole.position.set(-4.1, 2.3, -2.5);
+    const bCloth = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 2.1), bannerMat);
+    bCloth.position.set(-3.65, 3.2, -2.5);
+    this.envGroup.add(bPole, bCloth);
 
     // Sol duvara asılı ferforje ahşap "Sivas Tarihî Sokağı" tabelası
     const signTex = window.MirasPBR?.createStreetSignTexture("Sivas", "Tarihî Sokağı");
@@ -582,6 +612,7 @@ window.MirasWorldEngine = {
       const size = box.getSize(new THREE.Vector3());
       const scale = 1.72 / (Math.max(size.y, 0.1));
       model.scale.setScalar(scale);
+      model.userData.baseScaleY = model.scale.y;
       model.updateMatrixWorld(true);
       const b2 = new THREE.Box3().setFromObject(model);
       const c2 = b2.getCenter(new THREE.Vector3());
@@ -589,6 +620,7 @@ window.MirasWorldEngine = {
       model.position.z -= c2.z;
       model.position.y -= b2.min.y;
       model.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+      this.charModelRef = model;
       this.characterGroup.add(model);
 
       if (gltf.animations && gltf.animations.length > 0) {
@@ -648,8 +680,11 @@ window.MirasWorldEngine = {
       const tab = document.getElementById("tab-3d");
       if (!tab || !tab.classList.contains("active")) return;
       const tag = (e.target.tagName || "").toLowerCase();
-      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (tag === "input" || tag === "textarea") return;
       const k = e.key.toLowerCase();
+      if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) {
+        e.preventDefault();
+      }
       this.keys[k] = true;
       if (k === "e") this.triggerInteract();
       if (k === "m") this.toggleMinimapExpand();
@@ -657,6 +692,10 @@ window.MirasWorldEngine = {
     });
     window.addEventListener("keyup", (e) => {
       this.keys[e.key.toLowerCase()] = false;
+    });
+    window.addEventListener("blur", () => {
+      this.keys = {};
+      this.joyVec = { x: 0, y: 0 };
     });
 
     const el = this.renderer.domElement;
@@ -758,8 +797,28 @@ window.MirasWorldEngine = {
       }
       this.playAnim(running ? "run" : "walk");
       this.progress.pos = { x: Number(cur.x.toFixed(2)), z: Number(cur.z.toFixed(2)) };
+
+      // Prosedürel yürüme/koşma hareketi (gömülü animasyon klibi yoksa heykel gibi kaymayı önler!)
+      if (this.charModelRef && !this.characterMixer) {
+        const freq = running ? 13.5 : 8.8;
+        const amp = running ? 0.13 : 0.085;
+        this.walkPhase += dt * freq;
+        this.charModelRef.position.y = Math.abs(Math.sin(this.walkPhase)) * amp;
+        this.charModelRef.rotation.z = Math.sin(this.walkPhase) * (running ? 0.065 : 0.04);
+        this.charModelRef.rotation.x = running ? 0.11 : 0.045;
+      }
     } else {
       this.playAnim("idle");
+      // Doğal nefes alma (idle)
+      if (this.charModelRef && !this.characterMixer) {
+        this.walkPhase += dt * 2.2;
+        this.charModelRef.position.y = 0;
+        this.charModelRef.rotation.z = 0;
+        this.charModelRef.rotation.x = 0;
+        this.charModelRef.scale.y = this.charModelRef.userData.baseScaleY
+          ? this.charModelRef.userData.baseScaleY * (1 + Math.sin(this.walkPhase) * 0.012)
+          : this.charModelRef.scale.y;
+      }
     }
 
     // Yakındaki tarihî eseri bul
