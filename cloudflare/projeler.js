@@ -72,10 +72,11 @@ export async function handleProjectRoutes(request, env, url, verifyAdminFn) {
   // 1) POST /api/projeler/login
   if (p === "/api/projeler/login" && method === "POST") {
     const body = await request.json().catch(() => ({}));
-    const username = String(body.username || "").trim().toLowerCase();
+    const rawUser = String(body.username || "").trim().toLowerCase();
+    const username = rawUser || "projem1";
     const password = String(body.password || "");
     const projectId = String(body.projectId || "projem-1").trim();
-    if (!username || !password) return jsonResp({ ok: false, error: "Kullanıcı adı ve şifre zorunludur." }, 400);
+    if (!password) return jsonResp({ ok: false, error: "Lütfen şifreyi girin." }, 400);
 
     const user = await env.ROTALI_DB.prepare(
       `SELECT id, username, display_name, password_hash, password_salt, role, is_active
@@ -83,12 +84,12 @@ export async function handleProjectRoutes(request, env, url, verifyAdminFn) {
     ).bind(username).first();
 
     if (!user || !user.is_active) {
-      return jsonResp({ ok: false, error: "Kullanıcı adı veya şifre hatalı ya da hesap pasif." }, 401);
+      return jsonResp({ ok: false, error: "Şifre hatalı veya hesap aktif değil." }, 401);
     }
 
     const check = await hashPassword(password, user.password_salt);
     if (check !== user.password_hash) {
-      return jsonResp({ ok: false, error: "Kullanıcı adı veya şifre hatalı." }, 401);
+      return jsonResp({ ok: false, error: "Şifre hatalı. Lütfen tekrar deneyin." }, 401);
     }
 
     if (user.role !== "admin") {
