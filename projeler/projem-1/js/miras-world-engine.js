@@ -77,19 +77,24 @@ window.MirasWorldEngine = {
 
   setupScene() {
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0xcde2f2);
-    this.scene.fog = new THREE.Fog(0xdbe8f2, 52, 130);
+    this.scene.background = new THREE.Color(0x88b4d8);
+    this.scene.fog = new THREE.FogExp2(0xd9d2c5, 0.0082);
+
+    // Sinematik gökyüzü kubbesi ve bulutlar
+    if (window.MirasPBR?.createSkyDome) {
+      this.scene.add(window.MirasPBR.createSkyDome());
+    }
 
     const w = this.container.clientWidth || 960;
     const h = this.container.clientHeight || 600;
-    this.camera = new THREE.PerspectiveCamera(48, w / h, 0.2, 220);
+    this.camera = new THREE.PerspectiveCamera(46, w / h, 0.2, 260);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: false });
     this.renderer.setSize(w, h);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
+    this.renderer.toneMappingExposure = 1.02;
     if ("outputColorSpace" in this.renderer && THREE.SRGBColorSpace) {
       this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     } else if ("outputEncoding" in this.renderer && THREE.sRGBEncoding) {
@@ -105,24 +110,28 @@ window.MirasWorldEngine = {
       } catch (_) {}
     }
 
-    // Doğal Anadolu gün ışığı
-    const hemi = new THREE.HemisphereLight(0xf8fafc, 0xb8a388, 0.85);
+    // Sinematik Anadolu gün ışığı (sıcak güneş + yumuşak mavi gökyüzü dolgu ışığı)
+    const hemi = new THREE.HemisphereLight(0xcbe2fa, 0x8f7c60, 0.78);
     this.scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xfff4df, 1.55);
-    sun.position.set(28, 42, 24);
+    const sun = new THREE.DirectionalLight(0xffe9c7, 1.75);
+    sun.position.set(32, 40, 26);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.camera.near = 2;
-    sun.shadow.camera.far = 130;
-    const sc = 46;
+    sun.shadow.camera.far = 140;
+    const sc = 48;
     sun.shadow.camera.left = -sc;
     sun.shadow.camera.right = sc;
     sun.shadow.camera.top = sc;
     sun.shadow.camera.bottom = -sc;
-    sun.shadow.bias = -0.0005;
+    sun.shadow.bias = -0.0004;
     this.scene.add(sun);
     this.sunLight = sun;
+
+    const rim = new THREE.DirectionalLight(0x9ec5eb, 0.45);
+    rim.position.set(-28, 18, -24);
+    this.scene.add(rim);
 
     this.envGroup = new THREE.Group();
     this.stopsGroup = new THREE.Group();
@@ -171,30 +180,68 @@ window.MirasWorldEngine = {
     this.colliders = [];
     this.clearHotspots();
 
-    // 1. Zemin (Çimen + Doğal Toprak)
+    // 1. Doğal Anadolu Çayır & Toprak Zemin (PBR Dokulu — Plastik Düz Yeşil Yok!)
+    const gTex = window.MirasPBR ? window.MirasPBR.getNaturalGround(22, 22) : null;
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(170, 170),
-      new THREE.MeshStandardMaterial({ color: 0xaab58d, roughness: 0.96 })
+      new THREE.PlaneGeometry(240, 240),
+      new THREE.MeshStandardMaterial({
+        map: gTex?.map || null,
+        color: gTex ? 0xffffff : 0x737d57,
+        roughness: 0.96,
+        metalness: 0.02
+      })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     this.envGroup.add(ground);
 
-    // 2. Geniş Tarihî Taş Meydan (Eğitim amaçlı temsili düzen)
-    const plazaMat = new THREE.MeshStandardMaterial({ color: 0xd9cbb4, roughness: 0.88 });
-    const plaza = new THREE.Mesh(new THREE.CylinderGeometry(14, 14.5, 0.08, 48), plazaMat);
-    plaza.position.y = 0.02;
+    // 2. Gerçekçi Kesme Taş Meydan (Base Color + Bump PBR)
+    const pTex = window.MirasPBR ? window.MirasPBR.getStonePlaza(9, 9) : null;
+    const plazaMat = new THREE.MeshStandardMaterial({
+      map: pTex?.map || null,
+      bumpMap: pTex?.bumpMap || null,
+      bumpScale: 0.06,
+      color: pTex ? 0xffffff : 0xd0c2ab,
+      roughness: 0.86,
+      metalness: 0.04
+    });
+    const plaza = new THREE.Mesh(new THREE.CylinderGeometry(16, 16.6, 0.14, 64), plazaMat);
+    plaza.position.y = 0.03;
     plaza.receiveShadow = true;
     this.envGroup.add(plaza);
 
-    // Meydan ortası geometrik Selçuklu yıldız madalyon (temsili zemin motifi)
-    const med = new THREE.Mesh(
-      new THREE.RingGeometry(2.6, 3.3, 8),
-      new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.78 })
+    // Geleneksel taş bordür çemberi
+    const borderMat = new THREE.MeshStandardMaterial({ color: 0x8b7e6b, roughness: 0.88 });
+    const border = new THREE.Mesh(new THREE.TorusGeometry(15.9, 0.24, 8, 64), borderMat);
+    border.rotation.x = Math.PI / 2;
+    border.position.y = 0.09;
+    border.receiveShadow = true;
+    this.envGroup.add(border);
+
+    // Meydan ortası zarif bronz-turkuaz Selçuklu yıldız madalyon
+    const medOuter = new THREE.Mesh(
+      new THREE.RingGeometry(2.5, 3.2, 8),
+      new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.52, metalness: 0.45 })
     );
-    med.rotation.x = -Math.PI / 2;
-    med.position.y = 0.07;
-    this.envGroup.add(med);
+    medOuter.rotation.x = -Math.PI / 2;
+    medOuter.position.y = 0.11;
+    const medInner = new THREE.Mesh(
+      new THREE.RingGeometry(1.7, 2.35, 8),
+      new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.42, metalness: 0.2 })
+    );
+    medInner.rotation.x = -Math.PI / 2;
+    medInner.position.y = 0.115;
+    this.envGroup.add(medOuter, medInner);
+
+    // Uzak planda Anadolu tepe/dağ silüeti (boş ufuk çizgisi görünmesin!)
+    const hillMat = new THREE.MeshStandardMaterial({ color: 0x8c8a79, roughness: 0.98 });
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      const dist = 92 + (i % 3) * 14;
+      const hill = new THREE.Mesh(new THREE.ConeGeometry(28 + (i % 4) * 8, 16 + (i % 3) * 9, 10), hillMat);
+      hill.position.set(Math.cos(a) * dist, 5.5, Math.sin(a) * dist);
+      this.envGroup.add(hill);
+    }
 
     // 3. İsteğe bağlı özel yüklenmiş çevre .glb modeli (Yönetim Panelinden)
     const customEnvBlob = await window.MirasAssetDB.getBlob("env_glb");
@@ -273,33 +320,43 @@ window.MirasWorldEngine = {
   },
 
   buildRoutePaths(stops) {
-    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xe6d9c3, roughness: 0.9 });
-    const arrowMat = new THREE.MeshStandardMaterial({ color: 0xc8102e, emissive: 0x7f1d1d, emissiveIntensity: 0.25 });
-    let prev = new THREE.Vector3(0, 0.03, 8);
+    // Gerçekçi Arnavut Kaldırımı Taş Yol + İnce Altın/Bronz Rota Çizgisi (Pembe Üçgenler Kaldırıldı!)
+    const cTex = window.MirasPBR ? window.MirasPBR.getCobblePath(2, 7) : null;
+    const stoneMat = new THREE.MeshStandardMaterial({
+      map: cTex?.map || null,
+      bumpMap: cTex?.bumpMap || null,
+      bumpScale: 0.05,
+      color: cTex ? 0xffffff : 0xbcae98,
+      roughness: 0.9
+    });
+    const bronzeLineMat = new THREE.MeshStandardMaterial({
+      color: 0xd97706,
+      emissive: 0x92400e,
+      emissiveIntensity: 0.25,
+      metalness: 0.6,
+      roughness: 0.35
+    });
+    let prev = new THREE.Vector3(0, 0.05, 8);
 
     stops.forEach((stop) => {
-      const next = new THREE.Vector3(stop.x, 0.03, stop.z + (stop.z < 0 ? 5 : -5));
+      const next = new THREE.Vector3(stop.x, 0.05, stop.z + (stop.z < 0 ? 5.2 : -5.2));
       const dist = prev.distanceTo(next);
       const mid = prev.clone().add(next).multiplyScalar(0.5);
       const angle = Math.atan2(next.x - prev.x, next.z - prev.z);
 
-      // Taş yol şeridi
-      const path = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.04, Math.max(1, dist)), stoneMat);
-      path.position.set(mid.x, 0.025, mid.z);
+      // Taş döşeli yürüyüş yolu
+      const path = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.06, Math.max(1, dist)), stoneMat);
+      path.position.set(mid.x, 0.04, mid.z);
       path.rotation.y = angle;
       path.receiveShadow = true;
       this.routeGroup.add(path);
 
-      // Zeminde yönlendirme işaretleri
-      const steps = Math.max(1, Math.floor(dist / 4.5));
-      for (let i = 1; i <= steps; i++) {
-        const pt = prev.clone().lerp(next, i / (steps + 1));
-        const marker = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.65, 3), arrowMat);
-        marker.rotation.x = Math.PI / 2;
-        marker.rotation.z = -angle;
-        marker.position.set(pt.x, 0.08, pt.z);
-        this.routeGroup.add(marker);
-      }
+      // Zemine uyumlu ince bronz/altın gezi güzergâhı şeridi
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.025, Math.max(1, dist - 0.8)), bronzeLineMat);
+      strip.position.set(mid.x, 0.085, mid.z);
+      strip.rotation.y = angle;
+      this.routeGroup.add(strip);
+
       prev = next;
     });
   },
@@ -351,7 +408,9 @@ window.MirasWorldEngine = {
       urlToLoad = URL.createObjectURL(customBlob);
       this.activeObjectUrls.push(urlToLoad);
     } else if (stop.glbUrl) {
-      urlToLoad = stop.glbUrl;
+      urlToLoad = window.MirasWorldData.normalizeModelUrl
+        ? window.MirasWorldData.normalizeModelUrl(stop.glbUrl)
+        : stop.glbUrl;
     }
 
     const record = {
@@ -440,7 +499,7 @@ window.MirasWorldEngine = {
 
     const info = window.MirasWorldData.characters[charId] || window.MirasWorldData.characters.eren;
     const blob = await window.MirasAssetDB.getBlob(`char_glb_${charId}`);
-    let url = blob ? URL.createObjectURL(blob) : info.defaultGlb;
+    let url = blob ? URL.createObjectURL(blob) : (window.MirasWorldData.normalizeModelUrl ? window.MirasWorldData.normalizeModelUrl(info.defaultGlb) : info.defaultGlb);
     if (blob) this.activeObjectUrls.push(url);
 
     const onLoaded = (gltf) => {

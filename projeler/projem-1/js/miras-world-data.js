@@ -77,8 +77,15 @@ window.MirasAssetDB = {
 };
 
 window.MirasWorldData = {
-  STATE_KEY: "sivas_miras_3d_progress_v1",
-  CONFIG_KEY: "sivas_miras_3d_world_config_v1",
+  STATE_KEY: "sivas_miras_3d_progress_v2",
+  CONFIG_KEY: "sivas_miras_3d_world_config_v2",
+
+  normalizeModelUrl(url) {
+    const u = String(url || "").trim();
+    if (!u) return "";
+    if (u.startsWith("/models/")) return u.slice(1); // '/models/x.glb' -> 'models/x.glb'
+    return u;
+  },
 
   // Varsayılan karakter bilgileri (yüz/kıyafet değiştirilmez, sadece yüklenen .glb kullanılır)
   characters: {
