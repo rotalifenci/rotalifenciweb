@@ -30,8 +30,8 @@ window.MirasWorldEngine = {
   joyVec: { x: 0, y: 0 },
   touchRun: false,
   camYaw: 0,
-  camPitch: 0.16,
-  camDist: 7.4,
+  camPitch: 0.24,
+  camDist: 6.4,
   isDraggingCam: false,
   lastPointer: { x: 0, y: 0 },
   inspectYaw: 0,
@@ -400,10 +400,11 @@ window.MirasWorldEngine = {
       hGrp.rotation.y = hr.ry;
       this.envGroup.add(hGrp);
 
-      // Sokaktan evlerin içine girilmesini önle
+      // Sokaktan evlerin içine girilmesini önle (kaldırımı daraltmamak için tam cephe ölçüsüyle eşleşir)
+      const halfThick = (hr.w / 2) - 0.05;
       this.colliders.push(new THREE.Box3(
-        new THREE.Vector3(hr.x - 3.6, 0, hr.z - hr.d / 2),
-        new THREE.Vector3(hr.x + 3.6, hr.h, hr.z + hr.d / 2)
+        new THREE.Vector3(hr.x - halfThick, 0, hr.z - hr.d / 2),
+        new THREE.Vector3(hr.x + halfThick, hr.h, hr.z + hr.d / 2)
       ));
     });
 
@@ -1038,8 +1039,18 @@ window.MirasWorldEngine = {
   // Kontroller (Klavye + Fare + Dokunmatik Joystick)
   // --------------------------------------------------------------------------
   bindInput() {
-    this._ctrlPrefs = Object.assign({ walkSpeed: 2.0, turnDegPerSec: 120, camSens: 1.0 }, (() => {
-      try { return JSON.parse(localStorage.getItem("mw_ctrl_prefs_v1") || "{}"); } catch (_) { return {}; }
+    this._speedPresets = {
+      slow: { walk: 2.0, run: 3.8 },
+      normal: { walk: 3.0, run: 5.5 },
+      fast: { walk: 4.5, run: 7.5 }
+    };
+    this._camPresets = {
+      low: 0.65,
+      normal: 1.0,
+      high: 1.55
+    };
+    this._ctrlPrefs = Object.assign({ walkPreset: "normal", camPreset: "normal" }, (() => {
+      try { return JSON.parse(localStorage.getItem("mw_ctrl_prefs_v2") || "{}"); } catch (_) { return {}; }
     })());
 
     const clearInputs = () => {
@@ -1087,14 +1098,14 @@ window.MirasWorldEngine = {
       const dx = e.clientX - this.lastPointer.x;
       const dy = e.clientY - this.lastPointer.y;
       this.lastPointer = { x: e.clientX, y: e.clientY };
-      const sens = (this._ctrlPrefs && this._ctrlPrefs.camSens) ? this._ctrlPrefs.camSens : 1.0;
+      const sens = (this._camPresets && this._camPresets[this._ctrlPrefs?.camPreset]) || 1.0;
+      this._centerSnap = false;
       if (this.inspectingStop) {
-        this.inspectYaw -= dx * 0.007 * sens;
-        this.inspectPitch = THREE.MathUtils.clamp(this.inspectPitch + dy * 0.005 * sens, 0.08, 1.15);
+        this.inspectYaw -= dx * 0.0075 * sens;
+        this.inspectPitch = THREE.MathUtils.clamp(this.inspectPitch + dy * 0.0055 * sens, 0.08, 1.15);
       } else {
-        this.camYaw -= dx * 0.006 * sens;
-        this.camPitch = THREE.MathUtils.clamp(this.camPitch + dy * 0.004 * sens, 0.14, 0.95);
-        this._manualCamCooldown = 1.8;
+        this.camYaw -= dx * 0.007 * sens;
+        this.camPitch = THREE.MathUtils.clamp(this.camPitch + dy * 0.0045 * sens, 0.12, 0.92);
       }
     });
     const endCamDrag = (e) => {
@@ -1111,13 +1122,13 @@ window.MirasWorldEngine = {
       if (!tab || !tab.classList.contains("active")) return;
       e.preventDefault();
       if (this.inspectingStop) {
-        this.inspectDist = THREE.MathUtils.clamp(this.inspectDist + e.deltaY * 0.01, 5, 22);
+        this.inspectDist = THREE.MathUtils.clamp(this.inspectDist + e.deltaY * 0.009, 4.2, 22);
       } else {
-        this.camDist = THREE.MathUtils.clamp(this.camDist + e.deltaY * 0.01, 5, 22);
+        this.camDist = THREE.MathUtils.clamp(this.camDist + e.deltaY * 0.008, 3.8, 18);
       }
     }, { passive: false });
 
-    // Çoklu dokunma destekli Sanal Joystick (pointerId ile kamera döndürmeyle çakışmaz)
+    // Çoklu dokunma destekli şeffaf Sanal Joystick (360° kamera-bağıl hareket)
     const joy = document.getElementById("mwJoystick");
     const knob = document.getElementById("mwJoystickKnob");
     if (joy && knob) {
@@ -1213,16 +1224,37 @@ window.MirasWorldEngine = {
   },
 
   centerCameraBehindCharacter() {
-    this._manualCamCooldown = 0;
     this._centerSnap = true;
-    this._moveBasisYaw = this.characterGroup.rotation.y + Math.PI;
   },
 
-  _collidesAt(x, z) {
+  _collidesAt(x, z, pad = 0.42) {
     return this.colliders.some((b) =>
-      x > b.min.x - 0.55 && x < b.max.x + 0.55 &&
-      z > b.min.z - 0.55 && z < b.max.z + 0.55
+      x > b.min.x - pad && x < b.max.x + pad &&
+      z > b.min.z - pad && z < b.max.z + pad
     );
+  },
+
+  rescueCharacter() {
+    this.exitInspectMode();
+    const cur = this.characterGroup.position;
+    const candidates = [
+      { x: 0, z: THREE.MathUtils.clamp(cur.z, -26, 24) },
+      { x: 0, z: 11 },
+      { x: 0, z: 22 },
+      { x: 0, z: -12 },
+      { x: 8, z: -12 },
+      { x: -8, z: -12 }
+    ];
+    let safe = candidates.find((c) => !this._collidesAt(c.x, c.z, 0.55));
+    if (!safe) safe = { x: 0, z: 11 };
+    this.characterGroup.position.set(safe.x, 0, safe.z);
+    this._currentSpeed = 0;
+    this._currentCamDist = this.camDist;
+    this.camYaw = this.characterGroup.rotation.y + Math.PI;
+    this._centerSnap = false;
+    this.progress.pos = { x: Number(safe.x.toFixed(2)), z: Number(safe.z.toFixed(2)) };
+    this.saveProgress();
+    this.showGuideToast("Karakter güvenli yürünebilir alana alındı. İlerlemen korundu.");
   },
 
   updateMovement(dt) {
@@ -1232,98 +1264,100 @@ window.MirasWorldEngine = {
       this.playAnim("idle", 1.0);
       return;
     }
-    if (this._manualCamCooldown > 0) this._manualCamCooldown = Math.max(0, this._manualCamCooldown - dt);
 
-    const prefs = this._ctrlPrefs || { walkSpeed: 2.0, turnDegPerSec: 120, camSens: 1.0 };
-    const turnRate = THREE.MathUtils.degToRad(prefs.turnDegPerSec || 120);
+    const presets = this._speedPresets || {
+      slow: { walk: 2.0, run: 3.8 },
+      normal: { walk: 3.0, run: 5.5 },
+      fast: { walk: 4.5, run: 7.5 }
+    };
+    const sp = presets[this._ctrlPrefs?.walkPreset] || presets.normal;
+    const walkSpeed = sp.walk;
+    const runSpeed = sp.run;
+    const turnRate = THREE.MathUtils.degToRad(900); // 180° dönüş en fazla 0,20 sn!
 
-    // Girdi: İleri/Geri (fwd: +1 ileri, -1 geri) ve Dönüş (turn: +1 sol, -1 sağ)
-    let fwdInput = -this.joyVec.y;
-    let turnInput = -this.joyVec.x;
-    if (this.keys["w"] || this.keys["arrowup"]) fwdInput = 1;
-    else if (this.keys["s"] || this.keys["arrowdown"]) fwdInput = -1;
-    if (this.keys["a"] || this.keys["arrowleft"]) turnInput = 1;
-    else if (this.keys["d"] || this.keys["arrowright"]) turnInput = -1;
+    // Kamera yönüne göre 360° girdi (W/↑ ileri, S/↓ geri, A/← sola, D/→ sağa, çaprazlar normalize)
+    let inRight = this.joyVec.x || 0;
+    let inFwd = -(this.joyVec.y || 0);
+    if (this.keys["w"] || this.keys["arrowup"]) inFwd += 1;
+    if (this.keys["s"] || this.keys["arrowdown"]) inFwd -= 1;
+    if (this.keys["d"] || this.keys["arrowright"]) inRight += 1;
+    if (this.keys["a"] || this.keys["arrowleft"]) inRight -= 1;
 
-    // Deadzone
-    if (Math.abs(fwdInput) < 0.08) fwdInput = 0;
-    if (Math.abs(turnInput) < 0.08) turnInput = 0;
-
+    // Klavye + joystick birleşimi için sınırla; ölü bölgeyi temizle
+    const rawLen = Math.hypot(inRight, inFwd);
+    const mag = rawLen < 0.08 ? 0 : Math.min(1, rawLen);
     const running = !!(this.keys["shift"] || this.touchRun);
-    const turning = turnInput !== 0;
-    const movingFwd = fwdInput !== 0;
 
-    // 1) Karakterin yönü kameradan TAMAMEN BAĞIMSIZ, yumuşak ve kontrollü döner (asla 90° sıçramaz!)
-    if (turning) {
-      const turnMult = fwdInput < 0 ? -1 : 1; // Geri giderken de doğal direksiyon hissi
-      this.characterGroup.rotation.y += turnInput * turnMult * turnRate * dt;
+    // Sadece kullanıcı C / "Ortala" bastığında kamera yumuşakça arkaya geçer (yön kontrolüyle çakışmaz!)
+    if (this._centerSnap && !this.isDraggingCam) {
+      const behindYaw = this.characterGroup.rotation.y + Math.PI;
+      this.camYaw = this.lerpAngle(this.camYaw, behindYaw, 1 - Math.exp(-16.0 * dt));
+      let diff = ((behindYaw - this.camYaw + Math.PI) % (Math.PI * 2)) - Math.PI;
+      if (diff < -Math.PI) diff += Math.PI * 2;
+      if (Math.abs(diff) < 0.02) this._centerSnap = false;
     }
 
-    // 2) Yumuşak hızlanma / kontrollü yavaşlama (metre/sn ölçeği)
-    const maxWalk = prefs.walkSpeed || 2.0;
-    const maxRun = maxWalk * 1.95;
-    const targetSpeed = movingFwd
-      ? (fwdInput > 0 ? fwdInput * (running ? maxRun : maxWalk) : fwdInput * maxWalk * 0.65)
-      : 0;
-    if (typeof this._currentSpeed !== "number") this._currentSpeed = 0;
-    const accelRate = movingFwd ? 10.5 : 14.0;
-    this._currentSpeed += (targetSpeed - this._currentSpeed) * (1 - Math.exp(-accelRate * dt));
-    if (Math.abs(this._currentSpeed) < 0.03) this._currentSpeed = 0;
-
-    // 3) Karakterin kendi bakış yönü boyunca ilerleme + X/Z duvar kayma çarpışması
     const cur = this.characterGroup.position;
+    let movedDist = 0;
     let blocked = false;
-    if (Math.abs(this._currentSpeed) > 0.01) {
-      const yaw = this.characterGroup.rotation.y;
-      const step = this._currentSpeed * dt;
-      const dx = Math.sin(yaw) * step;
-      const dz = Math.cos(yaw) * step;
-      const tryX = THREE.MathUtils.clamp(cur.x + dx, -58, 58);
-      const tryZ = THREE.MathUtils.clamp(cur.z + dz, -58, 58);
 
+    if (mag > 0) {
+      const nx = inRight / rawLen;
+      const ny = inFwd / rawLen;
+
+      // Kamera yatay düzlem ileri (F) ve sağ (R) vektörleri
+      const sinC = Math.sin(this.camYaw);
+      const cosC = Math.cos(this.camYaw);
+      const moveX = (-sinC) * ny + (cosC) * nx;
+      const moveZ = (-cosC) * ny + (-sinC) * nx;
+
+      // Anında ve seri dönüş (yürürken aynı anda döner, 180° <= 0,20 sn)
+      const targetFacing = Math.atan2(moveX, moveZ);
+      let diff = ((targetFacing - this.characterGroup.rotation.y + Math.PI) % (Math.PI * 2)) - Math.PI;
+      if (diff < -Math.PI) diff += Math.PI * 2;
+      const maxTurn = turnRate * dt;
+      this.characterGroup.rotation.y += Math.max(-maxTurn, Math.min(maxTurn, diff));
+
+      // Anında tepkili, kaymasız hareket (deltaTime tabanlı, tüm FPS'lerde aynı hız)
+      const moveSpeed = (running ? runSpeed : walkSpeed) * mag;
+      this._currentSpeed = moveSpeed;
+      const stepX = moveX * moveSpeed * dt;
+      const stepZ = moveZ * moveSpeed * dt;
+      const tryX = THREE.MathUtils.clamp(cur.x + stepX, -58, 58);
+      const tryZ = THREE.MathUtils.clamp(cur.z + stepZ, -58, 58);
+
+      const prevX = cur.x;
+      const prevZ = cur.z;
       const hitX = this._collidesAt(tryX, cur.z);
       const hitZ = this._collidesAt(cur.x, tryZ);
       if (!hitX) cur.x = tryX;
       if (!hitZ) cur.z = tryZ;
+      movedDist = Math.hypot(cur.x - prevX, cur.z - prevZ);
       blocked = hitX && hitZ;
       this.progress.pos = { x: Number(cur.x.toFixed(2)), z: Number(cur.z.toFixed(2)) };
-    }
 
-    // 4) Bağımsız kamera takibi: karakterin yeni yönünün arkasına akıcı uyum sağlar
-    if (!this.isDraggingCam && (this._centerSnap || (this._manualCamCooldown <= 0 && (movingFwd || turning)))) {
-      const behindYaw = this.characterGroup.rotation.y + Math.PI;
-      const followRate = this._centerSnap ? 8.5 : (turning ? 4.8 : 4.2);
-      this.camYaw = this.lerpAngle(this.camYaw, behindYaw, 1 - Math.exp(-followRate * dt));
-      if (this._centerSnap) {
-        let diff = ((behindYaw - this.camYaw + Math.PI) % (Math.PI * 2)) - Math.PI;
-        if (Math.abs(diff) < 0.02) this._centerSnap = false;
+      // Yürüyüş/koşma animasyonunu gerçek hıza göre senkronize et
+      if (blocked || movedDist < 0.0005) {
+        this.playAnim("idle", 1.0);
+        this._stepTimer = 0.65;
+      } else {
+        const isRun = running && mag > 0.35;
+        const actualSpeed = movedDist / Math.max(dt, 0.001);
+        const animScale = THREE.MathUtils.clamp(
+          actualSpeed / (isRun ? 4.6 : 2.3),
+          0.8,
+          1.55
+        );
+        this.playAnim(isRun ? "run" : "walk", animScale);
+        this._stepTimer = (this._stepTimer || 0) + dt * (isRun ? 3.2 : 2.25) * mag;
+        if (this._stepTimer >= 1.0) {
+          this._stepTimer -= 1.0;
+          this.playFootstep(isRun);
+        }
       }
-    }
-
-    // 5) Gerçek animasyon durumları & adım sesleri
-    if (this._currentSpeed > 0.08) {
-      const isRun = running && Math.abs(this._currentSpeed) > maxWalk * 1.15;
-      const animName = isRun ? "run" : "walk";
-      const speedRatio = Math.max(0.6, Math.abs(this._currentSpeed) / (isRun ? maxRun : maxWalk));
-      this.playAnim(animName, isRun ? 1.15 * speedRatio : 1.05 * speedRatio);
-      this._stepTimer = (this._stepTimer || 0) + dt * (isRun ? 3.0 : 1.95) * speedRatio;
-      if (this._stepTimer >= 1.0 && !blocked) {
-        this._stepTimer -= 1.0;
-        this.playFootstep(isRun);
-      }
-    } else if (this._currentSpeed < -0.08) {
-      const animName = this.characterActions.walkbackward ? "walkbackward" : "walk";
-      this.playAnim(animName, 0.9);
-      this._stepTimer = (this._stepTimer || 0) + dt * 1.45;
-      if (this._stepTimer >= 1.0 && !blocked) {
-        this._stepTimer -= 1.0;
-        this.playFootstep(false);
-      }
-    } else if (turning) {
-      const animName = turnInput > 0 ? "turnleft" : "turnright";
-      this.playAnim(animName, 1.0);
-      this._stepTimer = 0.65;
     } else {
+      // Tuş bırakıldığı anda sıfır kaymayla hemen dur!
+      this._currentSpeed = 0;
       this._stepTimer = 0.65;
       this.playAnim("idle", 1.0);
     }
@@ -1351,35 +1385,39 @@ window.MirasWorldEngine = {
   },
 
   updateCamera(dt = 0.016) {
-    const smoothPos = 1 - Math.exp(-9.0 * dt);
     if (this.inspectingStop) {
+      const smoothInspect = 1 - Math.exp(-16.0 * dt);
       const c = this.inspectingStop.center;
       const px = c.x + Math.sin(this.inspectYaw) * Math.cos(this.inspectPitch) * this.inspectDist;
       const py = Math.max(1.2, c.y + Math.sin(this.inspectPitch) * this.inspectDist);
       const pz = c.z + Math.cos(this.inspectYaw) * Math.cos(this.inspectPitch) * this.inspectDist;
-      this.camera.position.lerp(new THREE.Vector3(px, py, pz), smoothPos);
+      this.camera.position.lerp(new THREE.Vector3(px, py, pz), smoothInspect);
       this.camera.lookAt(c);
     } else {
       const p = this.characterGroup.position;
-      const baseDist = this.camera.aspect < 0.85 ? this.camDist * 1.16 : this.camDist;
+      const baseDist = this.camera.aspect < 0.85 ? this.camDist * 1.12 : this.camDist;
       const dirX = Math.sin(this.camYaw) * Math.cos(this.camPitch);
       const dirY = Math.sin(this.camPitch);
       const dirZ = Math.cos(this.camYaw) * Math.cos(this.camPitch);
-      const pivot = new THREE.Vector3(p.x, p.y + 1.8, p.z);
+      const pivot = new THREE.Vector3(p.x, p.y + 1.85, p.z);
       const safeDist = this.computeCameraSafeDist(pivot, new THREE.Vector3(dirX, 0, dirZ), baseDist);
+
       if (typeof this._currentCamDist !== "number") this._currentCamDist = safeDist;
-      this._currentCamDist += (safeDist - this._currentCamDist) * (1 - Math.exp(-10.0 * dt));
+      // Duvara yaklaşınca anında içeri çekil (duvar içine girmesin!), açılınca yumuşakça geri çık
+      if (safeDist < this._currentCamDist) {
+        this._currentCamDist = safeDist;
+      } else {
+        this._currentCamDist += (safeDist - this._currentCamDist) * (1 - Math.exp(-16.0 * dt));
+      }
 
       const tx = pivot.x + dirX * this._currentCamDist;
-      const ty = Math.max(1.6, pivot.y + dirY * this._currentCamDist);
+      const ty = Math.max(1.5, pivot.y + dirY * this._currentCamDist);
       const tz = pivot.z + dirZ * this._currentCamDist;
-      this.camera.position.lerp(new THREE.Vector3(tx, ty, tz), smoothPos);
 
-      // Karakter ekranın alt-orta bölümünde, önündeki sokak geniş açıyla görünür
-      const targetLook = new THREE.Vector3(p.x, p.y + 1.98, p.z);
-      if (!this._smoothLookAt) this._smoothLookAt = targetLook.clone();
-      this._smoothLookAt.lerp(targetLook, 1 - Math.exp(-11.0 * dt));
-      this.camera.lookAt(this._smoothLookAt);
+      // Minimum gecikmeli, sallantısız ve keskin üçüncü şahıs takip
+      const tightAlpha = 1 - Math.exp(-26.0 * dt);
+      this.camera.position.lerp(new THREE.Vector3(tx, ty, tz), tightAlpha);
+      this.camera.lookAt(p.x, p.y + 1.92, p.z);
     }
   },
 
@@ -2169,25 +2207,34 @@ window.MirasWorldEngine = {
     document.getElementById("mwBtnSettings")?.addEventListener("click", () => {
       document.getElementById("mwSettingsBox")?.classList.toggle("open");
     });
+    document.getElementById("mwBtnRescue")?.addEventListener("click", () => this.rescueCharacter());
+    document.getElementById("mwBtnRescueMap")?.addEventListener("click", () => this.rescueCharacter());
     const savePrefs = () => {
-      try { localStorage.setItem("mw_ctrl_prefs_v1", JSON.stringify(this._ctrlPrefs)); } catch (_) {}
+      try { localStorage.setItem("mw_ctrl_prefs_v2", JSON.stringify(this._ctrlPrefs)); } catch (_) {}
     };
-    const bindSlider = (id, lblId, key, fmt) => {
-      const el = document.getElementById(id);
-      const lb = document.getElementById(lblId);
-      if (!el || !this._ctrlPrefs) return;
-      el.value = String(this._ctrlPrefs[key]);
-      if (lb) lb.textContent = fmt(this._ctrlPrefs[key]);
-      el.addEventListener("input", () => {
-        const val = parseFloat(el.value);
-        this._ctrlPrefs[key] = val;
-        if (lb) lb.textContent = fmt(val);
-        savePrefs();
+    const syncPresetBtns = (groupSel, activeVal) => {
+      document.querySelectorAll(groupSel).forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-val") === activeVal);
       });
     };
-    bindSlider("mwSetWalkSpeed", "mwSetWalkVal", "walkSpeed", (v) => `${v.toFixed(1)} m/s`);
-    bindSlider("mwSetTurnSpeed", "mwSetTurnVal", "turnDegPerSec", (v) => `${Math.round(v)}°/sn`);
-    bindSlider("mwSetCamSens", "mwSetCamVal", "camSens", (v) => `${v.toFixed(1)}x`);
+    syncPresetBtns("#mwWalkPresetGroup button", this._ctrlPrefs?.walkPreset || "normal");
+    syncPresetBtns("#mwCamPresetGroup button", this._ctrlPrefs?.camPreset || "normal");
+    document.querySelectorAll("#mwWalkPresetGroup button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute("data-val") || "normal";
+        this._ctrlPrefs.walkPreset = val;
+        syncPresetBtns("#mwWalkPresetGroup button", val);
+        savePrefs();
+      });
+    });
+    document.querySelectorAll("#mwCamPresetGroup button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute("data-val") || "normal";
+        this._ctrlPrefs.camPreset = val;
+        syncPresetBtns("#mwCamPresetGroup button", val);
+        savePrefs();
+      });
+    });
     document.getElementById("mwBtnSound")?.addEventListener("click", () => {
       this.soundMuted = !this.soundMuted;
       const btn = document.getElementById("mwBtnSound");
@@ -2226,7 +2273,11 @@ window.MirasWorldEngine = {
       btn.classList.toggle("active", show);
       btn.setAttribute("aria-pressed", String(show));
     });
-    document.getElementById("mwBtnTouchRun")?.addEventListener("click", () => {
+    document.getElementById("mwBtnTouchRun")?.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+    });
+    document.getElementById("mwBtnTouchRun")?.addEventListener("click", (e) => {
+      e.stopPropagation();
       this.touchRun = !this.touchRun;
       const btn = document.getElementById("mwBtnTouchRun");
       if (btn) {
