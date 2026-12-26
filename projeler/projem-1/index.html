@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/cinematic-discovery.css">
   <link rel="stylesheet" href="css/light-theme.css?v=10">
-  <link rel="stylesheet" href="css/atlas-viewer.css?v=17">
+  <link rel="stylesheet" href="css/atlas-viewer.css?v=19">
   <link rel="stylesheet" href="css/leaflet-atlas.css?v=8">
   <link rel="stylesheet" href="css/lab3d.css?v=13">
   <link rel="stylesheet" href="css/miras-world.css?v=27">
@@ -206,7 +206,7 @@
                 <option value="1.25">1.25x</option>
                 <option value="1.5">1.5x</option>
               </select>
-              <a id="atlasExternalLink" class="atlas-tb-btn" href="https://canva.link/7rkfjwst81dx5fo" target="_blank" rel="noopener" aria-label="Yeni Sekmede Aç" title="Yeni Sekmede Aç">
+              <a id="atlasExternalLink" class="atlas-tb-btn" href="public/images/atlas/mirasin-izinde-kapak.webp?v=1" target="_blank" rel="noopener" aria-label="Yeni Sekmede Aç" title="Görseli Yeni Sekmede Aç">
                 <i class="fa-solid fa-up-right-from-square"></i> <span class="atlas-btn-txt">Yeni Sekmede Aç</span>
               </a>
               <button type="button" class="atlas-tb-btn active" id="atlasFullscreenBtn" aria-label="Tam Ekran">
@@ -217,16 +217,28 @@
 
           <div id="atlasAriaLive" class="atlas-sr-only" aria-live="polite"></div>
 
-          <!-- Esnek, Kenarlıksız, Açık Zeminli Canva Iframe Alanı (Overlay Yok!) -->
+          <!-- Esnek, Görselle Uyumlu Atlas Alanı (ATLAS_DISPLAY_MODE: "image" | "canva") -->
           <div class="atlas-iframe-wrap" id="atlasViewport">
+            <div class="atlas-cover-wrap" id="atlasCoverWrap" role="region" aria-label="MİRASIN İZİNDE – SİVAS'IN GENÇ KÂŞİFLERİ">
+              <img
+                id="atlasCoverImage"
+                class="atlas-cover-image"
+                src="public/images/atlas/mirasin-izinde-kapak.webp?v=1"
+                alt="MİRASIN İZİNDE – SİVAS'IN GENÇ KÂŞİFLERİ"
+                title="MİRASIN İZİNDE – SİVAS'IN GENÇ KÂŞİFLERİ"
+                decoding="async"
+                loading="eager" />
+            </div>
+
             <iframe
               id="atlasCanvaIframe"
               class="atlas-canva-iframe"
               title="Sivas Tarihi Eserler Atlası"
               allow="fullscreen; autoplay"
               allowfullscreen
-              loading="eager"
-              referrerpolicy="no-referrer-when-downgrade">
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              style="display: none;">
             </iframe>
 
             <div class="atlas-fallback-box" id="atlasFallbackBox" style="display: none;">
@@ -1866,7 +1878,7 @@
   <script src="js/sivas-borders-geojson.js?v=11"></script>
   <script src="js/leaflet-map.js?v=11"></script>
   <script src="js/audio-tracks.js?v=14"></script>
-  <script src="js/atlas-viewer.js?v=17"></script>
+  <script src="js/atlas-viewer.js?v=18"></script>
   <script src="js/discovery-scenes-data.js"></script>
   <script src="js/cinematic-discovery.js?v=14"></script>
   <script src="js/hotspot-editor.js"></script>

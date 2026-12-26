@@ -1,8 +1,13 @@
 // ============================================================================
 // TÜBİTAK 2204-B – TARİHİ ESERLER ATLASI
-// Doğrudan Canva Embed, Tek Satır Dokunmatik Araç Çubuğu,
-// Gerçek Tam Ekran (+ iOS/Pardus Fallback), Mobil Çekmece & HTML5 <audio>
+// Görüntüleme Modu Anahtarı ("image" | "canva") — Canva altyapısı korunur!
+// Tek Satır Dokunmatik Araç Çubuğu, Gerçek Tam Ekran (+ iOS/Pardus Fallback),
+// Mobil Çekmece & HTML5 <audio>
 // ============================================================================
+
+const ATLAS_DISPLAY_MODE = "image"; // Desteklenen seçenekler: "image" | "canva"
+const ATLAS_COVER_IMAGE_URL = "public/images/atlas/mirasin-izinde-kapak.webp?v=1";
+const ATLAS_COVER_IMAGE_TITLE = "MİRASIN İZİNDE – SİVAS'IN GENÇ KÂŞİFLERİ";
 
 const ATLAS_EMBED_URL = "https://canva.link/7rkfjwst81dx5fo";
 const ATLAS_RESOLVED_EMBED = "https://www.canva.com/design/DAHZVvNUna4/GaRANUg-fllWJ47vv3GOpg/view?embed";
@@ -20,6 +25,8 @@ function resolveCanvaEmbedUrl(url) {
   return url;
 }
 
+window.ATLAS_DISPLAY_MODE = ATLAS_DISPLAY_MODE;
+window.ATLAS_COVER_IMAGE_URL = ATLAS_COVER_IMAGE_URL;
 window.ATLAS_EMBED_URL = ATLAS_EMBED_URL;
 window.ATLAS_URL = ATLAS_EMBED_URL;
 
@@ -49,17 +56,40 @@ window.AtlasViewer = {
   },
 
   mountFrame() {
+    const coverWrap = document.getElementById("atlasCoverWrap");
+    const coverImg = document.getElementById("atlasCoverImage");
     const iframe = document.getElementById("atlasCanvaIframe");
     const extLink = document.getElementById("atlasExternalLink");
     const fallback = document.getElementById("atlasFallbackBox");
 
-    if (extLink) extLink.href = ATLAS_EMBED_URL;
-    if (!iframe) return;
+    if (ATLAS_DISPLAY_MODE === "canva") {
+      if (coverWrap) coverWrap.style.display = "none";
+      if (extLink) extLink.href = ATLAS_EMBED_URL;
+      if (!iframe) return;
+      iframe.style.display = "block";
+      iframe.src = resolveCanvaEmbedUrl(ATLAS_EMBED_URL);
+      iframe.addEventListener("error", () => {
+        if (fallback) fallback.style.display = "flex";
+      });
+      return;
+    }
 
-    iframe.src = resolveCanvaEmbedUrl(ATLAS_EMBED_URL);
-    iframe.addEventListener("error", () => {
-      if (fallback) fallback.style.display = "flex";
-    });
+    // ATLAS_DISPLAY_MODE === "image" (Canva geçici olarak devre dışı, kod ve link korunur!)
+    if (iframe) {
+      iframe.removeAttribute("src");
+      iframe.style.display = "none";
+    }
+    if (fallback) fallback.style.display = "none";
+    if (coverWrap) coverWrap.style.display = "flex";
+    if (coverImg) {
+      coverImg.alt = ATLAS_COVER_IMAGE_TITLE;
+      coverImg.title = ATLAS_COVER_IMAGE_TITLE;
+      coverImg.src = ATLAS_COVER_IMAGE_URL;
+    }
+    if (extLink) {
+      extLink.href = ATLAS_COVER_IMAGE_URL;
+      extLink.title = "Görseli Yeni Sekmede Aç";
+    }
   },
 
   announce(msg) {
