@@ -800,7 +800,8 @@ window.MirasWorldEngine = {
       this.joyVec = { x: 0, y: 0 };
     });
 
-    const camTargets = [this.renderer.domElement, document.getElementById("mwCamLookZone")].filter(Boolean);
+    const el = this.renderer.domElement;
+    const camTargets = [el, document.getElementById("mwCamLookZone")].filter(Boolean);
     let camPointerId = null;
     camTargets.forEach((tgt) => {
       tgt.addEventListener("pointerdown", (e) => {
