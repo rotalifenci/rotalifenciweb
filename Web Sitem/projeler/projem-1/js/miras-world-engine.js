@@ -682,15 +682,17 @@ window.MirasWorldEngine = {
     this.activeAction = null;
 
     const info = window.MirasWorldData.characters[charId] || window.MirasWorldData.characters.eren;
-    // Eski sürümde IndexedDB'ye kaydedilmiş olabilecek kolları bağlı Eren/düzlem Aybüke kaydını bir kez temizle
-    if (localStorage.getItem("miras_char_db_ver") !== "v26") {
+    // Animasyonlu rigged GLB modellerine geçiş için eski IndexedDB kaydını bir kez temizle
+    if (localStorage.getItem("miras_char_db_ver") !== "v31") {
       await window.MirasAssetDB.deleteBlob("char_glb_eren");
       await window.MirasAssetDB.deleteBlob("char_glb_aybuke");
-      localStorage.setItem("miras_char_db_ver", "v26");
+      localStorage.setItem("miras_char_db_ver", "v31");
     }
     const blob = await window.MirasAssetDB.getBlob(`char_glb_${charId}`);
     let url = blob ? URL.createObjectURL(blob) : (window.MirasWorldData.normalizeModelUrl ? window.MirasWorldData.normalizeModelUrl(info.defaultGlb) : info.defaultGlb);
     if (blob) this.activeObjectUrls.push(url);
+    const fallbackUrl = info.fallbackGlb ? (window.MirasWorldData.normalizeModelUrl ? window.MirasWorldData.normalizeModelUrl(info.fallbackGlb) : info.fallbackGlb) : "";
+    let triedFallback = false;
 
     const onLoaded = (gltf) => {
       const model = gltf.scene;
@@ -716,6 +718,7 @@ window.MirasWorldEngine = {
         if (c.isMesh) {
           c.castShadow = true;
           c.receiveShadow = true;
+          if (c.isSkinnedMesh) c.frustumCulled = false;
           if (c.material && "envMapIntensity" in c.material) {
             c.material.envMapIntensity = 0.28;
             c.material.needsUpdate = true;
@@ -727,19 +730,35 @@ window.MirasWorldEngine = {
 
       if (gltf.animations && gltf.animations.length > 0) {
         this.characterMixer = new THREE.AnimationMixer(model);
+        this.characterActions = {};
         gltf.animations.forEach((clip) => {
           const nm = clip.name.toLowerCase();
-          if (nm.includes("idle") || nm.includes("stand")) this.characterActions.idle = this.characterMixer.clipAction(clip);
-          else if (nm.includes("run") || nm.includes("sprint")) this.characterActions.run = this.characterMixer.clipAction(clip);
-          else if (nm.includes("walk")) this.characterActions.walk = this.characterMixer.clipAction(clip);
+          const act = this.characterMixer.clipAction(clip);
+          act.setLoop(THREE.LoopRepeat, Infinity);
+          if (nm.includes("idle") || nm.includes("stand")) this.characterActions.idle = act;
+          else if (nm.includes("backward") || nm.includes("back")) this.characterActions.walkbackward = act;
+          else if (nm.includes("turnleft") || nm.includes("turn_left")) this.characterActions.turnleft = act;
+          else if (nm.includes("turnright") || nm.includes("turn_right")) this.characterActions.turnright = act;
+          else if (nm.includes("inspect")) this.characterActions.inspect = act;
+          else if (nm.includes("run") || nm.includes("sprint")) this.characterActions.run = act;
+          else if (nm.includes("walk")) this.characterActions.walk = act;
         });
-        if (!this.characterActions.idle) this.characterActions.idle = this.characterMixer.clipAction(gltf.animations[0]);
+        if (!this.characterActions.idle) {
+          const fallbackAct = this.characterMixer.clipAction(gltf.animations[0]);
+          fallbackAct.setLoop(THREE.LoopRepeat, Infinity);
+          this.characterActions.idle = fallbackAct;
+        }
         this.playAnim("idle");
       }
       this.showGuideToast(info.greeting);
     };
 
     const onMissing = () => {
+      if (!blob && !triedFallback && fallbackUrl && this.gltfLoader) {
+        triedFallback = true;
+        this.gltfLoader.load(fallbackUrl, onLoaded, undefined, onMissing);
+        return;
+      }
       // Rastgele karakter çizme — yalnızca şık bir konum işaretleyici halkası koy
       const disc = new THREE.Mesh(
         new THREE.CylinderGeometry(0.45, 0.45, 0.08, 24),
@@ -765,13 +784,43 @@ window.MirasWorldEngine = {
     this.saveProgress();
   },
 
-  playAnim(name) {
+  playAnim(name, timeScale = 1.0) {
     if (!this.characterMixer) return;
-    const next = this.characterActions[name] || this.characterActions.idle;
-    if (!next || next === this.activeAction) return;
-    if (this.activeAction) this.activeAction.fadeOut(0.18);
-    next.reset().fadeIn(0.18).play();
+    const key = (name || "idle").toLowerCase();
+    const next = this.characterActions[key] || this.characterActions.idle;
+    if (!next) return;
+    next.setEffectiveTimeScale(timeScale);
+    if (next === this.activeAction) return;
+    if (this.activeAction) this.activeAction.crossFadeTo(next, 0.18, true);
+    next.reset().setEffectiveWeight(1.0).play();
     this.activeAction = next;
+  },
+
+  playFootstep(running = false) {
+    if (this.soundMuted) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!this._audioCtx) this._audioCtx = new AC();
+      if (this._audioCtx.state === "suspended") this._audioCtx.resume().catch(() => {});
+      const ctx = this._audioCtx;
+      const now = ctx.currentTime;
+      const px = this.characterGroup ? this.characterGroup.position.x : 0;
+      const pz = this.characterGroup ? this.characterGroup.position.z : 0;
+      // Taş sokak vs toprak zemin ayrımı
+      const onStone = (Math.abs(px) <= 6.2 && pz >= -28 && pz <= 30) || (Math.abs(px) <= 18 && pz >= -29 && pz <= -7);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = onStone ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(onStone ? (running ? 195 : 155) + Math.random() * 28 : 92 + Math.random() * 14, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.055);
+      gain.gain.setValueAtTime(onStone ? (running ? 0.08 : 0.055) : 0.045, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    } catch (_) {}
   },
 
   // --------------------------------------------------------------------------
@@ -932,12 +981,29 @@ window.MirasWorldEngine = {
       );
       if (!hit) {
         cur.copy(nextPos);
-        this.characterGroup.rotation.y = Math.atan2(dx, dz);
+        if (mz <= 0.15) {
+          this.characterGroup.rotation.y = Math.atan2(dx, dz);
+        }
       }
-      this.playAnim(running ? "run" : "walk");
+      const mag = Math.min(1, len);
+      let animName = running ? "run" : "walk";
+      if (mz > 0.35 && Math.abs(mx) < 0.4 && this.characterActions.walkbackward) {
+        animName = "walkbackward";
+      } else if (Math.abs(mz) < 0.25 && mx < -0.5 && this.characterActions.turnleft && !running) {
+        animName = "turnleft";
+      } else if (Math.abs(mz) < 0.25 && mx > 0.5 && this.characterActions.turnright && !running) {
+        animName = "turnright";
+      }
+      const speedScale = running ? 1.15 : Math.max(0.75, mag * 1.12);
+      this.playAnim(animName, speedScale);
+      this._stepTimer = (this._stepTimer || 0) + dt * (running ? 3.2 : 2.05) * mag;
+      if (this._stepTimer >= 1.0 && !hit) {
+        this._stepTimer -= 1.0;
+        this.playFootstep(running);
+      }
       this.progress.pos = { x: Number(cur.x.toFixed(2)), z: Number(cur.z.toFixed(2)) };
 
-      // Prosedürel yürüme/koşma hareketi (gömülü animasyon klibi yoksa heykel gibi kaymayı önler!)
+      // Prosedürel yürüme/koşma yalnızca rigsiz yedek modelde çalışır
       if (this.charModelRef && !this.characterMixer) {
         const freq = running ? 13.5 : 8.8;
         const amp = running ? 0.13 : 0.085;
@@ -947,7 +1013,8 @@ window.MirasWorldEngine = {
         this.charModelRef.rotation.x = running ? 0.11 : 0.045;
       }
     } else {
-      this.playAnim("idle");
+      this._stepTimer = 0.65;
+      this.playAnim("idle", 1.0);
       // Doğal nefes alma (idle)
       if (this.charModelRef && !this.characterMixer) {
         this.walkPhase += dt * 2.2;
@@ -1025,6 +1092,7 @@ window.MirasWorldEngine = {
       this.progress.visitedStops.push(rec.stop.id);
       this.saveProgress();
     }
+    this.playAnim("inspect", 1.0);
     this.renderStopHotspots(rec);
     this.showGuideToast(rec.stop.guideLines?.approach || `${rec.stop.name} yakından inceleniyor.`);
     document.getElementById("mwExitInspectBtn").style.display = "inline-flex";
@@ -1389,6 +1457,15 @@ window.MirasWorldEngine = {
       document.getElementById("mwEntryOverlay").style.display = "flex";
     });
     document.getElementById("mwBtnFullscreen")?.addEventListener("click", () => this.toggleFullscreen());
+    document.getElementById("mwBtnSound")?.addEventListener("click", () => {
+      this.soundMuted = !this.soundMuted;
+      const btn = document.getElementById("mwBtnSound");
+      if (btn) {
+        const ic = btn.querySelector("i");
+        if (ic) ic.className = this.soundMuted ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high";
+        btn.title = this.soundMuted ? "Ayak Seslerini Aç" : "Ayak Seslerini Kapat";
+      }
+    });
     document.getElementById("mwBtnBackAtlas")?.addEventListener("click", () => {
       if (window.SivasApp) window.SivasApp.switchTab("tab-map");
     });
