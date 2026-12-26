@@ -27,7 +27,7 @@
   <!-- Stil Dosyaları -->
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/cinematic-discovery.css">
-  <link rel="stylesheet" href="css/light-theme.css?v=9">
+  <link rel="stylesheet" href="css/light-theme.css?v=10">
   <link rel="stylesheet" href="css/atlas-viewer.css?v=17">
   <link rel="stylesheet" href="css/leaflet-atlas.css?v=8">
   <link rel="stylesheet" href="css/lab3d.css?v=13">
@@ -591,43 +591,57 @@
             Sivas'taki farklı dönem ve işlevlere sahip tarihî yapıları bilimsel 10 ölçüt üzerinden yan yana karşılaştırın; tarihsel değişim, süreklilik ve mimari tercihlere dair çıkarımlarınızı kaydedin.
           </p>
 
-          <!-- Hızlı Kıyaslama Seçeneği -->
-          <div class="comparison-preset-bar">
+          <!-- Dinamik Tavsiye Edilen Kıyaslama Bölümü -->
+          <div class="comparison-preset-bar" id="comparisonPresetBar">
             <strong>Tavsiye Edilen Kıyaslama:</strong>
-            <button class="btn-preset" id="btnPreset1271">
-              <i class="fa-solid fa-bolt"></i> 1271 Yılı Üçlüsü: Çifte Minareli vs Gök Medrese vs Buruciye
-            </button>
-            <button class="btn-preset" id="btnPresetDarussifa">
-              <i class="fa-solid fa-heart-pulse"></i> Tıp & Şifa Mirası: Şifaiye vs Divriği Darüşşifası
-            </button>
+            <div class="comparison-preset-list" id="comparisonPresetList">
+              <button type="button" class="btn-preset" id="btnPreset1271">
+                <i class="fa-solid fa-bolt"></i> 1271 Yılı Üçlüsü: Çifte Minareli vs Gök Medrese vs Buruciye
+              </button>
+              <button type="button" class="btn-preset" id="btnPresetDarussifa">
+                <i class="fa-solid fa-heart-pulse"></i> Tıp &amp; Şifa Mirası: Şifaiye vs Divriği Darüşşifası
+              </button>
+            </div>
           </div>
+        </div>
+
+        <!-- Eser Türü Seçimi (Dinamik Atlas Türleri) -->
+        <div class="comparison-type-bar">
+          <div class="selector-col">
+            <label for="compareTypeFilter"><i class="fa-solid fa-filter"></i> Eser Türü Seçiniz:</label>
+            <select id="compareTypeFilter" class="custom-select"></select>
+          </div>
+          <span class="cmp-type-count" id="compareTypeCount"></span>
         </div>
 
         <!-- Eser Seçim Seçicileri -->
         <div class="comparison-selector-row">
           <div class="selector-col">
-            <label>1. Tarihî Eser:</label>
+            <label for="compareSelect1">1. Tarihî Eser <span class="cmp-req">(Zorunlu)</span>:</label>
             <select id="compareSelect1" class="custom-select"></select>
           </div>
           <div class="selector-col">
-            <label>2. Tarihî Eser:</label>
+            <label for="compareSelect2">2. Tarihî Eser <span class="cmp-req">(Zorunlu)</span>:</label>
             <select id="compareSelect2" class="custom-select"></select>
           </div>
           <div class="selector-col">
-            <label>3. Tarihî Eser (Opsiyonel):</label>
+            <label for="compareSelect3">3. Tarihî Eser <span class="cmp-opt">(Opsiyonel)</span>:</label>
             <select id="compareSelect3" class="custom-select"></select>
           </div>
         </div>
 
-        <!-- Karşılaştırma Tablosu (10 Ölçüt) -->
+        <!-- Yetersiz Eser Uyarı Kutusu -->
+        <div id="compareTypeNotice" class="cmp-notice-box" style="display:none;" role="status"></div>
+
+        <!-- Karşılaştırma Tablosu (10 Ölçüt — 2'li veya 3'lü Eşit Sütun) -->
         <div class="comparison-table-wrapper">
           <table class="comparison-table" id="comparisonTable">
-            <thead>
+            <thead id="comparisonTableHead">
               <tr>
                 <th class="crit-col">Karşılaştırma Ölçütü</th>
                 <th id="thEser1">1. Eser</th>
                 <th id="thEser2">2. Eser</th>
-                <th id="thEser3">3. Eser</th>
+                <th id="thEser3" style="display:none;">3. Eser</th>
               </tr>
             </thead>
             <tbody id="comparisonTableBody">
@@ -1731,6 +1745,6 @@
   <script src="js/miras-world-data.js?v=31"></script>
   <script src="js/miras-world-engine.js?v=31"></script>
   <script src="js/miras-admin-3d.js?v=18"></script>
-  <script src="js/app.js?v=19"></script>
+  <script src="js/app.js?v=20"></script>
 </body>
 </html>

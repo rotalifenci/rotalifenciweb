@@ -164,6 +164,10 @@ window.SivasApp = {
       }, 120);
     }
 
+    if (tabId === "tab-comparison" && typeof this.refreshComparisonTypes === "function") {
+      this.refreshComparisonTypes(true);
+    }
+
     // Dijital Rehber Eren & Aybüke Bağlamsal Yönlendirmesi
     if (window.SIVAS_GUIDES) {
       const contextMap = {
@@ -1793,47 +1797,58 @@ focusTarihiKentMeydani() {
   },
 
   // --------------------------------------------------------------------------
-  // 9. KARŞILAŞTIRMALI TARİH İNCELEME MODÜLÜ (10 ÖLÇÜT)
+  // 9. KARŞILAŞTIRMALI TARİH İNCELEME MODÜLÜ (DİNAMİK TÜR FİLTRESİ + 10 ÖLÇÜT)
   // --------------------------------------------------------------------------
+  getMonumentTypeTokens(m) {
+    const tokens = new Set();
+    const raw = String(m.type || "").toLowerCase();
+    const grp = String(m.typeGroup || "").toLowerCase();
+    const addIf = (cond, label) => { if (cond) tokens.add(label); };
+
+    addIf(grp === "cami" || raw.includes("cami") || raw.includes("mescit"), "Cami");
+    addIf(grp === "medrese" || raw.includes("medrese") || raw.includes("dârülhadis"), "Medrese");
+    addIf(grp === "darussifa" || raw.includes("darüşşifa") || raw.includes("şifahane"), "Darüşşifa");
+    addIf(grp === "turbe" || raw.includes("türbe"), "Türbe");
+    addIf(raw.includes("kümbet"), "Kümbet");
+    addIf(grp === "han" || raw.includes("han") || raw.includes("kervansaray"), "Han / Kervansaray");
+    addIf(grp === "hamam" || raw.includes("hamam"), "Hamam");
+    addIf(grp === "kopru" || raw.includes("köprü"), "Köprü");
+    addIf(grp === "kale" || raw.includes("kale"), "Kale");
+    addIf(grp === "konak" || raw.includes("konak"), "Konak");
+    addIf(grp === "muze" || raw.includes("müze"), "Müze");
+    addIf(grp === "idari" || raw.includes("idari"), "İdari Yapı");
+    addIf(raw.includes("çeşme"), "Çeşme");
+
+    if (tokens.size === 0 && m.type) {
+      tokens.add(m.type.trim());
+    }
+    return Array.from(tokens);
+  },
+
   initComparisonModule() {
+    const typeSel = document.getElementById("compareTypeFilter");
     const sel1 = document.getElementById("compareSelect1");
     const sel2 = document.getElementById("compareSelect2");
     const sel3 = document.getElementById("compareSelect3");
-
     if (!sel1 || !sel2 || !sel3) return;
 
-    const optionsHtml = window.SIVAS_MONUMENTS.map(
-      (m) => `<option value="${m.id}">${m.name} (${m.buildYear})</option>`
-    ).join("");
+    this.refreshComparisonTypes(false);
 
-    sel1.innerHTML = optionsHtml;
-    sel2.innerHTML = optionsHtml;
-    sel3.innerHTML = `<option value="none">-- Seçilmedi (2'li Karşılaştırma) --</option>` + optionsHtml;
+    if (typeSel) {
+      typeSel.addEventListener("change", () => {
+        this.populateComparisonSelectors(typeSel.value, true);
+        this.renderComparisonPresets(typeSel.value);
+      });
+    }
 
-    // Varsayılan: Çifte Minareli vs Gök Medrese
-    sel1.value = "cifte-minareli-medrese";
-    sel2.value = "gok-medrese";
+    const onSelectChange = () => {
+      this.syncComparisonOptionExclusions();
+      this.renderComparisonTable(sel1.value, sel2.value, sel3.value);
+    };
 
-    const updateTable = () => this.renderComparisonTable(sel1.value, sel2.value, sel3.value);
-
-    sel1.addEventListener("change", updateTable);
-    sel2.addEventListener("change", updateTable);
-    sel3.addEventListener("change", updateTable);
-
-    // Hızlı Kıyaslama Butonları
-    document.getElementById("btnPreset1271")?.addEventListener("click", () => {
-      sel1.value = "cifte-minareli-medrese";
-      sel2.value = "gok-medrese";
-      sel3.value = "buruciye-medresesi";
-      updateTable();
-    });
-
-    document.getElementById("btnPresetDarussifa")?.addEventListener("click", () => {
-      sel1.value = "sifaiye-medresesi";
-      sel2.value = "divrigi-ulu-camii";
-      sel3.value = "none";
-      updateTable();
-    });
+    sel1.addEventListener("change", onSelectChange);
+    sel2.addEventListener("change", onSelectChange);
+    sel3.addEventListener("change", onSelectChange);
 
     // Kayıtlı 4 Aşamalı Araştırma Verilerini Yükle
     const savedClaim = localStorage.getItem("sivas_inquiry_claim");
@@ -1876,20 +1891,214 @@ focusTarihiKentMeydani() {
     document.getElementById("btnExportInference")?.addEventListener("click", () => {
       window.print();
     });
+  },
 
-    updateTable();
+  refreshComparisonTypes(preserveCurrent = true) {
+    const typeSel = document.getElementById("compareTypeFilter");
+    if (!typeSel) return;
+    const prevType = preserveCurrent ? (typeSel.value || "all") : "Medrese";
+    const mons = window.SIVAS_MONUMENTS || [];
+    const counts = new Map();
+    mons.forEach((m) => {
+      this.getMonumentTypeTokens(m).forEach((t) => {
+        counts.set(t, (counts.get(t) || 0) + 1);
+      });
+    });
+
+    const sortedTypes = Array.from(counts.keys()).sort((a, b) => a.localeCompare(b, "tr"));
+    typeSel.innerHTML =
+      `<option value="all">Tüm Eser Türleri (${mons.length} Eser)</option>` +
+      sortedTypes.map((t) => `<option value="${t}">${t} (${counts.get(t)} Eser)</option>`).join("");
+
+    if (prevType === "all" || counts.has(prevType)) {
+      typeSel.value = prevType;
+    } else if (counts.has("Medrese")) {
+      typeSel.value = "Medrese";
+    } else {
+      typeSel.value = "all";
+    }
+
+    this.populateComparisonSelectors(typeSel.value, !preserveCurrent);
+    this.renderComparisonPresets(typeSel.value);
+  },
+
+  getMonumentsByCompType(typeVal) {
+    const mons = window.SIVAS_MONUMENTS || [];
+    if (!typeVal || typeVal === "all") return mons;
+    return mons.filter((m) => this.getMonumentTypeTokens(m).includes(typeVal));
+  },
+
+  populateComparisonSelectors(typeVal, resetSelection = true) {
+    const sel1 = document.getElementById("compareSelect1");
+    const sel2 = document.getElementById("compareSelect2");
+    const sel3 = document.getElementById("compareSelect3");
+    const countEl = document.getElementById("compareTypeCount");
+    const notice = document.getElementById("compareTypeNotice");
+    if (!sel1 || !sel2 || !sel3) return;
+
+    const list = this.getMonumentsByCompType(typeVal);
+    if (countEl) {
+      countEl.textContent = `${typeVal === "all" ? "Tümü" : typeVal}: ${list.length} eser`;
+    }
+
+    const old1 = resetSelection ? "" : sel1.value;
+    const old2 = resetSelection ? "" : sel2.value;
+    const old3 = resetSelection ? "none" : sel3.value;
+
+    const opts = list.map((m) => `<option value="${m.id}">${m.name} (${m.buildYear})</option>`).join("");
+    sel1.innerHTML = list.length ? opts : `<option value="">-- Bu türde eser yok --</option>`;
+    sel2.innerHTML = list.length >= 2 ? opts : `<option value="">-- En az 2 eser gerekli --</option>`;
+
+    if (list.length < 2) {
+      sel1.disabled = list.length === 0;
+      sel2.disabled = true;
+      sel3.disabled = true;
+      sel3.innerHTML = `<option value="none">-- En az 3 eser gerekli --</option>`;
+      if (notice) {
+        notice.style.display = "block";
+        notice.innerHTML = `<i class="fa-solid fa-circle-info"></i> <strong>${typeVal}</strong> türünde karşılaştırılabilecek en az iki tarihî eser bulunmamaktadır (${list.length} eser kayıtlı). Lütfen başka bir eser türü seçiniz veya <em>Tüm Eser Türleri</em> seçeneğine geçiniz.`;
+      }
+      this.renderComparisonTable("", "", "none");
+      return;
+    }
+
+    if (notice) notice.style.display = "none";
+    sel1.disabled = false;
+    sel2.disabled = false;
+
+    const ids = list.map((m) => m.id);
+    if (old1 && ids.includes(old1)) {
+      sel1.value = old1;
+    } else if (ids.includes("cifte-minareli-medrese")) {
+      sel1.value = "cifte-minareli-medrese";
+    } else {
+      sel1.value = list[0].id;
+    }
+
+    if (old2 && ids.includes(old2) && old2 !== sel1.value) {
+      sel2.value = old2;
+    } else if (ids.includes("gok-medrese") && sel1.value !== "gok-medrese") {
+      sel2.value = "gok-medrese";
+    } else {
+      const alt = list.find((m) => m.id !== sel1.value);
+      sel2.value = alt ? alt.id : "";
+    }
+
+    if (list.length === 2) {
+      sel3.disabled = true;
+      sel3.innerHTML = `<option value="none">-- Bu türde yalnızca 2 eser bulunuyor --</option>`;
+      sel3.value = "none";
+    } else {
+      sel3.disabled = false;
+      sel3.innerHTML = `<option value="none">-- Seçilmedi (2'li Karşılaştırma) --</option>` + opts;
+      sel3.value = (old3 && old3 !== "none" && ids.includes(old3) && old3 !== sel1.value && old3 !== sel2.value)
+        ? old3
+        : "none";
+    }
+
+    this.syncComparisonOptionExclusions();
+    this.renderComparisonTable(sel1.value, sel2.value, sel3.value);
+  },
+
+  syncComparisonOptionExclusions() {
+    const sel1 = document.getElementById("compareSelect1");
+    const sel2 = document.getElementById("compareSelect2");
+    const sel3 = document.getElementById("compareSelect3");
+    if (!sel1 || !sel2 || !sel3) return;
+    const v1 = sel1.value;
+    const v2 = sel2.value;
+    const v3 = sel3.value;
+    [
+      [sel1, [v2, v3]],
+      [sel2, [v1, v3]],
+      [sel3, [v1, v2]]
+    ].forEach(([sel, blocked]) => {
+      Array.from(sel.options).forEach((opt) => {
+        if (!opt.value || opt.value === "none") return;
+        const isBlocked = blocked.includes(opt.value) && opt.value !== sel.value;
+        opt.hidden = isBlocked;
+        opt.disabled = isBlocked;
+      });
+    });
+  },
+
+  renderComparisonPresets(typeVal) {
+    const wrap = document.getElementById("comparisonPresetList");
+    if (!wrap) return;
+    const allPresets = [
+      { id: "btnPreset1271", type: "Medrese", icon: "fa-bolt", label: "1271 Yılı Üçlüsü: Çifte Minareli vs Gök Medrese vs Buruciye", s1: "cifte-minareli-medrese", s2: "gok-medrese", s3: "buruciye-medresesi" },
+      { id: "btnPresetDarussifa", type: "Darüşşifa", icon: "fa-heart-pulse", label: "Tıp & Şifa Mirası: Şifaiye vs Divriği Darüşşifası", s1: "sifaiye-medresesi", s2: "divrigi-ulu-camii", s3: "none" },
+      { id: "btnPresetCami", type: "Cami", icon: "fa-mosque", label: "Cami Kıyaslaması: Sivas Ulu Camii vs Divriği Ulu Camii vs Kale Camii", s1: "sivas-ulu-camii", s2: "divrigi-ulu-camii", s3: "kale-camii" },
+      { id: "btnPresetKopru", type: "Köprü", icon: "fa-bridge", label: "Köprü Mimarisi: Eğri Köprü vs Kesik Köprü", s1: "egri-kopru", s2: "kesik-kopru", s3: "none" },
+      { id: "btnPresetHamam", type: "Hamam", icon: "fa-water", label: "Hamam Kültürü: Kurşunlu Hamam vs Meydan Hamamı", s1: "kursunlu-hamam", s2: "meydan-hamami", s3: "none" }
+    ];
+    const filtered = (typeVal && typeVal !== "all")
+      ? allPresets.filter((p) => p.type === typeVal)
+      : allPresets.slice(0, 3);
+    const list = filtered.length ? filtered : allPresets.slice(0, 2);
+
+    wrap.innerHTML = list.map((p) =>
+      `<button type="button" class="btn-preset" data-preset-id="${p.id}"><i class="fa-solid ${p.icon}"></i> ${p.label}</button>`
+    ).join("");
+
+    wrap.querySelectorAll("[data-preset-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = allPresets.find((x) => x.id === btn.getAttribute("data-preset-id"));
+        if (!p) return;
+        const typeSel = document.getElementById("compareTypeFilter");
+        if (typeSel) typeSel.value = p.type;
+        this.populateComparisonSelectors(p.type, true);
+        const sel1 = document.getElementById("compareSelect1");
+        const sel2 = document.getElementById("compareSelect2");
+        const sel3 = document.getElementById("compareSelect3");
+        if (sel1) sel1.value = p.s1;
+        if (sel2) sel2.value = p.s2;
+        if (sel3 && !sel3.disabled) sel3.value = p.s3;
+        this.syncComparisonOptionExclusions();
+        this.renderComparisonPresets(p.type);
+        this.renderComparisonTable(sel1?.value, sel2?.value, sel3?.value || "none");
+      });
+    });
   },
 
   renderComparisonTable(id1, id2, id3) {
-    const m1 = window.SIVAS_MONUMENTS.find((m) => m.id === id1);
-    const m2 = window.SIVAS_MONUMENTS.find((m) => m.id === id2);
-    const m3 = id3 !== "none" ? window.SIVAS_MONUMENTS.find((m) => m.id === id3) : null;
+    const thead = document.getElementById("comparisonTableHead");
+    const tbody = document.getElementById("comparisonTableBody");
+    if (!thead || !tbody) return;
 
-    if (!m1 || !m2) return;
+    const m1 = (window.SIVAS_MONUMENTS || []).find((m) => m.id === id1);
+    const m2 = (window.SIVAS_MONUMENTS || []).find((m) => m.id === id2);
+    const m3 = id3 && id3 !== "none" ? (window.SIVAS_MONUMENTS || []).find((m) => m.id === id3) : null;
 
-    document.getElementById("thEser1").innerText = m1.name;
-    document.getElementById("thEser2").innerText = m2.name;
-    document.getElementById("thEser3").innerText = m3 ? m3.name : "-";
+    if (!m1 || !m2) {
+      thead.innerHTML = `<tr><th class="crit-col">Karşılaştırma Ölçütü</th><th class="cmp-col-2">1. Eser</th><th class="cmp-col-2">2. Eser</th></tr>`;
+      tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:#64748b;padding:1.5rem;">Karşılaştırma tablosunu görmek için en az iki farklı tarihî eser seçiniz.</td></tr>`;
+      return;
+    }
+
+    const activeList = m3 ? [m1, m2, m3] : [m1, m2];
+    const colClass = m3 ? "cmp-col-3" : "cmp-col-2";
+
+    const buildTh = (m) => {
+      const thumb = m.thumbnail || "";
+      const imgHtml = thumb
+        ? `<img src="${thumb}" alt="${m.name}" class="cmp-th-img" loading="lazy" onerror="this.style.display='none'" />`
+        : "";
+      return `
+        <th class="${colClass}">
+          <div class="cmp-th-card">
+            ${imgHtml}
+            <div class="cmp-th-title">${m.name}</div>
+            <div class="cmp-th-meta">${m.buildYear || "Tarih belirtilmedi"} • ${m.period || ""}</div>
+            <button type="button" class="cmp-th-atlas-btn" onclick="SivasApp.openMonumentDetail('${m.id}')">
+              <i class="fa-solid fa-book-open"></i> Atlas'ta İncele
+            </button>
+          </div>
+        </th>
+      `;
+    };
+
+    thead.innerHTML = `<tr><th class="crit-col">Karşılaştırma Ölçütü</th>${activeList.map(buildTh).join("")}</tr>`;
 
     const criteria = [
       { key: "buildYear", label: "1. İnşa Tarihi" },
@@ -1904,18 +2113,27 @@ focusTarihiKentMeydani() {
       { key: "currentUsage", label: "10. Günümüzdeki Kullanım Durumu" }
     ];
 
-    const tbody = document.getElementById("comparisonTableBody");
+    const missingText = "Kaynaklarda bilgiye ulaşılamadı";
     tbody.innerHTML = criteria
-      .map(
-        (c) => `
-        <tr>
-          <td class="crit-col">${c.label}</td>
-          <td>${(m1.comparisonData && m1.comparisonData[c.key]) || "-"}</td>
-          <td>${(m2.comparisonData && m2.comparisonData[c.key]) || "-"}</td>
-          <td>${m3 ? ((m3.comparisonData && m3.comparisonData[c.key]) || "-") : "-"}</td>
-        </tr>
-      `
-      )
+      .map((c) => {
+        const vals = activeList.map((m) => {
+          const v = m.comparisonData && m.comparisonData[c.key];
+          return (v && String(v).trim() && String(v).trim() !== "-") ? String(v).trim() : "";
+        });
+        const nonEmpty = vals.filter(Boolean);
+        const allSame = nonEmpty.length === activeList.length && new Set(nonEmpty.map((x) => x.toLowerCase())).size === 1;
+        const badge = nonEmpty.length >= 2
+          ? (allSame
+            ? `<div class="cmp-diff-badge same">Ortak Özellik</div>`
+            : `<div class="cmp-diff-badge diff">Farklılaşan</div>`)
+          : "";
+        return `
+          <tr class="${allSame ? "cmp-row-same" : "cmp-row-diff"}">
+            <td class="crit-col">${c.label}${badge}</td>
+            ${vals.map((v) => v ? `<td>${v}</td>` : `<td class="cmp-missing">${missingText}</td>`).join("")}
+          </tr>
+        `;
+      })
       .join("");
   },
   initTimeline() {
