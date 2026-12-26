@@ -543,9 +543,9 @@ window.MirasWorldEngine = {
           const targetSize = stop.id === "cifte-minareli-medrese" ? 13.8 : (stop.id === "divrigi-ulu-camii" ? 19.0 : 9.5);
           const sc = (targetSize / maxDim) * (stop.scale || 1);
           root.scale.setScalar(sc);
-          // Divriği Ulu Camii Blender +Y ön cephesi Three.js export sonrası -Z'ye baktığı için 180° çevir!
+          // Divriği Ulu Camii Blender +Y ön cephesi Three.js glTF export'ta +Z (kameraya doğru) gelir -> rotation.y = 0
           if (stop.id === "divrigi-ulu-camii") {
-            root.rotation.y = Math.PI;
+            root.rotation.y = 0;
           }
           root.updateMatrixWorld(true);
           const b2 = new THREE.Box3().setFromObject(root);
@@ -613,6 +613,12 @@ window.MirasWorldEngine = {
     this.activeAction = null;
 
     const info = window.MirasWorldData.characters[charId] || window.MirasWorldData.characters.eren;
+    // Eski sürümde IndexedDB'ye kaydedilmiş olabilecek kolları bağlı Eren/düzlem Aybüke kaydını bir kez temizle
+    if (localStorage.getItem("miras_char_db_ver") !== "v26") {
+      await window.MirasAssetDB.deleteBlob("char_glb_eren");
+      await window.MirasAssetDB.deleteBlob("char_glb_aybuke");
+      localStorage.setItem("miras_char_db_ver", "v26");
+    }
     const blob = await window.MirasAssetDB.getBlob(`char_glb_${charId}`);
     let url = blob ? URL.createObjectURL(blob) : (window.MirasWorldData.normalizeModelUrl ? window.MirasWorldData.normalizeModelUrl(info.defaultGlb) : info.defaultGlb);
     if (blob) this.activeObjectUrls.push(url);
