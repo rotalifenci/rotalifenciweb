@@ -795,9 +795,7 @@
                 '<span style="position:absolute;top:10px;right:10px;background:#c8102e;color:#fff;width:30px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,0.3);" title="Şifre Korumalı Alan"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>' +
               '</div>' +
               '<div>' +
-                '<h2 class="rf-pc-cat-title" style="margin:0 0 2px;">PROJEM 1</h2>' +
-                '<div style="font-size:13px;font-weight:800;color:#c8102e;margin-bottom:6px;">Sivas Kültürel Mirası</div>' +
-                '<p class="rf-pc-cat-desc">Dijital Tarih Atlası ve 3B Etkileşimli Keşif Platformu</p>' +
+                '<h2 class="rf-pc-cat-title" style="margin:0 0 6px;">PROJEM 1</h2>' +
               '</div>' +
               '<div class="rf-pc-cat-foot">' +
                 '<span class="rf-pc-count-pill"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Korumalı Giriş</span>' +
