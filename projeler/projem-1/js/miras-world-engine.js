@@ -395,13 +395,9 @@ window.MirasWorldEngine = {
       ));
     });
 
-    // Kırmızı kültürel rota flaması (sokağa sıcaklık ve tarihî canlılık katar)
-    const bannerMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.75, side: THREE.DoubleSide });
-    const bPole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 4.6, 8), ironMat);
-    bPole.position.set(-4.1, 2.3, -2.5);
-    const bCloth = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 2.1), bannerMat);
-    bCloth.position.set(-3.65, 3.2, -2.5);
-    this.envGroup.add(bPole, bCloth);
+    // Beyaz zeminli, gerçekçi kumaş dokulu, çift yüzlü TÜBİTAK logolu proje flaması (tüm bölgelerde)
+    this._bannerWaves = [];
+    this.addTubitakBanner(-4.1, -2.5, ironMat);
 
     // Sol duvara asılı ferforje ahşap "Sivas Tarihî Sokağı" tabelası
     const signTex = window.MirasPBR?.createStreetSignTexture("Sivas", "Tarihî Sokağı");
@@ -473,6 +469,160 @@ window.MirasWorldEngine = {
         tree.rotation.y = sp.ry;
         this.envGroup.add(tree);
       });
+    }
+  },
+
+  getTubitakBannerMaterial() {
+    if (this._tubitakBannerMat) return this._tubitakBannerMat;
+    const w = 512;
+    const h = 1024;
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+
+    const bumpCanvas = document.createElement("canvas");
+    bumpCanvas.width = 256;
+    bumpCanvas.height = 512;
+    const bCtx = bumpCanvas.getContext("2d");
+    bCtx.fillStyle = "#808080";
+    bCtx.fillRect(0, 0, 256, 512);
+    for (let y = 0; y < 512; y += 3) {
+      bCtx.fillStyle = y % 6 === 0 ? "rgba(255,255,255,0.16)" : "rgba(0,0,0,0.14)";
+      bCtx.fillRect(0, y, 256, 1);
+    }
+    for (let x = 0; x < 256; x += 3) {
+      bCtx.fillStyle = x % 6 === 0 ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.12)";
+      bCtx.fillRect(x, 0, 1, 512);
+    }
+
+    const paintCanvas = (img) => {
+      // Temiz beyaz kumaş zemin + hafif dokuma çizgileri
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(15,23,42,0.025)";
+      for (let y = 0; y < h; y += 6) ctx.fillRect(0, y, w, 1);
+      for (let x = 0; x < w; x += 6) ctx.fillRect(x, 0, 1, h);
+
+      // İnce dikişli kenar bordürü
+      ctx.strokeStyle = "rgba(203,213,225,0.85)";
+      ctx.lineWidth = 4;
+      ctx.setLineDash([12, 8]);
+      ctx.strokeRect(20, 20, w - 40, h - 40);
+      ctx.setLineDash([]);
+
+      // Üstte ince kurumsal kırmızı şerit ve altta nötr kenar
+      ctx.fillStyle = "#d90429";
+      ctx.fillRect(0, 0, w, 18);
+      ctx.fillRect(0, h - 18, w, 18);
+
+      if (img) {
+        // Yüklenen TÜBİTAK logosunun özgün 422x473 oranını birebir koru (esnetme/kırpma yok!)
+        const maxW = w - 84;
+        const maxH = h - 220;
+        const ratio = img.naturalWidth / img.naturalHeight;
+        let dw = maxW;
+        let dh = dw / ratio;
+        if (dh > maxH) { dh = maxH; dw = dh * ratio; }
+        const dx = (w - dw) / 2;
+        const dy = (h - dh) / 2;
+        ctx.drawImage(img, dx, dy, dw, dh);
+      }
+      tex.needsUpdate = true;
+    };
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.anisotropy = 4;
+    if ("colorSpace" in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    else if ("encoding" in tex && THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+
+    const bumpTex = new THREE.CanvasTexture(bumpCanvas);
+    bumpTex.wrapS = THREE.RepeatWrapping;
+    bumpTex.wrapT = THREE.RepeatWrapping;
+
+    paintCanvas(null);
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => paintCanvas(img);
+    img.src = "assets/tubitak-logo.png?v=33";
+
+    const mat = new THREE.MeshStandardMaterial({
+      map: tex,
+      bumpMap: bumpTex,
+      bumpScale: 0.045,
+      roughness: 0.90,
+      metalness: 0.0,
+      envMapIntensity: 0.14
+    });
+    this._tubitakBannerMat = mat;
+    return mat;
+  },
+
+  addTubitakBanner(x, z, ironMat) {
+    const grp = new THREE.Group();
+    grp.position.set(x, 0, z);
+
+    // Ferforje direk, topuz ve yatay askı kolu
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.064, 4.75, 10), ironMat);
+    pole.position.set(0, 2.375, 0);
+    pole.castShadow = true;
+    const finial = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), new THREE.MeshStandardMaterial({ color: 0xb45309, metalness: 0.72, roughness: 0.35 }));
+    finial.position.set(0, 4.82, 0);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.055, 0.055), ironMat);
+    arm.position.set(0.54, 4.44, 0);
+    arm.castShadow = true;
+    const armTip = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), ironMat);
+    armTip.position.set(1.1, 4.44, 0);
+    grp.add(pole, finial, arm, armTip);
+
+    // Çift yüzlü kumaş (her iki yüzde de TÜBİTAK yazısı düz ve okunaklı!)
+    const bw = 0.98;
+    const bh = 1.96;
+    const mat = this.getTubitakBannerMaterial();
+    const frontGeo = new THREE.PlaneGeometry(bw, bh, 10, 18);
+    const backGeo = new THREE.PlaneGeometry(bw, bh, 10, 18);
+    const front = new THREE.Mesh(frontGeo, mat);
+    const back = new THREE.Mesh(backGeo, mat);
+    front.position.set(0.54, 3.40, 0.008);
+    back.position.set(0.54, 3.40, -0.008);
+    back.rotation.y = Math.PI;
+    front.castShadow = true;
+    front.receiveShadow = true;
+    back.castShadow = true;
+    back.receiveShadow = true;
+    grp.add(front, back);
+
+    const recordMesh = (mesh, invert) => {
+      const pos = mesh.geometry.attributes.position;
+      const base = new Float32Array(pos.array.length);
+      base.set(pos.array);
+      this._bannerWaves.push({ mesh, base, invert, phase: x * 0.7 + z * 0.5 });
+    };
+    recordMesh(front, 1);
+    recordMesh(back, -1);
+
+    this.envGroup.add(grp);
+  },
+
+  updateBanners(timeSec) {
+    if (!this._bannerWaves || !this._bannerWaves.length) return;
+    for (let i = 0; i < this._bannerWaves.length; i++) {
+      const b = this._bannerWaves[i];
+      const pos = b.mesh.geometry.attributes.position;
+      const base = b.base;
+      for (let v = 0; v < pos.count; v++) {
+        const bx = base[v * 3];
+        const by = base[v * 3 + 1];
+        // Üst kenar (askı koluna bağlı) sabit kalır, alt ve dış kenar doğal dalgalanır
+        const hang = Math.max(0, (0.98 - by) / 1.96);
+        const edge = Math.max(0, (b.invert > 0 ? bx + 0.49 : 0.49 - bx) / 0.98);
+        const amp = (0.04 + edge * 0.06) * hang;
+        const wave = Math.sin(timeSec * 2.1 + by * 2.6 - bx * 2.2 + b.phase) * amp
+                   + Math.sin(timeSec * 1.15 + by * 1.4 + b.phase) * amp * 0.35;
+        pos.setZ(v, wave * b.invert);
+      }
+      pos.needsUpdate = true;
+      b.mesh.geometry.computeVertexNormals();
     }
   },
 
@@ -1617,6 +1767,7 @@ window.MirasWorldEngine = {
     const dt = Math.min(0.05, this.clock.getDelta());
     if (this.characterMixer) this.characterMixer.update(dt);
     if (window.MirasNature3D) window.MirasNature3D.updateWind(this.clock.elapsedTime);
+    this.updateBanners(this.clock.elapsedTime);
     this.updateMovement(dt);
     this.updateCamera(dt);
     this.updateHotspotPositions();
