@@ -145,73 +145,186 @@ window.MirasLivingWorld = {
   },
 
   // --------------------------------------------------------------------------
-  // 2) BOZKIR OTLARI, ÇALILAR, SAZLIK VE KAYA PARÇALARI (InstancedMesh Optimizasyonu!)
+  // 2) DOĞAL ÇİM/BUĞDAY YAPRAKLARI (InstancedMesh — Sarı Üçgen Koni Yok!) VE
+  //    8 GERÇEK BLENDER 3B KAYA + KEKİK ÇALISI + OT GRUBU (.glb)
   // --------------------------------------------------------------------------
+  _createNaturalGrassTuftGeo() {
+    if (this._grassTuftGeo) return this._grassTuftGeo;
+    const verts = [];
+    const normals = [];
+    const indices = [];
+    let vOff = 0;
+    const blades = [
+      { ang: 0.0, h: 0.44, lean: 0.24, w: 0.032 },
+      { ang: 1.25, h: 0.36, lean: 0.20, w: 0.028 },
+      { ang: 2.52, h: 0.48, lean: 0.28, w: 0.034 },
+      { ang: 3.78, h: 0.34, lean: 0.19, w: 0.026 },
+      { ang: 5.05, h: 0.42, lean: 0.25, w: 0.030 },
+      { ang: 0.65, h: 0.56, lean: 0.32, w: 0.026 }
+    ];
+    blades.forEach((b) => {
+      const dx = Math.cos(b.ang), dz = Math.sin(b.ang);
+      const sx = -dz, sz = dx;
+      const segs = 3;
+      for (let s = 0; s <= segs; s++) {
+        const t = s / segs;
+        const hw = b.w * (1.0 - t * 0.88);
+        const cx = dx * (t * t) * b.lean;
+        const cz = dz * (t * t) * b.lean;
+        const cy = b.h * (t - 0.14 * t * t * t);
+        verts.push(cx + sx * hw, cy, cz + sz * hw);
+        verts.push(cx - sx * hw, cy, cz - sz * hw);
+        normals.push(dx * 0.3, 0.95, dz * 0.3);
+        normals.push(dx * 0.3, 0.95, dz * 0.3);
+      }
+      for (let s = 0; s < segs; s++) {
+        const a = vOff + s * 2;
+        indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+      }
+      vOff += (segs + 1) * 2;
+    });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+    geo.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+    geo.setIndex(indices);
+    this._grassTuftGeo = geo;
+    return geo;
+  },
+
+  _loadRockClusterCache() {
+    if (this._rockCachePromise) return this._rockCachePromise;
+    if (!window.THREE?.GLTFLoader) return Promise.resolve([]);
+    const loader = new THREE.GLTFLoader();
+    const promises = [];
+    for (let i = 1; i <= 8; i++) {
+      const url = `models/nature/rock-cluster-0${i}.glb?v=1`;
+      promises.push(new Promise((resolve) => {
+        loader.load(
+          url,
+          (gltf) => {
+            const root = gltf.scene;
+            root.traverse((ch) => {
+              if (ch.isMesh && ch.material) {
+                const nm = (ch.name || "").toLowerCase();
+                if (nm.includes("grass") || nm.includes("sage") || nm.includes("flower")) {
+                  ch.material.side = THREE.DoubleSide;
+                }
+                if ("envMapIntensity" in ch.material) ch.material.envMapIntensity = 0.14;
+                if (ch.material.map && "encoding" in ch.material.map && THREE.sRGBEncoding) {
+                  ch.material.map.encoding = THREE.sRGBEncoding;
+                }
+              }
+            });
+            resolve(root);
+          },
+          undefined,
+          () => resolve(null)
+        );
+      }));
+    }
+    this._rockCachePromise = Promise.all(promises).then((list) => list.filter(Boolean));
+    return this._rockCachePromise;
+  },
+
   populateSteppeDetails(parent, zoneId, colliders, qualityLevel = "high") {
     const T = window.MirasEnvTex;
     const rng = this._rng(zoneId.length * 733 + 19);
-    const mult = qualityLevel === "low" ? 0.35 : (qualityLevel === "medium" ? 0.65 : (qualityLevel === "ultra" ? 1.35 : 1.0));
+    const mult = qualityLevel === "low" ? 0.42 : (qualityLevel === "medium" ? 0.72 : (qualityLevel === "ultra" ? 1.32 : 1.0));
 
-    // A) Bozkır kuru/yeşil ot demetleri (InstancedMesh — tek draw call!)
-    const tuftCount = Math.round(240 * mult);
-    const tuftGeo = new THREE.ConeGeometry(0.18, 0.52, 4);
-    tuftGeo.translate(0, 0.24, 0);
-    const tuftMat = new THREE.MeshStandardMaterial({ color: 0x9b955f, roughness: 0.96 });
+    // A) Doğal kıvrımlı çim & kuru ot yaprak demetleri (eski sarı üçgen koniler tamamen kaldırıldı!)
+    const tuftCount = Math.round(280 * mult);
+    const tuftGeo = this._createNaturalGrassTuftGeo();
+    const tuftMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.92,
+      metalness: 0.0,
+      side: THREE.DoubleSide,
+      envMapIntensity: 0.12
+    });
     const tuftInst = new THREE.InstancedMesh(tuftGeo, tuftMat, tuftCount);
     const dummy = new THREE.Object3D();
     const col = new THREE.Color();
     let placed = 0;
     for (let tries = 0; tries < tuftCount * 3 && placed < tuftCount; tries++) {
       const ang = rng() * Math.PI * 2;
-      const rad = 12 + rng() * 64;
+      const rad = 8.5 + rng() * 62;
       const x = Math.cos(ang) * rad;
       const z = Math.sin(ang) * rad;
-      if (Math.abs(x) < 5.5 && z > -26 && z < 20) continue; // Ana taş caddeyi boş bırak
-      if (colliders.some((b) => x > b.min.x - 0.6 && x < b.max.x + 0.6 && z > b.min.z - 0.6 && z < b.max.z + 0.6)) continue;
+      // Yürüyüş yollarını ve meydan ortasını boş bırak
+      if (Math.abs(x) < 4.9 && z > -25 && z < 24) continue;
+      if (Math.abs(x) < 16 && z > -23 && z < -6 && (zoneId === "divrigi" || zoneId === "merkez")) continue;
+      if (colliders.some((b) => x > b.min.x - 0.35 && x < b.max.x + 0.35 && z > b.min.z - 0.35 && z < b.max.z + 0.35)) continue;
       const y = T.getHeight(x, z, zoneId);
       if (zoneId === "kopruler" && y < -0.35) continue;
-      dummy.position.set(x, y - 0.04, z);
-      dummy.rotation.set((rng() - 0.5) * 0.25, rng() * Math.PI * 2, (rng() - 0.5) * 0.25);
-      const sc = 0.72 + rng() * 0.95;
-      dummy.scale.set(sc * 1.15, sc * (0.48 + rng() * 0.42), sc * 1.15);
+      dummy.position.set(x, y - 0.03, z);
+      dummy.rotation.set((rng() - 0.5) * 0.18, rng() * Math.PI * 2, (rng() - 0.5) * 0.18);
+      const sc = 0.75 + rng() * 0.85;
+      dummy.scale.set(sc * 1.1, sc * (0.7 + rng() * 0.65), sc * 1.1);
       dummy.updateMatrix();
       tuftInst.setMatrixAt(placed, dummy.matrix);
-      col.setHex(rng() > 0.42 ? 0x5c6d36 : (rng() > 0.5 ? 0x9b864e : 0x46582c));
+      // Doğal zeytin yeşili, kuru bozkır samanı ve koyu çayır tonları (parlak sarı yok!)
+      const p = rng();
+      col.setHex(p < 0.42 ? 0x5d6e39 : (p < 0.74 ? 0x4c5f2f : 0x8e7c4c));
       tuftInst.setColorAt(placed, col);
       placed++;
     }
     tuftInst.count = placed;
     tuftInst.instanceMatrix.needsUpdate = true;
     if (tuftInst.instanceColor) tuftInst.instanceColor.needsUpdate = true;
+    tuftInst.receiveShadow = true;
     parent.add(tuftInst);
 
-    // B) Doğal kalker kaya parçaları (InstancedMesh)
-    const rockCount = Math.round((zoneId === "divrigi" || zoneId === "kaleler" ? 95 : 42) * mult);
-    const rockGeo = new THREE.DodecahedronGeometry(0.9, 1);
-    const rockMat = new THREE.MeshStandardMaterial({ color: zoneId === "divrigi" ? 0x8d7b66 : 0x7c766b, roughness: 0.95 });
-    const rockInst = new THREE.InstancedMesh(rockGeo, rockMat, rockCount);
-    let rPlaced = 0;
-    for (let tries = 0; tries < rockCount * 3 && rPlaced < rockCount; tries++) {
+    // B) 8 GERÇEK BLENDER 3B KAYA + KEKİK ÇALISI + DOĞAL OT GRUBU (beyaz yarım küreler tamamen kaldırıldı!)
+    const clusterTarget = Math.round((zoneId === "divrigi" || zoneId === "kaleler" ? 38 : (zoneId === "kangal" ? 34 : 26)) * mult);
+    const placements = [];
+    // Önceden belirlenmiş yol kenarı, duvar dibi ve bahçe kenarı noktaları (yürüyüş yolu %100 açık!)
+    const curatedSpots = [
+      [-6.6, 10.6], [6.6, 10.2], [-6.8, -4.8], [6.8, -4.5],
+      [-12.2, 6.4], [12.4, 6.8], [-16.2, -13.5], [16.5, -13.2],
+      [-5.6, 18.8], [5.8, 19.2], [-17.8, 1.5], [18.0, 2.2]
+    ];
+    curatedSpots.forEach(([cx, cz]) => {
+      if (placements.length >= clusterTarget) return;
+      if (colliders.some((b) => cx > b.min.x - 0.9 && cx < b.max.x + 0.9 && cz > b.min.z - 0.9 && cz < b.max.z + 0.9)) return;
+      if (zoneId === "kopruler" && Math.abs(cz - (Math.sin(cx * 0.055) * 4.5 - 6)) < 11) return;
+      placements.push({ x: cx, z: cz, sc: 0.72 + rng() * 0.42, ry: rng() * Math.PI * 2, vIdx: Math.floor(rng() * 8) });
+    });
+    for (let tries = 0; tries < clusterTarget * 5 && placements.length < clusterTarget; tries++) {
       const ang = rng() * Math.PI * 2;
-      const rad = zoneId === "divrigi" ? 18 + rng() * 58 : 22 + rng() * 56;
+      const rad = zoneId === "divrigi" ? 14 + rng() * 44 : 16 + rng() * 44;
       const x = Math.cos(ang) * rad;
       const z = Math.sin(ang) * rad;
-      if (Math.abs(x) < 7 && z > -28 && z < 24) continue;
-      if (colliders.some((b) => x > b.min.x - 1.2 && x < b.max.x + 1.2 && z > b.min.z - 1.2 && z < b.max.z + 1.2)) continue;
-      const y = T.getHeight(x, z, zoneId);
-      dummy.position.set(x, y - 0.12, z);
-      dummy.rotation.set(rng() * 1.4, rng() * Math.PI * 2, rng() * 1.4);
-      const rs = 0.55 + rng() * 1.9;
-      dummy.scale.set(rs * (0.9 + rng() * 0.5), rs * (0.45 + rng() * 0.45), rs * (0.85 + rng() * 0.5));
-      dummy.updateMatrix();
-      rockInst.setMatrixAt(rPlaced, dummy.matrix);
-      rPlaced++;
+      if (Math.abs(x) < 5.6 && z > -26 && z < 24) continue;
+      if (Math.abs(x) < 17 && z > -24 && z < -6 && (zoneId === "divrigi" || zoneId === "merkez")) continue;
+      if (colliders.some((b) => x > b.min.x - 1.3 && x < b.max.x + 1.3 && z > b.min.z - 1.3 && z < b.max.z + 1.3)) continue;
+      if (placements.some((p) => Math.hypot(p.x - x, p.z - z) < 3.4)) continue;
+      if (zoneId === "kopruler" && T.getHeight(x, z, zoneId) < -0.45) continue;
+      placements.push({ x, z, sc: 0.68 + rng() * 0.88, ry: rng() * Math.PI * 2, vIdx: Math.floor(rng() * 8) });
     }
-    rockInst.count = rPlaced;
-    rockInst.instanceMatrix.needsUpdate = true;
-    rockInst.castShadow = qualityLevel !== "low";
-    rockInst.receiveShadow = true;
-    parent.add(rockInst);
+
+    const holder = new THREE.Group();
+    holder.name = "BlenderRockClustersGroup";
+    parent.add(holder);
+
+    this._loadRockClusterCache().then((templates) => {
+      if (!templates || !templates.length || !holder.parent) return;
+      const castSh = qualityLevel !== "low";
+      placements.forEach((p, idx) => {
+        const tpl = templates[(p.vIdx + idx) % templates.length];
+        const inst = tpl.clone(true);
+        inst.traverse((ch) => {
+          if (ch.isMesh) {
+            ch.castShadow = castSh;
+            ch.receiveShadow = true;
+          }
+        });
+        const y = T.getHeight(p.x, p.z, zoneId);
+        inst.position.set(p.x, y - 0.04, p.z);
+        inst.rotation.y = p.ry;
+        inst.scale.setScalar(p.sc);
+        holder.add(inst);
+      });
+    });
 
     // C) Nehir kenarı sazlık (sadece kopruler)
     if (zoneId === "kopruler") {
