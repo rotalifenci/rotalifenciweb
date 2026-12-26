@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="css/atlas-viewer.css?v=17">
   <link rel="stylesheet" href="css/leaflet-atlas.css?v=8">
   <link rel="stylesheet" href="css/lab3d.css?v=13">
-  <link rel="stylesheet" href="css/miras-world.css?v=23">
+  <link rel="stylesheet" href="css/miras-world.css?v=24">
 </head>
 <body class="theme-sivas theme-light-atlas">
 
@@ -391,9 +391,18 @@
         <!-- Etkileşim Noktaları (Ekrana İzdüşümlü Katman) -->
         <div id="mwHotspotLayer"></div>
 
-        <!-- Üst Orta Başlık Rozeti -->
-        <div class="mw-rep-badge">
-          <i class="fa-solid fa-landmark" style="color:#fcd34d;"></i> SİVAS KÜLTÜREL MİRASI – 3B KEŞİF
+        <!-- Üst Orta Canlı Hedef, Mesafe ve Süre Göstergesi -->
+        <div class="mw-rep-badge" id="mwTopTargetBar">
+          <i class="fa-solid fa-landmark" style="color:#fcd34d;"></i>
+          <span id="mwTopTargetText">MİRASIN İZİNDE – SİVAS'IN GENÇ KÂŞİFLERİ</span>
+          <span id="mwTopDistPill" class="mw-hud-pill-inline" style="display:none;">0 m</span>
+          <span id="mwTopTimerPill" class="mw-hud-pill-inline timer" style="display:none;">20:00</span>
+        </div>
+
+        <!-- Kamera Dışı Hedef Yön Oku -->
+        <div class="mw-offscreen-arrow" id="mwOffscreenArrow" style="display:none;" aria-hidden="true">
+          <i class="fa-solid fa-location-arrow"></i>
+          <span id="mwOffscreenLabel">Hedef</span>
         </div>
 
         <!-- Dikey Telefonlar için Yatay Ekran Önerisi (Engellemez) -->
@@ -530,57 +539,105 @@
             <button type="button" class="mw-pill-btn primary" id="mwBtnInteract"><i class="fa-solid fa-eye"></i> İncele (E)</button>
             <button type="button" class="mw-pill-btn" id="mwBtnQuest"><i class="fa-solid fa-flag-checkered"></i> Görevi Yap</button>
             <button type="button" class="mw-pill-btn" id="mwBtnHint"><i class="fa-solid fa-lightbulb"></i> İpucu</button>
+            <button type="button" class="mw-pill-btn dark" id="mwBtnFindWay" title="En uygun rotayı göster ve kamerayı hedefe çevir"><i class="fa-solid fa-route"></i> Yolumu Bul</button>
+            <button type="button" class="mw-pill-btn" id="mwBtnBottomReturn"><i class="fa-solid fa-rotate-left"></i> Rotaya Dön</button>
             <button type="button" class="mw-pill-btn dark" id="mwBtnPassport"><i class="fa-solid fa-passport"></i> Pasaport</button>
             <button type="button" class="mw-pill-btn" id="mwBtnBottomAtlas"><i class="fa-solid fa-book-open"></i> Atlas</button>
+            <button type="button" class="mw-pill-btn" id="mwBtnQuickSave" title="İlerlemeyi Kaydet"><i class="fa-solid fa-floppy-disk"></i> Kaydet</button>
+            <button type="button" class="mw-pill-btn" id="mwBtnExitGame" title="Giriş Ekranına Dön"><i class="fa-solid fa-door-open"></i> Çıkış</button>
           </div>
         </div>
 
-        <!-- Karakter Seçim ve Keşif Modu Giriş Ekranı -->
+        <!-- MİRASIN İZİNDE – SİVAS'IN GENÇ KÂŞİFLERİ Ana Giriş & Kategori/Süre Sihirbazı -->
         <div class="mw-entry-overlay" id="mwEntryOverlay">
           <div class="mw-entry-card">
             <div class="mw-entry-top-row">
               <button type="button" class="mw-pill-btn mw-back-atlas-btn" onclick="SivasApp.switchTab('tab-map')">
                 <i class="fa-solid fa-arrow-left"></i> Atlas'a Dön
               </button>
-            </div>
-            <div class="mw-entry-head">
-              <span class="mw-entry-kicker">TÜBİTAK 2204-B • 3B Okul Dışı Öğrenme Oyunu</span>
-              <h2>Eren ve Aybüke ile Mirasın İzinde</h2>
-              <p>Keşif yolculuğunda sana eşlik edecek karakterini seç. Eren veya Aybüke ile Sivas'ın tarihî ve kültürel mirasını keşfet!</p>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;">
+                <button type="button" class="mw-pill-btn" id="mwHubPassportBtn"><i class="fa-solid fa-passport"></i> Pasaportum</button>
+                <button type="button" class="mw-pill-btn" id="mwHubBadgesBtn"><i class="fa-solid fa-award"></i> Rozetler</button>
+                <button type="button" class="mw-pill-btn" id="mwHubCertBtn"><i class="fa-solid fa-certificate"></i> Sertifikalarım</button>
+                <button type="button" class="mw-pill-btn" id="mwHubTutorialBtn"><i class="fa-solid fa-circle-question"></i> Nasıl Oynanır?</button>
+              </div>
             </div>
 
-            <div class="mw-char-grid">
-              <div class="mw-char-card selected" data-char="eren" role="button" tabindex="0" aria-label="Eren karakterini seç">
-                <div class="mw-char-preview">
-                  <img src="assets/eren-portrait.jpg?v=34" alt="Eren - Kültürel Miras Kâşifi" class="mw-char-img" />
+            <!-- ADIM 1: Karşılama ve Karakter Seçimi -->
+            <div id="mwWizardStep1">
+              <div class="mw-entry-head">
+                <span class="mw-entry-kicker">TÜBİTAK 2204-B – 3B Etkileşimli Okul Dışı Öğrenme Platformu</span>
+                <h2>MİRASIN İZİNDE – SİVAS'IN GENÇ KÂŞİFLERİ</h2>
+                <p>Sivas'ın geçmişten günümüze ulaşan kültürel mirasını keşfetmeye hazır mısın? Tarihî eserleri incele, gizli ipuçlarını bul, görevleri tamamla ve kültürel mirasın koruyucularından biri ol.</p>
+                <p style="margin-top:6px;font-size:12.5px;color:#fcd34d;font-weight:700;">Keşif yolculuğunda sana eşlik edecek karakterini seç. Eren veya Aybüke ile Sivas'ın tarihî ve kültürel mirasını keşfet!</p>
+              </div>
+
+              <div class="mw-char-grid">
+                <div class="mw-char-card selected" data-char="eren" role="button" tabindex="0" aria-label="Eren karakterini seç">
+                  <div class="mw-char-preview">
+                    <img src="assets/eren-portrait.jpg?v=34" alt="Eren - Kültürel Miras Kâşifi" class="mw-char-img" />
+                  </div>
+                  <h3>Eren</h3>
+                  <div class="mw-char-role">Kültürel Miras Kâşifi</div>
                 </div>
-                <h3>Eren</h3>
-                <div class="mw-char-role">Kültürel Miras Kâşifi</div>
-              </div>
-              <div class="mw-char-card" data-char="aybuke" role="button" tabindex="0" aria-label="Aybüke karakterini seç">
-                <div class="mw-char-preview">
-                  <img src="assets/aybuke-portrait.jpg?v=34" alt="Aybüke - Kültürel Miras Kâşifi" class="mw-char-img" />
+                <div class="mw-char-card" data-char="aybuke" role="button" tabindex="0" aria-label="Aybüke karakterini seç">
+                  <div class="mw-char-preview">
+                    <img src="assets/aybuke-portrait.jpg?v=34" alt="Aybüke - Kültürel Miras Kâşifi" class="mw-char-img" />
+                  </div>
+                  <h3>Aybüke</h3>
+                  <div class="mw-char-role">Kültürel Miras Kâşifi</div>
                 </div>
-                <h3>Aybüke</h3>
-                <div class="mw-char-role">Kültürel Miras Kâşifi</div>
+              </div>
+
+              <div class="mw-mode-row">
+                <div class="mw-mode-group">
+                  <button type="button" class="mw-mode-btn active" data-mode="guided">
+                    <i class="fa-solid fa-route"></i> Rehberli Gezi
+                  </button>
+                  <button type="button" class="mw-mode-btn" data-mode="free">
+                    <i class="fa-solid fa-compass"></i> Serbest Keşif
+                  </button>
+                </div>
+                <button type="button" class="mw-pill-btn primary" id="mwResumeBtn" style="display:none;">
+                  <i class="fa-solid fa-play"></i> Kaldığım Yerden Devam Et
+                </button>
+              </div>
+
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" class="mw-start-btn" id="mwBtnNextWizard" style="flex:1;min-width:220px;">
+                  <i class="fa-solid fa-compass"></i> Miras Yolculuğuna Başla (Kategori &amp; Süre Seç)
+                </button>
+                <button type="button" class="mw-pill-btn dark" id="mwStartBtn" style="min-height:50px;padding:0 18px;font-size:14px;">
+                  <i class="fa-solid fa-bolt"></i> Hızlı Başla
+                </button>
               </div>
             </div>
 
-            <div class="mw-mode-row">
-              <div class="mw-mode-group">
-                <button type="button" class="mw-mode-btn active" data-mode="guided">
-                  <i class="fa-solid fa-route"></i> Rehberli Gezi
+            <!-- ADIM 2: Kategori Seçimi, Süre ve Rota Ön İzlemesi -->
+            <div id="mwWizardStep2" style="display:none;">
+              <div class="mw-entry-head" style="margin-bottom:12px;">
+                <h2 style="font-size:22px;">Hangi tarihî eserleri keşfetmek istersin?</h2>
+                <p>Tekli veya çoklu eser türü seç; aynı türdeki eserler gezi rotasında art arda sıralansın.</p>
+              </div>
+
+              <div class="mw-cat-grid" id="mwCategoryGrid"></div>
+
+              <div class="mw-dur-row" id="mwDurationRow"></div>
+
+              <div class="mw-route-preview-box" id="mwRoutePreviewBox"></div>
+
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+                <button type="button" class="mw-pill-btn" id="mwBtnBackWizard" style="min-height:46px;padding:0 16px;">
+                  <i class="fa-solid fa-arrow-left"></i> Karakter Seçimi
                 </button>
-                <button type="button" class="mw-mode-btn" data-mode="free">
-                  <i class="fa-solid fa-compass"></i> Serbest Keşif
+                <button type="button" class="mw-pill-btn" id="mwBtnRefreshRoute" style="min-height:46px;padding:0 16px;">
+                  <i class="fa-solid fa-rotate"></i> Rotamı Yenile
+                </button>
+                <button type="button" class="mw-start-btn" id="mwBtnLaunchRoute" style="flex:1;min-width:200px;">
+                  <i class="fa-solid fa-flag-checkered"></i> Geziye Başla
                 </button>
               </div>
-              <span style="font-size:12px;color:#64748b;">Bilgisayar: <strong>WASD</strong> / Yön • <strong>Shift</strong> Koş • <strong>E</strong> İncele • <strong>M</strong> Harita</span>
             </div>
-
-            <button type="button" class="mw-start-btn" id="mwStartBtn">
-              <i class="fa-solid fa-play"></i> Keşfe Başla
-            </button>
           </div>
         </div>
 
@@ -1759,8 +1816,9 @@
   <script src="js/lab3d-controller.js?v=15"></script>
   <script src="js/miras-pbr-textures.js?v=21"></script>
   <script src="js/miras-nature-3d.js?v=1"></script>
+  <script src="js/miras-journey.js?v=1"></script>
   <script src="js/miras-world-data.js?v=32"></script>
-  <script src="js/miras-world-engine.js?v=35"></script>
+  <script src="js/miras-world-engine.js?v=36"></script>
   <script src="js/miras-admin-3d.js?v=18"></script>
   <script src="js/app.js?v=21"></script>
 </body>

@@ -410,6 +410,55 @@ window.MirasWorldEngine = {
     // Beyaz zeminli, gerçekçi kumaş dokulu, çift yüzlü TÜBİTAK logolu proje flaması (tüm bölgelerde)
     this._bannerWaves = [];
     this.addTubitakBanner(-4.1, -2.5, ironMat);
+    this.addTubitakBanner(4.1, 20.5, ironMat);
+
+    // Başlangıç Meydanı (SİVAS KÜLTÜREL MİRAS KEŞİF MEYDANI) + Bağlantı Bulvarları + Bitiş Meydanı
+    const startPlaza = new THREE.Mesh(new THREE.BoxGeometry(22, 0.08, 12), sidewalkMat);
+    startPlaza.position.set(0, 0.025, 23);
+    startPlaza.receiveShadow = true;
+    this.envGroup.add(startPlaza);
+
+    const crossRoad = new THREE.Mesh(new THREE.BoxGeometry(58, 0.075, 6.2), streetMat);
+    crossRoad.position.set(0, 0.02, -12);
+    crossRoad.receiveShadow = true;
+    this.envGroup.add(crossRoad);
+
+    const finishPlaza = new THREE.Mesh(new THREE.BoxGeometry(20, 0.08, 12), sidewalkMat);
+    finishPlaza.position.set(0, 0.025, -34);
+    finishPlaza.receiveShadow = true;
+    this.envGroup.add(finishPlaza);
+
+    // Tarihî Taş Giriş Kemeri (Başlangıç Meydanı) ve Tamamlanma Kemeri (Bitiş Meydanı)
+    const addArchGate = (gz, label, sub) => {
+      const g = new THREE.Group();
+      const pillarGeo = new THREE.BoxGeometry(1.1, 5.4, 1.1);
+      const pL = new THREE.Mesh(pillarGeo, wallMat);
+      pL.position.set(-4.3, 2.7, 0);
+      pL.castShadow = true; pL.receiveShadow = true;
+      const pR = new THREE.Mesh(pillarGeo, wallMat);
+      pR.position.set(4.3, 2.7, 0);
+      pR.castShadow = true; pR.receiveShadow = true;
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(10.0, 1.15, 1.25), wallMat);
+      beam.position.set(0, 5.6, 0);
+      beam.castShadow = true;
+      g.add(pL, pR, beam);
+      if (window.MirasPBR?.createStreetSignTexture) {
+        const sTex = window.MirasPBR.createStreetSignTexture(label, sub);
+        const plaque = new THREE.Mesh(
+          new THREE.BoxGeometry(6.8, 0.9, 0.14),
+          new THREE.MeshBasicMaterial({ map: sTex })
+        );
+        plaque.position.set(0, 5.6, 0.68);
+        const plaqueBack = plaque.clone();
+        plaqueBack.position.z = -0.68;
+        plaqueBack.rotation.y = Math.PI;
+        g.add(plaque, plaqueBack);
+      }
+      g.position.set(0, 0, gz);
+      this.envGroup.add(g);
+    };
+    addArchGate(18.5, "SİVAS KÜLTÜREL MİRAS", "KEŞİF MEYDANI");
+    addArchGate(-29.5, "SİVAS KÜLTÜREL MİRAS", "BİTİŞ MEYDANI");
 
     // Sol duvara asılı ferforje ahşap "Sivas Tarihî Sokağı" tabelası
     const signTex = window.MirasPBR?.createStreetSignTexture("Sivas", "Tarihî Sokağı");
@@ -1461,7 +1510,12 @@ window.MirasWorldEngine = {
 
   getNextQuest(stop) {
     if (!stop) return null;
-    return (stop.quests || []).find((q) => !this.progress.completedQuests.includes(q.id)) || null;
+    let qs = stop.quests || [];
+    if (!qs.length && window.MirasJourney) {
+      qs = window.MirasJourney.getQuestsForMonument(stop);
+      stop.quests = qs;
+    }
+    return qs.find((q) => !this.progress.completedQuests.includes(q.id)) || null;
   },
 
   completeQuest(stop, q) {
@@ -1541,39 +1595,69 @@ window.MirasWorldEngine = {
     const ctx = cvs.getContext("2d");
     const w = cvs.width = 220;
     const h = cvs.height = 220;
-    const scale = 2.6;
+    const scale = 2.45;
     const toX = (x) => w / 2 + x * scale;
     const toY = (z) => h / 2 + z * scale;
 
-    ctx.fillStyle = "#f1f5f9";
+    ctx.fillStyle = "#0f172a";
     ctx.fillRect(0, 0, w, h);
 
-    // Yol çizgisi
-    const stops = this.getZoneStops(this.progress.zone);
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(toX(0), toY(8));
-    stops.forEach((s) => ctx.lineTo(toX(s.x), toY(s.z)));
-    ctx.stroke();
+    // Sokak ağı ve meydanlar (gerçek sahneyle uyumlu)
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(toX(-11), toY(17), 22 * scale, 12 * scale); // Başlangıç Meydanı
+    ctx.fillRect(toX(-3.6), toY(-29), 7.2 * scale, 47 * scale); // Ana Sokak
+    ctx.fillRect(toX(-29), toY(-15.1), 58 * scale, 6.2 * scale); // Bağlantı Bulvarı
+    ctx.fillRect(toX(-10), toY(-40), 20 * scale, 12 * scale); // Bitiş Meydanı
 
-    // Durak noktaları
+    // Yol çizgisi (aktif gezi güzergâhı)
+    const stops = this.getZoneStops(this.progress.zone);
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(toX(0), toY(20));
+    stops.forEach((s) => ctx.lineTo(toX(s.x), toY(s.z)));
+    ctx.lineTo(toX(0), toY(-34));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Durak noktaları (yeşil onay / altın aktif / kilitli rehberli)
     const nextStop = stops.find((s) => !this.progress.earnedStamps.includes(s.id));
-    stops.forEach((s) => {
+    stops.forEach((s, idx) => {
       const done = this.progress.earnedStamps.includes(s.id);
       const isNext = nextStop && nextStop.id === s.id;
+      const sx = toX(s.x);
+      const sy = toY(s.z);
       ctx.beginPath();
-      ctx.arc(toX(s.x), toY(s.z), isNext ? 7 : 5, 0, Math.PI * 2);
-      ctx.fillStyle = done ? "#059669" : (isNext ? "#d97706" : "#475569");
+      ctx.arc(sx, sy, isNext ? 8 : 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = done ? "#059669" : (isNext ? "#f59e0b" : "#475569");
       ctx.fill();
       ctx.strokeStyle = "#fff";
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.4;
       ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 8px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(done ? "✓" : String(idx + 1), sx, sy + 0.5);
     });
 
-    // Karakter
+    // Karakter konumu + baktığı yön üçgeni
     const px = toX(this.characterGroup.position.x);
     const py = toY(this.characterGroup.position.z);
+    const yaw = this.characterGroup.rotation.y;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(-yaw + Math.PI);
+    ctx.fillStyle = "rgba(252,211,77,0.45)";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-7, -15);
+    ctx.lineTo(7, -15);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
     ctx.beginPath();
     ctx.arc(px, py, 5.5, 0, Math.PI * 2);
     ctx.fillStyle = "#c8102e";
@@ -1581,6 +1665,207 @@ window.MirasWorldEngine = {
     ctx.strokeStyle = "#fff";
     ctx.lineWidth = 2;
     ctx.stroke();
+  },
+
+  findMyWay() {
+    const stop = this.getActiveStop();
+    if (!stop) {
+      this.showGuideToast("Aktif durak bulunamadı. Haritadan bir keşif bölgesi seçebilirsin.");
+      return;
+    }
+    const dx = stop.x - this.characterGroup.position.x;
+    const dz = stop.z - this.characterGroup.position.z;
+    const dist = Math.round(Math.hypot(dx, dz));
+    const targetYaw = Math.atan2(dx, dz);
+    this.characterGroup.rotation.y = targetYaw;
+    this.centerCameraBehindCharacter();
+    this.showGuideToast(`Yönlendirme güncellendi! <strong>${stop.name}</strong> yaklaşık <strong>${dist} m</strong> (sanal mesafe) ileride. Altın renkli okları takip et.`);
+  },
+
+  updateJourneyHUD(dt) {
+    const barText = document.getElementById("mwTopTargetText");
+    const distPill = document.getElementById("mwTopDistPill");
+    const timerPill = document.getElementById("mwTopTimerPill");
+    const stop = this.getActiveStop();
+    if (stop && barText && distPill) {
+      const dist = Math.round(Math.hypot(
+        stop.x - this.characterGroup.position.x,
+        stop.z - this.characterGroup.position.z
+      ));
+      barText.textContent = `${stop.order ? `${stop.order}. DURAK • ` : ""}${stop.name}`;
+      distPill.style.display = "inline-block";
+      distPill.textContent = `${dist} m`;
+    }
+    if (window.MirasJourney && timerPill && this.progress.inWorld) {
+      const st = window.MirasJourney.state;
+      if (st.remainingSeconds > 0 && !document.getElementById("mwInfoModal")?.classList.contains("open")) {
+        st.remainingSeconds = Math.max(0, st.remainingSeconds - dt);
+        if (!st.warn5Shown && st.remainingSeconds <= 300 && st.remainingSeconds > 60) {
+          st.warn5Shown = true;
+          this.showGuideToast("Gezi süresinin son 5 dakikasına girdik. Kalan görevlerimizi rahatça tamamlayabiliriz.");
+        }
+        if (!st.warn1Shown && st.remainingSeconds <= 60 && st.remainingSeconds > 0) {
+          st.warn1Shown = true;
+          this.showGuideToast("Son 1 dakika! Mevcut durağındaki görevi tamamlayabilir veya kaydedebilirsin.");
+        }
+      }
+      const m = Math.floor(st.remainingSeconds / 60);
+      const s = Math.floor(st.remainingSeconds % 60);
+      timerPill.style.display = "inline-block";
+      timerPill.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+  },
+
+  updateOffscreenIndicator() {
+    const el = document.getElementById("mwOffscreenArrow");
+    const lbl = document.getElementById("mwOffscreenLabel");
+    if (!el || !this.camera || !this.progress.inWorld || this.inspectingStop) {
+      if (el) el.style.display = "none";
+      return;
+    }
+    const stop = this.getActiveStop();
+    if (!stop) { el.style.display = "none"; return; }
+    const v = new THREE.Vector3(stop.x, 3.0, stop.z).project(this.camera);
+    const inFront = v.z >= -1 && v.z <= 1;
+    const onScreen = inFront && Math.abs(v.x) < 0.88 && Math.abs(v.y) < 0.85;
+    if (onScreen) { el.style.display = "none"; return; }
+
+    let sx = v.x;
+    let sy = v.y;
+    if (!inFront) { sx = -sx; sy = -sy; }
+    const ang = Math.atan2(sy, sx);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const rx = Math.max(70, Math.min(w - 70, w / 2 + Math.cos(ang) * (w * 0.42)));
+    const ry = Math.max(78, Math.min(h - 110, h / 2 - Math.sin(ang) * (h * 0.36)));
+    el.style.display = "flex";
+    el.style.left = `${rx}px`;
+    el.style.top = `${ry}px`;
+    el.style.transform = "translate(-50%, -50%)";
+    if (lbl) lbl.textContent = stop.name.slice(0, 18);
+  },
+
+  initJourneyWizard() {
+    if (!window.MirasJourney) return;
+    window.MirasJourney.loadState();
+    const st = window.MirasJourney.state;
+
+    const resumeBtn = document.getElementById("mwResumeBtn");
+    if (resumeBtn && (this.progress.inWorld || (this.progress.visitedStops || []).length > 0)) {
+      resumeBtn.style.display = "inline-flex";
+    }
+
+    const renderWizard = () => {
+      const catGrid = document.getElementById("mwCategoryGrid");
+      const durRow = document.getElementById("mwDurationRow");
+      const prevBox = document.getElementById("mwRoutePreviewBox");
+      if (!catGrid || !durRow || !prevBox) return;
+
+      const cats = window.MirasJourney.getCategories(this.progress.earnedStamps || []);
+      catGrid.innerHTML = cats.map((c) => {
+        const sel = st.selectedCategories.includes(c.key);
+        const pct = c.total ? Math.round((c.done / c.total) * 100) : 0;
+        return `<button type="button" class="mw-cat-card${sel ? " selected" : ""}" data-cat="${c.key}">
+          <div class="mw-cat-title"><i class="fa-solid ${c.icon}"></i> ${c.title}</div>
+          <div class="mw-cat-meta">${c.done}/${c.total} tamamlandı</div>
+          <div class="mw-cat-prog"><i style="width:${pct}%"></i></div>
+        </button>`;
+      }).join("");
+      catGrid.querySelectorAll("[data-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const k = btn.getAttribute("data-cat");
+          if (k === "ALL") {
+            st.selectedCategories = ["ALL"];
+          } else {
+            st.selectedCategories = st.selectedCategories.filter((x) => x !== "ALL");
+            if (st.selectedCategories.includes(k)) {
+              if (st.selectedCategories.length > 1) st.selectedCategories = st.selectedCategories.filter((x) => x !== k);
+            } else {
+              st.selectedCategories.push(k);
+            }
+          }
+          window.MirasJourney.saveState();
+          renderWizard();
+        });
+      });
+
+      durRow.innerHTML = window.MirasJourney.DURATIONS.map((d) => {
+        const act = st.durationMinutes === d.minutes;
+        return `<button type="button" class="mw-dur-btn${act ? " active" : ""}" data-min="${d.minutes}">
+          <strong>${d.minutes} dk</strong>${d.stops} eser • ${d.quests} görev<br><span style="color:#5eead4;">${d.level}</span>
+        </button>`;
+      }).join("");
+      durRow.querySelectorAll("[data-min]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          st.durationMinutes = Number(btn.getAttribute("data-min"));
+          window.MirasJourney.saveState();
+          renderWizard();
+        });
+      });
+
+      const route = window.MirasJourney.buildRoute(st.selectedCategories, st.durationMinutes, this.progress.visitedStops || []);
+      st.routeStopIds = route.stops.map((m) => m.id);
+      prevBox.innerHTML = `
+        <div style="font-weight:800;color:#fcd34d;margin-bottom:5px;">
+          Rota Ön İzlemesi: ${route.stops.length} Eser • ${route.totalTasks} Görev • ~${route.estimatedMinutes} dk
+        </div>
+        ${route.shortfall ? `<div style="color:#fbbf24;margin-bottom:5px;"><i class="fa-solid fa-circle-info"></i> Seçilen kategorilerde toplam ${route.stops.length} eser bulundu; tekrar edilmeden daha kısa rota oluşturuldu. İstersen ek kategori seçebilirsin.</div>` : ""}
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+          ${route.stops.map((m, i) => `<span style="background:rgba(30,41,59,0.9);border:1px solid rgba(252,211,77,0.35);border-radius:999px;padding:2px 9px;font-size:11px;">${i + 1}. ${m.name}</span>`).join("")}
+        </div>
+      `;
+    };
+
+    const s1 = document.getElementById("mwWizardStep1");
+    const s2 = document.getElementById("mwWizardStep2");
+    document.getElementById("mwBtnNextWizard")?.addEventListener("click", () => {
+      if (s1) s1.style.display = "none";
+      if (s2) s2.style.display = "block";
+      renderWizard();
+    });
+    document.getElementById("mwBtnBackWizard")?.addEventListener("click", () => {
+      if (s2) s2.style.display = "none";
+      if (s1) s1.style.display = "block";
+    });
+    document.getElementById("mwBtnRefreshRoute")?.addEventListener("click", renderWizard);
+    document.getElementById("mwBtnLaunchRoute")?.addEventListener("click", () => {
+      st.remainingSeconds = st.durationMinutes * 60;
+      st.warn5Shown = false;
+      st.warn1Shown = false;
+      st.routeStarted = true;
+      window.MirasJourney.saveState();
+      this.progress.inWorld = true;
+      this.saveProgress();
+      document.getElementById("mwEntryOverlay").style.display = "none";
+      this.loadCharacter(this.progress.character || "eren");
+      this.showGuideToast("Merhaba! Sivas'ın tarihî eserlerini birlikte keşfedeceğiz. Gezi haritamızı inceleyelim ve yönlendirme işaretlerini takip ederek ilk eserimize ulaşalım.");
+    });
+    resumeBtn?.addEventListener("click", () => {
+      this.progress.inWorld = true;
+      this.saveProgress();
+      document.getElementById("mwEntryOverlay").style.display = "none";
+      this.loadCharacter(this.progress.character || "eren");
+    });
+
+    // Hub modal kısayolları
+    document.getElementById("mwHubPassportBtn")?.addEventListener("click", () => this.openPassport());
+    document.getElementById("mwHubBadgesBtn")?.addEventListener("click", () => window.MirasJourney.openBadgesModal(this.progress));
+    document.getElementById("mwHubCertBtn")?.addEventListener("click", () => window.MirasJourney.openCertificateModal(this.progress));
+    document.getElementById("mwHubTutorialBtn")?.addEventListener("click", () => window.MirasJourney.openTutorialModal());
+    document.getElementById("mwBtnFindWay")?.addEventListener("click", () => this.findMyWay());
+    document.getElementById("mwBtnBottomReturn")?.addEventListener("click", () => this.returnToRoute());
+    document.getElementById("mwBtnQuickSave")?.addEventListener("click", () => {
+      this.saveProgress();
+      if (window.MirasJourney) window.MirasJourney.saveState();
+      this.showGuideToast("İlerlemen, konumun ve kalan süren kaydedildi.");
+    });
+    document.getElementById("mwBtnExitGame")?.addEventListener("click", () => {
+      this.saveProgress();
+      if (window.MirasJourney) window.MirasJourney.saveState();
+      if (s2) s2.style.display = "none";
+      if (s1) s1.style.display = "block";
+      document.getElementById("mwEntryOverlay").style.display = "flex";
+    });
   },
 
   toggleMinimapExpand() {
@@ -1812,6 +2097,7 @@ window.MirasWorldEngine = {
     document.getElementById("mwBtnCloseInfo")?.addEventListener("click", () => {
       document.getElementById("mwInfoModal").classList.remove("open");
     });
+    this.initJourneyWizard();
   },
 
   onResize() {
@@ -1839,12 +2125,15 @@ window.MirasWorldEngine = {
     this.updateMovement(dt);
     this.updateCamera(dt);
     this.updateHotspotPositions();
+    this.updateJourneyHUD(dt);
+    this.updateOffscreenIndicator();
     this.drawMinimap();
 
     this.saveTimer += dt;
     if (this.saveTimer > 6) {
       this.saveTimer = 0;
       this.saveProgress();
+      if (window.MirasJourney) window.MirasJourney.saveState();
     }
     this.renderer.render(this.scene, this.camera);
   }
