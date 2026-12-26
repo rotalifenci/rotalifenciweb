@@ -96,7 +96,7 @@ window.MirasWorldEngine = {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.94; // Beyaz patlamayı önler, taş & ahşap renklerini canlandırır!
+    this.renderer.toneMappingExposure = 0.86; // Beyaz/pastel yıkamayı keser, koyu ahşap/taş/yeşil kontrastı açar!
     if ("outputColorSpace" in this.renderer && THREE.SRGBColorSpace) {
       this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     } else if ("outputEncoding" in this.renderer && THREE.sRGBEncoding) {
@@ -107,17 +107,17 @@ window.MirasWorldEngine = {
     if (THREE.PMREMGenerator && THREE.RoomEnvironment) {
       try {
         const pmrem = new THREE.PMREMGenerator(this.renderer);
-        this.scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+        this.scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.08).texture;
         pmrem.dispose();
       } catch (_) {}
     }
 
-    // Canlı, sıcak, kontrastlı Anadolu öğleden sonra ışığı
-    const hemi = new THREE.HemisphereLight(0x9ec9f5, 0x73593a, 0.55);
+    // Referans görsele uygun sıcak, canlı, kontrastlı güneş ışığı (beyaz/soluk görünüm kök çözümü!)
+    const hemi = new THREE.HemisphereLight(0x8ec5f7, 0x6b4f31, 0.38);
     this.scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xffdfa8, 1.55);
-    sun.position.set(28, 36, 24);
+    const sun = new THREE.DirectionalLight(0xffe1a8, 1.85);
+    sun.position.set(28, 34, 24);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.camera.near = 2;
@@ -131,8 +131,8 @@ window.MirasWorldEngine = {
     this.scene.add(sun);
     this.sunLight = sun;
 
-    const rim = new THREE.DirectionalLight(0x74a9e0, 0.34);
-    rim.position.set(-28, 16, -24);
+    const rim = new THREE.DirectionalLight(0x5d96d4, 0.24);
+    rim.position.set(-28, 14, -24);
     this.scene.add(rim);
 
     this.envGroup = new THREE.Group();
@@ -188,9 +188,10 @@ window.MirasWorldEngine = {
       new THREE.PlaneGeometry(240, 240),
       new THREE.MeshStandardMaterial({
         map: gTex?.map || null,
-        color: gTex ? 0xded8c8 : 0x7a7558,
-        roughness: 0.96,
-        metalness: 0.02
+        color: gTex ? 0xb5aa92 : 0x5c6841,
+        roughness: 0.97,
+        metalness: 0.0,
+        envMapIntensity: 0.2
       })
     );
     ground.rotation.x = -Math.PI / 2;
@@ -233,21 +234,21 @@ window.MirasWorldEngine = {
     const wallTex = window.MirasPBR?.getStoneWall(6, 1);
 
     const streetMat = new THREE.MeshStandardMaterial({
-      map: cobble?.map || null, bumpMap: cobble?.bumpMap || null, bumpScale: 0.08,
-      color: cobble ? 0xffffff : 0xbcae98, roughness: 0.88
+      map: cobble?.map || null, bumpMap: cobble?.bumpMap || null, bumpScale: 0.1,
+      color: cobble ? 0xd2c4ad : 0x9c8b74, roughness: 0.9, envMapIntensity: 0.22
     });
     const sidewalkMat = new THREE.MeshStandardMaterial({
-      map: plazaTex?.map || null, bumpMap: plazaTex?.bumpMap || null, bumpScale: 0.05,
-      color: plazaTex ? 0xeae2d2 : 0xd0c2ab, roughness: 0.85
+      map: plazaTex?.map || null, bumpMap: plazaTex?.bumpMap || null, bumpScale: 0.06,
+      color: plazaTex ? 0xcabaa1 : 0xb8a68c, roughness: 0.88, envMapIntensity: 0.22
     });
     const wallMat = new THREE.MeshStandardMaterial({
-      map: wallTex?.map || null, bumpMap: wallTex?.bumpMap || null, bumpScale: 0.07,
-      color: wallTex ? 0xffffff : 0x9c8d77, roughness: 0.9
+      map: wallTex?.map || null, bumpMap: wallTex?.bumpMap || null, bumpScale: 0.08,
+      color: wallTex ? 0xcbb79b : 0x8b775f, roughness: 0.92, envMapIntensity: 0.2
     });
-    const roofMat = new THREE.MeshStandardMaterial({ color: 0x8d4a2d, roughness: 0.86 });
-    const woodMat = new THREE.MeshStandardMaterial({ color: 0x4b311f, roughness: 0.82 });
-    const ironMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.4 });
-    const facadeMat = new THREE.MeshStandardMaterial({ map: facadeTex?.map || null, color: 0xffffff, roughness: 0.86 });
+    const roofMat = new THREE.MeshStandardMaterial({ color: 0x7d3a20, roughness: 0.88, envMapIntensity: 0.2 });
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x3b2416, roughness: 0.85, envMapIntensity: 0.2 });
+    const ironMat = new THREE.MeshStandardMaterial({ color: 0x151e2c, metalness: 0.72, roughness: 0.42 });
+    const facadeMat = new THREE.MeshStandardMaterial({ map: facadeTex?.map || null, color: 0xe6d6be, roughness: 0.88, envMapIntensity: 0.22 });
 
     // Ana taş döşeli tarihî sokak (z: -12 → +30)
     const road = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.08, 44), streetMat);
@@ -643,7 +644,16 @@ window.MirasWorldEngine = {
       model.position.x -= c2.x;
       model.position.z -= c2.z;
       model.position.y -= b2.min.y;
-      model.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+      model.traverse((c) => {
+        if (c.isMesh) {
+          c.castShadow = true;
+          c.receiveShadow = true;
+          if (c.material && "envMapIntensity" in c.material) {
+            c.material.envMapIntensity = 0.28;
+            c.material.needsUpdate = true;
+          }
+        }
+      });
       this.charModelRef = model;
       this.characterGroup.add(model);
 
