@@ -5,10 +5,13 @@
 // ============================================================================
 
 window.MIRAS_DEFAULT_ZONES = [
-  { id: "merkez", name: "Sivas Merkez Meydanı (Temsili)", desc: "Tarihî Kent Meydanı ve çevresindeki seçkin eser durakları" },
-  { id: "divrigi", name: "Divriği Keşif Bölgesi", desc: "Divriği ilçesindeki Türk-İslam eser durakları" },
-  { id: "kangal", name: "Kangal Keşif Bölgesi", desc: "Kangal ilçesindeki tarihî yapı durakları" },
-  { id: "diger", name: "Diğer İlçeler Bölgesi", desc: "Ulaş, Yıldızeli, Altınyayla ve Gürün eser durakları" }
+  { id: "divrigi", name: "Divriği Keşif Bölgesi", desc: "Kayalık dağlar, yamaç konakları, taş merdivenler ve kale silüeti" },
+  { id: "merkez", name: "Sivas Merkez Keşif Bölgesi", desc: "Tarihî Kent Meydanı, medreseler, çarşılar ve geleneksel konaklar" },
+  { id: "kopruler", name: "Tarihî Köprüler Bölgesi", desc: "Kızılırmak vadisi, akan nehir, söğüt ve kavak koruluğu" },
+  { id: "kangal", name: "Han ve Kervansaray Bölgesi", desc: "Tarihî ticaret yolu, bozkır manzarası ve taş avlular" },
+  { id: "konaklar", name: "Konaklar Bölgesi", desc: "Cumbalı konaklar, bahçe duvarları ve meyve ağaçlı mahalleler" },
+  { id: "kaleler", name: "Kaleler Bölgesi", desc: "Kayalık tepeler, sur kalıntıları ve panoramik Sivas manzarası" },
+  { id: "diger", name: "İlçeler & Kültür Rotası", desc: "Yıldızeli, Altınyayla ve Gürün tarihî durakları" }
 ];
 
 // IndexedDB — Yüklenen büyük .glb modellerini ve ses dosyalarını kalıcı saklar
@@ -78,7 +81,7 @@ window.MirasAssetDB = {
 
 window.MirasWorldData = {
   STATE_KEY: "sivas_miras_3d_progress_v2",
-  CONFIG_KEY: "sivas_miras_3d_world_config_v3",
+  CONFIG_KEY: "sivas_miras_3d_world_config_v4",
 
   normalizeModelUrl(url) {
     const u = String(url || "").trim();
@@ -125,15 +128,37 @@ window.MirasWorldData = {
       if (m) stops.push(this._makeStopObj(m, f));
     });
 
-    // Diğer ilçelerden öne çıkan duraklar
+    // Diğer ilçeler ve tematik bölgelerden öne çıkan duraklar
     const otherSpots = [
-      { id: "divrigi-ulu-camii", x: 0, z: -18, rotY: 0, scale: 1.0, order: 1, zone: "divrigi" },
-      { id: "divrigi-kalesi-mescidi", x: 20, z: 6, rotY: -0.6, scale: 1.0, order: 2, zone: "divrigi" },
-      { id: "alacahan-kervansarayi", x: 0, z: -18, rotY: 0, scale: 1.0, order: 1, zone: "kangal" },
-      { id: "alacahan-camii", x: 18, z: 4, rotY: -0.5, scale: 1.0, order: 2, zone: "kangal" },
-      { id: "mihrali-bey-konagi", x: -16, z: -12, rotY: 0.4, scale: 1.0, order: 1, zone: "diger" },
-      { id: "kemankes-kara-mustafa-pasa-camii", x: 16, z: -12, rotY: -0.4, scale: 1.0, order: 2, zone: "diger" },
-      { id: "somuncu-baba-degirmeni", x: 0, z: 14, rotY: Math.PI, scale: 1.0, order: 3, zone: "diger" }
+      // 1) Divriği Keşif Bölgesi (Öncelikli bölge!)
+      { id: "divrigi-ulu-camii", x: 0, z: -15, rotY: 0, scale: 1.0, order: 1, zone: "divrigi" },
+      { id: "divrigi-kalesi-mescidi", x: 19, z: -6, rotY: -0.55, scale: 1.0, order: 2, zone: "divrigi" },
+      { id: "ayanaga-konagi", x: -16, z: 3, rotY: 0.45, scale: 1.0, order: 3, zone: "divrigi" },
+      { id: "muhurdarzade-konagi", x: 16, z: 9, rotY: -0.45, scale: 1.0, order: 4, zone: "divrigi" },
+      // 2) Tarihî Köprüler Bölgesi
+      { id: "egri-kopru", x: 0, z: -12, rotY: 0, scale: 1.0, order: 1, zone: "kopruler" },
+      { id: "kesik-kopru", x: -18, z: -10, rotY: 0.35, scale: 1.0, order: 2, zone: "kopruler" },
+      { id: "halil-rifat-pasa-koprusu", x: 18, z: -10, rotY: -0.35, scale: 1.0, order: 3, zone: "kopruler" },
+      // 3) Han ve Kervansaray Bölgesi
+      { id: "alacahan-kervansarayi", x: 0, z: -16, rotY: 0, scale: 1.0, order: 1, zone: "kangal" },
+      { id: "tashan", x: -18, z: -6, rotY: 0.5, scale: 1.0, order: 2, zone: "kangal" },
+      { id: "behram-pasa-hani", x: 18, z: -6, rotY: -0.5, scale: 1.0, order: 3, zone: "kangal" },
+      { id: "alacahan-camii", x: 15, z: 8, rotY: -0.4, scale: 1.0, order: 4, zone: "kangal" },
+      // 4) Konaklar Bölgesi
+      { id: "susamislar-konagi", x: 0, z: -16, rotY: 0, scale: 1.0, order: 1, zone: "konaklar" },
+      { id: "inonu-konagi", x: -15, z: -8, rotY: 0.45, scale: 1.0, order: 2, zone: "konaklar" },
+      { id: "akaylar-konagi", x: 15, z: -8, rotY: -0.45, scale: 1.0, order: 3, zone: "konaklar" },
+      { id: "yesil-konak", x: -15, z: 7, rotY: 0.55, scale: 1.0, order: 4, zone: "konaklar" },
+      { id: "abdi-aga-konagi", x: 15, z: 7, rotY: -0.55, scale: 1.0, order: 5, zone: "konaklar" },
+      // 5) Kaleler Bölgesi
+      { id: "divrigi-kalesi-mescidi", x: 0, z: -15, rotY: 0, scale: 1.0, order: 1, zone: "kaleler" },
+      { id: "kale-camii", x: -15, z: -5, rotY: 0.4, scale: 1.0, order: 2, zone: "kaleler" },
+      { id: "abdulvahabi-gazi-turbesi", x: 15, z: -5, rotY: -0.4, scale: 1.0, order: 3, zone: "kaleler" },
+      // 6) İlçeler & Kültür Rotası
+      { id: "mihrali-bey-konagi", x: -14, z: -11, rotY: 0.4, scale: 1.0, order: 1, zone: "diger" },
+      { id: "kemankes-kara-mustafa-pasa-camii", x: 14, z: -11, rotY: -0.4, scale: 1.0, order: 2, zone: "diger" },
+      { id: "altinyayla-merkez-camii", x: 0, z: -16, rotY: 0, scale: 1.0, order: 3, zone: "diger" },
+      { id: "somuncu-baba-degirmeni", x: 0, z: 12, rotY: Math.PI, scale: 1.0, order: 4, zone: "diger" }
     ];
     otherSpots.forEach((f) => {
       const m = mons.find((x) => x.id === f.id);
@@ -311,8 +336,8 @@ window.MirasWorldData = {
     const fallback = {
       character: null, // 'eren' | 'aybuke'
       mode: "guided",  // 'guided' | 'free'
-      zone: "merkez",
-      pos: { x: 0, z: 10 },
+      zone: "divrigi",
+      pos: { x: 0, z: 4.0 },
       visitedStops: [],
       inspectedHotspots: [],
       completedQuests: [],

@@ -30,8 +30,8 @@ window.MirasWorldEngine = {
   joyVec: { x: 0, y: 0 },
   touchRun: false,
   camYaw: 0,
-  camPitch: 0.24,
-  camDist: 6.4,
+  camPitch: 0.22,
+  camDist: 4.3,
   isDraggingCam: false,
   lastPointer: { x: 0, y: 0 },
   inspectYaw: 0,
@@ -62,7 +62,7 @@ window.MirasWorldEngine = {
 
     this.setupScene();
     this.applyQuality(this.progress.quality || "auto");
-    this.buildZoneWorld(this.progress.zone || "merkez");
+    this.buildZoneWorld(this.progress.zone || "divrigi", true);
     this.bindInput();
     this.bindUI();
     this.populateZoneSelect();
@@ -84,24 +84,19 @@ window.MirasWorldEngine = {
 
   setupScene() {
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x5f9bd1);
-    this.scene.fog = new THREE.FogExp2(0xd8e6f2, 0.0036); // Yıkanmış sis kaldırıldı — canlı derinlik!
-
-    // Sinematik gökyüzü kubbesi ve bulutlar
-    if (window.MirasPBR?.createSkyDome) {
-      this.scene.add(window.MirasPBR.createSkyDome());
-    }
+    this.scene.background = new THREE.Color(0x9bc4e8);
+    this.scene.fog = new THREE.FogExp2(0xd0e2f0, 0.0022); // Hafif uzak dağ atmosferik perspektifi!
 
     const w = this.container.clientWidth || 960;
     const h = this.container.clientHeight || 600;
-    this.camera = new THREE.PerspectiveCamera(46, w / h, 0.2, 260);
+    this.camera = new THREE.PerspectiveCamera(58, w / h, 0.2, 420);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: false });
     this.renderer.setSize(w, h);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.86; // Beyaz/pastel yıkamayı keser, koyu ahşap/taş/yeşil kontrastı açar!
+    this.renderer.toneMappingExposure = 0.78; // Zengin taş/ahşap/yeşil kontrastı — beyaz yıkama yok!
     if ("outputColorSpace" in this.renderer && THREE.SRGBColorSpace) {
       this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     } else if ("outputEncoding" in this.renderer && THREE.sRGBEncoding) {
@@ -117,28 +112,35 @@ window.MirasWorldEngine = {
       } catch (_) {}
     }
 
-    // Referans görsele uygun sıcak, canlı, kontrastlı güneş ışığı (beyaz/soluk görünüm kök çözümü!)
-    const hemi = new THREE.HemisphereLight(0x8ec5f7, 0x6b4f31, 0.38);
+    // Açık ilkbahar günü: doğal altın güneş + mavi gökyüzü dolgu + toprak yansıması
+    const hemi = new THREE.HemisphereLight(0x88bef7, 0x614f35, 0.44);
     this.scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xffe1a8, 1.85);
-    sun.position.set(28, 34, 24);
+    const sun = new THREE.DirectionalLight(0xffebc2, 1.62);
+    sun.position.set(38, 42, 34);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
-    sun.shadow.camera.near = 2;
-    sun.shadow.camera.far = 140;
-    const sc = 48;
+    sun.shadow.camera.near = 4;
+    sun.shadow.camera.far = 165;
+    const sc = 52;
     sun.shadow.camera.left = -sc;
     sun.shadow.camera.right = sc;
     sun.shadow.camera.top = sc;
     sun.shadow.camera.bottom = -sc;
-    sun.shadow.bias = -0.0004;
+    sun.shadow.bias = -0.00045;
     this.scene.add(sun);
     this.sunLight = sun;
 
-    const rim = new THREE.DirectionalLight(0x5d96d4, 0.24);
-    rim.position.set(-28, 14, -24);
+    const rim = new THREE.DirectionalLight(0x6196cc, 0.22);
+    rim.position.set(-34, 18, -28);
     this.scene.add(rim);
+
+    // Fotogerçekçi Rayleigh + Mie gökyüzü ve yavaş hareket eden FBM bulutlar (güneşle eş yönlü!)
+    if (window.MirasEnvTex?.createRealisticSkyDome) {
+      this.scene.add(window.MirasEnvTex.createRealisticSkyDome(sun.position));
+    } else if (window.MirasPBR?.createSkyDome) {
+      this.scene.add(window.MirasPBR.createSkyDome());
+    }
 
     this.envGroup = new THREE.Group();
     this.stopsGroup = new THREE.Group();
@@ -222,29 +224,35 @@ window.MirasWorldEngine = {
       const mobile = window.innerWidth < 768 || navigator.maxTouchPoints > 1;
       level = mobile ? "low" : "high";
     }
+    this._resolvedQuality = level;
     if (level === "low") {
       this.renderer.setPixelRatio(1);
       this.renderer.shadowMap.enabled = false;
-      this.scene.fog.near = 36;
-      this.scene.fog.far = 85;
+      this.scene.fog.density = 0.0029;
     } else if (level === "medium") {
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.4));
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
       this.renderer.shadowMap.enabled = true;
-      this.scene.fog.near = 46;
-      this.scene.fog.far = 110;
+      if (this.sunLight) this.sunLight.shadow.mapSize.set(1024, 1024);
+      this.scene.fog.density = 0.0024;
+    } else if (level === "ultra") {
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.25));
+      this.renderer.shadowMap.enabled = true;
+      if (this.sunLight) this.sunLight.shadow.mapSize.set(2048, 2048);
+      this.scene.fog.density = 0.0018;
     } else {
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.85));
       this.renderer.shadowMap.enabled = true;
-      this.scene.fog.near = 56;
-      this.scene.fog.far = 140;
+      if (this.sunLight) this.sunLight.shadow.mapSize.set(2048, 2048);
+      this.scene.fog.density = 0.0022;
     }
     this.saveProgress();
   },
 
   // --------------------------------------------------------------------------
-  // Temsili Tarihî Keşif Çevresi (Taş Meydan, Yollar, Ağaçlar, Banklar, Levhalar)
+  // Bölgeye Özel 360° Tarihî Keşif Dünyası (Divriği, Merkez, Köprüler, Han, Konaklar, Kaleler)
   // --------------------------------------------------------------------------
-  async buildZoneWorld(zoneId) {
+  async buildZoneWorld(zoneId, preserveSavedPos = false) {
+    const prevZone = this.progress.zone;
     this.progress.zone = zoneId;
     this.clearGroup(this.envGroup);
     this.clearGroup(this.stopsGroup);
@@ -253,26 +261,13 @@ window.MirasWorldEngine = {
     this.colliders = [];
     this.clearHotspots();
 
-    // 1. Doğal Zemin (Sokak dışı toprak/bahçe geçişi)
-    const gTex = window.MirasPBR ? window.MirasPBR.getNaturalGround(20, 20) : null;
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(240, 240),
-      new THREE.MeshStandardMaterial({
-        map: gTex?.map || null,
-        color: gTex ? 0xb5aa92 : 0x5c6841,
-        roughness: 0.97,
-        metalness: 0.0,
-        envMapIntensity: 0.2
-      })
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    this.envGroup.add(ground);
+    if (window.MirasZones3D?.buildZone) {
+      window.MirasZones3D.buildZone(this, zoneId);
+    } else {
+      this.buildHistoricStreet();
+    }
 
-    // 2. GERÇEKÇİ SİVAS TARİHÎ SOKAĞI (Dar taş yol, iki yanda geleneksel 2 katlı konaklar, meydancık)
-    this.buildHistoricStreet();
-
-    // 3. İsteğe bağlı özel yüklenmiş çevre .glb modeli (Yönetim Panelinden)
+    // İsteğe bağlı özel yüklenmiş çevre .glb modeli (Yönetim Panelinden)
     const customEnvBlob = await window.MirasAssetDB.getBlob("env_glb");
     if (customEnvBlob && this.gltfLoader) {
       const url = URL.createObjectURL(customEnvBlob);
@@ -285,21 +280,26 @@ window.MirasWorldEngine = {
       });
     }
 
-    // 4. Bölgedeki Durakları ve Altın Chevron Gezi Rotasını Oluştur
+    // Bölgedeki Durakları ve Altın Chevron Gezi Rotasını Oluştur
     const zoneStops = this.getZoneStops(zoneId);
     this.buildRoutePaths(zoneStops);
     zoneStops.forEach((stop) => this.buildStopNode(stop));
 
-    // Kayıtlı konum, yön ve kamera açısı varsa kaldığı yerden devam et; yoksa sokağın giriş ortasından başla
-    const hasSavedPos = this.progress.inWorld && this.progress.pos && typeof this.progress.pos.x === "number" && typeof this.progress.pos.z === "number";
-    const spawnX = hasSavedPos ? THREE.MathUtils.clamp(this.progress.pos.x, -56, 56) : 0;
-    const spawnZ = hasSavedPos ? THREE.MathUtils.clamp(this.progress.pos.z, -56, 56) : 11;
-    const spawnRot = (hasSavedPos && typeof this.progress.rotY === "number") ? this.progress.rotY : Math.PI;
-    this.characterGroup.position.set(spawnX, 0, spawnZ);
+    // Bölgeye özel tarihî sokak başlangıç noktası (ilk esere ~17-20 m, doğrudan esere dönük!)
+    const zSpawn = window.MirasZones3D?.getSpawn ? window.MirasZones3D.getSpawn(zoneId) : { x: 0, z: 3.5, rotY: Math.PI, camYaw: 0 };
+    const canRestore = preserveSavedPos && prevZone === zoneId && this.progress.inWorld && this.progress.pos &&
+      typeof this.progress.pos.x === "number" && typeof this.progress.pos.z === "number" &&
+      !this._collidesAt(this.progress.pos.x, this.progress.pos.z, 0.45);
+    const spawnX = canRestore ? THREE.MathUtils.clamp(this.progress.pos.x, -44, 44) : zSpawn.x;
+    const spawnZ = canRestore ? THREE.MathUtils.clamp(this.progress.pos.z, -44, 44) : zSpawn.z;
+    const spawnY = window.MirasEnvTex?.getHeight ? window.MirasEnvTex.getHeight(spawnX, spawnZ, zoneId) : 0;
+    const spawnRot = (canRestore && typeof this.progress.rotY === "number") ? this.progress.rotY : zSpawn.rotY;
+    this.characterGroup.position.set(spawnX, spawnY, spawnZ);
     this.characterGroup.rotation.y = spawnRot;
-    if (hasSavedPos && typeof this.progress.camYaw === "number") this.camYaw = this.progress.camYaw;
-    if (hasSavedPos && typeof this.progress.camPitch === "number") this.camPitch = this.progress.camPitch;
-    if (hasSavedPos && typeof this.progress.camDist === "number") this.camDist = this.progress.camDist;
+    this.camYaw = (canRestore && typeof this.progress.camYaw === "number") ? this.progress.camYaw : (zSpawn.camYaw || 0);
+    this.camPitch = (canRestore && typeof this.progress.camPitch === "number") ? THREE.MathUtils.clamp(this.progress.camPitch, 0.14, 0.65) : 0.22;
+    this.camDist = (canRestore && typeof this.progress.camDist === "number") ? THREE.MathUtils.clamp(this.progress.camDist, 1.5, 12.0) : 4.3;
+    this._currentCamDist = this.camDist;
     this.progress.pos = { x: spawnX, z: spawnZ };
     this.updateHUD();
     this.saveProgress();
@@ -716,9 +716,19 @@ window.MirasWorldEngine = {
       this.routeGroup.add(grp);
     };
 
-    // Giriş sokağından ilk durağa altın chevron izi
-    for (let z = 7; z >= -11; z -= 2.8) {
-      addChevron(0, z, 0);
+    // Giriş sokağından ilk durağa altın chevron izi (arazi yüksekliğine oturan!)
+    const startZ = window.MirasZones3D?.getSpawn ? window.MirasZones3D.getSpawn(this.progress.zone).z : 3.5;
+    const zId = this.progress.zone || "divrigi";
+    for (let z = startZ - 1.5; z >= -10; z -= 2.5) {
+      const grp = new THREE.Group();
+      const l = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.025, 0.14), chevronMat);
+      l.position.set(-0.22, 0, 0.12); l.rotation.y = Math.PI / 5;
+      const r = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.025, 0.14), chevronMat);
+      r.position.set(0.22, 0, 0.12); r.rotation.y = -Math.PI / 5;
+      grp.add(l, r);
+      const gy = window.MirasEnvTex?.getHeight ? window.MirasEnvTex.getHeight(0, z, zId) : 0;
+      grp.position.set(0, gy + 0.14, z);
+      this.routeGroup.add(grp);
     }
     // İlk duraktan diğer duraklara hafif bronz/altın yol izi
     const stripMat = new THREE.MeshStandardMaterial({
@@ -740,7 +750,9 @@ window.MirasWorldEngine = {
 
   async buildStopNode(stop) {
     const group = new THREE.Group();
-    group.position.set(stop.x, stop.y || 0, stop.z);
+    const terrainY = window.MirasEnvTex?.getHeight ? window.MirasEnvTex.getHeight(stop.x, stop.z, this.progress.zone || "divrigi") : 0;
+    const stopBaseY = (stop.y || 0) + terrainY;
+    group.position.set(stop.x, stopBaseY, stop.z);
     group.rotation.y = stop.rotY || 0;
     this.stopsGroup.add(group);
 
@@ -840,8 +852,11 @@ window.MirasWorldEngine = {
             if (ch.isMesh) {
               ch.castShadow = true;
               ch.receiveShadow = true;
-              if (ch.material && ch.material.map && "encoding" in ch.material.map && THREE.sRGBEncoding) {
-                ch.material.map.encoding = THREE.sRGBEncoding;
+              if (ch.material) {
+                if ("envMapIntensity" in ch.material) ch.material.envMapIntensity = 0.16;
+                if (ch.material.map && "encoding" in ch.material.map && THREE.sRGBEncoding) {
+                  ch.material.map.encoding = THREE.sRGBEncoding;
+                }
               }
             }
           });
@@ -849,7 +864,7 @@ window.MirasWorldEngine = {
 
           const wb = new THREE.Box3().setFromObject(root);
           wb.getSize(record.size);
-          record.center.set(stop.x, record.size.y * 0.45, stop.z);
+          record.center.set(stop.x, stopBaseY + record.size.y * 0.45, stop.z);
           record.hasRealGlb = true;
         },
         undefined,
@@ -860,21 +875,43 @@ window.MirasWorldEngine = {
     }
   },
 
-  // Gerçeğe aykırı sahte bina YOK — yalnızca şeffaf bilgi kaidesi
+  // Gerçeğe aykırı sahte bina YOK — yalnızca şık taş/bronz müze bilgilendirme kaidesi
   addHonestPlaceholder(group, stop) {
     const plinth = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.4, 1.6, 0.5, 8),
-      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.8 })
+      new THREE.CylinderGeometry(1.4, 1.65, 0.55, 8),
+      new THREE.MeshStandardMaterial({ color: 0x7c6f5e, roughness: 0.9, envMapIntensity: 0.12 })
     );
-    plinth.position.y = 0.25;
+    plinth.position.y = 0.275;
     plinth.receiveShadow = true;
+    plinth.castShadow = true;
     const stele = new THREE.Mesh(
-      new THREE.BoxGeometry(1.5, 1.8, 0.25),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 })
+      new THREE.BoxGeometry(1.85, 2.0, 0.28),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.25, envMapIntensity: 0.18 })
     );
-    stele.position.y = 1.4;
+    stele.position.y = 1.48;
     stele.castShadow = true;
-    group.add(plinth, stele);
+    const pc = document.createElement("canvas");
+    pc.width = 512; pc.height = 512;
+    const ctx = pc.getContext("2d");
+    ctx.fillStyle = "#172033"; ctx.fillRect(0, 0, 512, 512);
+    ctx.strokeStyle = "#d4a048"; ctx.lineWidth = 12; ctx.strokeRect(18, 18, 476, 476);
+    ctx.fillStyle = "#fcd34d"; ctx.font = "bold 30px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("BİLGİ NOKTASI", 256, 110);
+    ctx.fillStyle = "#f8fafc"; ctx.font = "bold 28px sans-serif";
+    const nm = String(stop.name || "Tarihî Eser");
+    ctx.fillText(nm.slice(0, 22), 256, 215);
+    if (nm.length > 22) ctx.fillText(nm.slice(22, 44), 256, 255);
+    ctx.fillStyle = "#94a3b8"; ctx.font = "22px sans-serif";
+    ctx.fillText("3B model için referans", 256, 350);
+    ctx.fillText("fotoğraf seti bekleniyor", 256, 386);
+    const pTex = new THREE.CanvasTexture(pc);
+    const face = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.65, 1.78),
+      new THREE.MeshBasicMaterial({ map: pTex, side: THREE.DoubleSide })
+    );
+    face.position.set(0, 1.48, 0.15);
+    const faceB = face.clone(); faceB.position.z = -0.15; faceB.rotation.y = Math.PI;
+    group.add(plinth, stele, face, faceB);
   },
 
   // --------------------------------------------------------------------------
@@ -933,6 +970,16 @@ window.MirasWorldEngine = {
       });
       this.charModelRef = model;
       this.characterGroup.add(model);
+      // Ayak altında yumuşak temas gölgesi (Contact Shadow)
+      if (window.MirasEnvTex?.createContactShadowTex) {
+        const cShadow = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.15, 1.15),
+          new THREE.MeshBasicMaterial({ map: window.MirasEnvTex.createContactShadowTex(), transparent: true, depthWrite: false })
+        );
+        cShadow.rotation.x = -Math.PI / 2;
+        cShadow.position.y = 0.04;
+        this.characterGroup.add(cShadow);
+      }
 
       if (gltf.animations && gltf.animations.length > 0) {
         this.characterMixer = new THREE.AnimationMixer(model);
@@ -1065,6 +1112,10 @@ window.MirasWorldEngine = {
         e.preventDefault();
       }
       this.keys[k] = true;
+      if (!this.soundMuted && window.MirasLivingWorld) {
+        const a = window.MirasLivingWorld.ensureAudio();
+        if (a?.ctx?.state === "suspended") a.ctx.resume().catch(() => {});
+      }
       if (k === "e") this.triggerInteract();
       if (k === "m") this.toggleMinimapExpand();
       if (k === "c") this.centerCameraBehindCharacter();
@@ -1118,7 +1169,7 @@ window.MirasWorldEngine = {
       if (this.inspectingStop) {
         this.inspectDist = THREE.MathUtils.clamp(this.inspectDist + e.deltaY * 0.009, 4.2, 22);
       } else {
-        this.camDist = THREE.MathUtils.clamp(this.camDist + e.deltaY * 0.008, 3.8, 18);
+        this.camDist = THREE.MathUtils.clamp(this.camDist + e.deltaY * 0.008, 1.5, 12.0);
       }
     }, { passive: false });
 
@@ -1211,7 +1262,7 @@ window.MirasWorldEngine = {
         if (tmin > tmax) continue;
       }
       if (tmin > 0.05 && tmin < closest) {
-        closest = Math.max(2.0, tmin - 0.45);
+        closest = Math.max(1.1, tmin - 0.38);
       }
     }
     return closest;
@@ -1240,8 +1291,11 @@ window.MirasWorldEngine = {
       { x: -8, z: -12 }
     ];
     let safe = candidates.find((c) => !this._collidesAt(c.x, c.z, 0.55));
-    if (!safe) safe = { x: 0, z: 11 };
-    this.characterGroup.position.set(safe.x, 0, safe.z);
+    if (!safe) {
+      safe = window.MirasZones3D?.getSpawn ? window.MirasZones3D.getSpawn(this.progress.zone) : { x: 0, z: 3.5 };
+    }
+    const sy = window.MirasEnvTex?.getHeight ? window.MirasEnvTex.getHeight(safe.x, safe.z, this.progress.zone || "divrigi") : 0;
+    this.characterGroup.position.set(safe.x, sy, safe.z);
     this._currentSpeed = 0;
     this._currentCamDist = this.camDist;
     this.camYaw = this.characterGroup.rotation.y + Math.PI;
@@ -1317,8 +1371,8 @@ window.MirasWorldEngine = {
       this._currentSpeed = moveSpeed;
       const stepX = moveX * moveSpeed * dt;
       const stepZ = moveZ * moveSpeed * dt;
-      const tryX = THREE.MathUtils.clamp(cur.x + stepX, -58, 58);
-      const tryZ = THREE.MathUtils.clamp(cur.z + stepZ, -58, 58);
+      const tryX = THREE.MathUtils.clamp(cur.x + stepX, -44, 44);
+      const tryZ = THREE.MathUtils.clamp(cur.z + stepZ, -44, 44);
 
       const prevX = cur.x;
       const prevZ = cur.z;
@@ -1326,6 +1380,9 @@ window.MirasWorldEngine = {
       const hitZ = this._collidesAt(cur.x, tryZ);
       if (!hitX) cur.x = tryX;
       if (!hitZ) cur.z = tryZ;
+      // Karakter daima arazi eğimine tam otursun (uçma veya zemine batma yok!)
+      const groundY = window.MirasEnvTex?.getHeight ? window.MirasEnvTex.getHeight(cur.x, cur.z, this.progress.zone || "divrigi") : 0;
+      cur.y = groundY;
       movedDist = Math.hypot(cur.x - prevX, cur.z - prevZ);
       blocked = hitX && hitZ;
       this.progress.pos = { x: Number(cur.x.toFixed(2)), z: Number(cur.z.toFixed(2)) };
@@ -1393,7 +1450,7 @@ window.MirasWorldEngine = {
       const dirX = Math.sin(this.camYaw) * Math.cos(this.camPitch);
       const dirY = Math.sin(this.camPitch);
       const dirZ = Math.cos(this.camYaw) * Math.cos(this.camPitch);
-      const pivot = new THREE.Vector3(p.x, p.y + 1.85, p.z);
+      const pivot = new THREE.Vector3(p.x, p.y + 1.42, p.z);
       const safeDist = this.computeCameraSafeDist(pivot, new THREE.Vector3(dirX, 0, dirZ), baseDist);
 
       if (typeof this._currentCamDist !== "number") this._currentCamDist = safeDist;
@@ -1405,13 +1462,14 @@ window.MirasWorldEngine = {
       }
 
       const tx = pivot.x + dirX * this._currentCamDist;
-      const ty = Math.max(1.5, pivot.y + dirY * this._currentCamDist);
       const tz = pivot.z + dirZ * this._currentCamDist;
+      const camGround = window.MirasEnvTex?.getHeight ? window.MirasEnvTex.getHeight(tx, tz, this.progress.zone || "divrigi") : 0;
+      const ty = Math.max(Math.max(p.y + 1.35, camGround + 0.9), pivot.y + dirY * this._currentCamDist);
 
       // Minimum gecikmeli, sallantısız ve keskin üçüncü şahıs takip
       const tightAlpha = 1 - Math.exp(-26.0 * dt);
       this.camera.position.lerp(new THREE.Vector3(tx, ty, tz), tightAlpha);
-      this.camera.lookAt(p.x, p.y + 1.92, p.z);
+      this.camera.lookAt(p.x, p.y + 1.48, p.z);
     }
   },
 
@@ -1631,15 +1689,20 @@ window.MirasWorldEngine = {
     const toX = (x) => w / 2 + x * scale;
     const toY = (z) => h / 2 + z * scale;
 
-    ctx.fillStyle = "#0f172a";
+    ctx.fillStyle = "#1a2921";
     ctx.fillRect(0, 0, w, h);
 
-    // Sokak ağı ve meydanlar (gerçek sahneyle uyumlu)
-    ctx.fillStyle = "#334155";
-    ctx.fillRect(toX(-11), toY(17), 22 * scale, 12 * scale); // Başlangıç Meydanı
-    ctx.fillRect(toX(-3.6), toY(-29), 7.2 * scale, 47 * scale); // Ana Sokak
-    ctx.fillRect(toX(-29), toY(-15.1), 58 * scale, 6.2 * scale); // Bağlantı Bulvarı
-    ctx.fillRect(toX(-10), toY(-40), 20 * scale, 12 * scale); // Bitiş Meydanı
+    // Bölgeye özel nehir/sokak ağı ve meydanlar (gerçek sahneyle uyumlu)
+    if (this.progress.zone === "kopruler") {
+      ctx.fillStyle = "#2b6f8c";
+      ctx.fillRect(0, toY(-19), w, 26 * scale);
+    }
+    ctx.fillStyle = "#475569";
+    ctx.fillRect(toX(-17), toY(-26), 34 * scale, 22 * scale); // Ana Meydan
+    ctx.fillRect(toX(-3.8), toY(-14), 7.6 * scale, 38 * scale); // Ana Taş Cadde
+    if (this.progress.zone === "merkez" || this.progress.zone === "kangal" || this.progress.zone === "konaklar") {
+      ctx.fillRect(toX(-26), toY(-3), 52 * scale, 5.2 * scale); // Bağlantı Sokağı
+    }
 
     // Yol çizgisi (aktif gezi güzergâhı)
     const stops = this.getZoneStops(this.progress.zone);
@@ -2058,7 +2121,11 @@ window.MirasWorldEngine = {
 
   returnToRoute() {
     this.exitInspectMode();
-    this.characterGroup.position.set(0, 0, 8);
+    const sp = window.MirasZones3D?.getSpawn ? window.MirasZones3D.getSpawn(this.progress.zone) : { x: 0, z: 3.5, rotY: Math.PI, camYaw: 0 };
+    const sy = window.MirasEnvTex?.getHeight ? window.MirasEnvTex.getHeight(sp.x, sp.z, this.progress.zone || "divrigi") : 0;
+    this.characterGroup.position.set(sp.x, sy, sp.z);
+    this.characterGroup.rotation.y = sp.rotY;
+    this.camYaw = sp.camYaw || 0;
     this.showGuideToast("Başlangıç meydanına ve gezi rotasına dönüldü.");
   },
 
@@ -2177,10 +2244,11 @@ window.MirasWorldEngine = {
       this.loadCharacter(charId);
     });
     document.getElementById("mwZoneSelect")?.addEventListener("change", (e) => {
-      this.buildZoneWorld(e.target.value);
+      this.buildZoneWorld(e.target.value, false);
     });
     document.getElementById("mwQualitySelect")?.addEventListener("change", (e) => {
       this.applyQuality(e.target.value);
+      this.buildZoneWorld(this.progress.zone || "divrigi", true);
     });
     document.getElementById("mwBtnInteract")?.addEventListener("click", () => this.triggerInteract());
     document.getElementById("mwBtnApproachInspect")?.addEventListener("click", () => this.triggerInteract());
@@ -2231,11 +2299,15 @@ window.MirasWorldEngine = {
     });
     document.getElementById("mwBtnSound")?.addEventListener("click", () => {
       this.soundMuted = !this.soundMuted;
+      if (!this.soundMuted && window.MirasLivingWorld) {
+        const a = window.MirasLivingWorld.ensureAudio();
+        if (a?.ctx?.state === "suspended") a.ctx.resume().catch(() => {});
+      }
       const btn = document.getElementById("mwBtnSound");
       if (btn) {
         const ic = btn.querySelector("i");
         if (ic) ic.className = this.soundMuted ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high";
-        btn.title = this.soundMuted ? "Ayak Seslerini Aç" : "Ayak Seslerini Kapat";
+        btn.title = this.soundMuted ? "Çevre ve Ayak Seslerini Aç" : "Çevre ve Ayak Seslerini Kapat";
       }
     });
     document.getElementById("mwBtnBackAtlas")?.addEventListener("click", () => {
@@ -2294,8 +2366,8 @@ window.MirasWorldEngine = {
     const h = this.container.clientHeight || window.innerHeight || 550;
     const aspect = w / h;
     this.camera.aspect = aspect;
-    // Dikey telefonlarda karakterin ve sokağın daralıp kesilmesini önle
-    this.camera.fov = aspect < 0.85 ? 58 : (aspect < 1.2 ? 52 : 46);
+    // Dikey telefonlarda ve masaüstünde önerilen 55–68° gerçekçi üçüncü şahıs görüş açısı
+    this.camera.fov = aspect < 0.85 ? 68 : (aspect < 1.2 ? 62 : 58);
     this.camera.updateProjectionMatrix();
     if (this.progress?.quality === "auto" || !this.progress?.quality) {
       const isTouch = window.innerWidth < 768 || navigator.maxTouchPoints > 1;
@@ -2309,6 +2381,13 @@ window.MirasWorldEngine = {
     const dt = Math.min(0.05, this.clock.getDelta());
     if (this.characterMixer) this.characterMixer.update(dt);
     if (window.MirasNature3D) window.MirasNature3D.updateWind(this.clock.elapsedTime);
+    if (window.MirasEnvTex?.updateAnimated) window.MirasEnvTex.updateAnimated(this.clock.elapsedTime);
+    if (window.MirasLivingWorld) {
+      window.MirasLivingWorld.update(dt, this.clock.elapsedTime);
+      if (this.progress?.inWorld && this.characterGroup) {
+        window.MirasLivingWorld.updateAmbientAudio(dt, this.characterGroup.position.x, this.characterGroup.position.z, !!this.soundMuted, this.progress.zone);
+      }
+    }
     this.updateBanners(this.clock.elapsedTime);
     this.updateMovement(dt);
     this.updateCamera(dt);

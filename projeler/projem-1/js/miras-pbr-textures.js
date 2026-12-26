@@ -85,24 +85,24 @@ window.MirasPBR = {
     const size = 512;
     const col = this._makeCanvas(size);
     const bmp = this._makeCanvas(size);
-    col.ctx.fillStyle = "#5d554a";
+    col.ctx.fillStyle = "#8a7f6d"; // Doğal açık harç derzi (gözü yormayan Arnavut kaldırımı!)
     col.ctx.fillRect(0, 0, size, size);
-    bmp.ctx.fillStyle = "#202020";
+    bmp.ctx.fillStyle = "#484848";
     bmp.ctx.fillRect(0, 0, size, size);
 
     const rows = 12;
+    const rowH = size / rows;
     const cols = 8;
-    const rw = size / cols;
-    const rh = size / rows;
+    const colW = size / cols;
     for (let r = 0; r < rows; r++) {
-      const off = (r % 2) * (rw * 0.45);
+      const off = (r % 2) * (colW * 0.45);
       for (let i = -1; i <= cols; i++) {
-        const x = i * rw + off + 3;
-        const y = r * rh + 3;
-        const w = rw - 6;
-        const h = rh - 6;
-        const v = 138 + ((r * 17 + i * 31) % 36);
-        col.ctx.fillStyle = `rgb(${v + 12}, ${v + 4}, ${v - 8})`;
+        const x = i * colW + off + 3;
+        const y = r * rowH + 3;
+        const w = colW - 6;
+        const h = rowH - 6;
+        const v = 162 + ((r * 17 + i * 31) % 24);
+        col.ctx.fillStyle = `rgb(${v + 8}, ${v + 2}, ${v - 8})`;
         col.ctx.beginPath();
         col.ctx.roundRect(x, y, w, h, 7);
         col.ctx.fill();

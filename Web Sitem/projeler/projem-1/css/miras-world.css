@@ -423,7 +423,7 @@
   .mw-cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
   .mw-route-preview-box { overflow-y: auto; max-height: 160px; }
 }
-.mw-entry-head { text-align: center; margin-bottom: 18px; }
+.mw-entry-head { text-align: center; margin-bottom: 12px; }
 .mw-entry-kicker {
   display: inline-block;
   font-size: 11px;
@@ -439,7 +439,7 @@
 }
 .mw-entry-head h2 { margin: 0 0 6px; font-family: "Cinzel", serif; font-size: clamp(20px, 3vw, 30px); color: #fef3c7; }
 .mw-entry-head p { margin: 0; font-size: 14px; color: #cbd5e1; }
-.mw-char-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+.mw-char-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 12px; }
 .mw-char-card {
   background: rgba(30, 41, 59, 0.78);
   border: 2px solid rgba(148, 163, 184, 0.28);
@@ -456,7 +456,7 @@
   box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.28), 0 14px 32px rgba(20, 184, 166, 0.26);
 }
 .mw-char-preview {
-  height: 228px;
+  height: 178px;
   border-radius: 14px;
   background: radial-gradient(circle at 50% 42%, #fffdf8 0%, #f5efe3 68%, #e6d8c0 100%);
   border: 1px solid rgba(252, 211, 77, 0.38);
@@ -930,8 +930,8 @@ select.mw-pill-btn { padding-right: 8px; }
 .mw-dpad-btn:active { background: #0d9488; }
 .mw-dpad-empty { visibility: hidden; }
 
-/* Tablet & Dokunmatik & Akıllı Tahta */
-@media (hover: none), (pointer: coarse), (max-width: 1024px) {
+/* Tablet & Dokunmatik & Akıllı Tahta (masaüstü/dizüstü 768px+ fareli ekranlarda görünmez!) */
+@media (hover: none) and (pointer: coarse), (max-width: 767px) {
   .mw-touch-controls { display: flex; }
   .mw-touch-run-corner { display: flex; }
   .mw-cam-look-zone { display: block; }
