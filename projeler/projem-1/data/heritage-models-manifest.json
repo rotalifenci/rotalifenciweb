@@ -14,7 +14,7 @@
       "lat": 39.3712,
       "lon": 38.1236,
       "isPilot": true,
-      "referencePhotoCount": 0,
+      "referencePhotoCount": 12,
       "sources": [
         {
           "portal": "Kültür Portalı",
@@ -37,12 +37,24 @@
           "license": "Doğrulama bekleniyor"
         }
       ],
-      "glbPath": "models/divrigi-ulu-camii.glb",
-      "glbSizeBytes": 813828,
-      "modelStatus": "Mimari doğrulama gerekli",
-      "modelMethod": "Blender 5.3.1 PBR dışa aktarım + 8 HOTSPOT",
-      "architecturalAccuracy": "Eğitim amaçlı 3B canlandırma",
-      "integrationStatus": "Entegrasyon tamamlandı (yer tutucu yok)"
+      "glbPath": "models/sivas/01-divrigi-ulu-camii/model.glb",
+      "glbSizeBytes": 1723136,
+      "modelStatus": "Sisteme eklendi",
+      "modelMethod": "Blender 5.3.1 photo-measured architectural modeling + embedded JPEG PBR maps",
+      "architecturalAccuracy": "Eğitim amaçlı 3B canlandırma (12 Kültür Portalı referans fotoğrafı esas alınmıştır)",
+      "integrationStatus": "Atlas 3B Laboratuvarı ve 3B Keşif oyununa entegre edildi",
+      "lod1Path": "models/sivas/01-divrigi-ulu-camii/model-lod1.glb",
+      "lod2Path": "models/sivas/01-divrigi-ulu-camii/model-lod2.glb",
+      "collisionPath": "models/sivas/01-divrigi-ulu-camii/collision.glb",
+      "previewPath": "models/sivas/01-divrigi-ulu-camii/preview.webp",
+      "verts": 3356,
+      "tris": 6126,
+      "dimensionsMeters": {
+        "widthX": 38.44,
+        "depthY": 66.62,
+        "heightZ": 27.65,
+        "minZ": 0.0
+      }
     },
     {
       "id": "cifte-minareli-medrese",
@@ -79,8 +91,8 @@
       ],
       "glbPath": "models/cifte-minareli-medrese.glb",
       "glbSizeBytes": 681372,
-      "modelStatus": "Mimari doğrulama gerekli",
-      "modelMethod": "Yüklenen GLB (0 gömülü doku/materyal)",
+      "modelStatus": "Ek referans gerekiyor",
+      "modelMethod": "Mevcut GLB (0 gömülü doku/materyal; PBR yenilemesi için fotoğraf seti bekleniyor)",
       "architecturalAccuracy": "Eğitim amaçlı 3B canlandırma (doku eksik)",
       "integrationStatus": "Entegrasyon tamamlandı (yer tutucu yok)"
     },
@@ -119,7 +131,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -159,7 +171,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -199,7 +211,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -239,7 +251,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -279,7 +291,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -319,7 +331,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -359,7 +371,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -399,7 +411,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -439,7 +451,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -479,7 +491,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -519,7 +531,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -559,7 +571,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -599,7 +611,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -639,7 +651,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -679,7 +691,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -719,7 +731,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -759,7 +771,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -799,7 +811,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -839,7 +851,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -879,7 +891,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -919,7 +931,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -959,7 +971,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -999,7 +1011,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -1039,7 +1051,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -1079,7 +1091,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -1119,7 +1131,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -1159,7 +1171,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -1199,7 +1211,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -1239,7 +1251,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -1279,7 +1291,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -1319,7 +1331,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -1359,7 +1371,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -1399,7 +1411,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -1439,7 +1451,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -1479,7 +1491,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -1519,7 +1531,7 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
@@ -1559,10 +1571,11 @@
       ],
       "glbPath": null,
       "glbSizeBytes": 0,
-      "modelStatus": "Model eksik",
+      "modelStatus": "Ek referans gerekiyor",
       "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
       "architecturalAccuracy": "Doğrulanmadı",
       "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
     }
-  ]
+  ],
+  "photoBasedBlenderReadyCount": 1
 }

@@ -1,0 +1,45 @@
+{
+  "id": "divrigi-ulu-camii",
+  "name": "Divriği Ulu Camii ve Darüşşifası",
+  "version": "2.1.0",
+  "method": "Blender 5.3.1 photo-measured architectural modeling + embedded JPEG PBR maps",
+  "accuracy": "Eğitim amaçlı 3B canlandırma (12 Kültür Portalı referans fotoğrafı esas alınmıştır)",
+  "dimensionsMeters": {
+    "widthX": 38.44,
+    "depthY": 66.62,
+    "heightZ": 27.65,
+    "minZ": 0.0
+  },
+  "lod0": {
+    "file": "model.glb",
+    "bytes": 1723136,
+    "verts": 3356,
+    "tris": 6126,
+    "meshCount": 140
+  },
+  "lod1": {
+    "file": "model-lod1.glb",
+    "bytes": 1648900
+  },
+  "lod2": {
+    "file": "model-lod2.glb",
+    "bytes": 490496
+  },
+  "collision": {
+    "file": "collision.glb",
+    "bytes": 6480
+  },
+  "referenceCount": 12,
+  "verifiedParts": [
+    "Genel kütle oranları ve kuzey-güney yönelimi (32 m × 63 m)",
+    "4 anıtsal taçkapı — sivri kemer alınlıkları ve gerçek fotoğraf kabartmaları (Cennet, Batı/Tekstil, Darüşşifa, Doğu/Şah Mahfili)",
+    "Çift fasetli pale-krem taş külah (Mihrap ve Türbe)",
+    "Kuzeybatı minaresi (kesme taş silindirik kaide + çinko önlük + gövde + şerefe + külah)",
+    "Modern koyu mavi-gri kenet çatı ve ışıklık fenerleri",
+    "Pencere yerleri ve sky-free gerçek taş renk paleti"
+  ],
+  "estimatedParts": [
+    "Güney ve doğu kör cephelerinin bazı alt köşe derz detayları",
+    "İç mekân yalnızca ayrı referansla belgelenmiştir (bu dış modelde kapalı kütle)"
+  ]
+}

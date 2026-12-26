@@ -199,7 +199,12 @@ class Sivas3DViewer {
     this.clearModel();
     this.clearHotspots();
 
-    const modelUrl = monument.glbUrl || `/models/${monument.id}.glb`;
+    const builtInModels = {
+      "divrigi-ulu-camii": "models/sivas/01-divrigi-ulu-camii/model.glb?v=2",
+      "cifte-minareli-medrese": "models/cifte-minareli-medrese.glb"
+    };
+    const rawUrl = monument.glbUrl || builtInModels[monument.id] || `models/${monument.id}.glb`;
+    const modelUrl = rawUrl.startsWith("/models/") ? rawUrl.slice(1) : rawUrl;
     this.currentModelUrl = modelUrl;
 
     if (!window.THREE || !THREE.GLTFLoader) {
@@ -247,10 +252,11 @@ class Sivas3DViewer {
   applyLoadedGLB(root, monument) {
     this.clearModel();
 
-    // Z-Up kaynaklı .glb dosyalarını (ör. Çifte Minareli Medrese) otomatik Y-Up'a çevir
+    // Z-Up kaynaklı eski .glb dosyalarını (ör. Çifte Minareli Medrese) otomatik Y-Up'a çevir
+    // (Blender export_yup=True ile üretilen modeller zaten Y-Up olduğu için çevrilmez!)
     const rawBox = new THREE.Box3().setFromObject(root);
     const rawSize = rawBox.getSize(new THREE.Vector3());
-    if (rawSize.z > rawSize.y * 1.15 && rawSize.z > 0) {
+    if (monument?.id !== "divrigi-ulu-camii" && rawSize.z > rawSize.y * 1.15 && rawSize.z > 0) {
       root.rotation.x = -Math.PI / 2;
       root.updateMatrixWorld(true);
     }
@@ -261,6 +267,9 @@ class Sivas3DViewer {
     const maxDim = Math.max(size1.x, size1.y, size1.z) || 1;
     const scale = 8.5 / maxDim;
     root.scale.setScalar(scale);
+    if (monument && monument.id === "divrigi-ulu-camii") {
+      root.rotation.y = Math.PI / 2;
+    }
     root.updateMatrixWorld(true);
 
     const box2 = new THREE.Box3().setFromObject(root);

@@ -8,12 +8,26 @@
   "lat": 39.3712,
   "lon": 38.1236,
   "isPilot": true,
-  "referencePhotoCount": 0,
+  "referencePhotoCount": 12,
+  "referenceFiles": [
+    "01_west_panorama.jpg",
+    "02_cennet_portal_north.jpg",
+    "03_inscription_closeup.jpg",
+    "04_darussifa_mullioned_window.jpg",
+    "05_interior_sanctuary.jpg",
+    "06_cennet_portal_night.jpg",
+    "07_east_sah_mahfili_portal.jpg",
+    "08_darussifa_window_dup.jpg",
+    "09_aerial_roof_overview.png",
+    "10_cennet_portal_vertical.png",
+    "11_west_portal_and_minaret.png",
+    "12_cennet_relief_detail.png"
+  ],
   "sources": [
     {
-      "portal": "Kültür Portalı",
+      "portal": "Türkiye Kültür Portalı (T.C. Kültür ve Turizm Bakanlığı)",
       "url": "https://www.kulturportali.gov.tr/",
-      "license": "Doğrulama bekleniyor"
+      "license": "Kullanıcı tarafından sağlanan 12 referans fotoğrafı (eğitim amaçlı doku/renk ve oran incelemesi)"
     },
     {
       "portal": "Sivas İl Kültür ve Turizm Müdürlüğü",
@@ -31,10 +45,38 @@
       "license": "Doğrulama bekleniyor"
     }
   ],
-  "glbPath": "models/divrigi-ulu-camii.glb",
-  "glbSizeBytes": 813828,
-  "modelStatus": "Mimari doğrulama gerekli",
-  "modelMethod": "Blender 5.3.1 PBR dışa aktarım + 8 HOTSPOT",
-  "architecturalAccuracy": "Eğitim amaçlı 3B canlandırma",
-  "integrationStatus": "Entegrasyon tamamlandı (yer tutucu yok)"
+  "glbPath": "models/sivas/01-divrigi-ulu-camii/model.glb",
+  "legacyGlbPath": "models/divrigi-ulu-camii.glb",
+  "lod1Path": "models/sivas/01-divrigi-ulu-camii/model-lod1.glb",
+  "lod2Path": "models/sivas/01-divrigi-ulu-camii/model-lod2.glb",
+  "collisionPath": "models/sivas/01-divrigi-ulu-camii/collision.glb",
+  "previewPath": "models/sivas/01-divrigi-ulu-camii/preview.webp",
+  "glbSizeBytes": 1723136,
+  "lod1SizeBytes": 1648900,
+  "lod2SizeBytes": 490496,
+  "collisionSizeBytes": 6480,
+  "verts": 3356,
+  "tris": 6126,
+  "dimensionsMeters": {
+    "widthX": 38.44,
+    "depthY": 66.62,
+    "heightZ": 27.65,
+    "minZ": 0.0
+  },
+  "modelStatus": "Sisteme eklendi",
+  "modelMethod": "Blender 5.3.1 photo-measured architectural modeling + embedded JPEG PBR maps",
+  "architecturalAccuracy": "Eğitim amaçlı 3B canlandırma (12 Kültür Portalı referans fotoğrafı esas alınmıştır)",
+  "verifiedParts": [
+    "Genel kütle oranları ve kuzey-güney yönelimi (32 m × 63 m)",
+    "4 anıtsal taçkapı — sivri kemer alınlıkları ve gerçek fotoğraf kabartmaları (Cennet, Batı/Tekstil, Darüşşifa, Doğu/Şah Mahfili)",
+    "Çift fasetli pale-krem taş külah (Mihrap ve Türbe)",
+    "Kuzeybatı minaresi (kesme taş silindirik kaide + çinko önlük + gövde + şerefe + külah)",
+    "Modern koyu mavi-gri kenet çatı ve ışıklık fenerleri",
+    "Pencere yerleri ve sky-free gerçek taş renk paleti"
+  ],
+  "estimatedParts": [
+    "Güney ve doğu kör cephelerinin bazı alt köşe derz detayları",
+    "İç mekân yalnızca ayrı referansla belgelenmiştir (bu dış modelde kapalı kütle)"
+  ],
+  "integrationStatus": "Atlas 3B Laboratuvarı ve 3B Keşif oyununa entegre edildi"
 }

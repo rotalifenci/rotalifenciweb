@@ -814,19 +814,20 @@ window.MirasWorldEngine = {
           const root = gltf.scene;
           const raw = new THREE.Box3().setFromObject(root);
           const rawSize = raw.getSize(new THREE.Vector3());
-          if (rawSize.z > rawSize.y * 1.15 && rawSize.z > 0) {
+          // Yalnızca Z-Up eski GLB'leri (ör. Çifte Minareli Medrese) döndür; Blender export_yup=True modelleri zaten Y-Up'tır
+          if (stop.id !== "divrigi-ulu-camii" && rawSize.z > rawSize.y * 1.15 && rawSize.z > 0) {
             root.rotation.x = -Math.PI / 2;
             root.updateMatrixWorld(true);
           }
           const b1 = new THREE.Box3().setFromObject(root);
           const s1 = b1.getSize(new THREE.Vector3());
           const maxDim = Math.max(s1.x, s1.y, s1.z) || 1;
-          const targetSize = stop.id === "cifte-minareli-medrese" ? 13.8 : (stop.id === "divrigi-ulu-camii" ? 19.0 : 9.5);
+          const targetSize = stop.id === "cifte-minareli-medrese" ? 13.8 : (stop.id === "divrigi-ulu-camii" ? 20.5 : 9.5);
           const sc = (targetSize / maxDim) * (stop.scale || 1);
           root.scale.setScalar(sc);
-          // Divriği Ulu Camii Blender +Y ön cephesi Three.js glTF export'ta +Z (kameraya doğru) gelir -> rotation.y = 0
+          // Divriği Ulu Camii Blender -X batı cephesi (iki taçkapı + çift külah + minare) glTF'te +Z'ye gelsin
           if (stop.id === "divrigi-ulu-camii") {
-            root.rotation.y = 0;
+            root.rotation.y = Math.PI / 2;
           }
           root.updateMatrixWorld(true);
           const b2 = new THREE.Box3().setFromObject(root);
@@ -834,20 +835,13 @@ window.MirasWorldEngine = {
           root.position.x -= c2.x;
           root.position.z -= c2.z;
           root.position.y -= b2.min.y;
-          const fineStone = (stop.id === "divrigi-ulu-camii" && window.MirasPBR) ? window.MirasPBR.getStonePlaza(6, 2) : null;
+          // Orijinal gömülü PBR dokularını ve kabartmaları koru (üzerine düz renk/prosedürel doku yazma!)
           root.traverse((ch) => {
             if (ch.isMesh) {
               ch.castShadow = true;
               ch.receiveShadow = true;
-              if (fineStone && ch.name && /MainBuilding|Minaret|Portal|Ornaments/i.test(ch.name) && ch.material) {
-                ch.material = new THREE.MeshStandardMaterial({
-                  map: fineStone.map,
-                  bumpMap: fineStone.bumpMap,
-                  bumpScale: 0.05,
-                  color: /Portal|Ornaments/i.test(ch.name) ? 0xd29760 : 0xe4ba8a,
-                  roughness: 0.84,
-                  metalness: 0.02
-                });
+              if (ch.material && ch.material.map && "encoding" in ch.material.map && THREE.sRGBEncoding) {
+                ch.material.map.encoding = THREE.sRGBEncoding;
               }
             }
           });
