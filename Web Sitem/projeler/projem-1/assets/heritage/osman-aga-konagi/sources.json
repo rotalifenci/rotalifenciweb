@@ -1,0 +1,40 @@
+{
+  "id": "osman-aga-konagi",
+  "name": "Osman Ağa Konağı",
+  "district": "Merkez",
+  "period": "Osmanlı Dönemi",
+  "buildYear": "19. Yüzyıl",
+  "type": "Tarihî Konak",
+  "lat": 39.7469,
+  "lon": 37.0067,
+  "isPilot": false,
+  "referencePhotoCount": 0,
+  "sources": [
+    {
+      "portal": "Kültür Portalı",
+      "url": "https://www.kulturportali.gov.tr/",
+      "license": "Doğrulama bekleniyor"
+    },
+    {
+      "portal": "Sivas İl Kültür ve Turizm Müdürlüğü",
+      "url": "https://sivas.ktb.gov.tr/",
+      "license": "Doğrulama bekleniyor"
+    },
+    {
+      "portal": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/",
+      "license": "CC lisans kontrolü gerekli"
+    },
+    {
+      "portal": "Kültür Envanteri",
+      "url": "https://kulturenvanteri.com/",
+      "license": "Doğrulama bekleniyor"
+    }
+  ],
+  "glbPath": null,
+  "glbSizeBytes": 0,
+  "modelStatus": "Model eksik",
+  "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
+  "architecturalAccuracy": "Doğrulanmadı",
+  "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
+}

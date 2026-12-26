@@ -1,0 +1,40 @@
+{
+  "id": "altinyayla-merkez-camii",
+  "name": "Altınyayla Merkez Camii",
+  "district": "Altınyayla",
+  "period": "Osmanlı Dönemi",
+  "buildYear": "1900 Öncesi",
+  "type": "Cami",
+  "lat": 39.2768,
+  "lon": 36.7512,
+  "isPilot": false,
+  "referencePhotoCount": 0,
+  "sources": [
+    {
+      "portal": "Kültür Portalı",
+      "url": "https://www.kulturportali.gov.tr/",
+      "license": "Doğrulama bekleniyor"
+    },
+    {
+      "portal": "Sivas İl Kültür ve Turizm Müdürlüğü",
+      "url": "https://sivas.ktb.gov.tr/",
+      "license": "Doğrulama bekleniyor"
+    },
+    {
+      "portal": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/",
+      "license": "CC lisans kontrolü gerekli"
+    },
+    {
+      "portal": "Kültür Envanteri",
+      "url": "https://kulturenvanteri.com/",
+      "license": "Doğrulama bekleniyor"
+    }
+  ],
+  "glbPath": null,
+  "glbSizeBytes": 0,
+  "modelStatus": "Model eksik",
+  "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
+  "architecturalAccuracy": "Doğrulanmadı",
+  "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
+}

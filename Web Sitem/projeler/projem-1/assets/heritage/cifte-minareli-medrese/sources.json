@@ -1,0 +1,40 @@
+{
+  "id": "cifte-minareli-medrese",
+  "name": "Çifte Minareli Medrese",
+  "district": "Merkez",
+  "period": "İlhanlı / Selçuklu Dönemi",
+  "buildYear": "1271–1272 (H. 670)",
+  "type": "Medrese (Dârülhadis)",
+  "lat": 39.7483,
+  "lon": 37.0142,
+  "isPilot": true,
+  "referencePhotoCount": 0,
+  "sources": [
+    {
+      "portal": "Kültür Portalı",
+      "url": "https://www.kulturportali.gov.tr/",
+      "license": "Doğrulama bekleniyor"
+    },
+    {
+      "portal": "Sivas İl Kültür ve Turizm Müdürlüğü",
+      "url": "https://sivas.ktb.gov.tr/",
+      "license": "Doğrulama bekleniyor"
+    },
+    {
+      "portal": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/",
+      "license": "CC lisans kontrolü gerekli"
+    },
+    {
+      "portal": "Kültür Envanteri",
+      "url": "https://kulturenvanteri.com/",
+      "license": "Doğrulama bekleniyor"
+    }
+  ],
+  "glbPath": "models/cifte-minareli-medrese.glb",
+  "glbSizeBytes": 681372,
+  "modelStatus": "Mimari doğrulama gerekli",
+  "modelMethod": "Yüklenen GLB (0 gömülü doku/materyal)",
+  "architecturalAccuracy": "Eğitim amaçlı 3B canlandırma (doku eksik)",
+  "integrationStatus": "Entegrasyon tamamlandı (yer tutucu yok)"
+}

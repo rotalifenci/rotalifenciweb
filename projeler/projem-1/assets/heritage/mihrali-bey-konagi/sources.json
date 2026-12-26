@@ -1,0 +1,40 @@
+{
+  "id": "mihrali-bey-konagi",
+  "name": "Mihrali Bey Konağı",
+  "district": "Ulaş",
+  "period": "Osmanlı Dönemi",
+  "buildYear": "1889 (19. Yüzyıl)",
+  "type": "Tarihî Konak",
+  "lat": 39.4618,
+  "lon": 37.0432,
+  "isPilot": false,
+  "referencePhotoCount": 0,
+  "sources": [
+    {
+      "portal": "Kültür Portalı",
+      "url": "https://www.kulturportali.gov.tr/",
+      "license": "Doğrulama bekleniyor"
+    },
+    {
+      "portal": "Sivas İl Kültür ve Turizm Müdürlüğü",
+      "url": "https://sivas.ktb.gov.tr/",
+      "license": "Doğrulama bekleniyor"
+    },
+    {
+      "portal": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/",
+      "license": "CC lisans kontrolü gerekli"
+    },
+    {
+      "portal": "Kültür Envanteri",
+      "url": "https://kulturenvanteri.com/",
+      "license": "Doğrulama bekleniyor"
+    }
+  ],
+  "glbPath": null,
+  "glbSizeBytes": 0,
+  "modelStatus": "Model eksik",
+  "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
+  "architecturalAccuracy": "Doğrulanmadı",
+  "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
+}

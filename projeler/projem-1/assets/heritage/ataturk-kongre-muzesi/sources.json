@@ -1,0 +1,40 @@
+{
+  "id": "ataturk-kongre-muzesi",
+  "name": "Sivas Atatürk ve Kongre Müzesi",
+  "district": "Merkez",
+  "period": "Geç Osmanlı & Cumhuriyet / Milli Mücadele",
+  "buildYear": "1892 (Kongre: 4-11 Eylül 1919)",
+  "type": "Tarihî Müze Binası",
+  "lat": 39.7491,
+  "lon": 37.0128,
+  "isPilot": false,
+  "referencePhotoCount": 0,
+  "sources": [
+    {
+      "portal": "Kültür Portalı",
+      "url": "https://www.kulturportali.gov.tr/",
+      "license": "Doğrulama bekleniyor"
+    },
+    {
+      "portal": "Sivas İl Kültür ve Turizm Müdürlüğü",
+      "url": "https://sivas.ktb.gov.tr/",
+      "license": "Doğrulama bekleniyor"
+    },
+    {
+      "portal": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/",
+      "license": "CC lisans kontrolü gerekli"
+    },
+    {
+      "portal": "Kültür Envanteri",
+      "url": "https://kulturenvanteri.com/",
+      "license": "Doğrulama bekleniyor"
+    }
+  ],
+  "glbPath": null,
+  "glbSizeBytes": 0,
+  "modelStatus": "Model eksik",
+  "modelMethod": "Henüz üretilmedi (referans dosya/fotogrametri bekleniyor)",
+  "architecturalAccuracy": "Doğrulanmadı",
+  "integrationStatus": "Atlas kaydı hazır, GLB bekleniyor"
+}

@@ -1,0 +1,40 @@
+{
+  "id": "divrigi-ulu-camii",
+  "name": "Divriği Ulu Camii ve Darüşşifası",
+  "district": "Divriği",
+  "period": "Mengücekliler Beyliği Dönemi",
+  "buildYear": "1228–1229 (H. 626)",
+  "type": "Cami ve Darüşşifa",
+  "lat": 39.3712,
+  "lon": 38.1236,
+  "isPilot": true,
+  "referencePhotoCount": 0,
+  "sources": [
+    {
+      "portal": "Kültür Portalı",
+      "url": "https://www.kulturportali.gov.tr/",
+      "license": "Doğrulama bekleniyor"
+    },
+    {
+      "portal": "Sivas İl Kültür ve Turizm Müdürlüğü",
+      "url": "https://sivas.ktb.gov.tr/",
+      "license": "Doğrulama bekleniyor"
+    },
+    {
+      "portal": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/",
+      "license": "CC lisans kontrolü gerekli"
+    },
+    {
+      "portal": "Kültür Envanteri",
+      "url": "https://kulturenvanteri.com/",
+      "license": "Doğrulama bekleniyor"
+    }
+  ],
+  "glbPath": "models/divrigi-ulu-camii.glb",
+  "glbSizeBytes": 813828,
+  "modelStatus": "Mimari doğrulama gerekli",
+  "modelMethod": "Blender 5.3.1 PBR dışa aktarım + 8 HOTSPOT",
+  "architecturalAccuracy": "Eğitim amaçlı 3B canlandırma",
+  "integrationStatus": "Entegrasyon tamamlandı (yer tutucu yok)"
+}
