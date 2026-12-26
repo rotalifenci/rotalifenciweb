@@ -372,14 +372,17 @@ window.MirasWorldEngine = {
       roof.castShadow = true;
       hGrp.add(roof);
 
-      // Kapı önü canlı çiçek saksısı (sardunya / yeşil)
-      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.62, 10), terraMat);
-      pot.position.set(1.8, 0.32, hr.w / 2 + 0.55);
-      const bush = new THREE.Mesh(new THREE.SphereGeometry(0.46, 8, 7), potGreen);
-      bush.position.set(1.8, 0.78, hr.w / 2 + 0.55);
-      const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.24, 7, 6), flowerMats[idx % flowerMats.length]);
-      bloom.position.set(1.8, 1.1, hr.w / 2 + 0.62);
-      hGrp.add(pot, bush, bloom);
+      // Kapı önü gerçekçi torna saksı & alpha yaprak/çiçek demetleri (küre yok!)
+      if (window.MirasNature3D) {
+        const flowerPalette = ["#c82333", "#d63384", "#7e22ce"];
+        const planter = window.MirasNature3D.createPlanter({
+          seed: 500 + idx * 73,
+          flowerColor: flowerPalette[idx % flowerPalette.length],
+          scale: 0.95 + (idx % 3) * 0.08
+        });
+        planter.position.set(1.8, 0, hr.w / 2 + 0.58);
+        hGrp.add(planter);
+      }
 
       hGrp.position.set(hr.x, 0, hr.z);
       hGrp.rotation.y = hr.ry;
@@ -451,27 +454,26 @@ window.MirasWorldEngine = {
       this.envGroup.add(bench);
     });
 
-    // Doğal katmanlı ağaçlar ve taş saksılar (sokak girişini ve meydanı çerçeveler)
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5d4029, roughness: 0.92 });
-    const leafMats = [
-      new THREE.MeshStandardMaterial({ color: 0x3f6b3e, roughness: 0.88 }),
-      new THREE.MeshStandardMaterial({ color: 0x527d48, roughness: 0.86 })
-    ];
-    [[-6.8, -12, 1.2], [6.8, -12, 1.15], [-13, -23, 1.35], [13, -23, 1.3], [-5.2, 22, 1.1], [5.2, 22, 1.1]].forEach(([x, z, sc], i) => {
-      const t = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * sc, 0.28 * sc, 2.5 * sc, 8), trunkMat);
-      trunk.position.y = 1.25 * sc;
-      trunk.castShadow = true;
-      const c1 = new THREE.Mesh(new THREE.SphereGeometry(1.45 * sc, 10, 8), leafMats[0]);
-      c1.position.set(0, 3.3 * sc, 0);
-      c1.scale.set(1.15, 0.9, 1.1);
-      c1.castShadow = true;
-      const c2 = new THREE.Mesh(new THREE.SphereGeometry(1.05 * sc, 9, 7), leafMats[1]);
-      c2.position.set((i % 2 ? 0.5 : -0.5) * sc, 3.8 * sc, 0.3 * sc);
-      t.add(trunk, c1, c2);
-      t.position.set(x, 0, z);
-      this.envGroup.add(t);
-    });
+    // Gerçekçi dallı gövdeli, PBR kabuklu ve alpha yapraklı ağaç varyasyonları (sıfır küre/balon!)
+    if (window.MirasNature3D) {
+      window.MirasNature3D.resetSway();
+      const treeSpecs = [
+        { x: -6.8, z: -12, variant: "cinar", scale: 1.05, seed: 101, ry: 0.4 },
+        { x: 6.8, z: -12, variant: "ihlamur", scale: 1.08, seed: 202, ry: 2.1 },
+        { x: -13.2, z: -22.5, variant: "cinar", scale: 1.24, seed: 303, ry: 1.2 },
+        { x: 13.2, z: -22.5, variant: "ihlamur", scale: 1.18, seed: 404, ry: 3.7 },
+        { x: -5.4, z: 22.2, variant: "ihlamur", scale: 0.96, seed: 505, ry: 0.9 },
+        { x: 5.4, z: 22.2, variant: "cinar", scale: 0.98, seed: 606, ry: 2.8 },
+        { x: -17.5, z: -10.5, variant: "servi", scale: 1.05, seed: 707, ry: 0.5 },
+        { x: 17.5, z: -10.5, variant: "servi", scale: 1.12, seed: 808, ry: 1.8 }
+      ];
+      treeSpecs.forEach((sp) => {
+        const tree = window.MirasNature3D.createTree(sp);
+        tree.position.set(sp.x, 0, sp.z);
+        tree.rotation.y = sp.ry;
+        this.envGroup.add(tree);
+      });
+    }
   },
 
   getZoneStops(zoneId) {
@@ -1451,6 +1453,7 @@ window.MirasWorldEngine = {
     this.animId = requestAnimationFrame(() => this.animate());
     const dt = Math.min(0.05, this.clock.getDelta());
     if (this.characterMixer) this.characterMixer.update(dt);
+    if (window.MirasNature3D) window.MirasNature3D.updateWind(this.clock.elapsedTime);
     this.updateMovement(dt);
     this.updateCamera();
     this.updateHotspotPositions();
