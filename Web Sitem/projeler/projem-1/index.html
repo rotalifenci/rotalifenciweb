@@ -72,6 +72,10 @@
           <i class="fa-solid fa-gear"></i>
           <span>Yönetim Paneli</span>
         </button>
+        <button type="button" class="lt-admin-btn" id="btnLogoutProjem1" onclick="fetch('/api/projeler/logout',{method:'POST'}).finally(()=>{window.location.href='/projeler/projem-1/giris.html';})" title="Sistemden Çıkış Yap" style="background:rgba(15,23,42,0.88);color:#ffffff;border:1px solid rgba(255,255,255,0.28);">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Çıkış</span>
+        </button>
       </div>
     </div>
   </header>
