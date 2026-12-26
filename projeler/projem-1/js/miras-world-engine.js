@@ -142,6 +142,72 @@ window.MirasWorldEngine = {
     this.scene.add(this.envGroup, this.routeGroup, this.stopsGroup, this.characterGroup);
 
     window.addEventListener("resize", () => this.onResize());
+    window.addEventListener("orientationchange", () => {
+      setTimeout(() => this.onResize(), 120);
+      setTimeout(() => this.onResize(), 380);
+    });
+    if (window.ResizeObserver && this.container) {
+      this._resizeObserver = new ResizeObserver(() => this.onResize());
+      this._resizeObserver.observe(this.container);
+    }
+    const syncFs = () => this.syncFullscreenUI();
+    document.addEventListener("fullscreenchange", syncFs);
+    document.addEventListener("webkitfullscreenchange", syncFs);
+    this.initResponsiveCollapse();
+  },
+
+  initResponsiveCollapse() {
+    if (window.innerWidth < 768) {
+      const mm = document.getElementById("mwMinimapBox");
+      const qb = document.getElementById("mwQuestBar");
+      const tb = document.getElementById("mwBtnToggleMap");
+      const tq = document.getElementById("mwBtnToggleQuest");
+      if (mm) mm.classList.add("collapsed");
+      if (qb) qb.classList.add("collapsed");
+      if (tb) tb.textContent = "Aç";
+      if (tq) tq.textContent = "Aç";
+    }
+  },
+
+  syncFullscreenUI() {
+    const shell = document.getElementById("mwShell");
+    const nativeFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    const active = nativeFs || !!shell?.classList.contains("is-pseudo-fullscreen");
+    const btn = document.getElementById("mwBtnFullscreen");
+    const lbl = document.getElementById("mwFsLabel");
+    if (btn) {
+      const icon = btn.querySelector("i");
+      if (icon) icon.className = active ? "fa-solid fa-compress" : "fa-solid fa-expand";
+      btn.title = active ? "Tam Ekrandan Çık (ESC)" : "Tam Ekran";
+      btn.setAttribute("aria-label", active ? "Tam Ekrandan Çık" : "Tam Ekran");
+    }
+    if (lbl) lbl.textContent = active ? "Çık" : "Tam Ekran";
+    if (!nativeFs && shell && this._hadNativeFs) {
+      shell.classList.remove("is-pseudo-fullscreen");
+    }
+    this._hadNativeFs = nativeFs;
+    setTimeout(() => this.onResize(), 100);
+  },
+
+  toggleFullscreen() {
+    const shell = document.getElementById("mwShell");
+    if (!shell) return;
+    const nativeFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    const isPseudo = shell.classList.contains("is-pseudo-fullscreen");
+    if (nativeFs || isPseudo) {
+      shell.classList.remove("is-pseudo-fullscreen");
+      if (nativeFs) {
+        const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exitFn) Promise.resolve(exitFn.call(document)).catch(() => {});
+      }
+    } else {
+      shell.classList.add("is-pseudo-fullscreen");
+      const reqFn = shell.requestFullscreen || shell.webkitRequestFullscreen;
+      if (reqFn) {
+        Promise.resolve(reqFn.call(shell)).catch(() => {});
+      }
+    }
+    this.syncFullscreenUI();
   },
 
   applyQuality(mode) {
@@ -732,13 +798,18 @@ window.MirasWorldEngine = {
       this.joyVec = { x: 0, y: 0 };
     });
 
-    const el = this.renderer.domElement;
-    el.addEventListener("pointerdown", (e) => {
-      this.isDraggingCam = true;
-      this.lastPointer = { x: e.clientX, y: e.clientY };
+    const camTargets = [this.renderer.domElement, document.getElementById("mwCamLookZone")].filter(Boolean);
+    let camPointerId = null;
+    camTargets.forEach((tgt) => {
+      tgt.addEventListener("pointerdown", (e) => {
+        if (camPointerId !== null) return;
+        camPointerId = e.pointerId;
+        this.isDraggingCam = true;
+        this.lastPointer = { x: e.clientX, y: e.clientY };
+      });
     });
     window.addEventListener("pointermove", (e) => {
-      if (!this.isDraggingCam) return;
+      if (!this.isDraggingCam || e.pointerId !== camPointerId) return;
       const dx = e.clientX - this.lastPointer.x;
       const dy = e.clientY - this.lastPointer.y;
       this.lastPointer = { x: e.clientX, y: e.clientY };
@@ -750,7 +821,15 @@ window.MirasWorldEngine = {
         this.camPitch = THREE.MathUtils.clamp(this.camPitch + dy * 0.004, 0.14, 0.95);
       }
     });
-    window.addEventListener("pointerup", () => { this.isDraggingCam = false; });
+    const endCamDrag = (e) => {
+      if (e.pointerId === camPointerId) {
+        camPointerId = null;
+        this.isDraggingCam = false;
+      }
+    };
+    window.addEventListener("pointerup", endCamDrag);
+    window.addEventListener("pointercancel", endCamDrag);
+
     el.addEventListener("wheel", (e) => {
       const tab = document.getElementById("tab-3d");
       if (!tab || !tab.classList.contains("active")) return;
@@ -762,11 +841,11 @@ window.MirasWorldEngine = {
       }
     }, { passive: false });
 
-    // Sanal Joystick
+    // Çoklu dokunma destekli Sanal Joystick (pointerId ile kamera döndürmeyle çakışmaz)
     const joy = document.getElementById("mwJoystick");
     const knob = document.getElementById("mwJoystickKnob");
     if (joy && knob) {
-      let active = false;
+      let joyPointerId = null;
       const updateJoy = (cx, cy) => {
         const r = joy.getBoundingClientRect();
         const dx = cx - (r.left + r.width / 2);
@@ -779,15 +858,38 @@ window.MirasWorldEngine = {
         knob.style.transform = `translate(calc(-50% + ${nx}px), calc(-50% + ${ny}px))`;
         this.joyVec = { x: nx / maxR, y: ny / maxR };
       };
-      joy.addEventListener("pointerdown", (e) => { active = true; updateJoy(e.clientX, e.clientY); });
-      window.addEventListener("pointermove", (e) => { if (active) updateJoy(e.clientX, e.clientY); });
-      window.addEventListener("pointerup", () => {
-        if (!active) return;
-        active = false;
+      joy.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        joyPointerId = e.pointerId;
+        updateJoy(e.clientX, e.clientY);
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (joyPointerId !== null && e.pointerId === joyPointerId) {
+          updateJoy(e.clientX, e.clientY);
+        }
+      });
+      const endJoy = (e) => {
+        if (e.pointerId !== joyPointerId) return;
+        joyPointerId = null;
         this.joyVec = { x: 0, y: 0 };
         knob.style.transform = "translate(-50%, -50%)";
-      });
+      };
+      window.addEventListener("pointerup", endJoy);
+      window.addEventListener("pointercancel", endJoy);
     }
+
+    // Ekran Yön Tuşları (D-Pad — Akıllı Tahta & Tablet)
+    const dpadMap = { up: "arrowup", down: "arrowdown", left: "arrowleft", right: "arrowright" };
+    document.querySelectorAll("#mwDpad .mw-dpad-btn[data-dir]").forEach((btn) => {
+      const k = dpadMap[btn.getAttribute("data-dir")];
+      if (!k) return;
+      const down = (e) => { e.stopPropagation(); this.keys[k] = true; };
+      const up = () => { this.keys[k] = false; };
+      btn.addEventListener("pointerdown", down);
+      btn.addEventListener("pointerup", up);
+      btn.addEventListener("pointerleave", up);
+      btn.addEventListener("pointercancel", up);
+    });
   },
 
   // --------------------------------------------------------------------------
@@ -887,11 +989,12 @@ window.MirasWorldEngine = {
       this.camera.lookAt(c);
     } else {
       const p = this.characterGroup.position;
-      const tx = p.x + Math.sin(this.camYaw) * Math.cos(this.camPitch) * this.camDist;
-      const ty = Math.max(1.6, p.y + 1.8 + Math.sin(this.camPitch) * this.camDist);
-      const tz = p.z + Math.cos(this.camYaw) * Math.cos(this.camPitch) * this.camDist;
+      const dist = this.camera.aspect < 0.85 ? this.camDist * 1.18 : this.camDist;
+      const tx = p.x + Math.sin(this.camYaw) * Math.cos(this.camPitch) * dist;
+      const ty = Math.max(1.6, p.y + 1.85 + Math.sin(this.camPitch) * dist);
+      const tz = p.z + Math.cos(this.camYaw) * Math.cos(this.camPitch) * dist;
       this.camera.position.lerp(new THREE.Vector3(tx, ty, tz), 0.12);
-      this.camera.lookAt(p.x, p.y + 1.5, p.z);
+      this.camera.lookAt(p.x, p.y + 1.95, p.z);
     }
   },
 
@@ -1282,16 +1385,47 @@ window.MirasWorldEngine = {
     document.getElementById("mwBtnChangeChar")?.addEventListener("click", () => {
       document.getElementById("mwEntryOverlay").style.display = "flex";
     });
-    document.getElementById("mwBtnFullscreen")?.addEventListener("click", () => {
-      const shell = document.getElementById("mwShell");
-      if (!shell) return;
-      const isFs = shell.classList.toggle("is-pseudo-fullscreen");
-      if (isFs && shell.requestFullscreen) shell.requestFullscreen().catch(() => {});
-      else if (!isFs && document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      setTimeout(() => this.onResize(), 120);
+    document.getElementById("mwBtnFullscreen")?.addEventListener("click", () => this.toggleFullscreen());
+    document.getElementById("mwBtnBackAtlas")?.addEventListener("click", () => {
+      if (window.SivasApp) window.SivasApp.switchTab("tab-map");
     });
-    document.getElementById("mwBtnTouchRun")?.addEventListener("pointerdown", () => { this.touchRun = true; });
-    window.addEventListener("pointerup", () => { this.touchRun = false; });
+    document.getElementById("mwBtnBottomAtlas")?.addEventListener("click", () => {
+      if (window.SivasApp) window.SivasApp.switchTab("tab-map");
+    });
+    document.getElementById("mwBtnToggleMap")?.addEventListener("click", () => {
+      const box = document.getElementById("mwMinimapBox");
+      if (!box) return;
+      const collapsed = box.classList.toggle("collapsed");
+      if (collapsed) box.classList.remove("expanded");
+      const btn = document.getElementById("mwBtnToggleMap");
+      if (btn) btn.textContent = collapsed ? "Aç" : "Gizle";
+    });
+    document.getElementById("mwBtnToggleQuest")?.addEventListener("click", () => {
+      const qb = document.getElementById("mwQuestBar");
+      if (!qb) return;
+      const collapsed = qb.classList.toggle("collapsed");
+      const btn = document.getElementById("mwBtnToggleQuest");
+      if (btn) btn.textContent = collapsed ? "Aç" : "Gizle";
+    });
+    document.getElementById("mwBtnToggleDpad")?.addEventListener("click", () => {
+      const dp = document.getElementById("mwDpad");
+      const btn = document.getElementById("mwBtnToggleDpad");
+      if (!dp || !btn) return;
+      const show = dp.classList.toggle("show");
+      btn.classList.toggle("active", show);
+      btn.setAttribute("aria-pressed", String(show));
+    });
+    document.getElementById("mwBtnTouchRun")?.addEventListener("click", () => {
+      this.touchRun = !this.touchRun;
+      const btn = document.getElementById("mwBtnTouchRun");
+      if (btn) {
+        btn.classList.toggle("active", this.touchRun);
+        btn.setAttribute("aria-pressed", String(this.touchRun));
+      }
+    });
+    document.getElementById("mwBtnDismissRotate")?.addEventListener("click", () => {
+      document.getElementById("mwRotateHint")?.classList.add("dismissed");
+    });
     document.getElementById("mwBtnCloseInfo")?.addEventListener("click", () => {
       document.getElementById("mwInfoModal").classList.remove("open");
     });
@@ -1299,11 +1433,18 @@ window.MirasWorldEngine = {
 
   onResize() {
     if (!this.container || !this.renderer || !this.camera) return;
-    const w = this.container.clientWidth || 800;
-    const h = this.container.clientHeight || 550;
-    this.camera.aspect = w / h;
+    const w = this.container.clientWidth || window.innerWidth || 800;
+    const h = this.container.clientHeight || window.innerHeight || 550;
+    const aspect = w / h;
+    this.camera.aspect = aspect;
+    // Dikey telefonlarda karakterin ve sokağın daralıp kesilmesini önle
+    this.camera.fov = aspect < 0.85 ? 58 : (aspect < 1.2 ? 52 : 46);
     this.camera.updateProjectionMatrix();
-    this.renderer.setSize(w, h);
+    if (this.progress?.quality === "auto" || !this.progress?.quality) {
+      const isTouch = window.innerWidth < 768 || navigator.maxTouchPoints > 1;
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.5 : 2));
+    }
+    this.renderer.setSize(w, h, false);
   },
 
   animate() {

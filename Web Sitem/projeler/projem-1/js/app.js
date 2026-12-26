@@ -134,7 +134,19 @@ window.SivasApp = {
       tab.classList.toggle("active", tab.id === tabId);
     });
 
-    if (tabId === "tab-3d") {
+    const is3d = tabId === "tab-3d";
+    document.documentElement.classList.toggle("mw-game-mode", is3d);
+    document.body.classList.toggle("mw-game-mode", is3d);
+
+    if (!is3d && document.fullscreenElement) {
+      const mwShell = document.getElementById("mwShell");
+      if (mwShell && document.fullscreenElement === mwShell) {
+        document.exitFullscreen().catch(() => {});
+      }
+      mwShell?.classList.remove("is-pseudo-fullscreen");
+    }
+
+    if (is3d) {
       setTimeout(() => {
         if (window.MirasWorldEngine) {
           window.MirasWorldEngine.init();
@@ -142,7 +154,7 @@ window.SivasApp = {
         } else if (this.viewer3D) {
           this.viewer3D.onResize();
         }
-      }, 100);
+      }, 60);
     }
 
     if (tabId === "tab-monuments" && window.SivasLeafletMap) {

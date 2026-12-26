@@ -44,10 +44,53 @@ body.theme-light-atlas .atlas-main {
   overflow-x: hidden;
 }
 
-body.theme-light-atlas .content-tab:not(#tab-map) {
+body.theme-light-atlas .content-tab:not(#tab-map):not(#tab-3d) {
   padding: 1.5rem 2rem;
   max-width: 1440px;
   margin: 0 auto;
+}
+
+/* 3B Keşif Otomatik Tam Ekran Oyun Modu */
+html.mw-game-mode,
+body.mw-game-mode {
+  overflow: hidden !important;
+  height: 100dvh !important;
+  width: 100dvw !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body.mw-game-mode .atlas-header.lt-header,
+body.mw-game-mode .atlas-footer,
+body.mw-game-mode footer,
+body.mw-game-mode .guide-fab,
+body.mw-game-mode #guideWidget,
+body.mw-game-mode #mapHoverPreviewCard,
+body.mw-game-mode #cdHoverTooltip {
+  display: none !important;
+}
+
+body.mw-game-mode .atlas-main {
+  padding: 0 !important;
+  margin: 0 !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  width: 100dvw !important;
+  max-width: 100dvw !important;
+  overflow: hidden !important;
+  background: #0b1628 !important;
+}
+
+body.mw-game-mode #tab-3d.content-tab.active {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100dvw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 900 !important;
+  overflow: hidden !important;
 }
 
 /* Diğer sekmelerdeki kart & tabloları açık temaya uyarla */

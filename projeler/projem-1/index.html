@@ -3,7 +3,7 @@
 <head>
   <base href="/projeler/projem-1/">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Sivas'ın Dijital Tarih Atlası – TÜBİTAK 2204-B</title>
   
   <!-- Fontlar & İkonlar -->
@@ -27,11 +27,11 @@
   <!-- Stil Dosyaları -->
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/cinematic-discovery.css">
-  <link rel="stylesheet" href="css/light-theme.css?v=8">
+  <link rel="stylesheet" href="css/light-theme.css?v=9">
   <link rel="stylesheet" href="css/atlas-viewer.css?v=17">
   <link rel="stylesheet" href="css/leaflet-atlas.css?v=8">
   <link rel="stylesheet" href="css/lab3d.css?v=13">
-  <link rel="stylesheet" href="css/miras-world.css?v=20">
+  <link rel="stylesheet" href="css/miras-world.css?v=21">
 </head>
 <body class="theme-sivas theme-light-atlas">
 
@@ -386,24 +386,38 @@
       <div class="mw-shell" id="mwShell">
         <!-- Three.js 3B Tarihî Dünya Tuvali -->
         <div id="mwCanvasHost" aria-label="3B Tarihî Gezi ve Keşif Dünyası"></div>
-        <!-- Etkileşim Noktaları (26px Ekran-İzdüşümlü Katman) -->
+        <!-- Sağ Taraf Dokunmatik Kamera Çevirme Alanı -->
+        <div id="mwCamLookZone" class="mw-cam-look-zone" aria-hidden="true"></div>
+        <!-- Etkileşim Noktaları (Ekrana İzdüşümlü Katman) -->
         <div id="mwHotspotLayer"></div>
 
-        <!-- Üst Orta Başlık Rozeti (Referans Tasarım) -->
+        <!-- Üst Orta Başlık Rozeti -->
         <div class="mw-rep-badge">
           <i class="fa-solid fa-landmark" style="color:#fcd34d;"></i> SİVAS KÜLTÜREL MİRASI – 3B KEŞİF
         </div>
 
-        <!-- Sol Üst HUD: Karakter & Gezi İlerlemesi & Bölge Seçimi -->
+        <!-- Dikey Telefonlar için Yatay Ekran Önerisi (Engellemez) -->
+        <div class="mw-rotate-hint" id="mwRotateHint" role="status">
+          <i class="fa-solid fa-mobile-screen-button" style="color:#fcd34d;transform:rotate(90deg);"></i>
+          <span>Daha geniş görüş için telefonu yatay çevirebilirsiniz.</span>
+          <button type="button" id="mwBtnDismissRotate" aria-label="Kapat">&times;</button>
+        </div>
+
+        <!-- Sol Üst HUD: Atlas'a Dön + Karakter & Gezi İlerlemesi & Bölge Seçimi -->
         <div class="mw-hud-tl">
+          <div class="mw-tl-top-btns">
+            <button type="button" class="mw-pill-btn mw-back-atlas-btn" id="mwBtnBackAtlas" title="Atlas'a Dön">
+              <i class="fa-solid fa-arrow-left"></i> <span>Atlas'a Dön</span>
+            </button>
+          </div>
           <div class="mw-hud-card">
             <div class="mw-char-row">
               <div class="mw-avatar-dot" id="mwHudAvatar">E</div>
               <div style="min-width:0;">
                 <div id="mwHudCharName" style="font-size:14.5px;font-weight:800;line-height:1.1;">Eren</div>
-                <div style="font-size:11px;color:#64748b;font-weight:700;">Mirasın İzinde • 3B Gezi</div>
+                <div style="font-size:11px;color:#94a3b8;font-weight:700;">Mirasın İzinde • 3B Gezi</div>
               </div>
-              <button type="button" class="mw-pill-btn" id="mwBtnChangeChar" style="margin-left:auto;padding:0 8px;" title="Karakteri veya Modu Değiştir">
+              <button type="button" class="mw-pill-btn" id="mwBtnChangeChar" style="margin-left:auto;padding:0 8px;" title="Karakteri veya Modu Değiştir" aria-label="Karakteri Değiştir">
                 <i class="fa-solid fa-user-pen"></i>
               </button>
             </div>
@@ -414,24 +428,27 @@
           </div>
         </div>
 
-        <!-- Sağ Üst HUD: Mini Harita + Araçlar -->
+        <!-- Sağ Üst HUD: Araçlar + Küçültülebilir Mini Harita -->
         <div class="mw-hud-tr">
           <div class="mw-top-tools">
             <select id="mwQualitySelect" class="mw-pill-btn" aria-label="Grafik Kalitesi">
-              <option value="auto">Kalite: Otomatik</option>
+              <option value="auto">Kalite: Oto</option>
               <option value="low">Düşük</option>
               <option value="medium">Orta</option>
               <option value="high">Yüksek</option>
               <option value="ultra">Ultra</option>
             </select>
-            <button type="button" class="mw-pill-btn dark" id="mwBtnFullscreen" title="Tam Ekran">
-              <i class="fa-solid fa-expand"></i> Tam Ekran
+            <button type="button" class="mw-pill-btn dark" id="mwBtnFullscreen" title="Tam Ekran" aria-label="Tam Ekran">
+              <i class="fa-solid fa-expand"></i> <span class="mw-btn-label" id="mwFsLabel">Tam Ekran</span>
             </button>
           </div>
           <div class="mw-minimap-box" id="mwMinimapBox">
             <div class="mw-minimap-head">
-              <span><i class="fa-solid fa-map"></i> Gezi Haritası (M)</span>
-              <button type="button" class="mw-pill-btn" id="mwBtnExpandMap" style="min-height:24px;padding:0 7px;font-size:10.5px;">Büyüt</button>
+              <span><i class="fa-solid fa-map"></i> Harita</span>
+              <div class="mw-minimap-head-btns">
+                <button type="button" class="mw-pill-btn" id="mwBtnToggleMap" style="min-height:26px;padding:0 7px;font-size:10.5px;" aria-label="Haritayı Küçült veya Aç">Gizle</button>
+                <button type="button" class="mw-pill-btn" id="mwBtnExpandMap" style="min-height:26px;padding:0 7px;font-size:10.5px;" aria-label="Haritayı Büyüt">Büyüt</button>
+              </div>
             </div>
             <canvas id="mwMinimapCanvas" width="220" height="220"></canvas>
             <div class="mw-minimap-actions">
@@ -452,23 +469,35 @@
           </button>
         </div>
 
-        <!-- Dokunmatik Sanal Joystick ve Butonlar (Mobil/Tablet/Akıllı Tahta) -->
+        <!-- Dokunmatik Sanal Joystick, Yön Tuşları ve Koş Butonu (Mobil/Tablet/Akıllı Tahta) -->
         <div class="mw-touch-controls" aria-label="Dokunmatik Karakter Kontrolleri">
           <div class="mw-joystick" id="mwJoystick">
             <div class="mw-joystick-knob" id="mwJoystickKnob"></div>
           </div>
+          <div class="mw-dpad" id="mwDpad" aria-label="Ekran Yön Tuşları">
+            <span class="mw-dpad-empty"></span>
+            <button type="button" class="mw-dpad-btn" data-dir="up" aria-label="İleri"><i class="fa-solid fa-chevron-up"></i></button>
+            <span class="mw-dpad-empty"></span>
+            <button type="button" class="mw-dpad-btn" data-dir="left" aria-label="Sola"><i class="fa-solid fa-chevron-left"></i></button>
+            <button type="button" class="mw-dpad-btn" data-dir="down" aria-label="Geri"><i class="fa-solid fa-chevron-down"></i></button>
+            <button type="button" class="mw-dpad-btn" data-dir="right" aria-label="Sağa"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
           <div class="mw-touch-btns">
-            <button type="button" class="mw-pill-btn dark" id="mwBtnTouchRun"><i class="fa-solid fa-person-running"></i> Koş</button>
+            <button type="button" class="mw-pill-btn dark" id="mwBtnTouchRun" aria-pressed="false"><i class="fa-solid fa-person-running"></i> Koş</button>
+            <button type="button" class="mw-pill-btn" id="mwBtnToggleDpad" aria-pressed="false" title="Yön Tuşlarını Göster/Gizle"><i class="fa-solid fa-up-down-left-right"></i> Yön</button>
           </div>
         </div>
 
-        <!-- Alt HUD: Aktif Keşif Görevi, Rehber Konuşması ve Aksiyonlar -->
+        <!-- Alt HUD: Küçültülebilir Aktif Keşif Görevi, Rehber Konuşması ve Aksiyonlar -->
         <div class="mw-hud-bottom">
-          <div>
+          <div class="mw-bottom-left-col">
             <div class="mw-guide-toast" id="mwGuideToast" style="display:none;"></div>
-            <div class="mw-quest-bar">
-              <div class="mw-quest-tag"><i class="fa-solid fa-compass"></i> Aktif Keşif Görevi</div>
-              <div id="mwQuestText" style="font-size:13px;font-weight:700;line-height:1.4;">Başlamak için karakterini seç ve gezi rotasına katıl.</div>
+            <div class="mw-quest-bar" id="mwQuestBar">
+              <div class="mw-quest-head">
+                <div class="mw-quest-tag"><i class="fa-solid fa-compass"></i> Aktif Keşif Görevi</div>
+                <button type="button" class="mw-pill-btn" id="mwBtnToggleQuest" style="min-height:24px;padding:0 7px;font-size:10.5px;" aria-label="Görevi Küçült veya Aç">Gizle</button>
+              </div>
+              <div id="mwQuestText" style="font-size:13px;font-weight:700;line-height:1.4;margin-top:3px;">Başlamak için karakterini seç ve gezi rotasına katıl.</div>
             </div>
           </div>
 
@@ -479,14 +508,19 @@
             <button type="button" class="mw-pill-btn primary" id="mwBtnInteract"><i class="fa-solid fa-eye"></i> İncele (E)</button>
             <button type="button" class="mw-pill-btn" id="mwBtnQuest"><i class="fa-solid fa-flag-checkered"></i> Görevi Yap</button>
             <button type="button" class="mw-pill-btn" id="mwBtnHint"><i class="fa-solid fa-lightbulb"></i> İpucu</button>
-            <button type="button" class="mw-pill-btn dark" id="mwBtnPassport"><i class="fa-solid fa-passport"></i> Kültürel Miras Pasaportu</button>
-            <button type="button" class="mw-pill-btn" onclick="SivasApp.switchTab('tab-map')"><i class="fa-solid fa-book-open"></i> Atlas</button>
+            <button type="button" class="mw-pill-btn dark" id="mwBtnPassport"><i class="fa-solid fa-passport"></i> Pasaport</button>
+            <button type="button" class="mw-pill-btn" id="mwBtnBottomAtlas"><i class="fa-solid fa-book-open"></i> Atlas</button>
           </div>
         </div>
 
         <!-- Karakter Seçim ve Keşif Modu Giriş Ekranı -->
         <div class="mw-entry-overlay" id="mwEntryOverlay">
           <div class="mw-entry-card">
+            <div class="mw-entry-top-row">
+              <button type="button" class="mw-pill-btn mw-back-atlas-btn" onclick="SivasApp.switchTab('tab-map')">
+                <i class="fa-solid fa-arrow-left"></i> Atlas'a Dön
+              </button>
+            </div>
             <div class="mw-entry-head">
               <span class="mw-entry-kicker">TÜBİTAK 2204-B • 3B Okul Dışı Öğrenme Oyunu</span>
               <h2>Eren ve Aybüke ile Mirasın İzinde</h2>
@@ -1691,8 +1725,8 @@
   <script src="js/lab3d-controller.js?v=15"></script>
   <script src="js/miras-pbr-textures.js?v=21"></script>
   <script src="js/miras-world-data.js?v=25"></script>
-  <script src="js/miras-world-engine.js?v=27"></script>
+  <script src="js/miras-world-engine.js?v=28"></script>
   <script src="js/miras-admin-3d.js?v=18"></script>
-  <script src="js/app.js?v=18"></script>
+  <script src="js/app.js?v=19"></script>
 </body>
 </html>
