@@ -9,7 +9,10 @@
 window.MirasJourney = {
   STATE_KEY: "sivas_miras_journey_v1",
 
-  // 5 Gezi Süresi Ön Ayarı (Yönetim panelinden değiştirilebilir)
+  // Hazır Süre Seçenekleri (Manuel Süre / Otomatik Süre)
+  PRESET_MINUTES: [10, 20, 30, 40, 60, 80, 120],
+
+  // 5 Gezi Süresi Ön Ayarı (Eski uyumluluk için korunur)
   DURATIONS: [
     { minutes: 20, stops: 4, quests: 12, level: "Yeni Kâşif" },
     { minutes: 30, stops: 6, quests: 18, level: "Meraklı Kâşif" },
@@ -47,16 +50,48 @@ window.MirasJourney = {
 
   state: {
     selectedCategories: ["Medrese"],
-    durationMinutes: 20,
+    timeMode: "auto", // "auto" | "manual"
+    durationMinutes: 15,
+    recommendedMinutes: 15,
     routeStopIds: [],
     routeStarted: false,
-    remainingSeconds: 1200,
+    remainingSeconds: 900,
+    endTimestampMs: 0,
+    timerPaused: false,
+    timerEndedShown: false,
     warn5Shown: false,
     warn1Shown: false,
     teacherLocked: false,
     activeRouteName: "Medreselerin İzinde",
     completedCategories: [],
-    journalNotes: {}
+    journalNotes: {},
+    answeredCount: 0,
+    correctCount: 0,
+    wrongCount: 0
+  },
+
+  // Eser başına düşen süreye göre dinamik soru sayısı:
+  // [0, 2) -> 1 | [2, 4) -> 2 | [4, 6) -> 3 | [6, 8) -> 4 | [8, ∞) -> 5
+  calcQuestionsPerStop(totalMinutes, stopCount) {
+    if (!stopCount || stopCount <= 0) return { minPerStop: 0, qPerStop: 0, isShort: false };
+    const m = totalMinutes / stopCount;
+    let q = 5;
+    if (m < 2) q = 1;
+    else if (m < 4) q = 2;
+    else if (m < 6) q = 3;
+    else if (m < 8) q = 4;
+    return { minPerStop: m, qPerStop: q, isShort: m < 2 };
+  },
+
+  formatClock(totalSec) {
+    const sec = Math.max(0, Math.floor(totalSec));
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    if (totalSec >= 3600) {
+      return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   },
 
   loadState() {
@@ -133,12 +168,9 @@ window.MirasJourney = {
     return list;
   },
 
-  // Aynı türdeki eserleri art arda sırala, tekrarlama, ziyaret edilmeyenlere öncelik ver
+  // Aynı türdeki eserleri art arda sırala, tekrarlama, tüm seçili benzersiz eserleri koru
   buildRoute(selectedCats, durationMinutes, visitedIds = []) {
     const mons = window.SIVAS_MONUMENTS || [];
-    const preset = this.DURATIONS.find((d) => d.minutes === Number(durationMinutes)) || this.DURATIONS[0];
-    const targetCount = selectedCats.includes("ALL") ? mons.length : preset.stops;
-
     const catsToUse = selectedCats.includes("ALL")
       ? Array.from(new Set(mons.flatMap((m) => this.getMonumentTypeList(m))))
       : selectedCats;
@@ -155,24 +187,33 @@ window.MirasJourney = {
         return String(a.district || "").localeCompare(String(b.district || ""), "tr");
       });
       group.forEach((m) => {
-        if (ordered.length < targetCount && !used.has(m.id)) {
+        if (!used.has(m.id)) {
           used.add(m.id);
           ordered.push(m);
         }
       });
     });
 
+    const recommendedMinutes = ordered.length * 5;
+    const effectiveMinutes = (this.state.timeMode === "manual" && Number(durationMinutes) > 0)
+      ? Number(durationMinutes)
+      : recommendedMinutes;
+    const dyn = this.calcQuestionsPerStop(effectiveMinutes, ordered.length);
+
     return {
-      preset,
       stops: ordered,
-      totalTasks: ordered.length * 3,
-      estimatedMinutes: ordered.length * 5,
-      shortfall: ordered.length < targetCount
+      recommendedMinutes,
+      selectedMinutes: effectiveMinutes,
+      minPerStop: dyn.minPerStop,
+      questionsPerStop: dyn.qPerStop,
+      totalTasks: ordered.length * dyn.qPerStop,
+      estimatedMinutes: recommendedMinutes,
+      isShort: dyn.isShort
     };
   },
 
-  // 39 eserin her biri için 3 temel görev (toplam 117 temel görev!)
-  getQuestsForMonument(m) {
+  // 39 eserin her biri için zamana duyarlı 5 soruluk doğrulanmış havuz (tekrarsız)
+  getQuestsForMonument(m, count = null) {
     const id = m.id;
     const isGok = id === "gok-medrese";
     const purposeOpt = isGok ? "Eğitim" : (m.type || "Kültürel ve toplumsal hizmet");
@@ -180,16 +221,16 @@ window.MirasJourney = {
     const q1Options = isGok ? ["Ticaret", "Eğitim", "Savunma", "Konaklama"] : [purposeOpt, ...distractors];
     const q1Answer = isGok ? 1 : 0;
 
-    return [
+    const pool = [
       {
         id: `${id}-q1-kesfet`,
         category: "kesfet",
-        categoryLabel: "1. Keşfet",
+        categoryLabel: "1. Görsel & Tanıma",
         type: "quiz",
         title: "Keşfet: Yapıyı Tanı",
         prompt: isGok
           ? "Gök Medrese geçmişte hangi amaçla kullanılmıştır?"
-          : `${m.name} hangi tarihî dönemde ve hangi temel işlevle öne çıkar? (${m.buildYear || "Tarih bilgisi atlas kaydında"})`,
+          : `${m.name} hangi temel işlev ve yapı türüyle öne çıkar?`,
         options: q1Options,
         answerIndex: q1Answer,
         hints: [
@@ -241,8 +282,108 @@ window.MirasJourney = {
           "Hem nazik hem de koruyucu olan seçeneği işaretle."
         ],
         explanation: "Tarihî eserleri korumak her ziyaretçinin ortak sorumluluğudur."
+      },
+      {
+        id: `${id}-q4-donem`,
+        category: "tarih",
+        categoryLabel: "4. Tarihî Bilgi & Mimari",
+        type: "quiz",
+        title: "Dönem ve Konum İncelemesi",
+        prompt: `${m.name} hangi ilçemizde yer almaktadır?`,
+        options: [
+          m.district || "Merkez",
+          ...( ["Merkez", "Divriği", "Kangal", "Ulaş", "Yıldızeli"].filter((d) => d !== (m.district || "Merkez")).slice(0, 3) )
+        ],
+        answerIndex: 0,
+        hints: [
+          "Sivas haritasındaki veya atlas kartındaki konum bilgisini hatırla.",
+          `${m.name}, ${m.buildYear || "tarihî"} döneminde inşa edilmiştir.`
+        ],
+        explanation: `${m.name}, Sivas'ın ${m.district || "Merkez"} ilçesinde yer alır (${m.period || "tarihî dönem"}).`
+      },
+      {
+        id: `${id}-q5-yorum`,
+        category: "yorum",
+        categoryLabel: "5. Karşılaştırma & Yorum",
+        type: "quiz",
+        title: "Karşılaştırma ve Yorum",
+        prompt: `${m.name} gibi tarihî eserleri koruyup gelecek nesillere aktarmak için en uygun yaklaşım hangisidir?`,
+        options: [
+          "Aslına uygun bilimsel restorasyon ve bilinçli ziyaret",
+          "Yapıların üzerine yeni beton ekler yapmak",
+          "Ziyaretçilerin çevreyi kirletmesine göz yummak",
+          "Eserlerin tarihî özelliklerini gizlemek"
+        ],
+        answerIndex: 0,
+        hints: [
+          "Özgün doku ve bilimsel koruma ilkelerini düşün.",
+          "Hem bugün hem gelecek için sürdürülebilir koruma yolunu seç."
+        ],
+        explanation: "Aslına uygun restorasyon ve bilinçli ziyaret, kültürel mirası yaşatmanın en doğru yoludur."
       }
     ];
+
+    const dyn = this.calcQuestionsPerStop(this.state.durationMinutes || 20, this.state.routeStopIds.length || 4);
+    const limit = count !== null ? count : Math.max(1, Math.min(5, dyn.qPerStop || 3));
+    return pool.slice(0, limit);
+  },
+
+  openTimeUpModal(progress, isEarly = false) {
+    const body = document.getElementById("mwInfoModalBody");
+    const title = document.getElementById("mwInfoModalTitle");
+    if (!body || !title) return;
+    title.textContent = isEarly ? "Gezi Özeti ve Sonuçlar" : "Keşif süren tamamlandı!";
+    const routeIds = this.state.routeStopIds || [];
+    const totalStops = routeIds.length || (window.SIVAS_MONUMENTS || []).length;
+    const visited = (progress?.visitedStops || []).length;
+    const unvisited = Math.max(0, totalStops - visited);
+    const answered = this.state.answeredCount || (progress?.completedQuests || []).length;
+    const correct = this.state.correctCount || (progress?.completedQuests || []).length;
+    const wrong = this.state.wrongCount || 0;
+    const pct = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+    const earned = this.getEarnedBadges(progress?.earnedStamps || []);
+
+    body.innerHTML = `
+      <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:14px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13.5px;margin-bottom:14px;">
+        <div><strong>Toplam Gezi Süresi:</strong> ${this.state.durationMinutes} dk</div>
+        <div><strong>Ziyaret Edilen Eser:</strong> ${visited}</div>
+        <div><strong>Ziyaret Edilemeyen:</strong> ${unvisited}</div>
+        <div><strong>Cevaplanan Soru:</strong> ${answered}</div>
+        <div><strong>Doğru / Yanlış:</strong> <span style="color:#047857;">${correct} D</span> / <span style="color:#b91c1c;">${wrong} Y</span></div>
+        <div><strong>Başarı Yüzdesi:</strong> %${pct}</div>
+        <div><strong>Kazanılan Mühür:</strong> ${(progress?.earnedStamps || []).length}</div>
+        <div><strong>Kazanılan Rozet:</strong> ${earned.length}</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+        <button type="button" class="mw-pill-btn dark" id="mwTimeUpAdd5"><i class="fa-solid fa-plus"></i> Süre Ekle (+5 dk)</button>
+        <button type="button" class="mw-pill-btn" id="mwTimeUpResults"><i class="fa-solid fa-passport"></i> Sonuçlarımı Gör</button>
+        <button type="button" class="mw-pill-btn primary" id="mwTimeUpFinish"><i class="fa-solid fa-check"></i> Geziyi Tamamla</button>
+      </div>
+    `;
+    document.getElementById("mwInfoModal").classList.add("open");
+    document.getElementById("mwTimeUpAdd5")?.addEventListener("click", () => {
+      this.addExtraSeconds(300);
+      document.getElementById("mwInfoModal").classList.remove("open");
+    });
+    document.getElementById("mwTimeUpResults")?.addEventListener("click", () => {
+      window.MirasWorldEngine?.openPassport();
+    });
+    document.getElementById("mwTimeUpFinish")?.addEventListener("click", () => {
+      this.state.timerPaused = true;
+      this.saveState();
+      this.openCertificateModal(progress);
+    });
+  },
+
+  addExtraSeconds(sec) {
+    this.state.remainingSeconds = Math.max(0, (this.state.remainingSeconds || 0) + sec);
+    this.state.durationMinutes = Math.max(1, Math.round(this.state.durationMinutes + sec / 60));
+    this.state.endTimestampMs = Date.now() + this.state.remainingSeconds * 1000;
+    this.state.timerPaused = false;
+    this.state.timerEndedShown = false;
+    if (this.state.remainingSeconds > 300) this.state.warn5Shown = false;
+    if (this.state.remainingSeconds > 60) this.state.warn1Shown = false;
+    this.saveState();
   },
 
   // Kazanılan rozetler (kilometre taşları + dinamik kategori rozetleri)

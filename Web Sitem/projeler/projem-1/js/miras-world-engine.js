@@ -1686,6 +1686,8 @@ window.MirasWorldEngine = {
     const barText = document.getElementById("mwTopTargetText");
     const distPill = document.getElementById("mwTopDistPill");
     const timerPill = document.getElementById("mwTopTimerPill");
+    const fixedTimer = document.getElementById("mwFixedTimer");
+    const fixedVal = document.getElementById("mwFixedTimerVal");
     const stop = this.getActiveStop();
     if (stop && barText && distPill) {
       const dist = Math.round(Math.hypot(
@@ -1696,23 +1698,40 @@ window.MirasWorldEngine = {
       distPill.style.display = "inline-block";
       distPill.textContent = `${dist} m`;
     }
-    if (window.MirasJourney && timerPill && this.progress.inWorld) {
+    if (window.MirasJourney && this.progress.inWorld) {
       const st = window.MirasJourney.state;
-      if (st.remainingSeconds > 0 && !document.getElementById("mwInfoModal")?.classList.contains("open")) {
-        st.remainingSeconds = Math.max(0, st.remainingSeconds - dt);
-        if (!st.warn5Shown && st.remainingSeconds <= 300 && st.remainingSeconds > 60) {
-          st.warn5Shown = true;
-          this.showGuideToast("Gezi süresinin son 5 dakikasına girdik. Kalan görevlerimizi rahatça tamamlayabiliriz.");
-        }
-        if (!st.warn1Shown && st.remainingSeconds <= 60 && st.remainingSeconds > 0) {
-          st.warn1Shown = true;
-          this.showGuideToast("Son 1 dakika! Mevcut durağındaki görevi tamamlayabilir veya kaydedebilirsin.");
-        }
+      if (!st.timerPaused && st.endTimestampMs > 0) {
+        st.remainingSeconds = Math.max(0, (st.endTimestampMs - Date.now()) / 1000);
+      } else if (!st.timerPaused && st.remainingSeconds > 0 && st.routeStarted) {
+        st.endTimestampMs = Date.now() + st.remainingSeconds * 1000;
       }
-      const m = Math.floor(st.remainingSeconds / 60);
-      const s = Math.floor(st.remainingSeconds % 60);
-      timerPill.style.display = "inline-block";
-      timerPill.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+
+      if (!st.warn5Shown && st.remainingSeconds <= 300 && st.remainingSeconds > 60) {
+        st.warn5Shown = true;
+        this.showGuideToast("Gezinin tamamlanmasına 5 dakika kaldı!");
+      }
+      if (!st.warn1Shown && st.remainingSeconds <= 60 && st.remainingSeconds > 0) {
+        st.warn1Shown = true;
+        this.showGuideToast("Son 1 dakika! Keşiflerini tamamlamayı unutma!");
+      }
+      if (st.routeStarted && !st.timerPaused && st.remainingSeconds <= 0 && !st.timerEndedShown) {
+        st.timerEndedShown = true;
+        st.timerPaused = true;
+        window.MirasJourney.saveState();
+        window.MirasJourney.openTimeUpModal(this.progress, false);
+      }
+
+      const formatted = window.MirasJourney.formatClock(st.remainingSeconds);
+      if (timerPill) timerPill.style.display = "none";
+      if (fixedTimer && fixedVal) {
+        fixedTimer.style.display = "block";
+        fixedVal.textContent = formatted;
+        fixedTimer.classList.toggle("warn5", st.remainingSeconds <= 300 && st.remainingSeconds > 60);
+        fixedTimer.classList.toggle("warn1", st.remainingSeconds <= 60);
+        fixedTimer.classList.toggle("blink", st.remainingSeconds <= 10 && st.remainingSeconds > 0 && !st.timerPaused);
+      }
+    } else if (fixedTimer) {
+      fixedTimer.style.display = "none";
     }
   },
 
@@ -1759,15 +1778,24 @@ window.MirasWorldEngine = {
       const catGrid = document.getElementById("mwCategoryGrid");
       const durRow = document.getElementById("mwDurationRow");
       const prevBox = document.getElementById("mwRoutePreviewBox");
+      const statsEl = document.getElementById("mwPlanStats");
+      const warnEl = document.getElementById("mwPlanWarn");
+      const badgeEl = document.getElementById("mwPlanModeBadge");
+      const customInp = document.getElementById("mwCustomMinutes");
       if (!catGrid || !durRow || !prevBox) return;
 
       const cats = window.MirasJourney.getCategories(this.progress.earnedStamps || []);
+      const allNonAllKeys = cats.filter((c) => c.key !== "ALL").map((c) => c.key);
+
       catGrid.innerHTML = cats.map((c) => {
         const sel = st.selectedCategories.includes(c.key);
         const pct = c.total ? Math.round((c.done / c.total) * 100) : 0;
         return `<button type="button" class="mw-cat-card${sel ? " selected" : ""}" data-cat="${c.key}">
-          <div class="mw-cat-title"><i class="fa-solid ${c.icon}"></i> ${c.title}</div>
-          <div class="mw-cat-meta">${c.done}/${c.total} tamamlandı</div>
+          <span class="mw-cat-check"><i class="fa-solid fa-check"></i></span>
+          <div>
+            <div class="mw-cat-title"><i class="fa-solid ${c.icon}"></i> ${c.title}</div>
+            <div class="mw-cat-meta">${c.done}/${c.total} eser tamamlandı</div>
+          </div>
           <div class="mw-cat-prog"><i style="width:${pct}%"></i></div>
         </button>`;
       }).join("");
@@ -1779,7 +1807,7 @@ window.MirasWorldEngine = {
           } else {
             st.selectedCategories = st.selectedCategories.filter((x) => x !== "ALL");
             if (st.selectedCategories.includes(k)) {
-              if (st.selectedCategories.length > 1) st.selectedCategories = st.selectedCategories.filter((x) => x !== k);
+              st.selectedCategories = st.selectedCategories.filter((x) => x !== k);
             } else {
               st.selectedCategories.push(k);
             }
@@ -1789,56 +1817,171 @@ window.MirasWorldEngine = {
         });
       });
 
-      durRow.innerHTML = window.MirasJourney.DURATIONS.map((d) => {
-        const act = st.durationMinutes === d.minutes;
-        return `<button type="button" class="mw-dur-btn${act ? " active" : ""}" data-min="${d.minutes}">
-          <strong>${d.minutes} dk</strong>${d.stops} eser • ${d.quests} görev<br><span style="color:#5eead4;">${d.level}</span>
-        </button>`;
+      const route = window.MirasJourney.buildRoute(st.selectedCategories, st.durationMinutes, this.progress.visitedStops || []);
+      st.recommendedMinutes = route.recommendedMinutes;
+      if (st.timeMode !== "manual") {
+        st.durationMinutes = route.recommendedMinutes;
+      }
+      st.routeStopIds = route.stops.map((m) => m.id);
+      if (customInp) customInp.value = st.timeMode === "manual" ? String(st.durationMinutes) : "";
+
+      if (badgeEl) {
+        badgeEl.textContent = st.timeMode === "manual" ? "Manuel Süre" : "Otomatik Süre";
+        badgeEl.classList.toggle("manual", st.timeMode === "manual");
+      }
+
+      const selTypeCount = st.selectedCategories.includes("ALL") ? allNonAllKeys.length : st.selectedCategories.length;
+      if (statsEl) {
+        statsEl.innerHTML = `
+          <div class="mw-plan-stat"><span>Seçilen Eser Türü</span><strong>${selTypeCount}</strong></div>
+          <div class="mw-plan-stat"><span>Toplam Benzersiz Eser</span><strong>${route.stops.length}</strong></div>
+          <div class="mw-plan-stat"><span>Önerilen Süre</span><strong>${route.recommendedMinutes} dk</strong></div>
+          <div class="mw-plan-stat"><span>Seçilen Süre</span><strong>${route.selectedMinutes} dk</strong></div>
+          <div class="mw-plan-stat"><span>Eser Başına Süre</span><strong>${route.stops.length ? route.minPerStop.toFixed(1) : "0"} dk</strong></div>
+          <div class="mw-plan-stat"><span>Eser Başına Soru</span><strong>${route.questionsPerStop} soru</strong></div>
+          <div class="mw-plan-stat" style="grid-column:1 / -1;"><span>Toplam Soru Sayısı</span><strong>${route.totalTasks} soru</strong></div>
+        `;
+      }
+
+      if (warnEl) {
+        if (route.stops.length > 0 && route.isShort) {
+          warnEl.style.display = "block";
+          warnEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Seçtiğin eserleri ayrıntılı incelemek için süren kısa olabilir. Süreni artırabilir veya daha az eser seçebilirsin.`;
+        } else {
+          warnEl.style.display = "none";
+        }
+      }
+
+      durRow.innerHTML = window.MirasJourney.PRESET_MINUTES.map((m) => {
+        const act = st.timeMode === "manual" && Number(st.durationMinutes) === m;
+        return `<button type="button" class="mw-dur-btn${act ? " active" : ""}" data-min="${m}">${m} dk</button>`;
       }).join("");
       durRow.querySelectorAll("[data-min]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          st.timeMode = "manual";
           st.durationMinutes = Number(btn.getAttribute("data-min"));
           window.MirasJourney.saveState();
           renderWizard();
         });
       });
 
-      const route = window.MirasJourney.buildRoute(st.selectedCategories, st.durationMinutes, this.progress.visitedStops || []);
-      st.routeStopIds = route.stops.map((m) => m.id);
-      prevBox.innerHTML = `
-        <div style="font-weight:800;color:#fcd34d;margin-bottom:5px;">
-          Rota Ön İzlemesi: ${route.stops.length} Eser • ${route.totalTasks} Görev • ~${route.estimatedMinutes} dk
-        </div>
-        ${route.shortfall ? `<div style="color:#fbbf24;margin-bottom:5px;"><i class="fa-solid fa-circle-info"></i> Seçilen kategorilerde toplam ${route.stops.length} eser bulundu; tekrar edilmeden daha kısa rota oluşturuldu. İstersen ek kategori seçebilirsin.</div>` : ""}
-        <div style="display:flex;flex-wrap:wrap;gap:5px;">
-          ${route.stops.map((m, i) => `<span style="background:rgba(30,41,59,0.9);border:1px solid rgba(252,211,77,0.35);border-radius:999px;padding:2px 9px;font-size:11px;">${i + 1}. ${m.name}</span>`).join("")}
-        </div>
-      `;
+      const shown = route.stops.slice(0, 14);
+      prevBox.innerHTML = route.stops.length
+        ? shown.map((m, i) => `<span style="background:rgba(30,41,59,0.9);border:1px solid rgba(252,211,77,0.35);border-radius:999px;padding:2px 8px;font-size:10.5px;">${i + 1}. ${m.name}</span>`).join("") +
+          (route.stops.length > 14 ? `<span style="color:#fcd34d;font-weight:700;font-size:10.5px;">+${route.stops.length - 14} eser daha ("Tam Liste")</span>` : "")
+        : `<span style="color:#94a3b8;">Lütfen sol taraftan en az bir eser türü seçin.</span>`;
+      this._latestPlannedStops = route.stops;
     };
 
+    const entryCard = document.querySelector(".mw-entry-card");
     const s1 = document.getElementById("mwWizardStep1");
     const s2 = document.getElementById("mwWizardStep2");
     document.getElementById("mwBtnNextWizard")?.addEventListener("click", () => {
       if (s1) s1.style.display = "none";
-      if (s2) s2.style.display = "block";
+      if (s2) s2.style.display = "flex";
+      entryCard?.classList.add("is-planner-full");
       renderWizard();
     });
     document.getElementById("mwBtnBackWizard")?.addEventListener("click", () => {
       if (s2) s2.style.display = "none";
       if (s1) s1.style.display = "block";
+      entryCard?.classList.remove("is-planner-full");
     });
+    document.getElementById("mwBtnSelectAllCats")?.addEventListener("click", () => {
+      st.selectedCategories = ["ALL"];
+      window.MirasJourney.saveState();
+      renderWizard();
+    });
+    document.getElementById("mwBtnClearCats")?.addEventListener("click", () => {
+      st.selectedCategories = [];
+      window.MirasJourney.saveState();
+      renderWizard();
+    });
+    document.getElementById("mwBtnSub5")?.addEventListener("click", () => {
+      st.timeMode = "manual";
+      st.durationMinutes = Math.max(1, Number(st.durationMinutes || 10) - 5);
+      window.MirasJourney.saveState();
+      renderWizard();
+    });
+    document.getElementById("mwBtnAdd5")?.addEventListener("click", () => {
+      st.timeMode = "manual";
+      st.durationMinutes = Math.min(480, Number(st.durationMinutes || 10) + 5);
+      window.MirasJourney.saveState();
+      renderWizard();
+    });
+    document.getElementById("mwCustomMinutes")?.addEventListener("change", (e) => {
+      const val = parseInt(e.target.value, 10);
+      if (!isNaN(val) && val > 0) {
+        st.timeMode = "manual";
+        st.durationMinutes = Math.min(480, val);
+        window.MirasJourney.saveState();
+        renderWizard();
+      }
+    });
+    document.getElementById("mwBtnAutoTime")?.addEventListener("click", () => {
+      st.timeMode = "auto";
+      st.durationMinutes = st.recommendedMinutes || 0;
+      window.MirasJourney.saveState();
+      renderWizard();
+    });
+    document.getElementById("mwBtnExpandRoute")?.addEventListener("click", () => {
+      const list = this._latestPlannedStops || [];
+      const body = document.getElementById("mwInfoModalBody");
+      const title = document.getElementById("mwInfoModalTitle");
+      if (!body || !title) return;
+      title.textContent = `Tam Rota Ön İzlemesi (${list.length} Eser)`;
+      body.innerHTML = `<ol style="margin:0;padding-left:20px;line-height:1.7;font-size:13.5px;">${list.map((m) => `<li><strong>${m.name}</strong> — ${m.district} (${m.type})</li>`).join("")}</ol>`;
+      document.getElementById("mwInfoModal").classList.add("open");
+    });
+    document.getElementById("mwHubFullscreenBtn")?.addEventListener("click", () => this.toggleFullscreen());
     document.getElementById("mwBtnRefreshRoute")?.addEventListener("click", renderWizard);
     document.getElementById("mwBtnLaunchRoute")?.addEventListener("click", () => {
-      st.remainingSeconds = st.durationMinutes * 60;
+      if (!st.routeStopIds.length) {
+        this.showGuideToast("Başlamak için en az bir eser türü seçin.");
+        return;
+      }
+      const mins = Math.max(1, Number(st.durationMinutes || st.recommendedMinutes || 20));
+      st.durationMinutes = mins;
+      st.remainingSeconds = mins * 60;
+      st.endTimestampMs = Date.now() + st.remainingSeconds * 1000;
+      st.timerPaused = false;
+      st.timerEndedShown = false;
       st.warn5Shown = false;
       st.warn1Shown = false;
       st.routeStarted = true;
       window.MirasJourney.saveState();
       this.progress.inWorld = true;
       this.saveProgress();
+      entryCard?.classList.remove("is-planner-full");
       document.getElementById("mwEntryOverlay").style.display = "none";
       this.loadCharacter(this.progress.character || "eren");
       this.showGuideToast("Merhaba! Sivas'ın tarihî eserlerini birlikte keşfedeceğiz. Gezi haritamızı inceleyelim ve yönlendirme işaretlerini takip ederek ilk eserimize ulaşalım.");
+    });
+
+    // Sağ üst sayaç öğretmen kontrolleri
+    document.getElementById("mwBtnTimerToggle")?.addEventListener("click", () => {
+      st.timerPaused = !st.timerPaused;
+      if (st.timerPaused) {
+        st.remainingSeconds = Math.max(0, (st.endTimestampMs - Date.now()) / 1000);
+      } else {
+        st.endTimestampMs = Date.now() + st.remainingSeconds * 1000;
+      }
+      const ic = document.querySelector("#mwBtnTimerToggle i");
+      if (ic) ic.className = st.timerPaused ? "fa-solid fa-play" : "fa-solid fa-pause";
+      window.MirasJourney.saveState();
+    });
+    document.getElementById("mwBtnTimerAdd5")?.addEventListener("click", () => {
+      window.MirasJourney.addExtraSeconds(300);
+      this.showGuideToast("Gezi süresine +5 dakika eklendi.");
+    });
+    document.getElementById("mwBtnTimerAdd10")?.addEventListener("click", () => {
+      window.MirasJourney.addExtraSeconds(600);
+      this.showGuideToast("Gezi süresine +10 dakika eklendi.");
+    });
+    document.getElementById("mwBtnTimerEnd")?.addEventListener("click", () => {
+      st.timerPaused = true;
+      window.MirasJourney.saveState();
+      window.MirasJourney.openTimeUpModal(this.progress, true);
     });
     resumeBtn?.addEventListener("click", () => {
       this.progress.inWorld = true;

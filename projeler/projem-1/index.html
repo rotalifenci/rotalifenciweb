@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="css/atlas-viewer.css?v=17">
   <link rel="stylesheet" href="css/leaflet-atlas.css?v=8">
   <link rel="stylesheet" href="css/lab3d.css?v=13">
-  <link rel="stylesheet" href="css/miras-world.css?v=24">
+  <link rel="stylesheet" href="css/miras-world.css?v=25">
 </head>
 <body class="theme-sivas theme-light-atlas">
 
@@ -439,6 +439,16 @@
 
         <!-- Sağ Üst HUD: Araçlar + Küçültülebilir Mini Harita -->
         <div class="mw-hud-tr">
+          <div class="mw-timer-fixed" id="mwFixedTimer" style="display:none;" aria-label="Kalan Süre">
+            <div class="mw-timer-label">⏳ KALAN SÜRE</div>
+            <div class="mw-timer-row">
+              <strong id="mwFixedTimerVal">20:00</strong>
+              <button type="button" class="mw-timer-mini-btn" id="mwBtnTimerToggle" title="Süreyi Duraklat/Devam Et" aria-label="Süreyi Duraklat veya Devam Et"><i class="fa-solid fa-pause"></i></button>
+              <button type="button" class="mw-timer-mini-btn" id="mwBtnTimerAdd5" title="5 dakika ekle">+5</button>
+              <button type="button" class="mw-timer-mini-btn" id="mwBtnTimerAdd10" title="10 dakika ekle">+10</button>
+              <button type="button" class="mw-timer-mini-btn" id="mwBtnTimerEnd" title="Geziyi Erken Bitir"><i class="fa-solid fa-flag-checkered"></i></button>
+            </div>
+          </div>
           <div class="mw-top-tools">
             <select id="mwQualitySelect" class="mw-pill-btn" aria-label="Grafik Kalitesi">
               <option value="auto">Kalite: Oto</option>
@@ -560,6 +570,7 @@
                 <button type="button" class="mw-pill-btn" id="mwHubBadgesBtn"><i class="fa-solid fa-award"></i> Rozetler</button>
                 <button type="button" class="mw-pill-btn" id="mwHubCertBtn"><i class="fa-solid fa-certificate"></i> Sertifikalarım</button>
                 <button type="button" class="mw-pill-btn" id="mwHubTutorialBtn"><i class="fa-solid fa-circle-question"></i> Nasıl Oynanır?</button>
+                <button type="button" class="mw-pill-btn dark" id="mwHubFullscreenBtn"><i class="fa-solid fa-expand"></i> Tam Ekran</button>
               </div>
             </div>
 
@@ -613,29 +624,62 @@
               </div>
             </div>
 
-            <!-- ADIM 2: Kategori Seçimi, Süre ve Rota Ön İzlemesi -->
-            <div id="mwWizardStep2" style="display:none;">
-              <div class="mw-entry-head" style="margin-bottom:12px;">
-                <h2 style="font-size:22px;">Hangi tarihî eserleri keşfetmek istersin?</h2>
-                <p>Tekli veya çoklu eser türü seç; aynı türdeki eserler gezi rotasında art arda sıralansın.</p>
+            <!-- ADIM 2: Tam Ekran 16:9 Eser Türü Seçimi (%65) + Canlı Gezi Planım (%35) -->
+            <div id="mwWizardStep2" class="mw-planner-wrap" style="display:none;">
+              <div class="mw-planner-grid">
+                <!-- Sol %65: 4 Sütunlu Eser Türü Kartları -->
+                <div class="mw-planner-left">
+                  <div class="mw-planner-head-row">
+                    <div>
+                      <h2 class="mw-planner-title">Hangi tarihî eserleri keşfetmek istersin?</h2>
+                      <p class="mw-planner-sub">Tekli veya çoklu tür seç; aynı türdeki eserler rotada art arda sıralansın.</p>
+                    </div>
+                    <div class="mw-planner-bulk-btns">
+                      <button type="button" class="mw-pill-btn primary" id="mwBtnSelectAllCats">Tümünü Seç</button>
+                      <button type="button" class="mw-pill-btn" id="mwBtnClearCats">Seçimleri Temizle</button>
+                    </div>
+                  </div>
+                  <div class="mw-cat-grid" id="mwCategoryGrid"></div>
+                </div>
+
+                <!-- Sağ %35: Canlı Gezi Planım -->
+                <aside class="mw-planner-right" id="mwPlanPanel" aria-label="Gezi Planım">
+                  <div class="mw-plan-head">
+                    <h3><i class="fa-solid fa-map-location-dot"></i> GEZİ PLANIM</h3>
+                    <span id="mwPlanModeBadge" class="mw-plan-badge">Otomatik Süre</span>
+                  </div>
+                  <div id="mwPlanStats" class="mw-plan-stats"></div>
+                  <div id="mwPlanWarn" class="mw-plan-warn" style="display:none;"></div>
+                  <div class="mw-route-preview-head">
+                    <strong>Rota Ön İzlemesi</strong>
+                    <button type="button" class="mw-pill-btn" id="mwBtnExpandRoute" style="min-height:26px;padding:0 8px;font-size:11px;">Tam Liste</button>
+                  </div>
+                  <div class="mw-route-preview-box" id="mwRoutePreviewBox"></div>
+                </aside>
               </div>
 
-              <div class="mw-cat-grid" id="mwCategoryGrid"></div>
-
-              <div class="mw-dur-row" id="mwDurationRow"></div>
-
-              <div class="mw-route-preview-box" id="mwRoutePreviewBox"></div>
-
-              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
-                <button type="button" class="mw-pill-btn" id="mwBtnBackWizard" style="min-height:46px;padding:0 16px;">
-                  <i class="fa-solid fa-arrow-left"></i> Karakter Seçimi
-                </button>
-                <button type="button" class="mw-pill-btn" id="mwBtnRefreshRoute" style="min-height:46px;padding:0 16px;">
-                  <i class="fa-solid fa-rotate"></i> Rotamı Yenile
-                </button>
-                <button type="button" class="mw-start-btn" id="mwBtnLaunchRoute" style="flex:1;min-width:200px;">
-                  <i class="fa-solid fa-flag-checkered"></i> Geziye Başla
-                </button>
+              <!-- Alt Bölüm: Süre Seçenekleri + Otomatik/Manuel + Aksiyon Butonları -->
+              <div class="mw-planner-footer">
+                <div class="mw-dur-controls">
+                  <div class="mw-dur-presets" id="mwDurationRow"></div>
+                  <div class="mw-dur-custom">
+                    <button type="button" class="mw-pill-btn" id="mwBtnSub5" title="5 dakika azalt">-5 dk</button>
+                    <input type="number" id="mwCustomMinutes" min="1" max="480" placeholder="Özel dk" aria-label="Özel Süre (dakika)" />
+                    <button type="button" class="mw-pill-btn" id="mwBtnAdd5" title="5 dakika artır">+5 dk</button>
+                    <button type="button" class="mw-pill-btn primary" id="mwBtnAutoTime">Otomatik Süreye Dön</button>
+                  </div>
+                </div>
+                <div class="mw-planner-actions">
+                  <button type="button" class="mw-pill-btn" id="mwBtnBackWizard">
+                    <i class="fa-solid fa-arrow-left"></i> Karakter Seçimi
+                  </button>
+                  <button type="button" class="mw-pill-btn" id="mwBtnRefreshRoute">
+                    <i class="fa-solid fa-rotate"></i> Rotamı Yenile
+                  </button>
+                  <button type="button" class="mw-start-btn" id="mwBtnLaunchRoute">
+                    <i class="fa-solid fa-flag-checkered"></i> Geziye Başla
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -1816,9 +1860,9 @@
   <script src="js/lab3d-controller.js?v=15"></script>
   <script src="js/miras-pbr-textures.js?v=21"></script>
   <script src="js/miras-nature-3d.js?v=1"></script>
-  <script src="js/miras-journey.js?v=1"></script>
+  <script src="js/miras-journey.js?v=2"></script>
   <script src="js/miras-world-data.js?v=32"></script>
-  <script src="js/miras-world-engine.js?v=36"></script>
+  <script src="js/miras-world-engine.js?v=37"></script>
   <script src="js/miras-admin-3d.js?v=18"></script>
   <script src="js/app.js?v=21"></script>
 </body>
