@@ -93,14 +93,14 @@ window.MirasWorldData = {
       id: "eren",
       name: "Eren",
       role: "Tarihî Keşif Rehberi",
-      defaultGlb: "models/eren.glb",
+      defaultGlb: "models/eren.glb?v=25",
       greeting: "Merhaba! Ben Eren. Atlas bölümünde öğrendiğimiz tarihî eserleri şimdi üç boyutlu meydanda birlikte keşfedelim."
     },
     aybuke: {
       id: "aybuke",
       name: "Aybüke",
       role: "Kültürel Miras Rehberi",
-      defaultGlb: "models/aybuke.glb",
+      defaultGlb: "models/aybuke.glb?v=25",
       greeting: "Merhaba! Ben Aybüke. Tarihî yapıların süslemelerini, kitabelerini ve korunma hikâyelerini yakından incelemeye hazır mısın?"
     }
   },
