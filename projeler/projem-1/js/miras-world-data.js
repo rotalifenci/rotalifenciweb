@@ -87,12 +87,12 @@ window.MirasWorldData = {
     return u;
   },
 
-  // Varsayılan karakter bilgileri (yüz/kıyafet değiştirilmez, sadece yüklenen .glb kullanılır)
+  // Varsayılan karakter bilgileri (görev/yetenek/içerik %100 aynı; yalnızca görünüm, ad ve ses farklıdır)
   characters: {
     eren: {
       id: "eren",
       name: "Eren",
-      role: "Tarihî Keşif Rehberi",
+      role: "Kültürel Miras Kâşifi",
       defaultGlb: "models/eren_animated.glb?v=31",
       fallbackGlb: "models/eren.glb?v=25",
       greeting: "Merhaba! Ben Eren. Atlas bölümünde öğrendiğimiz tarihî eserleri şimdi üç boyutlu meydanda birlikte keşfedelim."
@@ -100,10 +100,10 @@ window.MirasWorldData = {
     aybuke: {
       id: "aybuke",
       name: "Aybüke",
-      role: "Kültürel Miras Rehberi",
+      role: "Kültürel Miras Kâşifi",
       defaultGlb: "models/aybuke_animated.glb?v=31",
       fallbackGlb: "models/aybuke.glb?v=25",
-      greeting: "Merhaba! Ben Aybüke. Tarihî yapıların süslemelerini, kitabelerini ve korunma hikâyelerini yakından incelemeye hazır mısın?"
+      greeting: "Merhaba! Ben Aybüke. Atlas bölümünde öğrendiğimiz tarihî eserleri şimdi üç boyutlu meydanda birlikte keşfedelim."
     }
   },
 
