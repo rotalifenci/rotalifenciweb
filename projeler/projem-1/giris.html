@@ -71,7 +71,9 @@
         err.style.display = "block";
         return;
       }
-      window.location.href = data.redirect || "/projeler/projem-1/";
+      try { sessionStorage.setItem("sivas_active_tab", "tab-map"); } catch (_) {}
+      const target = data.redirect || "/projeler/projem-1/";
+      window.location.href = target.includes("#") ? target : target + "#atlas";
     });
   </script>
 </body>

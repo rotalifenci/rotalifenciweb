@@ -69,9 +69,14 @@ window.MirasWorldEngine = {
     this.updateEntryUI();
     this.updateHUD();
 
-    // Kayıtlı karakter varsa doğrudan giriş ekranında "Devam Et" olarak hazırlar
+    // Önceden oyuna girilmişse sayfa yenilemesinde doğrudan kaldığı yerden devam et!
     const entry = document.getElementById("mwEntryOverlay");
-    if (entry) entry.style.display = "flex";
+    if (this.progress.inWorld) {
+      if (entry) entry.style.display = "none";
+      this.loadCharacter(this.progress.character || "eren");
+    } else if (entry) {
+      entry.style.display = "flex";
+    }
 
     this.isInitialized = true;
     this.animate();
@@ -285,10 +290,17 @@ window.MirasWorldEngine = {
     this.buildRoutePaths(zoneStops);
     zoneStops.forEach((stop) => this.buildStopNode(stop));
 
-    // Karakter sokağın giriş ortasında, doğrudan Çifte Minareli Medrese'ye bakarak başlar!
-    this.characterGroup.position.set(0, 0, 11);
-    this.characterGroup.rotation.y = Math.PI;
-    this.progress.pos = { x: 0, z: 11 };
+    // Kayıtlı konum, yön ve kamera açısı varsa kaldığı yerden devam et; yoksa sokağın giriş ortasından başla
+    const hasSavedPos = this.progress.inWorld && this.progress.pos && typeof this.progress.pos.x === "number" && typeof this.progress.pos.z === "number";
+    const spawnX = hasSavedPos ? THREE.MathUtils.clamp(this.progress.pos.x, -56, 56) : 0;
+    const spawnZ = hasSavedPos ? THREE.MathUtils.clamp(this.progress.pos.z, -56, 56) : 11;
+    const spawnRot = (hasSavedPos && typeof this.progress.rotY === "number") ? this.progress.rotY : Math.PI;
+    this.characterGroup.position.set(spawnX, 0, spawnZ);
+    this.characterGroup.rotation.y = spawnRot;
+    if (hasSavedPos && typeof this.progress.camYaw === "number") this.camYaw = this.progress.camYaw;
+    if (hasSavedPos && typeof this.progress.camPitch === "number") this.camPitch = this.progress.camPitch;
+    if (hasSavedPos && typeof this.progress.camDist === "number") this.camDist = this.progress.camDist;
+    this.progress.pos = { x: spawnX, z: spawnZ };
     this.updateHUD();
     this.saveProgress();
   },
@@ -1667,6 +1679,16 @@ window.MirasWorldEngine = {
   },
 
   saveProgress() {
+    if (this.characterGroup) {
+      this.progress.pos = {
+        x: Number(this.characterGroup.position.x.toFixed(2)),
+        z: Number(this.characterGroup.position.z.toFixed(2))
+      };
+      this.progress.rotY = Number(this.characterGroup.rotation.y.toFixed(3));
+    }
+    if (typeof this.camYaw === "number") this.progress.camYaw = Number(this.camYaw.toFixed(3));
+    if (typeof this.camPitch === "number") this.progress.camPitch = Number(this.camPitch.toFixed(3));
+    if (typeof this.camDist === "number") this.progress.camDist = Number(this.camDist.toFixed(2));
     window.MirasWorldData.saveProgress(this.progress);
   },
 
@@ -1689,6 +1711,8 @@ window.MirasWorldEngine = {
     });
     document.getElementById("mwStartBtn")?.addEventListener("click", () => {
       const charId = this.progress.character || "eren";
+      this.progress.inWorld = true;
+      this.saveProgress();
       document.getElementById("mwEntryOverlay").style.display = "none";
       this.loadCharacter(charId);
     });
@@ -1708,6 +1732,8 @@ window.MirasWorldEngine = {
     document.getElementById("mwBtnNextStop")?.addEventListener("click", () => this.guideToNextStop());
     document.getElementById("mwBtnReturnRoute")?.addEventListener("click", () => this.returnToRoute());
     document.getElementById("mwBtnChangeChar")?.addEventListener("click", () => {
+      this.progress.inWorld = false;
+      this.saveProgress();
       document.getElementById("mwEntryOverlay").style.display = "flex";
     });
     document.getElementById("mwBtnFullscreen")?.addEventListener("click", () => this.toggleFullscreen());

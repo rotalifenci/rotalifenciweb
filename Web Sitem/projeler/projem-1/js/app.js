@@ -24,6 +24,16 @@ window.SivasApp = {
   testMode: "pre", // 'pre' or 'post'
   testScores: { pre: null, post: null },
 
+  TAB_HASH_MAP: {
+    "tab-map": "#atlas",
+    "tab-monuments": "#eserler",
+    "tab-3d": "#3b-kesif",
+    "tab-comparison": "#karsilastirma",
+    "tab-timeline": "#zaman-cizelgesi",
+    "tab-fieldwork": "#okul-disi",
+    "tab-sources": "#kaynakca"
+  },
+
   init() {
     this.initNavigation();
     this.initSvgMap();
@@ -46,6 +56,85 @@ window.SivasApp = {
     this.initAudioManagerAdmin();
     if (window.MirasAdmin3D) window.MirasAdmin3D.init();
     this.initLightLayoutControls();
+    this.initStatePersistence();
+    this.restoreActiveTabFromUrl();
+  },
+
+  initStatePersistence() {
+    const key = "sivas_ui_filters_v1";
+    const ids = [
+      "districtFilter", "periodSelectFilter", "typeFilter", "searchMonumentInput",
+      "lfFilterDistrict", "lfFilterType", "lfFilterSearch",
+      "compareTypeFilter", "compareSelect1", "compareSelect2", "compareSelect3"
+    ];
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(key) || "{}"); } catch (_) { saved = {}; }
+
+    const persist = () => {
+      const snap = {};
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) snap[id] = el.value;
+      });
+      try { localStorage.setItem(key, JSON.stringify(snap)); } catch (_) {}
+    };
+
+    // Kayıtlı filtreleri geri yükle (önce tür filtresi, sonra seçiciler)
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el || typeof saved[id] === "undefined") return;
+      if (id === "compareTypeFilter" && typeof this.populateComparisonSelectors === "function") {
+        if (Array.from(el.options).some((o) => o.value === saved[id])) {
+          el.value = saved[id];
+          this.populateComparisonSelectors(saved[id], true);
+          if (typeof this.renderComparisonPresets === "function") this.renderComparisonPresets(saved[id]);
+        }
+        return;
+      }
+      if (el.tagName === "SELECT") {
+        if (Array.from(el.options).some((o) => o.value === saved[id])) el.value = saved[id];
+      } else {
+        el.value = saved[id];
+      }
+    });
+    if (typeof this.syncComparisonOptionExclusions === "function") {
+      this.syncComparisonOptionExclusions();
+      const s1 = document.getElementById("compareSelect1")?.value;
+      const s2 = document.getElementById("compareSelect2")?.value;
+      const s3 = document.getElementById("compareSelect3")?.value;
+      if (s1 && s2 && typeof this.renderComparisonTable === "function") {
+        this.renderComparisonTable(s1, s2, s3 || "none");
+      }
+    }
+
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("change", persist);
+      if (el.tagName === "INPUT") el.addEventListener("input", persist);
+    });
+
+    window.addEventListener("hashchange", () => {
+      const target = this.getTabFromHash(window.location.hash);
+      if (target && target !== this.activeTab) this.switchTab(target, true);
+    });
+  },
+
+  getTabFromHash(hash) {
+    const h = String(hash || "").toLowerCase();
+    for (const [tabId, mapped] of Object.entries(this.TAB_HASH_MAP)) {
+      if (h === mapped) return tabId;
+    }
+    return null;
+  },
+
+  restoreActiveTabFromUrl() {
+    const fromHash = this.getTabFromHash(window.location.hash);
+    let fromSession = null;
+    try { fromSession = sessionStorage.getItem("sivas_active_tab"); } catch (_) {}
+    const validTabs = Object.keys(this.TAB_HASH_MAP);
+    const target = fromHash || (fromSession && validTabs.includes(fromSession) ? fromSession : "tab-map");
+    this.switchTab(target, true);
   },
 
   // --------------------------------------------------------------------------
@@ -123,8 +212,15 @@ window.SivasApp = {
     });
   },
 
-  switchTab(tabId) {
+  switchTab(tabId, skipHistory = false) {
     this.activeTab = tabId;
+    try { sessionStorage.setItem("sivas_active_tab", tabId); } catch (_) {}
+    const desiredHash = this.TAB_HASH_MAP && this.TAB_HASH_MAP[tabId];
+    if (desiredHash && !skipHistory && window.location.hash !== desiredHash) {
+      try { history.pushState({ tabId }, "", desiredHash); } catch (_) { window.location.hash = desiredHash; }
+    } else if (desiredHash && !window.location.hash) {
+      try { history.replaceState({ tabId }, "", desiredHash); } catch (_) {}
+    }
 
     document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => {
       b.classList.toggle("active", b.getAttribute("data-tab") === tabId);

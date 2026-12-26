@@ -72,7 +72,7 @@
           <i class="fa-solid fa-gear"></i>
           <span>Yönetim Paneli</span>
         </button>
-        <button type="button" class="lt-admin-btn" id="btnLogoutProjem1" onclick="fetch('/api/projeler/logout',{method:'POST'}).finally(()=>{window.location.href='/projeler/projem-1/giris.html';})" title="Sistemden Çıkış Yap" style="background:rgba(15,23,42,0.88);color:#ffffff;border:1px solid rgba(255,255,255,0.28);">
+        <button type="button" class="lt-admin-btn" id="btnLogoutProjem1" onclick="try{sessionStorage.removeItem('sivas_active_tab');}catch(_){}fetch('/api/projeler/logout',{method:'POST'}).finally(()=>{window.location.href='/projeler/projem-1/giris.html';})" title="Sistemden Çıkış Yap" style="background:rgba(15,23,42,0.88);color:#ffffff;border:1px solid rgba(255,255,255,0.28);">
           <i class="fa-solid fa-right-from-bracket"></i>
           <span>Çıkış</span>
         </button>
@@ -1762,8 +1762,8 @@
   <script src="js/miras-pbr-textures.js?v=21"></script>
   <script src="js/miras-nature-3d.js?v=1"></script>
   <script src="js/miras-world-data.js?v=31"></script>
-  <script src="js/miras-world-engine.js?v=34"></script>
+  <script src="js/miras-world-engine.js?v=35"></script>
   <script src="js/miras-admin-3d.js?v=18"></script>
-  <script src="js/app.js?v=20"></script>
+  <script src="js/app.js?v=21"></script>
 </body>
 </html>
