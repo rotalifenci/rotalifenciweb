@@ -187,6 +187,7 @@ window.MirasLivingWorld = {
     geo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
     geo.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
     geo.setIndex(indices);
+    geo.userData.shared = true;
     this._grassTuftGeo = geo;
     return geo;
   },
@@ -197,21 +198,26 @@ window.MirasLivingWorld = {
     const loader = new THREE.GLTFLoader();
     const promises = [];
     for (let i = 1; i <= 8; i++) {
-      const url = `models/nature/rock-cluster-0${i}.glb?v=1`;
-      promises.push(new Promise((resolve) => {
+      const url = `models/nature/rock-cluster-0${i}.glb?v=2`;
+      const fetchP = window.MirasPerf?.loadAssetUrl ? window.MirasPerf.loadAssetUrl(url, "low") : Promise.resolve(url);
+      promises.push(fetchP.then((resolvedUrl) => new Promise((resolve) => {
         loader.load(
-          url,
+          resolvedUrl || url,
           (gltf) => {
             const root = gltf.scene;
             root.traverse((ch) => {
-              if (ch.isMesh && ch.material) {
-                const nm = (ch.name || "").toLowerCase();
-                if (nm.includes("grass") || nm.includes("sage") || nm.includes("flower")) {
-                  ch.material.side = THREE.DoubleSide;
-                }
-                if ("envMapIntensity" in ch.material) ch.material.envMapIntensity = 0.14;
-                if (ch.material.map && "encoding" in ch.material.map && THREE.sRGBEncoding) {
-                  ch.material.map.encoding = THREE.sRGBEncoding;
+              if (ch.isMesh) {
+                if (ch.geometry) ch.geometry.userData.shared = true;
+                if (ch.material) {
+                  ch.material.userData.shared = true;
+                  const nm = (ch.name || "").toLowerCase();
+                  if (nm.includes("grass") || nm.includes("sage") || nm.includes("flower")) {
+                    ch.material.side = THREE.DoubleSide;
+                  }
+                  if ("envMapIntensity" in ch.material) ch.material.envMapIntensity = 0.14;
+                  if (ch.material.map && "encoding" in ch.material.map && THREE.sRGBEncoding) {
+                    ch.material.map.encoding = THREE.sRGBEncoding;
+                  }
                 }
               }
             });
@@ -220,7 +226,7 @@ window.MirasLivingWorld = {
           undefined,
           () => resolve(null)
         );
-      }));
+      })).catch(() => null));
     }
     this._rockCachePromise = Promise.all(promises).then((list) => list.filter(Boolean));
     return this._rockCachePromise;
@@ -229,7 +235,8 @@ window.MirasLivingWorld = {
   populateSteppeDetails(parent, zoneId, colliders, qualityLevel = "high") {
     const T = window.MirasEnvTex;
     const rng = this._rng(zoneId.length * 733 + 19);
-    const mult = qualityLevel === "low" ? 0.42 : (qualityLevel === "medium" ? 0.72 : (qualityLevel === "ultra" ? 1.32 : 1.0));
+    const pSet = window.MirasPerf?.getSettings ? window.MirasPerf.getSettings(qualityLevel) : null;
+    const mult = pSet ? pSet.grassMult : (qualityLevel === "verylow" ? 0.30 : (qualityLevel === "low" ? 0.45 : (qualityLevel === "medium" ? 0.72 : (qualityLevel === "ultra" ? 1.25 : 1.0))));
 
     // A) Doğal kıvrımlı çim & kuru ot yaprak demetleri (eski sarı üçgen koniler tamamen kaldırıldı!)
     const tuftCount = Math.round(280 * mult);
@@ -241,6 +248,7 @@ window.MirasLivingWorld = {
       side: THREE.DoubleSide,
       envMapIntensity: 0.12
     });
+    tuftMat.userData.owned = true;
     const tuftInst = new THREE.InstancedMesh(tuftGeo, tuftMat, tuftCount);
     const dummy = new THREE.Object3D();
     const col = new THREE.Color();
@@ -275,7 +283,9 @@ window.MirasLivingWorld = {
     parent.add(tuftInst);
 
     // B) 8 GERÇEK BLENDER 3B KAYA + KEKİK ÇALISI + DOĞAL OT GRUBU (beyaz yarım küreler tamamen kaldırıldı!)
-    const clusterTarget = Math.round((zoneId === "divrigi" || zoneId === "kaleler" ? 38 : (zoneId === "kangal" ? 34 : 26)) * mult);
+    const baseRockCount = zoneId === "divrigi" || zoneId === "kaleler" ? 36 : (zoneId === "kangal" ? 30 : 24);
+    const maxRocks = pSet ? pSet.maxRocks : Math.round(baseRockCount * mult);
+    const clusterTarget = Math.min(baseRockCount, maxRocks);
     const placements = [];
     // Önceden belirlenmiş yol kenarı, duvar dibi ve bahçe kenarı noktaları (yürüyüş yolu %100 açık!)
     const curatedSpots = [
@@ -308,13 +318,15 @@ window.MirasLivingWorld = {
 
     this._loadRockClusterCache().then((templates) => {
       if (!templates || !templates.length || !holder.parent) return;
-      const castSh = qualityLevel !== "low";
+      const castSh = qualityLevel !== "verylow" && qualityLevel !== "low";
       placements.forEach((p, idx) => {
         const tpl = templates[(p.vIdx + idx) % templates.length];
         const inst = tpl.clone(true);
         inst.traverse((ch) => {
           if (ch.isMesh) {
-            ch.castShadow = castSh;
+            const nm = (ch.name || "").toLowerCase();
+            // Yalnızca ana kaya kütlesi (RockBody) gölge düşürür; ot/kekik/çiçek/çakıl için gölge kapalı!
+            ch.castShadow = castSh && nm.includes("rockbody");
             ch.receiveShadow = true;
           }
         });
@@ -450,7 +462,7 @@ window.MirasLivingWorld = {
     for (let i = 0; i < count; i++) {
       const g = new THREE.Group();
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.11, 7, 6), bodyMat);
-      b.scale.set(1.0, 0.78, 1.4); b.position.y = 0.12; b.castShadow = true;
+      b.scale.set(1.0, 0.78, 1.4); b.position.y = 0.12; b.castShadow = false;
       const h = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), bodyMat);
       h.position.set(0, 0.20, 0.13);
       g.add(b, h);
@@ -494,9 +506,10 @@ window.MirasLivingWorld = {
   },
 
   update(dt, timeSec) {
-    // 1) Yürüyen NPC'ler & el sanatları ustaları
+    // 1) Yürüyen NPC'ler & el sanatları ustaları (uzakta gizlenenler animasyon harcamaz!)
     for (let i = 0; i < this._npcs.length; i++) {
       const n = this._npcs[i];
+      if (!n.mesh?.visible) continue;
       const parts = n.mesh.userData.parts;
       if (n.role === "walker") {
         const tgt = n.waypoints[n.idx];
@@ -540,18 +553,21 @@ window.MirasLivingWorld = {
     // 3) Meydan güvercinleri hafif gagalama
     for (let i = 0; i < this._pigeons.length; i++) {
       const p = this._pigeons[i];
+      if (!p.grp?.visible) continue;
       p.grp.rotation.x = Math.max(0, Math.sin(timeSec * 3.1 + p.phase)) * 0.28;
     }
 
     // 4) Kedi kuyruk hareketi
     for (let i = 0; i < this._cats.length; i++) {
       const c = this._cats[i];
+      if (!c.tail?.parent?.visible) continue;
       c.tail.rotation.z = Math.sin(timeSec * 2.2 + c.phase) * 0.35;
     }
 
     // 5) Bacalardan yükselen hafif duman
     for (let i = 0; i < this._smokes.length; i++) {
       const s = this._smokes[i];
+      if (!s.mesh?.visible) continue;
       s.age = (s.age + dt * s.speed) % 1.0;
       const t = s.age;
       s.mesh.position.set(

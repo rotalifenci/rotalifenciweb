@@ -45,6 +45,18 @@ window.MirasWorldEngine = {
   walkPhase: 0,
   charModelRef: null,
   activeObjectUrls: [],
+  _activeEnvObjectUrls: [],
+  _activeCharObjectUrl: null,
+  _zoneBuildSeq: 0,
+  _charReady: false,
+  _priorityStopReady: false,
+  _forceReady: false,
+  _readyTimeoutId: null,
+  _bannerNormT: -1,
+  _minimapTimer: 99,
+  _hudTimer: 99,
+  _offscreenTimer: 99,
+  _lastMmState: "",
 
   // --------------------------------------------------------------------------
   // Başlatma
@@ -218,29 +230,39 @@ window.MirasWorldEngine = {
   },
 
   applyQuality(mode) {
-    this.progress.quality = mode;
-    let level = mode;
-    if (mode === "auto") {
+    const safeMode = mode || "auto";
+    this.progress.quality = safeMode;
+    if (window.MirasPerf?.applyTier) {
+      window.MirasPerf.activeMode = safeMode;
+      const level = safeMode === "auto"
+        ? window.MirasPerf.detectInitialTier(this.renderer)
+        : (window.MirasPerf.TIER_SETTINGS[safeMode] ? safeMode : "medium");
+      window.MirasPerf.applyTier(this, level);
+      this.saveProgress();
+      return;
+    }
+    let level = safeMode;
+    if (safeMode === "auto") {
       const mobile = window.innerWidth < 768 || navigator.maxTouchPoints > 1;
       level = mobile ? "low" : "high";
     }
     this._resolvedQuality = level;
-    if (level === "low") {
-      this.renderer.setPixelRatio(1);
+    if (level === "verylow" || level === "low") {
+      this.renderer.setPixelRatio(level === "verylow" ? 0.6 : 0.8);
       this.renderer.shadowMap.enabled = false;
-      this.scene.fog.density = 0.0029;
+      this.scene.fog.density = level === "verylow" ? 0.0034 : 0.0029;
     } else if (level === "medium") {
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.0));
       this.renderer.shadowMap.enabled = true;
       if (this.sunLight) this.sunLight.shadow.mapSize.set(1024, 1024);
       this.scene.fog.density = 0.0024;
     } else if (level === "ultra") {
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.25));
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       this.renderer.shadowMap.enabled = true;
       if (this.sunLight) this.sunLight.shadow.mapSize.set(2048, 2048);
       this.scene.fog.density = 0.0018;
     } else {
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.85));
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
       this.renderer.shadowMap.enabled = true;
       if (this.sunLight) this.sunLight.shadow.mapSize.set(2048, 2048);
       this.scene.fog.density = 0.0022;
@@ -254,6 +276,15 @@ window.MirasWorldEngine = {
   async buildZoneWorld(zoneId, preserveSavedPos = false) {
     const prevZone = this.progress.zone;
     this.progress.zone = zoneId;
+    const seq = ++this._zoneBuildSeq;
+    this._priorityStopReady = false;
+    this._minimapTimer = 99;
+
+    // Eski bölge IndexedDB blob URL'lerini serbest bırak (karakter URL'sine dokunulmaz!)
+    if (this._activeEnvObjectUrls?.length) {
+      this._activeEnvObjectUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch (_) {} });
+      this._activeEnvObjectUrls = [];
+    }
     this.clearGroup(this.envGroup);
     this.clearGroup(this.stopsGroup);
     this.clearGroup(this.routeGroup);
@@ -269,10 +300,12 @@ window.MirasWorldEngine = {
 
     // İsteğe bağlı özel yüklenmiş çevre .glb modeli (Yönetim Panelinden)
     const customEnvBlob = await window.MirasAssetDB.getBlob("env_glb");
+    if (seq !== this._zoneBuildSeq) return;
     if (customEnvBlob && this.gltfLoader) {
       const url = URL.createObjectURL(customEnvBlob);
-      this.activeObjectUrls.push(url);
+      this._activeEnvObjectUrls.push(url);
       this.gltfLoader.load(url, (gltf) => {
+        if (seq !== this._zoneBuildSeq) return;
         gltf.scene.traverse((c) => {
           if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; }
         });
@@ -282,8 +315,9 @@ window.MirasWorldEngine = {
 
     // Bölgedeki Durakları ve Altın Chevron Gezi Rotasını Oluştur
     const zoneStops = this.getZoneStops(zoneId);
+    if (!zoneStops.length) this._priorityStopReady = true;
     this.buildRoutePaths(zoneStops);
-    zoneStops.forEach((stop) => this.buildStopNode(stop));
+    zoneStops.forEach((stop, idx) => this.buildStopNode(stop, seq, idx === 0));
 
     // Bölgeye özel tarihî sokak başlangıç noktası (ilk esere ~17-20 m, doğrudan esere dönük!)
     const zSpawn = window.MirasZones3D?.getSpawn ? window.MirasZones3D.getSpawn(zoneId) : { x: 0, z: 3.5, rotY: Math.PI, camYaw: 0 };
@@ -668,6 +702,13 @@ window.MirasWorldEngine = {
 
   updateBanners(timeSec) {
     if (!this._bannerWaves || !this._bannerWaves.length) return;
+    if (this._resolvedQuality === "verylow") return;
+    // Normal güncellemesini ~15 Hz ile sınırla; uzaktayken atla (60 FPS CPU darboğazını giderir!)
+    if (timeSec - (this._bannerNormT || 0) < 0.066) return;
+    const px = this.characterGroup ? this.characterGroup.position.x : 0;
+    const pz = this.characterGroup ? this.characterGroup.position.z : 0;
+    if (Math.abs(px) > 40 || Math.abs(pz) > 45) return;
+    this._bannerNormT = timeSec;
     for (let i = 0; i < this._bannerWaves.length; i++) {
       const b = this._bannerWaves[i];
       const pos = b.mesh.geometry.attributes.position;
@@ -748,7 +789,7 @@ window.MirasWorldEngine = {
     });
   },
 
-  async buildStopNode(stop) {
+  async buildStopNode(stop, zoneSeq = this._zoneBuildSeq, isPriority = false) {
     const group = new THREE.Group();
     const terrainY = window.MirasEnvTex?.getHeight ? window.MirasEnvTex.getHeight(stop.x, stop.z, this.progress.zone || "divrigi") : 0;
     const stopBaseY = (stop.y || 0) + terrainY;
@@ -790,12 +831,24 @@ window.MirasWorldEngine = {
     sign.position.set(6.2, 1.35, 5.2);
     group.add(sign);
 
-    // Kayıtlı gerçek .glb varsa IndexedDB veya URL'den yükle; YOKSA SAHTE BİNA ÇİZME!
+    // Kayıtlı gerçek .glb varsa IndexedDB veya URL'den (ağ profiline göre LOD + Cache Storage) yükle; YOKSA SAHTE BİNA ÇİZME!
     const customBlob = await window.MirasAssetDB.getBlob(`stop_glb_${stop.id}`);
+    if (zoneSeq !== this._zoneBuildSeq) return;
     let urlToLoad = "";
+    let upgradeUrl = null;
     if (customBlob) {
       urlToLoad = URL.createObjectURL(customBlob);
-      this.activeObjectUrls.push(urlToLoad);
+      this._activeEnvObjectUrls.push(urlToLoad);
+    } else if (window.MirasPerf?.pickMonumentGlbUrl) {
+      const picked = window.MirasPerf.pickMonumentGlbUrl(stop);
+      urlToLoad = picked.initial || "";
+      upgradeUrl = picked.upgrade || null;
+      if (urlToLoad && window.MirasWorldData.normalizeModelUrl) {
+        urlToLoad = window.MirasWorldData.normalizeModelUrl(urlToLoad);
+      }
+      if (upgradeUrl && window.MirasWorldData.normalizeModelUrl) {
+        upgradeUrl = window.MirasWorldData.normalizeModelUrl(upgradeUrl);
+      }
     } else if (stop.glbUrl) {
       urlToLoad = window.MirasWorldData.normalizeModelUrl
         ? window.MirasWorldData.normalizeModelUrl(stop.glbUrl)
@@ -819,59 +872,91 @@ window.MirasWorldEngine = {
     );
     this.colliders.push(colBox);
 
-    if (urlToLoad && this.gltfLoader) {
-      this.gltfLoader.load(
-        urlToLoad,
-        (gltf) => {
-          const root = gltf.scene;
-          const raw = new THREE.Box3().setFromObject(root);
-          const rawSize = raw.getSize(new THREE.Vector3());
-          // Yalnızca Z-Up eski GLB'leri (ör. Çifte Minareli Medrese) döndür; Blender export_yup=True modelleri zaten Y-Up'tır
-          if (stop.id !== "divrigi-ulu-camii" && rawSize.z > rawSize.y * 1.15 && rawSize.z > 0) {
-            root.rotation.x = -Math.PI / 2;
-            root.updateMatrixWorld(true);
-          }
-          const b1 = new THREE.Box3().setFromObject(root);
-          const s1 = b1.getSize(new THREE.Vector3());
-          const maxDim = Math.max(s1.x, s1.y, s1.z) || 1;
-          const targetSize = stop.id === "cifte-minareli-medrese" ? 13.8 : (stop.id === "divrigi-ulu-camii" ? 20.5 : 9.5);
-          const sc = (targetSize / maxDim) * (stop.scale || 1);
-          root.scale.setScalar(sc);
-          // Divriği Ulu Camii Blender -X batı cephesi (iki taçkapı + çift külah + minare) glTF'te +Z'ye gelsin
-          if (stop.id === "divrigi-ulu-camii") {
-            root.rotation.y = Math.PI / 2;
-          }
-          root.updateMatrixWorld(true);
-          const b2 = new THREE.Box3().setFromObject(root);
-          const c2 = b2.getCenter(new THREE.Vector3());
-          root.position.x -= c2.x;
-          root.position.z -= c2.z;
-          root.position.y -= b2.min.y;
-          // Orijinal gömülü PBR dokularını ve kabartmaları koru (üzerine düz renk/prosedürel doku yazma!)
-          root.traverse((ch) => {
-            if (ch.isMesh) {
-              ch.castShadow = true;
-              ch.receiveShadow = true;
-              if (ch.material) {
-                if ("envMapIntensity" in ch.material) ch.material.envMapIntensity = 0.16;
-                if (ch.material.map && "encoding" in ch.material.map && THREE.sRGBEncoding) {
-                  ch.material.map.encoding = THREE.sRGBEncoding;
-                }
-              }
+    const mountStopRoot = (gltf, isUpgrade = false) => {
+      if (zoneSeq !== this._zoneBuildSeq) return;
+      const root = gltf.scene;
+      const raw = new THREE.Box3().setFromObject(root);
+      const rawSize = raw.getSize(new THREE.Vector3());
+      // Yalnızca Z-Up eski GLB'leri (ör. Çifte Minareli Medrese) döndür; Blender export_yup=True modelleri zaten Y-Up'tır
+      if (stop.id !== "divrigi-ulu-camii" && rawSize.z > rawSize.y * 1.15 && rawSize.z > 0) {
+        root.rotation.x = -Math.PI / 2;
+        root.updateMatrixWorld(true);
+      }
+      const b1 = new THREE.Box3().setFromObject(root);
+      const s1 = b1.getSize(new THREE.Vector3());
+      const maxDim = Math.max(s1.x, s1.y, s1.z) || 1;
+      const targetSize = stop.id === "cifte-minareli-medrese" ? 13.8 : (stop.id === "divrigi-ulu-camii" ? 20.5 : 9.5);
+      const sc = (targetSize / maxDim) * (stop.scale || 1);
+      root.scale.setScalar(sc);
+      // Divriği Ulu Camii Blender -X batı cephesi (iki taçkapı + çift külah + minare) glTF'te +Z'ye gelsin
+      if (stop.id === "divrigi-ulu-camii") {
+        root.rotation.y = Math.PI / 2;
+      }
+      root.updateMatrixWorld(true);
+      const b2 = new THREE.Box3().setFromObject(root);
+      const c2 = b2.getCenter(new THREE.Vector3());
+      root.position.x -= c2.x;
+      root.position.z -= c2.z;
+      root.position.y -= b2.min.y;
+      // Orijinal gömülü PBR dokularını ve kabartmaları koru (üzerine düz renk/prosedürel doku yazma!)
+      const castSh = this._resolvedQuality !== "verylow";
+      root.traverse((ch) => {
+        if (ch.isMesh) {
+          ch.castShadow = castSh;
+          ch.receiveShadow = true;
+          if (ch.material) {
+            if ("envMapIntensity" in ch.material) ch.material.envMapIntensity = 0.16;
+            if (ch.material.map && "encoding" in ch.material.map && THREE.sRGBEncoding) {
+              ch.material.map.encoding = THREE.sRGBEncoding;
             }
-          });
-          group.add(root);
+          }
+        }
+      });
+      if (isUpgrade && record._activeRoot) {
+        group.remove(record._activeRoot);
+      }
+      record._activeRoot = root;
+      group.add(root);
 
-          const wb = new THREE.Box3().setFromObject(root);
-          wb.getSize(record.size);
-          record.center.set(stop.x, stopBaseY + record.size.y * 0.45, stop.z);
-          record.hasRealGlb = true;
-        },
-        undefined,
-        () => this.addHonestPlaceholder(group, stop)
-      );
+      const wb = new THREE.Box3().setFromObject(root);
+      wb.getSize(record.size);
+      record.center.set(stop.x, stopBaseY + record.size.y * 0.45, stop.z);
+      record.hasRealGlb = true;
+      if (isPriority) this._priorityStopReady = true;
+    };
+
+    if (urlToLoad && this.gltfLoader) {
+      const dlP = window.MirasPerf?.loadAssetUrl ? window.MirasPerf.loadAssetUrl(urlToLoad, isPriority ? "high" : "normal") : Promise.resolve(urlToLoad);
+      dlP.then((resolvedUrl) => {
+        if (zoneSeq !== this._zoneBuildSeq) return;
+        this.gltfLoader.load(
+          resolvedUrl || urlToLoad,
+          (gltf) => {
+            mountStopRoot(gltf, false);
+            // Yavaş bağlantıda önce LOD2/LOD1 açılır, ardından arka planda kesintisiz tam detay modele yükselir!
+            if (upgradeUrl && zoneSeq === this._zoneBuildSeq) {
+              const upP = window.MirasPerf?.loadAssetUrl ? window.MirasPerf.loadAssetUrl(upgradeUrl, "low") : Promise.resolve(upgradeUrl);
+              upP.then((upBlobUrl) => {
+                if (zoneSeq !== this._zoneBuildSeq) return;
+                this.gltfLoader.load(upBlobUrl || upgradeUrl, (upGltf) => mountStopRoot(upGltf, true), undefined, () => {});
+              }).catch(() => {});
+            }
+          },
+          undefined,
+          () => {
+            if (zoneSeq !== this._zoneBuildSeq) return;
+            this.addHonestPlaceholder(group, stop);
+            if (isPriority) this._priorityStopReady = true;
+          }
+        );
+      }).catch(() => {
+        if (zoneSeq !== this._zoneBuildSeq) return;
+        this.addHonestPlaceholder(group, stop);
+        if (isPriority) this._priorityStopReady = true;
+      });
     } else {
       this.addHonestPlaceholder(group, stop);
+      if (isPriority) this._priorityStopReady = true;
     }
   },
 
@@ -919,6 +1004,15 @@ window.MirasWorldEngine = {
   // --------------------------------------------------------------------------
   async loadCharacter(charId) {
     this.progress.character = charId;
+    this._charReady = false;
+    this._forceReady = false;
+    if (this._readyTimeoutId) clearTimeout(this._readyTimeoutId);
+    // 12 sn güvenlik zaman aşımı: yavaş ağda sayaç sonsuza dek beklemez
+    this._readyTimeoutId = setTimeout(() => { this._forceReady = true; }, 12000);
+    if (this._activeCharObjectUrl) {
+      try { URL.revokeObjectURL(this._activeCharObjectUrl); } catch (_) {}
+      this._activeCharObjectUrl = null;
+    }
     this.clearGroup(this.characterGroup);
     this.characterMixer = null;
     this.characterActions = {};
@@ -933,11 +1027,12 @@ window.MirasWorldEngine = {
     }
     const blob = await window.MirasAssetDB.getBlob(`char_glb_${charId}`);
     let url = blob ? URL.createObjectURL(blob) : (window.MirasWorldData.normalizeModelUrl ? window.MirasWorldData.normalizeModelUrl(info.defaultGlb) : info.defaultGlb);
-    if (blob) this.activeObjectUrls.push(url);
+    if (blob) this._activeCharObjectUrl = url;
     const fallbackUrl = info.fallbackGlb ? (window.MirasWorldData.normalizeModelUrl ? window.MirasWorldData.normalizeModelUrl(info.fallbackGlb) : info.fallbackGlb) : "";
     let triedFallback = false;
 
     const onLoaded = (gltf) => {
+      this._charReady = true;
       const model = gltf.scene;
       const rawBox = new THREE.Box3().setFromObject(model);
       const rawSize = rawBox.getSize(new THREE.Vector3());
@@ -1013,6 +1108,7 @@ window.MirasWorldEngine = {
         return;
       }
       // Rastgele karakter çizme — yalnızca şık bir konum işaretleyici halkası koy
+      this._charReady = true;
       const disc = new THREE.Mesh(
         new THREE.CylinderGeometry(0.45, 0.45, 0.08, 24),
         new THREE.MeshBasicMaterial({ color: charId === "aybuke" ? 0x0d9488 : 0xc8102e })
@@ -1029,7 +1125,10 @@ window.MirasWorldEngine = {
     };
 
     if (this.gltfLoader && url) {
-      this.gltfLoader.load(url, onLoaded, undefined, onMissing);
+      const charP = window.MirasPerf?.loadAssetUrl ? window.MirasPerf.loadAssetUrl(url, "high") : Promise.resolve(url);
+      charP.then((resolvedUrl) => {
+        this.gltfLoader.load(resolvedUrl || url, onLoaded, undefined, onMissing);
+      }).catch(() => onMissing());
     } else {
       onMissing();
     }
@@ -1679,12 +1778,25 @@ window.MirasWorldEngine = {
   // --------------------------------------------------------------------------
   // Mini Harita, Pasaport, HUD & Rehber
   // --------------------------------------------------------------------------
-  drawMinimap() {
+  drawMinimap(force = false) {
     const cvs = document.getElementById("mwMinimapCanvas");
     if (!cvs) return;
+    // Mini harita yeniden boyutlandırma (sadece boyut değişirse — 60×/sn GPU bitmap tahsisini bitirir!)
+    const w = 220;
+    const h = 220;
+    if (cvs.width !== w || cvs.height !== h) {
+      cvs.width = w;
+      cvs.height = h;
+      force = true;
+    }
+    const pxRaw = this.characterGroup ? this.characterGroup.position.x : 0;
+    const pzRaw = this.characterGroup ? this.characterGroup.position.z : 0;
+    const yawRaw = this.characterGroup ? this.characterGroup.rotation.y : 0;
+    const stateKey = `${this.progress.zone}|${Math.round(pxRaw * 2)}|${Math.round(pzRaw * 2)}|${Math.round(yawRaw * 10)}|${this.progress.earnedStamps.length}`;
+    if (!force && stateKey === this._lastMmState) return;
+    this._lastMmState = stateKey;
+
     const ctx = cvs.getContext("2d");
-    const w = cvs.width = 220;
-    const h = cvs.height = 220;
     const scale = 2.45;
     const toX = (x) => w / 2 + x * scale;
     const toY = (z) => h / 2 + z * scale;
@@ -1795,7 +1907,11 @@ window.MirasWorldEngine = {
     }
     if (window.MirasJourney && this.progress.inWorld) {
       const st = window.MirasJourney.state;
-      if (!st.timerPaused && st.endTimestampMs > 0) {
+      const assetsReady = (this._charReady && this._priorityStopReady) || this._forceReady;
+      // İlk GLB modeller yüklenene kadar süreyi dondur (öğrenci yüklemede 0 sn kaybeder!)
+      if (!assetsReady && !st.timerPaused && st.remainingSeconds > 0 && st.routeStarted) {
+        st.endTimestampMs = Date.now() + st.remainingSeconds * 1000;
+      } else if (!st.timerPaused && st.endTimestampMs > 0) {
         st.remainingSeconds = Math.max(0, (st.endTimestampMs - Date.now()) / 1000);
       } else if (!st.timerPaused && st.remainingSeconds > 0 && st.routeStarted) {
         st.endTimestampMs = Date.now() + st.remainingSeconds * 1000;
@@ -2220,6 +2336,10 @@ window.MirasWorldEngine = {
   },
 
   clearGroup(grp) {
+    if (window.MirasPerf?.safeDisposeGroup) {
+      window.MirasPerf.safeDisposeGroup(grp);
+      return;
+    }
     while (grp.children.length > 0) grp.remove(grp.children[0]);
   },
 
@@ -2369,18 +2489,33 @@ window.MirasWorldEngine = {
     // Dikey telefonlarda ve masaüstünde önerilen 55–68° gerçekçi üçüncü şahıs görüş açısı
     this.camera.fov = aspect < 0.85 ? 68 : (aspect < 1.2 ? 62 : 58);
     this.camera.updateProjectionMatrix();
-    if (this.progress?.quality === "auto" || !this.progress?.quality) {
+    if (window.MirasPerf?.getSettings) {
+      const pRatio = window.MirasPerf.getSettings().pixelRatio;
+      this.renderer.setPixelRatio(pRatio);
+    } else if (this.progress?.quality === "auto" || !this.progress?.quality) {
       const isTouch = window.innerWidth < 768 || navigator.maxTouchPoints > 1;
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.5 : 2));
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.25 : 1.5));
     }
     this.renderer.setSize(w, h, false);
   },
 
+  getPerfReport() {
+    return window.MirasPerf?.getReport ? window.MirasPerf.getReport(this) : null;
+  },
+
   animate() {
     this.animId = requestAnimationFrame(() => this.animate());
-    const dt = Math.min(0.05, this.clock.getDelta());
+    const rawDt = this.clock.getDelta();
+    const tab = document.getElementById("tab-3d");
+    // Arka plan sekmesinde veya Atlas/diğer sekmeler açıkken 3B render tamamen durur!
+    if (document.hidden || !tab || !tab.classList.contains("active")) return;
+
+    const dt = Math.min(0.05, rawDt);
+    const assetsReady = (this._charReady && this._priorityStopReady) || this._forceReady;
     if (this.characterMixer) this.characterMixer.update(dt);
-    if (window.MirasNature3D) window.MirasNature3D.updateWind(this.clock.elapsedTime);
+    if (window.MirasNature3D && this._resolvedQuality !== "verylow") {
+      window.MirasNature3D.updateWind(this.clock.elapsedTime);
+    }
     if (window.MirasEnvTex?.updateAnimated) window.MirasEnvTex.updateAnimated(this.clock.elapsedTime);
     if (window.MirasLivingWorld) {
       window.MirasLivingWorld.update(dt, this.clock.elapsedTime);
@@ -2392,9 +2527,25 @@ window.MirasWorldEngine = {
     this.updateMovement(dt);
     this.updateCamera(dt);
     this.updateHotspotPositions();
-    this.updateJourneyHUD(dt);
-    this.updateOffscreenIndicator();
-    this.drawMinimap();
+
+    // Performans yöneticisi: FPS histerezisi + mesafeye bağlı gizleme (~5 Hz)
+    if (window.MirasPerf) {
+      window.MirasPerf.recordFrame(dt, this, !!this.progress?.inWorld && assetsReady);
+      window.MirasPerf.updateDistanceCulling(dt, this);
+    }
+
+    // HUD / Mini Harita / Ok göstergesi ~10 Hz ile sınırlı (saniyede 60 kez DOM/canvas çizimini keser!)
+    this._hudTimer = (this._hudTimer || 0) + dt;
+    if (this._hudTimer >= 0.1) {
+      this._hudTimer = 0;
+      this.updateJourneyHUD(dt);
+      this.updateOffscreenIndicator();
+    }
+    this._minimapTimer = (this._minimapTimer || 0) + dt;
+    if (this._minimapTimer >= 0.1) {
+      this._minimapTimer = 0;
+      this.drawMinimap(false);
+    }
 
     this.saveTimer += dt;
     if (this.saveTimer > 6) {

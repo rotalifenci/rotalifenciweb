@@ -98,13 +98,13 @@ window.MirasZones3D = {
     parent.add(t);
   },
 
-  _addWall(parent, colliders, x, z, w, h, d, ry, stoneMat, zoneId) {
+  _addWall(parent, colliders, x, z, w, h, d, ry, stoneMat, zoneId, cast = true) {
     const T = window.MirasEnvTex;
     const y = T.getHeight(x, z, zoneId);
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), stoneMat);
     m.position.set(x, y + h / 2 - 0.25, z);
     m.rotation.y = ry;
-    m.castShadow = true;
+    m.castShadow = cast;
     m.receiveShadow = true;
     parent.add(m);
     if (colliders) {
@@ -166,19 +166,21 @@ window.MirasZones3D = {
     }
 
     // 2. ORTA ÇEVRE MAHALLE KÜTLELERİ (50–100 m — BEYAZ KÜP YOK!)
-    const midCount = q === "low" ? 16 : (q === "medium" ? 22 : (q === "ultra" ? 36 : 28));
+    const pSet = window.MirasPerf?.getSettings ? window.MirasPerf.getSettings(q) : null;
+    const midCount = pSet ? pSet.midCount : (q === "verylow" ? 12 : (q === "low" ? 16 : (q === "medium" ? 22 : (q === "ultra" ? 34 : 28))));
     env.add(B.createMidgroundHouseCluster(zoneId.length * 419 + 77, midCount, 40, 82, zoneId));
 
-    // 3. BOZKIR OT/ÇALI/KAYA (InstancedMesh) & KUŞLAR
+    // 3. BOZKIR OT/ÇALI/KAYA (InstancedMesh + 8 optimize GLB) & KUŞLAR
     L.populateSteppeDetails(env, zoneId, colliders, q);
-    L.addSoaringBirds(env, q === "low" ? 4 : 9, zoneId === "kaleler" ? 18 : 22, 26);
+    const birdCount = q === "verylow" ? 2 : (q === "low" ? 4 : (q === "medium" ? 7 : (q === "ultra" ? 12 : 9)));
+    L.addSoaringBirds(env, birdCount, zoneId === "kaleler" ? 18 : 22, 26);
 
-    // 4. Doğal dış yürüme sınırı (alçak taş bahçe/teras duvarı) — boş harita kenarı asla görünmez
+    // 4. Doğal dış yürüme sınırı (alçak taş bahçe/teras duvarı) — uzak duvarlarda gölge kapalı
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * Math.PI * 2;
       const rr = 48;
       if (zoneId === "kopruler" && Math.abs(Math.sin(a) * rr + 6) < 16) continue;
-      this._addWall(env, null, Math.cos(a) * rr, Math.sin(a) * rr, 19, 1.4, 0.9, -a + Math.PI / 2, stoneWallMat, zoneId);
+      this._addWall(env, null, Math.cos(a) * rr, Math.sin(a) * rr, 19, 1.4, 0.9, -a + Math.PI / 2, stoneWallMat, zoneId, false);
     }
   },
 

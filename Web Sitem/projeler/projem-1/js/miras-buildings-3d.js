@@ -33,6 +33,17 @@ window.MirasBuildings3D = {
     };
   },
 
+  _boxGeoCache: {},
+
+  _getBoxGeo(w, h, d) {
+    const key = `${w.toFixed(2)}_${h.toFixed(2)}_${d.toFixed(2)}`;
+    if (this._boxGeoCache[key]) return this._boxGeoCache[key];
+    const geo = new THREE.BoxGeometry(w, h, d);
+    geo.userData.shared = true;
+    this._boxGeoCache[key] = geo;
+    return geo;
+  },
+
   _mats() {
     if (this._m) return this._m;
     this._m = {
@@ -47,11 +58,12 @@ window.MirasBuildings3D = {
       sack: new THREE.MeshStandardMaterial({ color: 0xb79d73, roughness: 0.95 }),
       water: new THREE.MeshStandardMaterial({ color: 0x3b8ea5, roughness: 0.14, metalness: 0.25, transparent: true, opacity: 0.82 })
     };
+    Object.values(this._m).forEach((m) => { m.userData.shared = true; });
     return this._m;
   },
 
   _addBox(parent, w, h, d, x, y, z, mat, cast = true) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    const m = new THREE.Mesh(this._getBoxGeo(w, h, d), mat);
     m.position.set(x, y, z);
     m.castShadow = cast;
     m.receiveShadow = true;
@@ -150,7 +162,7 @@ window.MirasBuildings3D = {
       this._addBox(cg, 0.14, ch, 0.14, cw / 2 - 0.06, 0, cd / 2 - 0.06, woodMat, false);
       // Alt eğik ahşap payanda (bracket)
       [-cw * 0.36, cw * 0.36].forEach((bx) => {
-        const br = this._addBox(cg, 0.16, 1.05, 0.16, bx, -ch / 2 - 0.35, cd * 0.12, woodMat, true);
+        const br = this._addBox(cg, 0.16, 1.05, 0.16, bx, -ch / 2 - 0.35, cd * 0.12, woodMat, false);
         br.rotation.x = 0.58;
       });
       this._addWindow(cg, -cw * 0.24, 0.08, cd / 2 + 0.04, 0, woodMat, shutterMat, 0.78, 1.25);
@@ -209,7 +221,7 @@ window.MirasBuildings3D = {
       grp.add(awning);
       // Tente direkleri
       [-w * 0.4, w * 0.4].forEach((px) => {
-        this._addBox(grp, 0.08, 2.55, 0.08, px, 1.275, d / 2 + 1.34, woodMat, true);
+        this._addBox(grp, 0.08, 2.55, 0.08, px, 1.275, d / 2 + 1.34, woodMat, false);
       });
 
       // Esnaf özel detayları!
@@ -219,7 +231,7 @@ window.MirasBuildings3D = {
         for (let i = 0; i < 4; i++) {
           const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.12, 0.28, 10), i % 2 ? M.copper : M.brass);
           pot.position.set(-w * 0.12 - 0.7 + i * 0.46, 0.86, d / 2 + 0.65);
-          pot.castShadow = true; grp.add(pot);
+          pot.castShadow = false; grp.add(pot);
         }
         const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.04, 16), M.copper);
         tray.rotation.x = Math.PI / 2;
@@ -444,7 +456,7 @@ window.MirasBuildings3D = {
     this._addBox(g, 2.0, 0.1, 0.56, 0, 0.44, 0, wood, true);
     this._addBox(g, 2.0, 0.42, 0.08, 0, 0.72, -0.24, wood, true);
     [-0.82, 0.82].forEach((lx) => {
-      this._addBox(g, 0.08, 0.44, 0.52, lx, 0.22, 0, iron, true);
+      this._addBox(g, 0.08, 0.44, 0.52, lx, 0.22, 0, iron, false);
       this._addBox(g, 0.08, 0.36, 0.08, lx, 0.62, -0.24, iron, false);
     });
     return g;

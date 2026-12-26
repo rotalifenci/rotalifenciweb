@@ -46,7 +46,7 @@ class Sivas3DViewer {
       preserveDrawingBuffer: true
     });
     this.renderer.setSize(width, height);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -214,26 +214,32 @@ class Sivas3DViewer {
 
     const loader = new THREE.GLTFLoader();
     this.showLoading(0, `${monument.name} yükleniyor...`);
+    const fetchP = window.MirasPerf?.loadAssetUrl ? window.MirasPerf.loadAssetUrl(modelUrl, "high") : Promise.resolve(modelUrl);
 
-    loader.load(
-      modelUrl,
-      (gltf) => {
-        if (this.currentMonument?.id !== monument.id) return;
-        this.hideStatus();
-        this.applyLoadedGLB(gltf.scene, monument);
-      },
-      (xhr) => {
-        if (this.currentMonument?.id !== monument.id) return;
-        if (xhr && xhr.lengthComputable && xhr.total > 0) {
-          this.showLoading((xhr.loaded / xhr.total) * 100, `${monument.name} yükleniyor...`);
+    fetchP.then((resolvedUrl) => {
+      if (this.currentMonument?.id !== monument.id) return;
+      loader.load(
+        resolvedUrl || modelUrl,
+        (gltf) => {
+          if (this.currentMonument?.id !== monument.id) return;
+          this.hideStatus();
+          this.applyLoadedGLB(gltf.scene, monument);
+        },
+        (xhr) => {
+          if (this.currentMonument?.id !== monument.id) return;
+          if (xhr && xhr.lengthComputable && xhr.total > 0) {
+            this.showLoading((xhr.loaded / xhr.total) * 100, `${monument.name} yükleniyor...`);
+          }
+        },
+        () => {
+          if (this.currentMonument?.id !== monument.id) return;
+          // Fallback olarak eski bloklu/prosedürel modele KESİNLİKLE dönme!
+          this.showWaitingMessage(modelUrl);
         }
-      },
-      () => {
-        if (this.currentMonument?.id !== monument.id) return;
-        // Fallback olarak eski bloklu/prosedürel modele KESİNLİKLE dönme!
-        this.showWaitingMessage(modelUrl);
-      }
-    );
+      );
+    }).catch(() => {
+      if (this.currentMonument?.id === monument.id) this.showWaitingMessage(modelUrl);
+    });
 
     this.updateRealOverlayView();
   }
@@ -526,6 +532,7 @@ class Sivas3DViewer {
 
   animate() {
     requestAnimationFrame(() => this.animate());
+    if (document.hidden || !this.container || this.container.offsetParent === null) return;
     if (this.controls) this.controls.update();
     if (this.renderer && this.scene && this.camera) {
       this.renderer.render(this.scene, this.camera);

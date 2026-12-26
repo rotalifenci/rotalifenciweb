@@ -78,7 +78,7 @@ window.Lab3DController = {
   startCamLoop() {
     const tick = () => {
       requestAnimationFrame(tick);
-      if (!this.camAnim) return;
+      if (document.hidden || !this.camAnim) return;
       const v = this.getViewer();
       if (!v) return;
       this.camAnim.t = Math.min(1, this.camAnim.t + 0.045);
