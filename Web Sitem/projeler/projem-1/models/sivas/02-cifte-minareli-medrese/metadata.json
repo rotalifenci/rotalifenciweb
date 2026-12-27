@@ -1,0 +1,44 @@
+{
+  "id": "cifte-minareli-medrese",
+  "name": "Çifte Minareli Medrese",
+  "version": "1.0.0",
+  "method": "Blender 5.3.1 photo-measured architectural modeling + cropped real Kufic/relief maps (from 10 uploaded reference photos)",
+  "accuracy": "Eğitim amaçlı 3B canlandırma (10 gerçek fotoğraf esas alınmıştır)",
+  "dimensionsMeters": {
+    "widthX": 35.86,
+    "depthY": 13.88,
+    "heightZ": 36.45,
+    "minZ": 0.0
+  },
+  "lod0": {
+    "file": "model.glb",
+    "bytes": 1997244,
+    "verts": 3852,
+    "polys": 2372,
+    "meshCount": 223
+  },
+  "lod1": {
+    "file": "model-lod1.glb",
+    "bytes": 1911948
+  },
+  "lod2": {
+    "file": "model-lod2.glb",
+    "bytes": 1847272
+  },
+  "collision": {
+    "file": "collision.glb",
+    "bytes": 1464
+  },
+  "referenceCount": 10,
+  "verifiedParts": [
+    "Anıtsal ön taş cephe ve çıkıntılı taçkapı (kademeli mukarnaslı kavsara, taş kabartma bordürler, 3 kabartma rozet, ahşap çift kanatlı kapı)",
+    "İki yanda oymalı taş nişler, ahşap kapaklı alt/üst pencereler ve silindirik yivli köşe kuleleri",
+    "Kare tuğla kaideli, yivli ve firuze çini bezemeli çifte tuğla minareler, şerefeler, petekler ve açık gri metal külahlar",
+    "Arka (doğu) cephede gerçek fotoğraftan kırpılmış kare ma'kılî Kûfî firuze çini panolar, dış yanlarda yuvarlak firuze madalyonlar",
+    "Eğimli moloz taş arka kanat duvarları, sivri kemerli arka kapı, simetrik payanda/merdiven kemerleri ve alçak avlu temel izleri"
+  ],
+  "estimatedParts": [
+    "19. yüzyıl sonunda yıkılan dört eyvanlı asıl medrese bölümü yalnızca alçak arkeolojik temel izleriyle temsil edilmiştir",
+    "Kûfî pano dışındaki bazı taş kabartma panolar yakın plan gerçek dokudan döşenerek oluşturulmuştur"
+  ]
+}

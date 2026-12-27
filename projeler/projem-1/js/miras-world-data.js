@@ -170,7 +170,7 @@ window.MirasWorldData = {
 
   _makeStopObj(m, layout) {
     const builtInGlb = {
-      "cifte-minareli-medrese": "models/cifte-minareli-medrese.glb",
+      "cifte-minareli-medrese": "models/sivas/02-cifte-minareli-medrese/model.glb?v=1",
       "divrigi-ulu-camii": "models/sivas/01-divrigi-ulu-camii/model.glb?v=2",
       "sivas-ulu-camii": "models/sivas/03-sivas-ulu-camii/model.glb?v=1"
     };

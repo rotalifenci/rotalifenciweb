@@ -283,6 +283,7 @@ window.MirasPerf = {
     if (!stop) return { initial: "", upgrade: null };
     const lodMap = {
       "divrigi-ulu-camii": { dir: "models/sivas/01-divrigi-ulu-camii", v: "v=2" },
+      "cifte-minareli-medrese": { dir: "models/sivas/02-cifte-minareli-medrese", v: "v=1" },
       "sivas-ulu-camii": { dir: "models/sivas/03-sivas-ulu-camii", v: "v=1" }
     };
     const entry = lodMap[stop.id];
