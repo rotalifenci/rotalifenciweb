@@ -1,0 +1,44 @@
+{
+  "id": "sivas-arkeoloji-muzesi",
+  "name": "Sivas Arkeoloji Müzesi",
+  "version": "1.0.0",
+  "method": "Blender 5.3.1 photo-measured architectural modeling + embedded PBR maps (from 7 uploaded reference photos)",
+  "accuracy": "Eğitim amaçlı 3B canlandırma (7 gerçek fotoğraf esas alınmıştır; modern gişe, çit, araç ve ağaçlar hariçtir)",
+  "dimensionsMeters": {
+    "widthX": 45.5,
+    "depthY": 21.2,
+    "heightZ": 9.32,
+    "minZ": 0.0
+  },
+  "lod0": {
+    "file": "model.glb",
+    "bytes": 581232,
+    "verts": 2086,
+    "polys": 1235,
+    "meshCount": 96
+  },
+  "lod1": {
+    "file": "model-lod1.glb",
+    "bytes": 556044
+  },
+  "lod2": {
+    "file": "model-lod2.glb",
+    "bytes": 523512
+  },
+  "collision": {
+    "file": "collision.glb",
+    "bytes": 1468
+  },
+  "referenceCount": 7,
+  "verifiedParts": [
+    "Simetrik U-planlı tarihî Sanat Mektebi dış kütlesi (orta ana blok + iki ileri uzanan yan kanat)",
+    "Gri-bej kesme taş subasman, krem-sarı sıvalı cephe, yatay taş silme ve taş köşe zincirleri",
+    "Merkezi kesme taş giriş portalı, 'MÜZE' kitabesi, demir kafesli çift kapı ve 5 basamaklı taş merdiven",
+    "Sivri kemerli taş söveli ve demir parmaklıklı pencereler (orta cephede 4, yan kanatlarda ikiz pencere)",
+    "Alaturka kiremit kırma çatı, geniş koyu ahşap saçaklar, eğik ahşap payandalar, çatı feneri ve baca"
+  ],
+  "estimatedParts": [
+    "Arka cephe pencere düzeni ön cephe oranlarına göre tamamlanmıştır",
+    "İç mekân sergi salonu (fotoğraf #1) ve bahçe sundurması (fotoğraf #4) dış yapı modeline dâhil edilmemiştir"
+  ]
+}

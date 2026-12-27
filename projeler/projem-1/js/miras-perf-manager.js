@@ -285,7 +285,8 @@ window.MirasPerf = {
       "divrigi-ulu-camii": { dir: "models/sivas/01-divrigi-ulu-camii", v: "v=2" },
       "cifte-minareli-medrese": { dir: "models/sivas/02-cifte-minareli-medrese", v: "v=1" },
       "sivas-ulu-camii": { dir: "models/sivas/03-sivas-ulu-camii", v: "v=1" },
-      "alacahan-kervansarayi": { dir: "models/sivas/18-alacahan-kervansarayi", v: "v=1" }
+      "alacahan-kervansarayi": { dir: "models/sivas/18-alacahan-kervansarayi", v: "v=1" },
+      "sivas-arkeoloji-muzesi": { dir: "models/sivas/10-sivas-arkeoloji-muzesi", v: "v=1" }
     };
     const entry = lodMap[stop.id];
     if (entry) {

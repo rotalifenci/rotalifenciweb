@@ -158,7 +158,8 @@ window.MirasWorldData = {
       { id: "mihrali-bey-konagi", x: -14, z: -11, rotY: 0.4, scale: 1.0, order: 1, zone: "diger" },
       { id: "kemankes-kara-mustafa-pasa-camii", x: 14, z: -11, rotY: -0.4, scale: 1.0, order: 2, zone: "diger" },
       { id: "altinyayla-merkez-camii", x: 0, z: -16, rotY: 0, scale: 1.0, order: 3, zone: "diger" },
-      { id: "somuncu-baba-degirmeni", x: 0, z: 12, rotY: Math.PI, scale: 1.0, order: 4, zone: "diger" }
+      { id: "somuncu-baba-degirmeni", x: 0, z: 12, rotY: Math.PI, scale: 1.0, order: 4, zone: "diger" },
+      { id: "sivas-arkeoloji-muzesi", x: -16, z: 10, rotY: Math.PI * 0.72, scale: 1.0, order: 5, zone: "diger" }
     ];
     otherSpots.forEach((f) => {
       const m = mons.find((x) => x.id === f.id);
@@ -173,7 +174,8 @@ window.MirasWorldData = {
       "cifte-minareli-medrese": "models/sivas/02-cifte-minareli-medrese/model.glb?v=1",
       "divrigi-ulu-camii": "models/sivas/01-divrigi-ulu-camii/model.glb?v=2",
       "sivas-ulu-camii": "models/sivas/03-sivas-ulu-camii/model.glb?v=1",
-      "alacahan-kervansarayi": "models/sivas/18-alacahan-kervansarayi/model.glb?v=1"
+      "alacahan-kervansarayi": "models/sivas/18-alacahan-kervansarayi/model.glb?v=1",
+      "sivas-arkeoloji-muzesi": "models/sivas/10-sivas-arkeoloji-muzesi/model.glb?v=1"
     };
     const defaultGlb = builtInGlb[m.id] || this.normalizeModelUrl(m.glbUrl || "");
     const rawHotspots = (m.hotspots && m.hotspots.length ? m.hotspots : [
