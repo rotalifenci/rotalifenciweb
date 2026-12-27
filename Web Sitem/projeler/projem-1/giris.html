@@ -2,27 +2,34 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>PROJEM 1 — Giriş | Rotalı Fenci</title>
+  <script src="/projeler/projem-1/js/miras-device-adapter.js?v=2"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f1f5f9; color: #0f172a; padding: 18px; }
-    .card { width: min(440px, 100%); background: #fff; border: 1px solid #cbd5e1; border-radius: 20px; overflow: hidden; box-shadow: 0 22px 54px rgba(15,23,42,.14); }
-    .cover { height: 180px; background: linear-gradient(135deg,#0f172a,#c8102e); position: relative; display: flex; align-items: flex-end; padding: 18px; color: #fff; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; min-height: 100dvh; display: flex; align-items: center; justify-content: center; background: #f1f5f9; color: #0f172a; padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
+    .card { width: min(460px, 100%); background: #fff; border: 1px solid #cbd5e1; border-radius: 20px; overflow: hidden; box-shadow: 0 22px 54px rgba(15,23,42,.14); }
+    .cover { height: clamp(148px, 24vh, 210px); background: linear-gradient(135deg,#0f172a,#c8102e); position: relative; display: flex; align-items: flex-end; padding: 18px; color: #fff; }
     .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
     .cover-txt { position: relative; z-index: 2; }
     .badge { display: inline-block; font-size: 11px; font-weight: 800; background: #f59e0b; color: #0f172a; padding: 3px 10px; border-radius: 99px; margin-bottom: 6px; }
     .body { padding: 24px 22px; }
-    label { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; color: #334155; }
+    label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; color: #334155; }
     .field { position: relative; margin-bottom: 14px; }
-    input { width: 100%; height: 46px; padding: 0 42px 0 14px; border: 1.5px solid #cbd5e1; border-radius: 11px; font-size: 15px; }
+    input { width: 100%; height: 48px; padding: 0 46px 0 14px; border: 1.5px solid #cbd5e1; border-radius: 11px; font-size: 16px; }
     input:focus { outline: none; border-color: #c8102e; box-shadow: 0 0 0 3px rgba(200,16,46,.12); }
-    .eye { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #64748b; cursor: pointer; font-size: 16px; }
-    .btn { width: 100%; height: 46px; border: none; border-radius: 11px; background: #c8102e; color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #64748b; cursor: pointer; font-size: 17px; width: 40px; height: 40px; }
+    .btn { width: 100%; min-height: 48px; border: none; border-radius: 11px; background: #c8102e; color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; }
     .btn:hover { background: #a80d26; }
-    .btn-ghost { width: 100%; height: 40px; border: 1px solid #cbd5e1; border-radius: 11px; background: #f8fafc; color: #0f172a; font-size: 13.5px; font-weight: 700; cursor: pointer; margin-top: 8px; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px; }
-    .err { display: none; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 9px; padding: 9px 12px; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+    .btn-ghost { width: 100%; min-height: 44px; border: 1px solid #cbd5e1; border-radius: 11px; background: #f8fafc; color: #0f172a; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .err { display: none; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 9px; padding: 9px 12px; font-size: 13.5px; font-weight: 600; margin-bottom: 12px; }
+    html[data-device-mode="smartboard"] .card { width: min(640px, 100%); }
+    html[data-device-mode="smartboard"] h1 { font-size: 36px !important; }
+    html[data-device-mode="smartboard"] label { font-size: 22px; }
+    html[data-device-mode="smartboard"] input { height: 64px; font-size: 24px; }
+    html[data-device-mode="smartboard"] .btn, html[data-device-mode="smartboard"] .btn-ghost { min-height: 62px; font-size: 22px; }
+    html[data-kb-open="true"] body { align-items: flex-start; padding-top: 16px; }
   </style>
 </head>
 <body>

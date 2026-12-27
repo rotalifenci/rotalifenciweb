@@ -171,7 +171,8 @@ window.MirasWorldData = {
   _makeStopObj(m, layout) {
     const builtInGlb = {
       "cifte-minareli-medrese": "models/cifte-minareli-medrese.glb",
-      "divrigi-ulu-camii": "models/sivas/01-divrigi-ulu-camii/model.glb?v=2"
+      "divrigi-ulu-camii": "models/sivas/01-divrigi-ulu-camii/model.glb?v=2",
+      "sivas-ulu-camii": "models/sivas/03-sivas-ulu-camii/model.glb?v=1"
     };
     const defaultGlb = builtInGlb[m.id] || this.normalizeModelUrl(m.glbUrl || "");
     const rawHotspots = (m.hotspots && m.hotspots.length ? m.hotspots : [

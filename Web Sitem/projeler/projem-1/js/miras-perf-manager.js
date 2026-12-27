@@ -40,6 +40,8 @@ window.MirasPerf = {
   _lastReport: null,
 
   isMobileOrBoard() {
+    const dm = document.documentElement?.getAttribute("data-device-mode");
+    if (dm === "phone" || dm === "tablet" || dm === "smartboard") return true;
     return window.innerWidth < 900 || (navigator.maxTouchPoints > 1 && window.innerWidth < 1400);
   },
 
@@ -279,21 +281,26 @@ window.MirasPerf = {
 
   pickMonumentGlbUrl(stop) {
     if (!stop) return { initial: "", upgrade: null };
-    if (stop.id === "divrigi-ulu-camii") {
+    const lodMap = {
+      "divrigi-ulu-camii": { dir: "models/sivas/01-divrigi-ulu-camii", v: "v=2" },
+      "sivas-ulu-camii": { dir: "models/sivas/03-sivas-ulu-camii", v: "v=1" }
+    };
+    const entry = lodMap[stop.id];
+    if (entry) {
       const net = this.getNetworkProfile();
       if (net.monumentLod === "lod2") {
         return {
-          initial: "models/sivas/01-divrigi-ulu-camii/model-lod2.glb?v=2",
-          upgrade: "models/sivas/01-divrigi-ulu-camii/model.glb?v=2"
+          initial: `${entry.dir}/model-lod2.glb?${entry.v}`,
+          upgrade: `${entry.dir}/model.glb?${entry.v}`
         };
       }
       if (net.monumentLod === "lod1") {
         return {
-          initial: "models/sivas/01-divrigi-ulu-camii/model-lod1.glb?v=2",
-          upgrade: "models/sivas/01-divrigi-ulu-camii/model.glb?v=2"
+          initial: `${entry.dir}/model-lod1.glb?${entry.v}`,
+          upgrade: `${entry.dir}/model.glb?${entry.v}`
         };
       }
-      return { initial: "models/sivas/01-divrigi-ulu-camii/model.glb?v=2", upgrade: null };
+      return { initial: `${entry.dir}/model.glb?${entry.v}`, upgrade: null };
     }
     return { initial: stop.glbUrl || "", upgrade: null };
   },

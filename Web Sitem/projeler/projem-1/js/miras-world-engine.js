@@ -73,7 +73,9 @@ window.MirasWorldEngine = {
     this.gltfLoader = THREE.GLTFLoader ? new THREE.GLTFLoader() : null;
 
     this.setupScene();
-    this.applyQuality(this.progress.quality || "auto");
+    const savedQual = window.MirasDeviceAdapter?.prefs?.qualityMode;
+    this.applyQuality((savedQual && savedQual !== "auto") ? savedQual : (this.progress.quality || "auto"));
+    if (window.MirasPlaqueSystem?.init) window.MirasPlaqueSystem.init(this);
     this.buildZoneWorld(this.progress.zone || "divrigi", true);
     this.bindInput();
     this.bindUI();
@@ -291,6 +293,7 @@ window.MirasWorldEngine = {
     this.loadedStopMeshes = [];
     this.colliders = [];
     this.clearHotspots();
+    if (window.MirasPlaqueSystem?.reset) window.MirasPlaqueSystem.reset();
 
     if (window.MirasZones3D?.buildZone) {
       window.MirasZones3D.buildZone(this, zoneId);
@@ -871,6 +874,9 @@ window.MirasWorldEngine = {
       new THREE.Vector3(stop.x + 3.6, 6, stop.z + 3.2)
     );
     this.colliders.push(colBox);
+    if (window.MirasPlaqueSystem?.attachForStop) {
+      window.MirasPlaqueSystem.attachForStop(stop, group, stopBaseY, zoneSeq);
+    }
 
     const mountStopRoot = (gltf, isUpgrade = false) => {
       if (zoneSeq !== this._zoneBuildSeq) return;
@@ -878,14 +884,16 @@ window.MirasWorldEngine = {
       const raw = new THREE.Box3().setFromObject(root);
       const rawSize = raw.getSize(new THREE.Vector3());
       // Yalnızca Z-Up eski GLB'leri (ör. Çifte Minareli Medrese) döndür; Blender export_yup=True modelleri zaten Y-Up'tır
-      if (stop.id !== "divrigi-ulu-camii" && rawSize.z > rawSize.y * 1.15 && rawSize.z > 0) {
+      if (stop.id !== "divrigi-ulu-camii" && stop.id !== "sivas-ulu-camii" && rawSize.z > rawSize.y * 1.15 && rawSize.z > 0) {
         root.rotation.x = -Math.PI / 2;
         root.updateMatrixWorld(true);
       }
       const b1 = new THREE.Box3().setFromObject(root);
       const s1 = b1.getSize(new THREE.Vector3());
       const maxDim = Math.max(s1.x, s1.y, s1.z) || 1;
-      const targetSize = stop.id === "cifte-minareli-medrese" ? 13.8 : (stop.id === "divrigi-ulu-camii" ? 20.5 : 9.5);
+      const targetSize = stop.id === "cifte-minareli-medrese"
+        ? 13.8
+        : (stop.id === "divrigi-ulu-camii" ? 20.5 : (stop.id === "sivas-ulu-camii" ? 19.5 : 9.5));
       const sc = (targetSize / maxDim) * (stop.scale || 1);
       root.scale.setScalar(sc);
       // Divriği Ulu Camii Blender -X batı cephesi (iki taçkapı + çift külah + minare) glTF'te +Z'ye gelsin
@@ -1202,7 +1210,8 @@ window.MirasWorldEngine = {
     window.addEventListener("keydown", (e) => {
       const tab = document.getElementById("tab-3d");
       if (!tab || !tab.classList.contains("active")) return;
-      const modalOpen = document.getElementById("mwInfoModal")?.classList.contains("open");
+      const modalOpen = document.getElementById("mwInfoModal")?.classList.contains("open") ||
+        document.getElementById("mwPlaqueModal")?.classList.contains("open");
       if (modalOpen) { clearInputs(); return; }
       const tag = (e.target.tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select") return;
@@ -1271,6 +1280,31 @@ window.MirasWorldEngine = {
         this.camDist = THREE.MathUtils.clamp(this.camDist + e.deltaY * 0.008, 1.5, 12.0);
       }
     }, { passive: false });
+
+    // İki parmakla yakınlaştırma/uzaklaştırma (Pinch-to-Zoom — Telefon/Tablet/Akıllı Tahta)
+    let pinchDist = null;
+    const touchDist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    el.addEventListener("touchstart", (e) => {
+      if (e.touches && e.touches.length === 2) {
+        pinchDist = touchDist(e.touches);
+        this.isDraggingCam = false;
+      }
+    }, { passive: true });
+    el.addEventListener("touchmove", (e) => {
+      if (e.touches && e.touches.length === 2 && pinchDist !== null) {
+        e.preventDefault();
+        const d = touchDist(e.touches);
+        const delta = (pinchDist - d) * 0.025;
+        pinchDist = d;
+        if (this.inspectingStop) {
+          this.inspectDist = THREE.MathUtils.clamp(this.inspectDist + delta * 1.4, 4.2, 22);
+        } else {
+          this.camDist = THREE.MathUtils.clamp(this.camDist + delta, 1.5, 12.0);
+        }
+      }
+    }, { passive: false });
+    el.addEventListener("touchend", () => { pinchDist = null; }, { passive: true });
+    el.addEventListener("touchcancel", () => { pinchDist = null; }, { passive: true });
 
     // Çoklu dokunma destekli şeffaf Sanal Joystick (360° kamera-bağıl hareket)
     const joy = document.getElementById("mwJoystick");
@@ -1406,7 +1440,8 @@ window.MirasWorldEngine = {
 
   updateMovement(dt) {
     if (this.inspectingStop) return;
-    if (document.getElementById("mwInfoModal")?.classList.contains("open")) {
+    if (document.getElementById("mwInfoModal")?.classList.contains("open") ||
+        document.getElementById("mwPlaqueModal")?.classList.contains("open")) {
       this._currentSpeed = 0;
       this.playAnim("idle", 1.0);
       return;
@@ -1578,6 +1613,9 @@ window.MirasWorldEngine = {
   triggerInteract() {
     if (this.inspectingStop) {
       this.exitInspectMode();
+      return;
+    }
+    if (window.MirasPlaqueSystem?.tryInteractNearest?.()) {
       return;
     }
     if (this.nearbyStop) {
@@ -2259,15 +2297,24 @@ window.MirasWorldEngine = {
     const nm = this.progress.character === "aybuke" ? "Aybüke" : "Eren";
     const stops = this.config.stops || [];
     const stamps = stops.filter((s) => this.progress.earnedStamps.includes(s.id));
+    const plaqueReads = Array.isArray(this.progress.plaqueReadIds) ? this.progress.plaqueReadIds : [];
+    const plaqueAudios = Array.isArray(this.progress.plaqueAudioDoneIds) ? this.progress.plaqueAudioDoneIds : [];
+    const discoveryPts = typeof this.progress.discoveryPoints === "number" ? this.progress.discoveryPoints : 0;
+    const readStops = stops.filter((s) => plaqueReads.includes(s.id));
     body.innerHTML = `
-      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:12px;font-size:13px;">
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:12px;font-size:13px;line-height:1.7;">
         <strong>Rehber:</strong> ${nm} &bull;
         <strong>Ziyaret:</strong> ${this.progress.visitedStops.length}/${stops.length} &bull;
         <strong>Mühür:</strong> ${stamps.length} &bull;
-        <strong>Görev:</strong> ${this.progress.completedQuests.length}
+        <strong>Görev:</strong> ${this.progress.completedQuests.length}<br>
+        <strong>📖 Kitabe İncelendi:</strong> ${plaqueReads.length}/${stops.length} &bull;
+        <strong>🔊 Sesli Anlatım Tamamlandı:</strong> ${plaqueAudios.length} &bull;
+        <strong>⭐ Keşif Puanı:</strong> ${discoveryPts}
       </div>
       <h4 style="margin:8px 0 6px;font-size:14px;">Kazanılan Keşif Mühürleri</h4>
       ${stamps.length ? stamps.map((s) => `<div style="padding:7px 10px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:9px;margin-bottom:6px;font-size:13px;">✓ <strong>${s.name}</strong> (${s.district} — ${s.period})</div>`).join("") : `<p style="font-size:13px;color:#64748b;">Henüz mühür kazanılmadı. Bir eserin 3 görevini tamamlayarak mühür kazanabilirsin.</p>`}
+      <h4 style="margin:12px 0 6px;font-size:14px;">İncelenen Eser Kitabeleri (+10 puan)</h4>
+      ${readStops.length ? readStops.map((s) => `<div style="padding:6px 10px;border:1px solid #fde68a;background:#fffbeb;border-radius:9px;margin-bottom:5px;font-size:12.5px;">📖 <strong>${s.name}</strong> — Kitabe İncelendi ${plaqueAudios.includes(s.id) ? "• 🔊 Sesli Anlatım Tamamlandı" : ""}</div>`).join("") : `<p style="font-size:13px;color:#64748b;">Henüz kitabe incelenmedi. Eser önündeki tanıtım kitabesine yaklaşıp <strong>E</strong> tuşuna bas veya tıkla.</p>`}
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
         <button type="button" class="mw-pill-btn primary" id="mwDownloadPassportBtn"><i class="fa-solid fa-download"></i> Pasaportu İndir</button>
         <button type="button" class="mw-pill-btn" id="mwManualSaveBtn"><i class="fa-solid fa-floppy-disk"></i> İlerlemeyi Kaydet</button>
@@ -2540,6 +2587,9 @@ window.MirasWorldEngine = {
       this._hudTimer = 0;
       this.updateJourneyHUD(dt);
       this.updateOffscreenIndicator();
+      if (window.MirasPlaqueSystem?.update && this.characterGroup) {
+        window.MirasPlaqueSystem.update(this.characterGroup.position);
+      }
     }
     this._minimapTimer = (this._minimapTimer || 0) + dt;
     if (this._minimapTimer >= 0.1) {

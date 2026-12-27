@@ -1,0 +1,44 @@
+{
+  "id": "sivas-ulu-camii",
+  "name": "Sivas Ulu Camii",
+  "version": "1.0.0",
+  "method": "Blender 5.3.1 photo-measured architectural modeling + embedded JPEG PBR maps (from 10 uploaded reference photos)",
+  "accuracy": "Eğitim amaçlı 3B canlandırma (10 gerçek fotoğraf esas alınmıştır)",
+  "dimensionsMeters": {
+    "widthX": 55.44,
+    "depthY": 32.31,
+    "heightZ": 36.32,
+    "minZ": -0.178
+  },
+  "lod0": {
+    "file": "model.glb",
+    "bytes": 1234408,
+    "verts": 6152,
+    "polys": 3837,
+    "meshCount": 339
+  },
+  "lod1": {
+    "file": "model-lod1.glb",
+    "bytes": 924780
+  },
+  "lod2": {
+    "file": "model-lod2.glb",
+    "bytes": 351580
+  },
+  "collision": {
+    "file": "collision.glb",
+    "bytes": 5044
+  },
+  "referenceCount": 10,
+  "verifiedParts": [
+    "Yatay dikdörtgen kesme taş ana ibadet mekânı kütlesi (54 m × 31 m)",
+    "Kademeli yeşil-gri kenet metal çatı, 3B kenet kaburgaları ve 3 taş baca",
+    "Kuzey avlu cephesi: 2 sivri kemerli giriş kapısı ve sivri kemerli ahşap doğramalı pencereler",
+    "Güney cadde cephesi: demir parmaklıklı sivri kemerli pencereler",
+    "1213 tarihli eğik silindirik tuğla minare (~2,1° eğim, sekizgen tuğla kaide, firuze çini kuşaklar, yeşil çini kâse dizisi, şerefe kirpi saçak, petek, koyu metal külah ve pirinç alem)"
+  ],
+  "estimatedParts": [
+    "Doğu ve batı yan cephe alt pencere sayıları kısmi fotoğraf kapsamından tamamlanmıştır",
+    "50 payeli iç mekân (fotoğraf #1) ayrı bir dış yapı modelinde dışa kapalı tutulmuştur"
+  ]
+}
