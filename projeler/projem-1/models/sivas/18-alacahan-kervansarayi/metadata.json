@@ -1,0 +1,42 @@
+{
+  "id": "alacahan-kervansarayi",
+  "name": "Alacahan Kervansarayı",
+  "version": "1.0.0",
+  "method": "Blender 5.3.1 photo-measured architectural modeling + embedded PBR maps (from 2 uploaded reference photos)",
+  "accuracy": "Eğitim amaçlı 3B canlandırma (2 gerçek fotoğraf esas alınmıştır; iskele/toprak/modern çit hariç tutulmuştur)",
+  "dimensionsMeters": {
+    "widthX": 36.54,
+    "depthY": 33.78,
+    "heightZ": 8.25,
+    "minZ": 0.0
+  },
+  "lod0": {
+    "file": "model.glb",
+    "bytes": 502776,
+    "verts": 694,
+    "polys": 519,
+    "meshCount": 62
+  },
+  "lod1": {
+    "file": "model-lod1.glb",
+    "bytes": 484444
+  },
+  "lod2": {
+    "file": "model-lod2.glb",
+    "bytes": 458808
+  },
+  "collision": {
+    "file": "collision.glb",
+    "bytes": 1448
+  },
+  "referenceCount": 2,
+  "verifiedParts": [
+    "Bal sarısı-krem kesme taş ile koyu bazalt taşların almaşık örüldüğü 'Alaca' cephe dokusu",
+    "Öne çıkıntılı sivri kemerli giriş taçkapısı, kademeli bazalt saçak silmesi ve iç ahşap kapı",
+    "Yan kalkan cephede alt sarı-krem, orta koyu bant, üst satrançvari almaşık ve çatı üçgeni bazalt katmanları",
+    "Alçak eğimli koyu taş çatı, 4 çatı havalandırma/ocaklık feneri ve moloz taş çevre duvarı"
+  ],
+  "estimatedParts": [
+    "Yalnızca 2 fotoğraf bulunduğu için arka avlu duvar boyutları ve kapalı iç mekân planı dış görünüm oranlarından tamamlanmıştır"
+  ]
+}

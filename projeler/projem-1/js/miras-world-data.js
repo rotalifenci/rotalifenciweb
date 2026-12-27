@@ -172,7 +172,8 @@ window.MirasWorldData = {
     const builtInGlb = {
       "cifte-minareli-medrese": "models/sivas/02-cifte-minareli-medrese/model.glb?v=1",
       "divrigi-ulu-camii": "models/sivas/01-divrigi-ulu-camii/model.glb?v=2",
-      "sivas-ulu-camii": "models/sivas/03-sivas-ulu-camii/model.glb?v=1"
+      "sivas-ulu-camii": "models/sivas/03-sivas-ulu-camii/model.glb?v=1",
+      "alacahan-kervansarayi": "models/sivas/18-alacahan-kervansarayi/model.glb?v=1"
     };
     const defaultGlb = builtInGlb[m.id] || this.normalizeModelUrl(m.glbUrl || "");
     const rawHotspots = (m.hotspots && m.hotspots.length ? m.hotspots : [

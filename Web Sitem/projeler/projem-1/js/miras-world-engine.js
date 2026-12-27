@@ -884,7 +884,7 @@ window.MirasWorldEngine = {
       const raw = new THREE.Box3().setFromObject(root);
       const rawSize = raw.getSize(new THREE.Vector3());
       // Yalnızca Z-Up eski GLB'leri döndür; Blender export_yup=True modelleri zaten Y-Up'tır
-      if (stop.id !== "divrigi-ulu-camii" && stop.id !== "sivas-ulu-camii" && stop.id !== "cifte-minareli-medrese" && rawSize.z > rawSize.y * 1.15 && rawSize.z > 0) {
+      if (stop.id !== "divrigi-ulu-camii" && stop.id !== "sivas-ulu-camii" && stop.id !== "cifte-minareli-medrese" && stop.id !== "alacahan-kervansarayi" && rawSize.z > rawSize.y * 1.15 && rawSize.z > 0) {
         root.rotation.x = -Math.PI / 2;
         root.updateMatrixWorld(true);
       }
@@ -893,7 +893,7 @@ window.MirasWorldEngine = {
       const maxDim = Math.max(s1.x, s1.y, s1.z) || 1;
       const targetSize = stop.id === "cifte-minareli-medrese"
         ? 16.8
-        : (stop.id === "divrigi-ulu-camii" ? 20.5 : (stop.id === "sivas-ulu-camii" ? 19.5 : 9.5));
+        : (stop.id === "divrigi-ulu-camii" ? 20.5 : (stop.id === "sivas-ulu-camii" || stop.id === "alacahan-kervansarayi" ? 19.5 : 9.5));
       const sc = (targetSize / maxDim) * (stop.scale || 1);
       root.scale.setScalar(sc);
       // Divriği Ulu Camii Blender -X batı cephesi (iki taçkapı + çift külah + minare) glTF'te +Z'ye gelsin

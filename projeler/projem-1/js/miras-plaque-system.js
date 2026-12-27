@@ -308,7 +308,8 @@ window.MirasPlaqueSystem = {
     const offsets = {
       "sivas-ulu-camii": { x: 4.8, z: 7.4, ry: -0.18 },
       "divrigi-ulu-camii": { x: 5.2, z: 7.8, ry: -0.22 },
-      "cifte-minareli-medrese": { x: 4.2, z: 6.4, ry: -0.20 }
+      "cifte-minareli-medrese": { x: 4.2, z: 6.4, ry: -0.20 },
+      "alacahan-kervansarayi": { x: 5.0, z: 10.6, ry: -0.18 }
     };
     const off = offsets[stop.id] || { x: 2.8, z: 3.8, ry: -0.16 };
     plaqueGrp.position.set(off.x, 0, off.z);
@@ -411,6 +412,7 @@ window.MirasPlaqueSystem = {
     if (mon.id === "sivas-ulu-camii") return "assets/images/sivas-ulu-camii.jpg";
     if (mon.id === "cifte-minareli-medrese") return "assets/images/cifte_minareli_3d.jpg";
     if (mon.id === "divrigi-ulu-camii") return "models/sivas/01-divrigi-ulu-camii/preview.webp";
+    if (mon.id === "alacahan-kervansarayi") return "models/sivas/18-alacahan-kervansarayi/preview.webp";
     if (mon.thumbnail && !String(mon.thumbnail).startsWith("data:image/svg")) return mon.thumbnail;
     return "";
   },
