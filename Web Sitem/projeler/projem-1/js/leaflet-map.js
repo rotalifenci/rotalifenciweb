@@ -13,7 +13,14 @@ window.SivasLeafletMap = {
   maskLayer: null,
   outerBorderLayer: null,
   districtsBorderLayer: null,
+  turkeyBackdropLayer: null,
+  turkeySivasBaseLayer: null,
+  turkeyProvincesLayer: null,
+  turkeySivasPolyLayer: null,
+  turkeySivasLabel: null,
   sivasBounds: null,
+  turkeyBounds: null,
+  viewMode: "sivas",
   activeBaseLayer: "street",
   initialized: false,
   filters: {
@@ -36,6 +43,11 @@ window.SivasLeafletMap = {
     </svg>`
   ),
 
+  PASTEL_PALETTE: [
+    "#ECE7DA", "#E3ECE4", "#E9E6F0", "#F0E5DA",
+    "#E0EAEF", "#EDE9DF", "#E6E4DC", "#E4ECE8"
+  ],
+
   init() {
     if (this.initialized) return;
     const container = document.getElementById("sivasLeafletMap");
@@ -43,12 +55,14 @@ window.SivasLeafletMap = {
 
     this.initialized = true;
 
-    // 1. Harita Başlat (Sivas İl Geneline Kilitli)
+    // 1. Harita Başlat (Varsayılan: Sivas İl Görünümü; Türkiye için minZoom: 4)
     this.map = L.map("sivasLeafletMap", {
       center: this.DEFAULT_CENTER,
       zoom: this.DEFAULT_ZOOM,
-      minZoom: 8,
+      minZoom: 4,
       maxZoom: 18,
+      zoomSnap: 0.5,
+      zoomDelta: 0.5,
       maxBoundsViscosity: 1.0,
       zoomControl: false, // Özel sade zoom kontrollerimizi sol üstte kullanıyoruz
       scrollWheelZoom: true,
@@ -57,13 +71,28 @@ window.SivasLeafletMap = {
       dragging: true
     });
 
-    // Özel Katman Sıralaması (z-index: 1. Harita → 2. Maske 340 → 3. Sınırlar 350 → 4. Pin/Popup 600+)
+    // Özel Katman Sıralaması
+    this.map.createPane("turkeyBackdropPane");
+    this.map.getPane("turkeyBackdropPane").style.zIndex = 335;
+    this.map.getPane("turkeyBackdropPane").style.pointerEvents = "none";
+
     this.map.createPane("sivasMaskPane");
     this.map.getPane("sivasMaskPane").style.zIndex = 340;
     this.map.getPane("sivasMaskPane").style.pointerEvents = "none";
 
+    this.map.createPane("turkeySivasBasePane");
+    this.map.getPane("turkeySivasBasePane").style.zIndex = 342;
+    this.map.getPane("turkeySivasBasePane").style.pointerEvents = "none";
+
+    this.map.createPane("turkeyProvincesPane");
+    this.map.getPane("turkeyProvincesPane").style.zIndex = 345;
+
     this.map.createPane("sivasBorderPane");
     this.map.getPane("sivasBorderPane").style.zIndex = 350;
+
+    this.map.createPane("turkeyLabelPane");
+    this.map.getPane("turkeyLabelPane").style.zIndex = 460;
+    this.map.getPane("turkeyLabelPane").style.pointerEvents = "none";
 
     // 2. API Anahtarsız Ücretsiz Harita Katmanları: OpenStreetMap & Esri Uydu + Etiketler
     this.streetLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -82,6 +111,9 @@ window.SivasLeafletMap = {
 
     // 2b. "Sadece Sivas Görünümü" — Ters Maske + İl & 17 İlçe Sınırları + Kamera Kilidi
     this.buildSivasMaskAndBorders();
+
+    // 2c. Türkiye 81 İl Görünümü Katmanları (Ön hazırlıklı, yalnızca butona basıldığında aktif)
+    this.buildTurkeyLayers();
 
     // 3. Sol Üst Sade Zoom + Sıfırla Kontrolleri
     L.control.zoom({ position: "topleft" }).addTo(this.map);
@@ -209,22 +241,217 @@ window.SivasLeafletMap = {
     };
   },
 
-  invalidate() {
-    if (this.map) {
-      this.map.invalidateSize(true);
-      if (this.sivasBounds && this.filters.district === "all") {
-        this.map.fitBounds(this.sivasBounds, { padding: [20, 20] });
+  isSivasFeature(feature) {
+    const num = Number(feature?.properties?.number);
+    const name = String(feature?.properties?.name || "").toLocaleLowerCase("tr");
+    return num === 58 || name === "sivas";
+  },
+
+  getTurkeyBackdropStyle() {
+    if (this.activeBaseLayer === "satellite") {
+      return {
+        stroke: false,
+        fillColor: "#7DD3FC",
+        fillOpacity: 0.42
+      };
+    }
+    return {
+      stroke: false,
+      fillColor: "#C9E7F7",
+      fillOpacity: 1
+    };
+  },
+
+  getTurkeyProvinceStyle(feature) {
+    const isSat = this.activeBaseLayer === "satellite";
+    if (this.isSivasFeature(feature)) {
+      return {
+        color: "#C8102E",
+        weight: isSat ? 3.0 : 2.6,
+        opacity: 1,
+        fillColor: "#C8102E",
+        fillOpacity: isSat ? 0.36 : 0.34,
+        className: "lf-turkey-sivas-poly"
+      };
+    }
+    const idx = Math.abs(Number(feature?.properties?.number) || 0) % this.PASTEL_PALETTE.length;
+    return {
+      color: isSat ? "#CBD5E1" : "#94A3B8",
+      weight: isSat ? 0.9 : 0.85,
+      opacity: isSat ? 0.85 : 0.92,
+      fillColor: this.PASTEL_PALETTE[idx],
+      fillOpacity: isSat ? 0.50 : 1
+    };
+  },
+
+  buildTurkeyLayers() {
+    if (!this.map || !window.TURKEY_PROVINCES_GEOJSON) return;
+
+    // Açık mavi deniz arka planı (Harita modunda komşu ülke/deniz yazılarını gizler, Uydu modunda deniz tonunu açar)
+    this.turkeyBackdropLayer = L.rectangle([[-90, -180], [90, 180]], {
+      pane: "turkeyBackdropPane",
+      interactive: false,
+      ...this.getTurkeyBackdropStyle()
+    });
+
+    // Harita modunda Sivas'ın yarı saydam kırmızı dolgusunun maviye dönmemesi için temiz açık taban
+    const sivasFeature = (window.TURKEY_PROVINCES_GEOJSON.features || []).find((f) => this.isSivasFeature(f));
+    if (sivasFeature) {
+      this.turkeySivasBaseLayer = L.geoJSON(sivasFeature, {
+        pane: "turkeySivasBasePane",
+        interactive: false,
+        style: {
+          stroke: false,
+          fillColor: "#FFF5F5",
+          fillOpacity: 1
+        }
+      });
+    }
+
+    // 81 İl Gerçek Coğrafi Sınırları (Yalnızca Sivas vurgulu ve tıklanabilir)
+    this.turkeyProvincesLayer = L.geoJSON(window.TURKEY_PROVINCES_GEOJSON, {
+      pane: "turkeyProvincesPane",
+      style: (feature) => this.getTurkeyProvinceStyle(feature),
+      onEachFeature: (feature, layer) => {
+        if (!this.isSivasFeature(feature)) return;
+        this.turkeySivasPolyLayer = layer;
+        layer.on("mouseover", () => {
+          layer.setStyle({ fillOpacity: this.activeBaseLayer === "satellite" ? 0.50 : 0.48, weight: 3.2 });
+        });
+        layer.on("mouseout", () => {
+          layer.setStyle(this.getTurkeyProvinceStyle(feature));
+        });
+        layer.on("click", () => {
+          this.showSivasView(false);
+        });
       }
+    });
+
+    this.turkeyBounds = this.turkeyProvincesLayer.getBounds();
+
+    // Yalnızca Sivas üzerinde net "SİVAS" etiketi (diğer 80 ilde hiçbir etiket yok!)
+    const sivasCenter = this.turkeySivasPolyLayer
+      ? this.turkeySivasPolyLayer.getBounds().getCenter()
+      : L.latLng(39.72, 37.05);
+    this.turkeySivasLabel = L.marker(sivasCenter, {
+      pane: "turkeyLabelPane",
+      interactive: false,
+      keyboard: false,
+      icon: L.divIcon({
+        className: "lf-turkey-sivas-label-wrap",
+        html: `<span class="lf-turkey-sivas-label">SİVAS</span>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0]
+      })
+    });
+  },
+
+  updateViewToggleUI() {
+    document.getElementById("lfBtnResetView")?.classList.toggle("active", this.viewMode === "sivas");
+    document.getElementById("lfBtnTurkeyView")?.classList.toggle("active", this.viewMode === "turkey");
+  },
+
+  showTurkeyView() {
+    if (!this.map || !this.turkeyProvincesLayer) return;
+    this.viewMode = "turkey";
+    this.updateViewToggleUI();
+
+    // Açık popup'ı kapat, eser pinlerini (filtreleri bozmadan) gizle
+    this.map.closePopup();
+    if (this.clusterGroup && this.map.hasLayer(this.clusterGroup)) {
+      this.map.removeLayer(this.clusterGroup);
+    }
+
+    // Sivas'a özel maske ve ilçe katmanlarını gizle
+    if (this.maskLayer && this.map.hasLayer(this.maskLayer)) this.map.removeLayer(this.maskLayer);
+    if (this.districtsBorderLayer && this.map.hasLayer(this.districtsBorderLayer)) this.map.removeLayer(this.districtsBorderLayer);
+    if (this.outerBorderLayer && this.map.hasLayer(this.outerBorderLayer)) this.map.removeLayer(this.outerBorderLayer);
+    if (this.satelliteLabelsLayer && this.map.hasLayer(this.satelliteLabelsLayer)) this.map.removeLayer(this.satelliteLabelsLayer);
+
+    // Türkiye katmanlarını ekle ve aktif altlığa göre stillendir
+    if (this.turkeyBackdropLayer) {
+      this.turkeyBackdropLayer.setStyle(this.getTurkeyBackdropStyle());
+      if (!this.map.hasLayer(this.turkeyBackdropLayer)) this.turkeyBackdropLayer.addTo(this.map);
+    }
+    if (this.turkeySivasBaseLayer) {
+      if (this.activeBaseLayer === "street") {
+        if (!this.map.hasLayer(this.turkeySivasBaseLayer)) this.turkeySivasBaseLayer.addTo(this.map);
+      } else if (this.map.hasLayer(this.turkeySivasBaseLayer)) {
+        this.map.removeLayer(this.turkeySivasBaseLayer);
+      }
+    }
+    this.turkeyProvincesLayer.setStyle((feature) => this.getTurkeyProvinceStyle(feature));
+    if (!this.map.hasLayer(this.turkeyProvincesLayer)) this.turkeyProvincesLayer.addTo(this.map);
+    this.turkeySivasPolyLayer?.bringToFront();
+    if (this.turkeySivasLabel && !this.map.hasLayer(this.turkeySivasLabel)) {
+      this.turkeySivasLabel.addTo(this.map);
+    }
+
+    // Kilidi kaldır, tüm Türkiye'ye yumuşak yakınlaştırma ile sığdır
+    this.map.setMaxBounds(null);
+    this.map.setMinZoom(4);
+    this.map.flyToBounds(this.turkeyBounds, { padding: [24, 24], duration: 0.85 });
+    this.map.once("moveend", () => {
+      if (this.viewMode === "turkey" && this.turkeyBounds) {
+        this.map.setMaxBounds(this.turkeyBounds.pad(0.25));
+      }
+    });
+  },
+
+  showSivasView(skipFly = false) {
+    if (!this.map) return;
+    this.viewMode = "sivas";
+    this.updateViewToggleUI();
+
+    // Türkiye katmanlarını kaldır
+    if (this.turkeyBackdropLayer && this.map.hasLayer(this.turkeyBackdropLayer)) this.map.removeLayer(this.turkeyBackdropLayer);
+    if (this.turkeySivasBaseLayer && this.map.hasLayer(this.turkeySivasBaseLayer)) this.map.removeLayer(this.turkeySivasBaseLayer);
+    if (this.turkeyProvincesLayer && this.map.hasLayer(this.turkeyProvincesLayer)) this.map.removeLayer(this.turkeyProvincesLayer);
+    if (this.turkeySivasLabel && this.map.hasLayer(this.turkeySivasLabel)) this.map.removeLayer(this.turkeySivasLabel);
+
+    // Sivas katmanlarını ve (filtreleri koruyarak) eser işaretlerini geri getir
+    if (this.maskLayer && !this.map.hasLayer(this.maskLayer)) this.maskLayer.addTo(this.map);
+    if (this.districtsBorderLayer && !this.map.hasLayer(this.districtsBorderLayer)) this.districtsBorderLayer.addTo(this.map);
+    if (this.outerBorderLayer && !this.map.hasLayer(this.outerBorderLayer)) this.outerBorderLayer.addTo(this.map);
+    if (this.activeBaseLayer === "satellite" && this.satelliteLabelsLayer && !this.map.hasLayer(this.satelliteLabelsLayer)) {
+      this.satelliteLabelsLayer.addTo(this.map);
+    }
+    if (this.clusterGroup && !this.map.hasLayer(this.clusterGroup)) {
+      this.clusterGroup.addTo(this.map);
+    }
+
+    if (skipFly) {
+      if (this.sivasBounds) this.map.setMaxBounds(this.sivasBounds.pad(0.12));
+      return;
+    }
+
+    this.map.setMaxBounds(null);
+    if (this.sivasBounds) {
+      this.map.flyToBounds(this.sivasBounds, { padding: [20, 20], duration: 0.85 });
+      this.map.once("moveend", () => {
+        if (this.viewMode === "sivas" && this.sivasBounds) {
+          this.map.setMaxBounds(this.sivasBounds.pad(0.12));
+        }
+      });
+    } else {
+      this.map.setView(this.DEFAULT_CENTER, this.DEFAULT_ZOOM, { animate: true });
+    }
+  },
+
+  invalidate() {
+    if (!this.map) return;
+    this.map.invalidateSize(true);
+    if (this.viewMode === "turkey" && this.turkeyBounds) {
+      this.map.setMaxBounds(null);
+      this.map.fitBounds(this.turkeyBounds, { padding: [24, 24] });
+      this.map.setMaxBounds(this.turkeyBounds.pad(0.25));
+    } else if (this.sivasBounds && this.filters.district === "all") {
+      this.map.fitBounds(this.sivasBounds, { padding: [20, 20] });
     }
   },
 
   resetView() {
-    if (!this.map) return;
-    if (this.sivasBounds) {
-      this.map.fitBounds(this.sivasBounds, { padding: [20, 20], animate: true });
-    } else {
-      this.map.setView(this.DEFAULT_CENTER, this.DEFAULT_ZOOM, { animate: true });
-    }
+    this.showSivasView(false);
   },
 
   setLayer(mode) {
@@ -233,7 +460,11 @@ window.SivasLeafletMap = {
     if (mode === "satellite") {
       if (this.map.hasLayer(this.streetLayer)) this.map.removeLayer(this.streetLayer);
       if (!this.map.hasLayer(this.satelliteLayer)) this.satelliteLayer.addTo(this.map);
-      if (!this.map.hasLayer(this.satelliteLabelsLayer)) this.satelliteLabelsLayer.addTo(this.map);
+      if (this.viewMode === "sivas") {
+        if (!this.map.hasLayer(this.satelliteLabelsLayer)) this.satelliteLabelsLayer.addTo(this.map);
+      } else if (this.map.hasLayer(this.satelliteLabelsLayer)) {
+        this.map.removeLayer(this.satelliteLabelsLayer);
+      }
       this.maskLayer?.setStyle({ fillColor: "#0F172A" });
     } else {
       if (this.map.hasLayer(this.satelliteLayer)) this.map.removeLayer(this.satelliteLayer);
@@ -241,13 +472,28 @@ window.SivasLeafletMap = {
       if (!this.map.hasLayer(this.streetLayer)) this.streetLayer.addTo(this.map);
       this.maskLayer?.setStyle({ fillColor: "#F8FAFC" });
     }
+
+    if (this.viewMode === "turkey") {
+      this.turkeyBackdropLayer?.setStyle(this.getTurkeyBackdropStyle());
+      if (this.turkeySivasBaseLayer) {
+        if (mode === "street") {
+          if (!this.map.hasLayer(this.turkeySivasBaseLayer)) this.turkeySivasBaseLayer.addTo(this.map);
+        } else if (this.map.hasLayer(this.turkeySivasBaseLayer)) {
+          this.map.removeLayer(this.turkeySivasBaseLayer);
+        }
+      }
+      this.turkeyProvincesLayer?.setStyle((feature) => this.getTurkeyProvinceStyle(feature));
+      this.turkeySivasPolyLayer?.bringToFront();
+    }
+
     this.districtsBorderLayer?.setStyle(() => this.getDistrictBorderStyle());
     document.getElementById("lfBtnMapLayer")?.classList.toggle("active", mode === "street");
     document.getElementById("lfBtnSatLayer")?.classList.toggle("active", mode === "satellite");
   },
 
   bindControls() {
-    document.getElementById("lfBtnResetView")?.addEventListener("click", () => this.resetView());
+    document.getElementById("lfBtnResetView")?.addEventListener("click", () => this.showSivasView(false));
+    document.getElementById("lfBtnTurkeyView")?.addEventListener("click", () => this.showTurkeyView());
     document.getElementById("lfBtnMapLayer")?.addEventListener("click", () => this.setLayer("street"));
     document.getElementById("lfBtnSatLayer")?.addEventListener("click", () => this.setLayer("satellite"));
 
@@ -258,7 +504,10 @@ window.SivasLeafletMap = {
     distSel?.addEventListener("change", (e) => {
       this.filters.district = e.target.value;
       this.renderMarkersAndGrid();
-      this.fitFilteredBounds();
+      if (this.viewMode === "turkey" && e.target.value !== "all") {
+        this.showSivasView(true);
+      }
+      if (this.viewMode === "sivas") this.fitFilteredBounds();
     });
 
     typeSel?.addEventListener("change", (e) => {

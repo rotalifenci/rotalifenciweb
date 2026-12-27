@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="css/cinematic-discovery.css">
   <link rel="stylesheet" href="css/light-theme.css?v=10">
   <link rel="stylesheet" href="css/atlas-viewer.css?v=19">
-  <link rel="stylesheet" href="css/leaflet-atlas.css?v=8">
+  <link rel="stylesheet" href="css/leaflet-atlas.css?v=9">
   <link rel="stylesheet" href="css/lab3d.css?v=13">
   <link rel="stylesheet" href="css/miras-world.css?v=27">
 </head>
@@ -369,9 +369,14 @@
         <div class="lf-map-shell">
           <div id="sivasLeafletMap" aria-label="Sivas 39 Tarihi Eser Gerçek Haritası"></div>
 
-          <button type="button" id="lfBtnResetView" class="lf-reset-floating" title="Sivas'a Odakla (Sıfırla)">
-            <i class="fa-solid fa-crosshairs"></i> Sivas'a Odakla
-          </button>
+          <div class="lf-view-toggle" role="group" aria-label="Harita Görünüm Modu">
+            <button type="button" id="lfBtnResetView" class="lf-view-btn active" title="Sivas'a Odakla (Sıfırla)">
+              <i class="fa-solid fa-location-dot"></i> Sivas'a Odakla
+            </button>
+            <button type="button" id="lfBtnTurkeyView" class="lf-view-btn" title="Türkiye Haritasını Göster">
+              <span aria-hidden="true">🇹🇷</span> Türkiye'yi Göster
+            </button>
+          </div>
 
           <div class="lf-layer-toggle" role="group" aria-label="Harita Katmanı">
             <button type="button" id="lfBtnMapLayer" class="lf-layer-btn active">Harita</button>
@@ -1877,7 +1882,8 @@
   <script src="js/sivas-map-data.js"></script>
   <script src="js/sivas-monuments-data.js?v=8"></script>
   <script src="js/sivas-borders-geojson.js?v=11"></script>
-  <script src="js/leaflet-map.js?v=11"></script>
+  <script src="js/turkey-provinces-geojson.js?v=1"></script>
+  <script src="js/leaflet-map.js?v=12"></script>
   <script src="js/audio-tracks.js?v=14"></script>
   <script src="js/atlas-viewer.js?v=18"></script>
   <script src="js/discovery-scenes-data.js"></script>
