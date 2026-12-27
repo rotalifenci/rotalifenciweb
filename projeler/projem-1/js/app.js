@@ -64,7 +64,7 @@ window.SivasApp = {
     const key = "sivas_ui_filters_v1";
     const ids = [
       "districtFilter", "periodSelectFilter", "typeFilter", "searchMonumentInput",
-      "lfFilterDistrict", "lfFilterType", "lfFilterSearch",
+      "lfFilterDistrict", "lfFilterType", "lfFilterMonument",
       "compareTypeFilter", "compareSelect1", "compareSelect2", "compareSelect3"
     ];
     let saved = {};

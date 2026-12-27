@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="css/cinematic-discovery.css">
   <link rel="stylesheet" href="css/light-theme.css?v=10">
   <link rel="stylesheet" href="css/atlas-viewer.css?v=19">
-  <link rel="stylesheet" href="css/leaflet-atlas.css?v=9">
+  <link rel="stylesheet" href="css/leaflet-atlas.css?v=11">
   <link rel="stylesheet" href="css/lab3d.css?v=13">
   <link rel="stylesheet" href="css/miras-world.css?v=27">
 </head>
@@ -326,42 +326,29 @@
     <!-- ------------------------------------------------------------------ -->
     <section id="tab-monuments" class="content-tab">
       <div class="section-container">
-        <!-- İnce ve Kompakt Filtre Çubuğu (Harita + Alt Katalog Eş Zamanlı) -->
+        <!-- İnce ve Kompakt Filtre Çubuğu (3 Bağlantılı Açılır Liste + Temizle + Sayaç) -->
         <div class="lf-filter-bar" role="region" aria-label="Tarihi Eserler Filtre Çubuğu">
           <div class="lf-filter-item">
             <label for="lfFilterDistrict">İlçe:</label>
-            <select id="lfFilterDistrict" class="lf-select">
+            <select id="lfFilterDistrict" class="lf-select" aria-label="İlçe seçin">
               <option value="all">Tümü (17 İlçe)</option>
-              <option value="Merkez">Merkez</option>
-              <option value="Divriği">Divriği</option>
-              <option value="Kangal">Kangal</option>
-              <option value="Ulaş">Ulaş</option>
-              <option value="Yıldızeli">Yıldızeli</option>
-              <option value="Altınyayla">Altınyayla</option>
-              <option value="Gürün">Gürün</option>
             </select>
           </div>
           <div class="lf-filter-item">
-            <label for="lfFilterType">Tür:</label>
-            <select id="lfFilterType" class="lf-select">
-              <option value="all">Tümü</option>
-              <option value="cami">Camii &amp; Mescit</option>
-              <option value="medrese">Medrese</option>
-              <option value="darussifa">Darüşşifa</option>
-              <option value="konak">Tarihî Konak</option>
-              <option value="han">Han / Kervansaray</option>
-              <option value="kopru">Tarihî Köprü</option>
-              <option value="hamam">Hamam</option>
-              <option value="turbe">Türbe / Kümbet</option>
-              <option value="kale">Kale &amp; Mescit</option>
-              <option value="muze">Müze Binası</option>
-              <option value="idari">İdari Yapı</option>
-              <option value="diger">Diğer</option>
+            <label for="lfFilterType">Eser Türü:</label>
+            <select id="lfFilterType" class="lf-select" aria-label="Eser türü seçin">
+              <option value="all">Tüm Eser Türleri</option>
             </select>
           </div>
-          <div class="lf-filter-item">
-            <input type="search" id="lfFilterSearch" class="lf-search-input" placeholder="Eser veya ilçe ara..." autocomplete="off" />
+          <div class="lf-filter-item lf-filter-item-wide">
+            <label for="lfFilterMonument">Tarihî Eser:</label>
+            <select id="lfFilterMonument" class="lf-select lf-select-monument" aria-label="Tarihî eser seçin">
+              <option value="all">Tüm Eserler (39)</option>
+            </select>
           </div>
+          <button type="button" id="lfBtnClearFilters" class="lf-clear-btn" title="Tüm filtreleri sıfırla">
+            <span aria-hidden="true">↻</span> Filtreleri Temizle
+          </button>
           <span class="lf-count-pill" id="lfResultCount">39 eser</span>
         </div>
 
@@ -1883,7 +1870,7 @@
   <script src="js/sivas-monuments-data.js?v=8"></script>
   <script src="js/sivas-borders-geojson.js?v=11"></script>
   <script src="js/turkey-provinces-geojson.js?v=1"></script>
-  <script src="js/leaflet-map.js?v=12"></script>
+  <script src="js/leaflet-map.js?v=14"></script>
   <script src="js/audio-tracks.js?v=14"></script>
   <script src="js/atlas-viewer.js?v=18"></script>
   <script src="js/discovery-scenes-data.js"></script>
@@ -1904,6 +1891,6 @@
   <script src="js/miras-world-data.js?v=34"></script>
   <script src="js/miras-world-engine.js?v=42"></script>
   <script src="js/miras-admin-3d.js?v=18"></script>
-  <script src="js/app.js?v=21"></script>
+  <script src="js/app.js?v=22"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   background: #FFFFFF;
   border: 1px solid #E2E8F0;
   border-radius: 14px;
@@ -20,29 +20,70 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.lf-filter-item-wide {
+  flex: 1 1 280px;
+  min-width: 220px;
 }
 
 .lf-filter-item label {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   color: #0F172A;
   white-space: nowrap;
 }
 
-.lf-select,
-.lf-search-input {
+.lf-select {
   height: 38px;
-  padding: 0 12px;
+  padding: 0 10px;
   border-radius: 9px;
-  border: 1px solid #CBD5E1;
+  border: 1.5px solid #CBD5E1;
   background: #FFFFFF;
   color: #0F172A;
   font-size: 13.5px;
-  font-weight: 500;
+  font-weight: 600;
+  cursor: pointer;
+  max-width: 100%;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.lf-search-input {
+.lf-select:hover,
+.lf-select:focus {
+  border-color: #C8102E;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.12);
+}
+
+.lf-select-monument {
+  width: 100%;
   min-width: 220px;
+}
+
+.lf-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 9px;
+  border: 1.5px solid #C8102E;
+  background: #FFFFFF;
+  color: #C8102E;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.lf-clear-btn:hover {
+  background: #C8102E;
+  color: #FFFFFF;
 }
 
 .lf-count-pill {
@@ -55,11 +96,41 @@
   padding: 6px 12px;
   border-radius: 99px;
   white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 1120px) {
+  .lf-filter-bar {
+    flex-wrap: wrap;
+  }
+  .lf-filter-item-wide {
+    flex: 1 1 260px;
+  }
+}
+
+@media (max-width: 640px) {
+  .lf-filter-item,
+  .lf-filter-item-wide {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .lf-select,
+  .lf-select-monument {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .lf-clear-btn {
+    flex: 1 1 auto;
+  }
+  .lf-count-pill {
+    margin-left: 0;
+  }
 }
 
 /* Tam Genişlik Büyük Harita Kapsayıcısı */
 .lf-map-shell {
   position: relative;
+  isolation: isolate;
   width: 100%;
   min-height: 600px;
   height: 72vh;
@@ -74,7 +145,6 @@
 #sivasLeafletMap {
   width: 100%;
   height: 100%;
-  z-index: 1;
 }
 
 /* Sol Üst Sivas'a Odakla / Türkiye'yi Göster Görünüm Seçici */
@@ -233,6 +303,21 @@
   background: #FFFFFF;
   transform: rotate(45deg);
   display: block;
+}
+
+.lf-pin-drop.is-selected {
+  background: #9E0C24;
+  border-color: #FDE68A;
+  box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.44), 0 6px 16px rgba(200, 16, 46, 0.58);
+}
+
+.lf-pin-drop.is-selected span {
+  background: #FEF3C7;
+}
+
+.lf-catalog-card.is-selected {
+  border-color: #C8102E;
+  box-shadow: 0 0 0 2px rgba(200, 16, 46, 0.25), 0 8px 22px rgba(200, 16, 46, 0.14);
 }
 
 /* Şık Dairesel Küme Balonları (Cluster) */

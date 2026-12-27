@@ -23,10 +23,32 @@ window.SivasLeafletMap = {
   viewMode: "sivas",
   activeBaseLayer: "street",
   initialized: false,
+  markersById: {},
   filters: {
     district: "all",
     type: "all",
-    search: ""
+    monumentId: "all"
+  },
+
+  ALL_DISTRICTS: [
+    "Akıncılar", "Altınyayla", "Divriği", "Doğanşar", "Gemerek",
+    "Gölova", "Gürün", "Hafik", "İmranlı", "Kangal", "Koyulhisar",
+    "Merkez", "Suşehri", "Şarkışla", "Ulaş", "Yıldızeli", "Zara"
+  ],
+
+  TYPE_LABELS: {
+    cami: "Camii & Mescit",
+    darussifa: "Darüşşifa",
+    diger: "Diğer",
+    hamam: "Hamam",
+    han: "Han / Kervansaray",
+    idari: "İdari Yapı",
+    kale: "Kale & Mescit",
+    konak: "Tarihî Konak",
+    kopru: "Tarihî Köprü",
+    medrese: "Medrese",
+    muze: "Müze Binası",
+    turbe: "Türbe / Kümbet"
   },
 
   DEFAULT_CENTER: [39.48, 37.32],
@@ -140,8 +162,14 @@ window.SivasLeafletMap = {
       this.clusterGroup = L.layerGroup().addTo(this.map);
     }
 
+    this.populateFilterOptions(true);
     this.bindControls();
     this.renderMarkersAndGrid();
+
+    // Eğer sayfa yenilemesinde kayıtlı bir eser seçiliyse odaklan
+    if (this.filters.monumentId !== "all") {
+      setTimeout(() => this.focusMonument(this.filters.monumentId), 260);
+    }
 
     // Sekme açıldığında boyutu tazele
     setTimeout(() => this.invalidate(), 200);
@@ -193,8 +221,8 @@ window.SivasLeafletMap = {
             if (distSel && distName) {
               const hasOption = Array.from(distSel.options).some((o) => o.value === distName);
               if (hasOption) {
-                distSel.value = distName;
                 this.filters.district = distName;
+                this.populateFilterOptions();
                 this.renderMarkersAndGrid();
                 this.fitFilteredBounds();
               }
@@ -491,59 +519,212 @@ window.SivasLeafletMap = {
     document.getElementById("lfBtnSatLayer")?.classList.toggle("active", mode === "satellite");
   },
 
+  getDistrictList() {
+    const mons = window.SIVAS_MONUMENTS || [];
+    const set = new Set(this.ALL_DISTRICTS);
+    mons.forEach((m) => { if (m.district) set.add(m.district); });
+    return Array.from(set).sort((a, b) => a.localeCompare(b, "tr"));
+  },
+
+  populateFilterOptions(readFromDom = false) {
+    const mons = window.SIVAS_MONUMENTS || [];
+    const distSel = document.getElementById("lfFilterDistrict");
+    const typeSel = document.getElementById("lfFilterType");
+    const monSel = document.getElementById("lfFilterMonument");
+
+    // Sayfa yenilemesinden (localStorage) gelen kayıtlı seçimleri ilk yüklemede oku
+    if (readFromDom) {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem("sivas_ui_filters_v1") || "{}"); } catch (_) {}
+      if (saved.lfFilterDistrict) this.filters.district = saved.lfFilterDistrict;
+      if (saved.lfFilterType) this.filters.type = saved.lfFilterType;
+      if (saved.lfFilterMonument) this.filters.monumentId = saved.lfFilterMonument;
+    }
+
+    // 1. İlçe Seçimi (17 ilçe Türkçe alfabetik)
+    if (distSel) {
+      const districts = this.getDistrictList();
+      if (this.filters.district !== "all" && !districts.includes(this.filters.district)) {
+        this.filters.district = "all";
+      }
+      distSel.innerHTML = `<option value="all">Tümü (${districts.length} İlçe)</option>` +
+        districts.map((d) => `<option value="${d}">${d}</option>`).join("");
+      distSel.value = this.filters.district;
+    }
+
+    // Seçili ilçeye göre eser türlerinin anlık sayıları
+    const distMatches = mons.filter((m) =>
+      this.filters.district === "all" ||
+      (m.district || "").toLocaleLowerCase("tr") === this.filters.district.toLocaleLowerCase("tr")
+    );
+
+    // 2. Eser Türü Seçimi (tüm kayıtlı türler + anlık eser sayıları)
+    if (typeSel) {
+      const typeMap = new Map();
+      mons.forEach((m) => {
+        const key = m.typeGroup || "diger";
+        if (!typeMap.has(key)) {
+          typeMap.set(key, { key, label: this.TYPE_LABELS[key] || m.type || key, count: 0 });
+        }
+      });
+      distMatches.forEach((m) => {
+        const key = m.typeGroup || "diger";
+        if (typeMap.has(key)) typeMap.get(key).count++;
+      });
+      const types = Array.from(typeMap.values()).sort((a, b) => a.label.localeCompare(b.label, "tr"));
+      if (this.filters.type !== "all" && !typeMap.has(this.filters.type)) {
+        this.filters.type = "all";
+      }
+      typeSel.innerHTML = `<option value="all">Tüm Eser Türleri (${distMatches.length})</option>` +
+        types.map((t) => `<option value="${t.key}">${t.label} (${t.count})</option>`).join("");
+      typeSel.value = this.filters.type;
+    }
+
+    // 3. Tarihî Eser Seçimi (aktif ilçe+tür filtresine uyanlar, Türkçe alfabetik, "(İlçe)")
+    const filtered = this.getFilteredMonuments().slice().sort((a, b) =>
+      (a.name || "").localeCompare(b.name || "", "tr")
+    );
+    if (this.filters.monumentId !== "all" && !filtered.some((m) => m.id === this.filters.monumentId)) {
+      this.filters.monumentId = "all";
+    }
+    if (monSel) {
+      monSel.innerHTML = `<option value="all">Tüm Eserler (${filtered.length})</option>` +
+        filtered.map((m) => `<option value="${m.id}">${m.name} (${m.district || "Sivas"})</option>`).join("");
+      monSel.value = this.filters.monumentId;
+    }
+  },
+
+  persistFilters() {
+    try {
+      const key = "sivas_ui_filters_v1";
+      const snap = JSON.parse(localStorage.getItem(key) || "{}");
+      snap.lfFilterDistrict = this.filters.district;
+      snap.lfFilterType = this.filters.type;
+      snap.lfFilterMonument = this.filters.monumentId;
+      localStorage.setItem(key, JSON.stringify(snap));
+    } catch (_) {}
+  },
+
+  clearFilters() {
+    this.filters.district = "all";
+    this.filters.type = "all";
+    this.filters.monumentId = "all";
+    this.map?.closePopup();
+    this.populateFilterOptions();
+    this.persistFilters();
+    this.renderMarkersAndGrid();
+    this.showSivasView(false);
+  },
+
+  updateSelectedMarkerVisual(selectedId) {
+    Object.entries(this.markersById).forEach(([id, entry]) => {
+      const isSel = selectedId !== "all" && id === selectedId;
+      entry.marker.setIcon(this.createPinIcon(entry.mon, isSel));
+    });
+  },
+
+  focusMonument(monId) {
+    const entry = this.markersById[monId];
+    if (!entry || !this.map) return;
+    const { marker, mon } = entry;
+    const lat = Number(mon.lat) || 39.7483;
+    const lng = Number(mon.lng ?? mon.lon) || 37.0142;
+
+    if (this.viewMode === "turkey") {
+      this.showSivasView(true);
+    }
+
+    this.updateSelectedMarkerVisual(monId);
+
+    const openPop = () => {
+      if (this.clusterGroup && typeof this.clusterGroup.zoomToShowLayer === "function") {
+        this.clusterGroup.zoomToShowLayer(marker, () => {
+          this.map.panTo([lat, lng], { animate: true });
+          marker.openPopup();
+        });
+      } else {
+        this.map.panTo([lat, lng], { animate: true });
+        marker.openPopup();
+      }
+    };
+
+    if (this.map.getZoom() < 12) {
+      this.map.flyTo([lat, lng], 15, { duration: 0.75 });
+      this.map.once("moveend", () => openPop());
+    } else {
+      openPop();
+    }
+  },
+
   bindControls() {
     document.getElementById("lfBtnResetView")?.addEventListener("click", () => this.showSivasView(false));
     document.getElementById("lfBtnTurkeyView")?.addEventListener("click", () => this.showTurkeyView());
     document.getElementById("lfBtnMapLayer")?.addEventListener("click", () => this.setLayer("street"));
     document.getElementById("lfBtnSatLayer")?.addEventListener("click", () => this.setLayer("satellite"));
+    document.getElementById("lfBtnClearFilters")?.addEventListener("click", () => this.clearFilters());
 
     const distSel = document.getElementById("lfFilterDistrict");
     const typeSel = document.getElementById("lfFilterType");
-    const searchInp = document.getElementById("lfFilterSearch");
+    const monSel = document.getElementById("lfFilterMonument");
 
     distSel?.addEventListener("change", (e) => {
       this.filters.district = e.target.value;
+      this.populateFilterOptions();
+      this.persistFilters();
+      this.map?.closePopup();
       this.renderMarkersAndGrid();
       if (this.viewMode === "turkey" && e.target.value !== "all") {
         this.showSivasView(true);
       }
-      if (this.viewMode === "sivas") this.fitFilteredBounds();
+      if (this.viewMode === "sivas") {
+        if (this.filters.monumentId !== "all") this.focusMonument(this.filters.monumentId);
+        else this.fitFilteredBounds();
+      }
     });
 
     typeSel?.addEventListener("change", (e) => {
       this.filters.type = e.target.value;
+      this.populateFilterOptions();
+      this.persistFilters();
+      this.map?.closePopup();
       this.renderMarkersAndGrid();
+      if (this.viewMode === "sivas" && this.filters.monumentId !== "all") {
+        this.focusMonument(this.filters.monumentId);
+      }
     });
 
-    searchInp?.addEventListener("input", (e) => {
-      this.filters.search = (e.target.value || "").trim().toLocaleLowerCase("tr");
-      this.renderMarkersAndGrid();
+    monSel?.addEventListener("change", (e) => {
+      const val = e.target.value || "all";
+      this.filters.monumentId = val;
+      this.persistFilters();
+      this.renderCatalogGrid(this.getFilteredMonuments());
+      if (val === "all") {
+        this.updateSelectedMarkerVisual("all");
+        this.map?.closePopup();
+        if (this.viewMode === "sivas") this.fitFilteredBounds();
+      } else {
+        this.focusMonument(val);
+      }
     });
   },
 
   getFilteredMonuments() {
     const mons = window.SIVAS_MONUMENTS || [];
-    const q = this.filters.search;
     return mons.filter((m) => {
       const matchDist =
         this.filters.district === "all" ||
         (m.district || "").toLocaleLowerCase("tr") === this.filters.district.toLocaleLowerCase("tr");
       const matchType =
         this.filters.type === "all" ||
-        m.typeGroup === this.filters.type;
-      const matchQ =
-        !q ||
-        (m.name || "").toLocaleLowerCase("tr").includes(q) ||
-        (m.district || "").toLocaleLowerCase("tr").includes(q) ||
-        (m.type || "").toLocaleLowerCase("tr").includes(q);
-      return matchDist && matchType && matchQ;
+        (m.typeGroup || "diger") === this.filters.type;
+      return matchDist && matchType;
     });
   },
 
-  createPinIcon(mon) {
+  createPinIcon(mon, isSelected = false) {
     return L.divIcon({
       className: "lf-pin-icon",
-      html: `<div class="lf-pin-drop" title="${mon.name}"><span></span></div>`,
+      html: `<div class="lf-pin-drop${isSelected ? " is-selected" : ""}" title="${mon.name}"><span></span></div>`,
       iconSize: [28, 36],
       iconAnchor: [14, 36],
       popupAnchor: [0, -34]
@@ -588,13 +769,16 @@ window.SivasLeafletMap = {
     const countBadge = document.getElementById("lfResultCount");
     if (countBadge) countBadge.textContent = `${list.length} eser`;
 
-    // Harita pinlerini yenile
+    // Harita pinlerini yenile ve ID eşlemesini güncelle
+    this.markersById = {};
     if (this.clusterGroup) {
       this.clusterGroup.clearLayers();
       const markers = list.map((mon) => {
         const lat = Number(mon.lat) || 39.7483;
         const lng = Number(mon.lng ?? mon.lon) || 37.0142;
-        const marker = L.marker([lat, lng], { icon: this.createPinIcon(mon) });
+        const isSelected = this.filters.monumentId !== "all" && this.filters.monumentId === mon.id;
+        const marker = L.marker([lat, lng], { icon: this.createPinIcon(mon, isSelected) });
+        this.markersById[mon.id] = { marker, mon };
 
         // Hover'da hafif tooltip (yalnızca ad + ilçe)
         marker.bindTooltip(`<strong>${mon.name}</strong><br><span style="color:#475569;">${mon.district || "Sivas"}</span>`, {
@@ -608,7 +792,18 @@ window.SivasLeafletMap = {
           maxWidth: 320,
           minWidth: 280,
           closeButton: true,
+          autoPanPaddingTopLeft: [24, 132],
+          autoPanPaddingBottomRight: [24, 24],
           className: "lf-custom-popup"
+        });
+
+        marker.on("click", () => {
+          this.filters.monumentId = mon.id;
+          const monSel = document.getElementById("lfFilterMonument");
+          if (monSel) monSel.value = mon.id;
+          this.updateSelectedMarkerVisual(mon.id);
+          this.persistFilters();
+          this.renderCatalogGrid(this.getFilteredMonuments());
         });
 
         return marker;
@@ -653,8 +848,9 @@ window.SivasLeafletMap = {
           ? "assets/images/cifte_minareli_3d.jpg"
           : (m.thumbnail || this.FALLBACK_SVG);
         const summary = m.digitalTablet?.architecturalFeatures || "Sivas tarihî ve kültürel miras yapısı.";
+        const isSel = this.filters.monumentId !== "all" && this.filters.monumentId === m.id;
         return `
-          <article class="monument-card lf-catalog-card">
+          <article class="monument-card lf-catalog-card${isSel ? " is-selected" : ""}">
             <div class="card-img-wrap">
               <img src="${imgSrc}" alt="${m.name}" loading="lazy" onerror="this.onerror=null;this.src='${this.FALLBACK_SVG}'" />
               <span class="card-period-tag">${m.district || "Sivas"}</span>
