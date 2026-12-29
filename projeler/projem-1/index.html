@@ -35,6 +35,7 @@
   <link rel="stylesheet" href="css/miras-world.css?v=27">
   <link rel="stylesheet" href="css/miras-plaque.css?v=1">
   <link rel="stylesheet" href="css/adaptive-responsive.css?v=4">
+  <link rel="stylesheet" href="css/heritage-journey.css?v=2">
 </head>
 <body class="theme-sivas theme-light-atlas">
 
@@ -838,80 +839,7 @@
     <!-- ------------------------------------------------------------------ -->
     <section id="tab-fieldwork" class="content-tab">
       <div class="section-container">
-        <div class="fieldwork-header">
-          <h2><i class="fa-solid fa-graduation-cap"></i> Okul Dışı Öğrenme Modülü</h2>
-          <p>
-            Müze ve tarihî alanları yalnızca gezilen bir yer olmaktan çıkarıp aktif bir araştırma laboratuvarına dönüştürün.
-          </p>
-
-          <!-- Dijital Gezi vs Yerinde Keşif Mod Geçişi -->
-          <div class="fieldwork-mode-switch">
-            <button class="mode-btn active" id="btnModeDigital">
-              <i class="fa-solid fa-laptop"></i> 1. Dijital Gezi Modu (Sınıfta / Evde 3B İnceleme)
-            </button>
-            <button class="mode-btn" id="btnModePhysical">
-              <i class="fa-solid fa-person-walking"></i> 2. Yerinde Keşif Modu (Tarihî Mekânda Sahada)
-            </button>
-          </div>
-        </div>
-
-        <div class="fieldwork-content-grid">
-          <!-- Sol Sütun: Gözlem ve Saha Görevleri -->
-          <div class="fieldwork-tasks-card">
-            <h3 id="modeCardTitle"><i class="fa-solid fa-clipboard-check"></i> Tarihî Mekân Gözlem Görevleri</h3>
-            <p id="modeCardDesc">Sivas Kent Meydanı'ndaki eserleri yerinde veya dijital model üzerinde incelerken bu görevleri tamamlayınız:</p>
-            
-            <div class="checklist-container" id="tasksChecklist">
-              <!-- JS ile görevler listelenir -->
-            </div>
-
-            <div class="field-notes-box">
-              <label><i class="fa-solid fa-note-sticky"></i> Saha / Model Gözlem Notlarım:</label>
-              <textarea id="txtFieldNotes" placeholder="Gözlemlerinizi, yapının taş rengini, ortam seslerini ve kitabe durumunu buraya yazınız..."></textarea>
-              <button class="btn-action-secondary" id="btnSaveFieldNotes">
-                <i class="fa-solid fa-floppy-disk"></i> Notları Kaydet
-              </button>
-            </div>
-          </div>
-
-          <!-- Sağ Sütun: TÜBİTAK 2204-B Ön Test & Son Test Değerlendirme Bölümü -->
-          <div class="assessment-card">
-            <div class="card-header-flex">
-              <h3><i class="fa-solid fa-spell-check"></i> Ön Test / Son Test Değerlendirme</h3>
-              <div class="test-type-toggle">
-                <button class="test-pill active" id="btnTogglePreTest">Ön Test</button>
-                <button class="test-pill" id="btnTogglePostTest">Son Test</button>
-              </div>
-            </div>
-            <p class="test-info-text" id="testInfoText">
-              Gezi öncesinde mevcut tarihsel bilgi düzeyinizi ölçmek için 5 soruyu yanıtlayınız.
-            </p>
-
-            <form id="assessmentForm" class="assessment-questions-list">
-              <!-- JS ile 5 soru basılır -->
-            </form>
-
-            <div class="assessment-actions">
-              <button type="button" class="btn-action-primary" id="btnSubmitTest">
-                <i class="fa-solid fa-check-double"></i> Testi Tamamla ve Değerlendir
-              </button>
-            </div>
-
-            <!-- Test Sonuç Özeti -->
-            <div id="testResultBox" class="test-result-box" style="display: none;">
-              <div class="score-display">
-                <span class="score-num" id="scoreNum">0 / 5</span>
-                <span class="score-label" id="scoreLabel">Başarı Puanı</span>
-              </div>
-              <p id="scoreFeedback">Geri bildirim</p>
-              <div class="test-export-btns">
-                <button class="btn-action-secondary" id="btnExportTestResults">
-                  <i class="fa-solid fa-download"></i> TÜBİTAK Raporu İçin CSV/Veri İndir
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <div id="heritageJourneyRoot" aria-label="Kültürel Miras Yolculuğum"></div>
       </div>
     </section>
 
@@ -1895,6 +1823,7 @@
   <script src="js/miras-plaque-system.js?v=3"></script>
   <script src="js/miras-world-engine.js?v=47"></script>
   <script src="js/miras-admin-3d.js?v=18"></script>
-  <script src="js/app.js?v=24"></script>
+  <script src="js/heritage-journey.js?v=3"></script>
+  <script src="js/app.js?v=25"></script>
 </body>
 </html>

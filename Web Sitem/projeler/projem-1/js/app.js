@@ -58,6 +58,9 @@ window.SivasApp = {
     if (window.SivasLeafletMap && this.activeTab === "tab-monuments") {
       window.SivasLeafletMap.init();
     }
+    if (window.HeritageJourney && this.activeTab === "tab-fieldwork") {
+      window.HeritageJourney.init();
+    }
     if (window.Lab3DController) window.Lab3DController.init();
     this.initAudioManagerAdmin();
     if (window.MirasAdmin3D) window.MirasAdmin3D.init();
@@ -474,6 +477,10 @@ window.SivasApp = {
 
     if (tabId === "tab-comparison" && typeof this.refreshComparisonTypes === "function") {
       this.refreshComparisonTypes(true);
+    }
+
+    if (tabId === "tab-fieldwork" && window.HeritageJourney) {
+      setTimeout(() => window.HeritageJourney.init(), 30);
     }
 
     // Dijital Rehber Eren & Aybüke Bağlamsal Yönlendirmesi
