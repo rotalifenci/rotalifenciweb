@@ -31,11 +31,20 @@ window.HotspotEditor = {
   bindAdminTabs() {
     document.querySelectorAll(".admin-mode-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
+        const paneId = btn.getAttribute("data-admin-pane");
         document.querySelectorAll(".admin-mode-tab").forEach((b) => b.classList.remove("active"));
         document.querySelectorAll(".admin-tab-pane").forEach((p) => p.classList.remove("active"));
         btn.classList.add("active");
-        const target = document.getElementById(btn.getAttribute("data-admin-pane"));
+        const target = document.getElementById(paneId);
         if (target) target.classList.add("active");
+        if (paneId) {
+          try { sessionStorage.setItem("sivas_admin_pane", paneId); } catch (_) {}
+          const modal = document.getElementById("modalAdmin");
+          if (modal && modal.style.display === "flex") {
+            const targetHash = `#yonetim/${paneId}`;
+            try { history.replaceState({ tabId: window.SivasApp?.activeTab, overlay: "admin", adminPane: paneId }, "", targetHash); } catch (_) {}
+          }
+        }
       });
     });
   },

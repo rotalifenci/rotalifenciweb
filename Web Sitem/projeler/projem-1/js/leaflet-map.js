@@ -298,9 +298,17 @@ window.SivasLeafletMap = {
     this.bindControls();
     this.renderLegend();
     this.renderMarkersAndGrid();
+
+    // Kaydedilmiş harita konumu, yakınlaştırma, altlık katman ve görünüm modunu geri yükle
+    this._restoringView = true;
+    const restored = this.restoreMapView();
     this.updateZoomLabelClass();
 
-    this.map.on("zoomend", () => this.updateZoomLabelClass());
+    this.map.on("zoomend", () => {
+      this.updateZoomLabelClass();
+      this.saveMapView();
+    });
+    this.map.on("moveend", () => this.saveMapView());
 
     window.addEventListener("resize", () => {
       if (!this.legendUserToggled) {
@@ -312,11 +320,53 @@ window.SivasLeafletMap = {
       }
     });
 
-    if (this.filters.monumentId !== "all") {
+    if (!restored && this.filters.monumentId !== "all") {
       setTimeout(() => this.focusMonument(this.filters.monumentId), 260);
     }
 
-    setTimeout(() => this.invalidate(), 220);
+    setTimeout(() => {
+      this._restoringView = false;
+      this.invalidate();
+    }, 220);
+  },
+
+  saveMapView() {
+    if (!this.map || this._restoringView) return;
+    try {
+      const c = this.map.getCenter();
+      const payload = {
+        lat: Number(c.lat.toFixed(5)),
+        lng: Number(c.lng.toFixed(5)),
+        zoom: Number(this.map.getZoom().toFixed(2)),
+        viewMode: this.viewMode,
+        activeBaseLayer: this.activeBaseLayer
+      };
+      sessionStorage.setItem("sivas_leaflet_view", JSON.stringify(payload));
+    } catch (_) {}
+  },
+
+  restoreMapView() {
+    try {
+      const raw = sessionStorage.getItem("sivas_leaflet_view");
+      if (!raw) return false;
+      const v = JSON.parse(raw);
+      if (!v || !Number.isFinite(v.lat) || !Number.isFinite(v.lng) || !Number.isFinite(v.zoom)) return false;
+      if (v.activeBaseLayer === "satellite" || v.activeBaseLayer === "street") {
+        this.setLayer(v.activeBaseLayer);
+      }
+      if (v.viewMode === "turkey" && this.turkeyProvincesLayer) {
+        this.showTurkeyView(true);
+        this.map.setView([v.lat, v.lng], v.zoom, { animate: false });
+      } else {
+        this.map.setMaxBounds(this.sivasBounds ? this.sivasBounds.pad(0.16) : null);
+        this.map.setView([v.lat, v.lng], v.zoom, { animate: false });
+      }
+      this.hasRestoredView = true;
+      this.refreshVectorRenderers();
+      return true;
+    } catch (_) {
+      return false;
+    }
   },
 
   createClusterIcon(cluster) {
@@ -761,7 +811,7 @@ window.SivasLeafletMap = {
     if (noticeEl && this.viewMode === "turkey") noticeEl.hidden = true;
   },
 
-  showTurkeyView() {
+  showTurkeyView(skipFly = false) {
     if (!this.map || !this.turkeyProvincesLayer) return;
     this.viewMode = "turkey";
     this.updateViewToggleUI();
@@ -794,11 +844,16 @@ window.SivasLeafletMap = {
     this.map.setMaxBounds(null);
     this.map.setMinZoom(4);
     this.refreshVectorRenderers();
+    if (skipFly) {
+      if (this.turkeyBounds) this.map.setMaxBounds(this.turkeyBounds.pad(0.25));
+      return;
+    }
     this.map.flyToBounds(this.turkeyBounds, { padding: [24, 24], duration: 0.7 });
     this.map.once("moveend", () => {
       if (this.viewMode === "turkey" && this.turkeyBounds) {
         this.map.setMaxBounds(this.turkeyBounds.pad(0.25));
         this.refreshVectorRenderers();
+        this.saveMapView();
       }
     });
   },
@@ -840,6 +895,7 @@ window.SivasLeafletMap = {
         if (this.viewMode === "sivas" && this.sivasBounds) {
           this.map.setMaxBounds(this.sivasBounds.pad(0.16));
           this.refreshVectorRenderers();
+          this.saveMapView();
         }
       });
     } else {
@@ -854,6 +910,12 @@ window.SivasLeafletMap = {
     }
     if (!this.map) return;
     this.map.invalidateSize(true);
+    if (this.hasRestoredView) {
+      this.hasRestoredView = false;
+      this.refreshVectorRenderers();
+      this.updateZoomLabelClass();
+      return;
+    }
     if (this.viewMode === "turkey" && this.turkeyBounds) {
       this.map.setMaxBounds(null);
       this.map.fitBounds(this.turkeyBounds, { padding: [24, 24] });
@@ -905,6 +967,7 @@ window.SivasLeafletMap = {
     this.updateZoomLabelClass();
     document.getElementById("lfBtnMapLayer")?.classList.toggle("active", mode === "street");
     document.getElementById("lfBtnSatLayer")?.classList.toggle("active", mode === "satellite");
+    this.saveMapView();
   },
 
   ensureLegendAndNoticeDom() {

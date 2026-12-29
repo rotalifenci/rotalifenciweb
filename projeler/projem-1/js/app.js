@@ -36,6 +36,10 @@ window.SivasApp = {
 
   init() {
     this.initNavigation();
+    // 1. URL öncelikli aktif sekmeyi hemen uygula (ilk karede yanlış sekme/3B flaşı olmasın)
+    const initialRoute = this.resolveInitialRoute();
+    this.switchTab(initialRoute.tabId, true, { fromRestore: true });
+
     this.initSvgMap();
     this.initHeroSection();
     this.renderMonumentsGrid();
@@ -51,13 +55,17 @@ window.SivasApp = {
     if (window.CinematicDiscovery) window.CinematicDiscovery.init();
     if (window.HotspotEditor) window.HotspotEditor.init();
     if (window.AtlasViewer) window.AtlasViewer.init();
-    if (window.SivasLeafletMap) window.SivasLeafletMap.init();
+    if (window.SivasLeafletMap && this.activeTab === "tab-monuments") {
+      window.SivasLeafletMap.init();
+    }
     if (window.Lab3DController) window.Lab3DController.init();
     this.initAudioManagerAdmin();
     if (window.MirasAdmin3D) window.MirasAdmin3D.init();
     this.initLightLayoutControls();
     this.initStatePersistence();
-    this.restoreActiveTabFromUrl();
+
+    // 2. Özel panel/çekmece/yönetim paneli ve kaydırma durumlarını geri yükle
+    this.restoreOverlayAndScrollState(initialRoute);
   },
 
   initStatePersistence() {
@@ -71,7 +79,8 @@ window.SivasApp = {
     try { saved = JSON.parse(localStorage.getItem(key) || "{}"); } catch (_) { saved = {}; }
 
     const persist = () => {
-      const snap = {};
+      let snap = {};
+      try { snap = JSON.parse(localStorage.getItem(key) || "{}"); } catch (_) { snap = {}; }
       ids.forEach((id) => {
         const el = document.getElementById(id);
         if (el) snap[id] = el.value;
@@ -114,10 +123,91 @@ window.SivasApp = {
       if (el.tagName === "INPUT") el.addEventListener("input", persist);
     });
 
-    window.addEventListener("hashchange", () => {
-      const target = this.getTabFromHash(window.location.hash);
-      if (target && target !== this.activeTab) this.switchTab(target, true);
-    });
+    // Sekme bazlı sayfa kaydırma konumunu kaydet (debounce)
+    let scrollTimer = null;
+    window.addEventListener("scroll", () => {
+      if (this._restoringScroll || this.activeTab === "tab-3d") return;
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        try {
+          const map = JSON.parse(sessionStorage.getItem("sivas_scroll_by_tab") || "{}");
+          map[this.activeTab] = window.scrollY || 0;
+          sessionStorage.setItem("sivas_scroll_by_tab", JSON.stringify(map));
+        } catch (_) {}
+      }, 120);
+    }, { passive: true });
+
+    const onRouteChange = () => {
+      const route = this.parseRouteHash(window.location.hash);
+      if (route.overlay === "route") {
+        this.setRouteDrawerOpen(true, true);
+        return;
+      }
+      if (route.overlay === "admin") {
+        this.openAdminPanel(route.adminPane || null, true);
+        return;
+      }
+      // Ana sekme URL'ine dönüldüğünde açık özel panelleri kapat
+      this.setRouteDrawerOpen(false, true);
+      this.closeAdminModalOnly();
+      if (route.tabId && route.tabId !== this.activeTab) {
+        this.switchTab(route.tabId, true);
+      }
+    };
+    window.addEventListener("hashchange", onRouteChange);
+    window.addEventListener("popstate", onRouteChange);
+  },
+
+  parseRouteHash(hash) {
+    const raw = String(hash || "").trim();
+    const h = raw.toLowerCase();
+    if (!h || h === "#") {
+      return { hasHash: false, tabId: null, overlay: null, adminPane: null };
+    }
+    if (h === "#gezi-rotam") {
+      return { hasHash: true, tabId: null, overlay: "route", adminPane: null };
+    }
+    if (h === "#yonetim" || h.startsWith("#yonetim/")) {
+      const panePart = raw.includes("/") ? raw.slice(raw.indexOf("/") + 1).trim() : null;
+      return { hasHash: true, tabId: null, overlay: "admin", adminPane: panePart || null };
+    }
+    const tabId = this.getTabFromHash(h);
+    if (tabId) {
+      return { hasHash: true, tabId, overlay: null, adminPane: null };
+    }
+    return { hasHash: false, tabId: null, overlay: null, adminPane: null };
+  },
+
+  resolveInitialRoute() {
+    const validTabs = Object.keys(this.TAB_HASH_MAP);
+    const parsed = this.parseRouteHash(window.location.hash);
+    let fromSession = null;
+    try { fromSession = sessionStorage.getItem("sivas_active_tab"); } catch (_) {}
+    const safeSessionTab = fromSession && validTabs.includes(fromSession) ? fromSession : "tab-map";
+
+    // Öncelik #1: Geçerli URL hash (sessionStorage / localStorage bunu ASLA ezmez)
+    if (parsed.hasHash && parsed.tabId) {
+      return { tabId: parsed.tabId, overlay: null, adminPane: null, hasExplicitHash: true };
+    }
+    if (parsed.hasHash && parsed.overlay === "route") {
+      return { tabId: safeSessionTab, overlay: "route", adminPane: null, hasExplicitHash: true };
+    }
+    if (parsed.hasHash && parsed.overlay === "admin") {
+      return { tabId: safeSessionTab, overlay: "admin", adminPane: parsed.adminPane, hasExplicitHash: true };
+    }
+
+    // Öncelik #2: URL'de hash yoksa oturum kaydı; yoksa ilk giriş varsayılanı Atlas
+    let overlay = null;
+    let adminPane = null;
+    try {
+      if (sessionStorage.getItem("sivas_admin_open") === "1") {
+        overlay = "admin";
+        adminPane = sessionStorage.getItem("sivas_admin_pane") || null;
+      } else if (sessionStorage.getItem("sivas_route_open") === "1") {
+        overlay = "route";
+      }
+    } catch (_) {}
+    return { tabId: safeSessionTab, overlay, adminPane, hasExplicitHash: false };
   },
 
   getTabFromHash(hash) {
@@ -129,12 +219,103 @@ window.SivasApp = {
   },
 
   restoreActiveTabFromUrl() {
-    const fromHash = this.getTabFromHash(window.location.hash);
-    let fromSession = null;
-    try { fromSession = sessionStorage.getItem("sivas_active_tab"); } catch (_) {}
-    const validTabs = Object.keys(this.TAB_HASH_MAP);
-    const target = fromHash || (fromSession && validTabs.includes(fromSession) ? fromSession : "tab-map");
-    this.switchTab(target, true);
+    const route = this.resolveInitialRoute();
+    this.switchTab(route.tabId, true, { fromRestore: true });
+    this.restoreOverlayAndScrollState(route);
+  },
+
+  restoreOverlayAndScrollState(route) {
+    // URL'yi temiz tut (hash yoksa aktif bölümü history yığınına eklemeden yaz)
+    if (!route.hasExplicitHash && !window.location.hash) {
+      const targetHash = route.overlay === "route"
+        ? "#gezi-rotam"
+        : route.overlay === "admin"
+          ? `#yonetim${route.adminPane ? "/" + route.adminPane : ""}`
+          : this.TAB_HASH_MAP[route.tabId];
+      if (targetHash) {
+        try { history.replaceState({ tabId: route.tabId, overlay: route.overlay }, "", targetHash); } catch (_) {}
+      }
+    }
+
+    if (route.overlay === "route") {
+      this.setRouteDrawerOpen(true, true);
+    } else if (route.overlay === "admin") {
+      this.openAdminPanel(route.adminPane || null, true);
+    }
+
+    // Kaydedilmiş kaydırma konumunu geri yükle
+    if (route.tabId && route.tabId !== "tab-3d") {
+      let savedY = 0;
+      try {
+        const map = JSON.parse(sessionStorage.getItem("sivas_scroll_by_tab") || "{}");
+        savedY = Number(map[route.tabId]) || 0;
+      } catch (_) {}
+      if (savedY > 0) {
+        this._restoringScroll = true;
+        setTimeout(() => {
+          window.scrollTo({ top: savedY, behavior: "auto" });
+          setTimeout(() => { this._restoringScroll = false; }, 180);
+        }, 220);
+      }
+    }
+  },
+
+  setRouteDrawerOpen(open, skipHistory = false) {
+    const drawer = document.getElementById("routePlannerDrawer");
+    if (!drawer) return;
+    drawer.style.display = open ? "flex" : "none";
+    try { sessionStorage.setItem("sivas_route_open", open ? "1" : "0"); } catch (_) {}
+    if (!skipHistory) {
+      const targetHash = open ? "#gezi-rotam" : (this.TAB_HASH_MAP[this.activeTab] || "#atlas");
+      if (window.location.hash !== targetHash) {
+        try { history.pushState({ tabId: this.activeTab, overlay: open ? "route" : null }, "", targetHash); } catch (_) { window.location.hash = targetHash; }
+      }
+    }
+  },
+
+  activateAdminPane(paneId) {
+    if (!paneId) return;
+    const btn = document.querySelector(`.admin-mode-tab[data-admin-pane="${paneId}"]`);
+    const pane = document.getElementById(paneId);
+    if (!btn || !pane) return;
+    document.querySelectorAll(".admin-mode-tab").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".admin-tab-pane").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    pane.classList.add("active");
+    try { sessionStorage.setItem("sivas_admin_pane", paneId); } catch (_) {}
+  },
+
+  openAdminPanel(paneId = null, skipHistory = false) {
+    this.populateAdminMonumentsDropdown();
+    if (window.HotspotEditor) window.HotspotEditor.populateMonumentSelect();
+    const authOverlay = document.getElementById("adminAuthLock");
+    if (authOverlay) {
+      authOverlay.style.display = this.isAdminUnlocked ? "none" : "flex";
+    }
+    const modal = document.getElementById("modalAdmin");
+    if (modal) modal.style.display = "flex";
+    let targetPane = paneId;
+    if (!targetPane) {
+      try { targetPane = sessionStorage.getItem("sivas_admin_pane"); } catch (_) {}
+    }
+    if (targetPane) this.activateAdminPane(targetPane);
+    const activePane = document.querySelector(".admin-mode-tab.active")?.getAttribute("data-admin-pane") || "adminPaneGeneral";
+    try {
+      sessionStorage.setItem("sivas_admin_open", "1");
+      sessionStorage.setItem("sivas_admin_pane", activePane);
+    } catch (_) {}
+    if (!skipHistory) {
+      const targetHash = `#yonetim/${activePane}`;
+      if (window.location.hash !== targetHash) {
+        try { history.pushState({ tabId: this.activeTab, overlay: "admin", adminPane: activePane }, "", targetHash); } catch (_) { window.location.hash = targetHash; }
+      }
+    }
+  },
+
+  closeAdminModalOnly() {
+    const modal = document.getElementById("modalAdmin");
+    if (modal) modal.style.display = "none";
+    try { sessionStorage.setItem("sivas_admin_open", "0"); } catch (_) {}
   },
 
   // --------------------------------------------------------------------------
@@ -192,13 +373,32 @@ window.SivasApp = {
     });
 
     document.getElementById("btnOpenAdmin")?.addEventListener("click", () => {
-      this.populateAdminMonumentsDropdown();
-      if (window.HotspotEditor) window.HotspotEditor.populateMonumentSelect();
-      const authOverlay = document.getElementById("adminAuthLock");
-      if (authOverlay) {
-        authOverlay.style.display = this.isAdminUnlocked ? "none" : "flex";
+      this.openAdminPanel();
+    });
+
+    // Gezi Rotam Çekmecesi Aç/Kapat (tüm sekmelerde çalışır; SVG harita koşuluna bağlı değildir)
+    document.getElementById("btnToggleRouteDrawer")?.addEventListener("click", () => {
+      const drawer = document.getElementById("routePlannerDrawer");
+      if (drawer) {
+        const shouldOpen = drawer.style.display === "none" || !drawer.style.display;
+        this.setRouteDrawerOpen(shouldOpen, false);
       }
-      document.getElementById("modalAdmin").style.display = "flex";
+    });
+    document.getElementById("btnCloseRouteDrawer")?.addEventListener("click", () => {
+      this.setRouteDrawerOpen(false, false);
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const adminModal = document.getElementById("modalAdmin");
+      if (adminModal && adminModal.style.display === "flex") {
+        this.closeModals();
+        return;
+      }
+      const routeDrawer = document.getElementById("routePlannerDrawer");
+      if (routeDrawer && routeDrawer.style.display === "flex") {
+        this.setRouteDrawerOpen(false, false);
+      }
     });
 
     // Modal Kapatma Butonları ve Arka Plan Tıklamaları
@@ -212,13 +412,25 @@ window.SivasApp = {
     });
   },
 
-  switchTab(tabId, skipHistory = false) {
+  switchTab(tabId, skipHistory = false, opts = {}) {
     this.activeTab = tabId;
-    try { sessionStorage.setItem("sivas_active_tab", tabId); } catch (_) {}
+    try {
+      sessionStorage.setItem("sivas_active_tab", tabId);
+      if (!opts.fromRestore) {
+        sessionStorage.setItem("sivas_admin_open", "0");
+        sessionStorage.setItem("sivas_route_open", "0");
+      }
+    } catch (_) {}
+    if (!opts.fromRestore) {
+      const adminModal = document.getElementById("modalAdmin");
+      if (adminModal) adminModal.style.display = "none";
+      const routeDrawer = document.getElementById("routePlannerDrawer");
+      if (routeDrawer) routeDrawer.style.display = "none";
+    }
     const desiredHash = this.TAB_HASH_MAP && this.TAB_HASH_MAP[tabId];
     if (desiredHash && !skipHistory && window.location.hash !== desiredHash) {
       try { history.pushState({ tabId }, "", desiredHash); } catch (_) { window.location.hash = desiredHash; }
-    } else if (desiredHash && !window.location.hash) {
+    } else if (desiredHash && !opts.fromRestore && !window.location.hash) {
       try { history.replaceState({ tabId }, "", desiredHash); } catch (_) {}
     }
 
@@ -439,17 +651,7 @@ window.SivasApp = {
       this.renderMonumentsGrid();
     });
 
-    // Rota Çekmecesi Aç/Kapat Dinleyicileri
-    document.getElementById("btnToggleRouteDrawer")?.addEventListener("click", () => {
-      const drawer = document.getElementById("routePlannerDrawer");
-      if (drawer) {
-        drawer.style.display = drawer.style.display === "none" ? "flex" : "none";
-      }
-    });
-    document.getElementById("btnCloseRouteDrawer")?.addEventListener("click", () => {
-      const drawer = document.getElementById("routePlannerDrawer");
-      if (drawer) drawer.style.display = "none";
-    });
+    // Rota Çekmecesi dinleyicileri initNavigation() içinde global olarak bağlıdır
 
     // Harita Görünüm Modu Değiştirici (Gravür / Vektörel)
     document.getElementById("btnViewParchment")?.addEventListener("click", () => this.setMapViewMode("parchment"));
@@ -1109,6 +1311,13 @@ focusTarihiKentMeydani() {
   // --------------------------------------------------------------------------
   // ROTA OLUŞTURUCU VE SVG ROTA ÇİZGİSİ
   // --------------------------------------------------------------------------
+  persistRouteStops() {
+    try {
+      const ids = (this.routeStops || []).map((s) => s.id).filter(Boolean);
+      localStorage.setItem("sivas_route_stop_ids", JSON.stringify(ids));
+    } catch (_) {}
+  },
+
   addStopToRoute(monument) {
     if (this.routeStops.find((s) => s.id === monument.id)) {
       alert(`${monument.name} zaten gezi rotanızda ekli.`);
@@ -1116,18 +1325,21 @@ focusTarihiKentMeydani() {
     }
 
     this.routeStops.push(monument);
+    this.persistRouteStops();
     this.renderRouteList();
     this.updateRouteLineSvg();
   },
 
   removeStopFromRoute(index) {
     this.routeStops.splice(index, 1);
+    this.persistRouteStops();
     this.renderRouteList();
     this.updateRouteLineSvg();
   },
 
   clearRoute() {
     this.routeStops = [];
+    this.persistRouteStops();
     this.renderRouteList();
     this.updateRouteLineSvg();
   },
@@ -1340,12 +1552,11 @@ focusTarihiKentMeydani() {
       document.getElementById("hotspotOverlay").style.display = "none";
     });
 
-    // Varsayılan olarak Çifte Minareli Medrese'yi Yükle
-    this.open3DForMonument("cifte-minareli-medrese");
+    // Varsayılan 3B eseri yalnızca arka planda hazırla — ASLA aktif sekmeyi 3B Keşif'e değiştirme!
+    this.prepare3DMonument("cifte-minareli-medrese");
   },
 
-  open3DForMonument(monumentId) {
-    this.switchTab("tab-3d");
+  prepare3DMonument(monumentId) {
     const select = document.getElementById("select3DMonument");
     if (select) select.value = monumentId;
 
@@ -1357,6 +1568,11 @@ focusTarihiKentMeydani() {
     if (this.viewer3D) {
       this.viewer3D.loadMonument(monumentId);
     }
+  },
+
+  open3DForMonument(monumentId) {
+    this.switchTab("tab-3d");
+    this.prepare3DMonument(monumentId);
   },
 
   showHotspotDetail(hotspot) {
@@ -1817,7 +2033,16 @@ focusTarihiKentMeydani() {
   },
 
   closeModals() {
+    const adminWasOpen = document.getElementById("modalAdmin")?.style.display === "flex";
     document.querySelectorAll(".atlas-modal").forEach((m) => (m.style.display = "none"));
+    if (adminWasOpen) {
+      try { sessionStorage.setItem("sivas_admin_open", "0"); } catch (_) {}
+      const lower = String(window.location.hash || "").toLowerCase();
+      if (lower === "#yonetim" || lower.startsWith("#yonetim/")) {
+        const backHash = this.TAB_HASH_MAP[this.activeTab] || "#atlas";
+        try { history.pushState({ tabId: this.activeTab }, "", backHash); } catch (_) { window.location.hash = backHash; }
+      }
+    }
     if (this.modalAudioEl) {
       this.modalAudioEl.pause();
       try { this.modalAudioEl.currentTime = 0; } catch (_) {}
@@ -2298,23 +2523,28 @@ focusTarihiKentMeydani() {
       }
     };
 
-    btnDigital?.addEventListener("click", () => {
-      btnDigital.classList.add("active");
-      btnPhysical?.classList.remove("active");
-      if (title) title.innerHTML = `<i class="fa-solid fa-laptop"></i> 1. Dijital Gezi Gözlem Görevleri (Sınıf/Ev)`;
-      if (desc) desc.innerText = "3B dijital modeller üzerinden tamamlamanız gereken keşif adımları:";
-      renderTasks(digitalTasks);
-    });
+    const applyMode = (mode) => {
+      const isPhysical = mode === "physical";
+      btnDigital?.classList.toggle("active", !isPhysical);
+      btnPhysical?.classList.toggle("active", isPhysical);
+      if (isPhysical) {
+        if (title) title.innerHTML = `<i class="fa-solid fa-person-walking"></i> 2. Yerinde Keşif Saha Görevleri (Mekânda)`;
+        if (desc) desc.innerText = "Sivas'taki tarihî yapılara yapacağınız okul dışı saha gezisinde tamamlanacak adımlar:";
+        renderTasks(physicalTasks);
+      } else {
+        if (title) title.innerHTML = `<i class="fa-solid fa-laptop"></i> 1. Dijital Gezi Gözlem Görevleri (Sınıf/Ev)`;
+        if (desc) desc.innerText = "3B dijital modeller üzerinden tamamlamanız gereken keşif adımları:";
+        renderTasks(digitalTasks);
+      }
+      try { sessionStorage.setItem("sivas_fieldwork_mode", isPhysical ? "physical" : "digital"); } catch (_) {}
+    };
 
-    btnPhysical?.addEventListener("click", () => {
-      btnPhysical.classList.add("active");
-      btnDigital?.classList.remove("active");
-      if (title) title.innerHTML = `<i class="fa-solid fa-person-walking"></i> 2. Yerinde Keşif Saha Görevleri (Mekânda)`;
-      if (desc) desc.innerText = "Sivas'taki tarihî yapılara yapacağınız okul dışı saha gezisinde tamamlanacak adımlar:";
-      renderTasks(physicalTasks);
-    });
+    btnDigital?.addEventListener("click", () => applyMode("digital"));
+    btnPhysical?.addEventListener("click", () => applyMode("physical"));
 
-    renderTasks(digitalTasks);
+    let savedFieldMode = "digital";
+    try { savedFieldMode = sessionStorage.getItem("sivas_fieldwork_mode") || "digital"; } catch (_) {}
+    applyMode(savedFieldMode);
 
     // Gözlem Notlarını Kaydet
     document.getElementById("btnSaveFieldNotes")?.addEventListener("click", () => {
@@ -3025,6 +3255,18 @@ focusTarihiKentMeydani() {
     // Admin Listesini Güncelle
     this.populateAdminMonumentsDropdown();
     this.renderSidebarMonumentList();
+
+    // Kayıtlı Gezi Rotam duraklarını geri yükle
+    try {
+      const savedRouteIds = JSON.parse(localStorage.getItem("sivas_route_stop_ids") || "[]");
+      if (Array.isArray(savedRouteIds) && savedRouteIds.length && window.SIVAS_MONUMENTS) {
+        this.routeStops = savedRouteIds
+          .map((id) => window.SIVAS_MONUMENTS.find((m) => m.id === id))
+          .filter(Boolean);
+        this.renderRouteList();
+        this.updateRouteLineSvg();
+      }
+    } catch (_) {}
   },
 
   // --------------------------------------------------------------------------

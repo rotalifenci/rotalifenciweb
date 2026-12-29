@@ -28,7 +28,7 @@
   <!-- Stil Dosyaları -->
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/cinematic-discovery.css">
-  <link rel="stylesheet" href="css/light-theme.css?v=10">
+  <link rel="stylesheet" href="css/light-theme.css?v=11">
   <link rel="stylesheet" href="css/atlas-viewer.css?v=19">
   <link rel="stylesheet" href="css/leaflet-atlas.css?v=14">
   <link rel="stylesheet" href="css/lab3d.css?v=13">
@@ -294,31 +294,6 @@
             <button class="btn-panel-action secondary" id="btnResetFromPanel">
               <i class="fa-solid fa-arrows-rotate"></i> Tüm Sivas'ı Göster
             </button>
-          </div>
-        </aside>
-
-        <!-- Açılır/Kapanır Tarihî Gezi Rotası Çekmecesi -->
-        <aside class="route-planner-drawer" id="routePlannerDrawer" style="display: none;">
-          <div class="route-drawer-header">
-            <h3><i class="fa-solid fa-route"></i> Tarihî Gezi Rotası Planlayıcı</h3>
-            <button class="btn-close-panel" id="btnCloseRouteDrawer">&times;</button>
-          </div>
-          <p class="card-hint">Haritadaki eserlere tıklayarak veya listeye basarak okul dışı öğrenme gezi rotanızı oluşturun.</p>
-          <ul class="route-list" id="routeList">
-            <li class="route-empty">Henüz rota noktası eklenmedi. Eser kartlarındaki 'Rotaya Ekle' butonunu kullanın.</li>
-          </ul>
-          <div class="route-footer" id="routeFooter" style="display: none;">
-            <div class="route-summary">
-              <span id="routeStopCount">0 Durak</span> • <span id="routeDistance">~1.2 km Yürüme</span>
-            </div>
-            <div class="route-action-buttons">
-              <button class="btn-action-primary" id="btnPrintRoute">
-                <i class="fa-solid fa-print"></i> Gezi Kılavuzunu İndir
-              </button>
-              <button class="btn-action-secondary" id="btnClearRoute">
-                <i class="fa-solid fa-trash-can"></i> Temizle
-              </button>
-            </div>
           </div>
         </aside>
       </div>
@@ -1322,6 +1297,31 @@
     </div>
   </div>
 
+  <!-- Açılır/Kapanır Tarihî Gezi Rotası Çekmecesi (Tüm sekmelerin üstünde çalışır) -->
+  <aside class="route-planner-drawer" id="routePlannerDrawer" style="display: none;" aria-label="Tarihî Gezi Rotası Planlayıcı">
+    <div class="route-drawer-header">
+      <h3><i class="fa-solid fa-route"></i> Tarihî Gezi Rotası Planlayıcı</h3>
+      <button type="button" class="btn-close-panel" id="btnCloseRouteDrawer" aria-label="Kapat">&times;</button>
+    </div>
+    <p class="card-hint">Haritadaki eserlere tıklayarak veya listeye basarak okul dışı öğrenme gezi rotanızı oluşturun.</p>
+    <ul class="route-list" id="routeList">
+      <li class="route-empty">Henüz rota noktası eklenmedi. Eser kartlarındaki 'Rotaya Ekle' butonunu kullanın.</li>
+    </ul>
+    <div class="route-footer" id="routeFooter" style="display: none;">
+      <div class="route-summary">
+        <span id="routeStopCount">0 Durak</span> • <span id="routeDistance">~1.2 km Yürüme</span>
+      </div>
+      <div class="route-action-buttons">
+        <button type="button" class="btn-action-primary" id="btnPrintRoute">
+          <i class="fa-solid fa-print"></i> Gezi Kılavuzunu İndir
+        </button>
+        <button type="button" class="btn-action-secondary" id="btnClearRoute">
+          <i class="fa-solid fa-trash-can"></i> Temizle
+        </button>
+      </div>
+    </div>
+  </aside>
+
   <!-- ==================================================================== -->
   <!-- MODAL: YÖNETİM PANELİ VE İÇERİK YÜKLEME (10. BÖLÜM) -->
   <!-- ==================================================================== -->
@@ -1873,12 +1873,12 @@
   <script src="js/sivas-monuments-data.js?v=8"></script>
   <script src="js/sivas-borders-geojson.js?v=11"></script>
   <script src="js/turkey-provinces-geojson.js?v=1"></script>
-  <script src="js/leaflet-map.js?v=16"></script>
+  <script src="js/leaflet-map.js?v=17"></script>
   <script src="js/audio-tracks.js?v=14"></script>
   <script src="js/atlas-viewer.js?v=18"></script>
   <script src="js/discovery-scenes-data.js"></script>
   <script src="js/cinematic-discovery.js?v=14"></script>
-  <script src="js/hotspot-editor.js"></script>
+  <script src="js/hotspot-editor.js?v=2"></script>
   <script src="js/guides-data.js?v=14"></script>
   <script src="js/evaluation-data.js"></script>
   <script src="js/viewer3d.js?v=17"></script>
@@ -1895,6 +1895,6 @@
   <script src="js/miras-plaque-system.js?v=3"></script>
   <script src="js/miras-world-engine.js?v=47"></script>
   <script src="js/miras-admin-3d.js?v=18"></script>
-  <script src="js/app.js?v=22"></script>
+  <script src="js/app.js?v=24"></script>
 </body>
 </html>

@@ -1120,10 +1120,39 @@ body.theme-light-atlas .btn-popup-add-route {
 /* Yan İlçe Paneli ve Rota Çekmecesi — Açık Tema */
 body.theme-light-atlas .district-info-panel,
 body.theme-light-atlas .route-planner-drawer {
+  position: fixed !important;
+  top: 74px !important;
+  right: 16px !important;
+  bottom: 16px !important;
+  left: auto !important;
+  width: min(380px, calc(100vw - 32px)) !important;
+  max-height: calc(100dvh - 90px) !important;
+  z-index: 1200 !important;
+  border-radius: 14px !important;
+  flex-direction: column !important;
+  padding: 16px !important;
+  overflow-y: auto !important;
   background: #FFFFFF !important;
   color: var(--lt-text) !important;
   border: 1px solid var(--lt-border) !important;
   box-shadow: var(--lt-shadow-lg) !important;
+}
+
+#modalAdmin .modal-close {
+  z-index: 120 !important;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.72);
+  color: #FFFFFF !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+#modalAdmin .modal-close:hover {
+  background: #B51232;
 }
 
 body.theme-light-atlas .district-panel-header,
