@@ -32,6 +32,14 @@ iframe {
   max-width: 100%;
 }
 
+/* Leaflet 0px genişlikli pane içindeki SVG/Canvas/Tile katmanları ezilmesin */
+.leaflet-container svg,
+.leaflet-container canvas,
+.leaflet-container .leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+}
+
 /* Container queries: kart ve eser listeleri konteynerine göre otomatik şekillenir */
 .lf-cards-grid,
 .monuments-grid,

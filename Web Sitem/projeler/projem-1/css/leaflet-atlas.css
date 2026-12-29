@@ -1,6 +1,6 @@
 /* ==========================================================================
-   SİVAS KÜLTÜREL MİRAS ATLASI — LEAFLET GERÇEK COĞRAFİ HARİTA &
-   39 ESER KATALOG GRİD STİLLERİ
+   SİVAS KÜLTÜREL MİRAS ATLASI — LEAFLET GERÇEK COĞRAFİ HARİTA,
+   KATEGORİ PİNLERİ, DONUT KÜMELER, ETKİLEŞİMLİ LEJANT & 39 ESER KATALOG GRİD
    ========================================================================== */
 
 .lf-filter-bar {
@@ -12,7 +12,7 @@
   border: 1px solid #E2E8F0;
   border-radius: 14px;
   padding: 10px 14px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
 }
 
@@ -37,7 +37,7 @@
 }
 
 .lf-select {
-  height: 38px;
+  height: 40px;
   padding: 0 10px;
   border-radius: 9px;
   border: 1.5px solid #CBD5E1;
@@ -47,14 +47,17 @@
   font-weight: 600;
   cursor: pointer;
   max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .lf-select:hover,
 .lf-select:focus {
-  border-color: #C8102E;
+  border-color: #B51232;
   outline: none;
-  box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.12);
+  box-shadow: 0 0 0 3px rgba(181, 18, 50, 0.12);
 }
 
 .lf-select-monument {
@@ -70,9 +73,9 @@
   height: 38px;
   padding: 0 13px;
   border-radius: 9px;
-  border: 1.5px solid #C8102E;
+  border: 1.5px solid #B51232;
   background: #FFFFFF;
-  color: #C8102E;
+  color: #B51232;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -82,14 +85,14 @@
 }
 
 .lf-clear-btn:hover {
-  background: #C8102E;
+  background: #B51232;
   color: #FFFFFF;
 }
 
 .lf-count-pill {
   margin-left: auto;
   background: #FDF2F4;
-  color: #C8102E;
+  color: #B51232;
   border: 1px solid #FECACA;
   font-size: 13px;
   font-weight: 800;
@@ -127,24 +130,46 @@
   }
 }
 
-/* Tam Genişlik Büyük Harita Kapsayıcısı */
+/* Tam Genişlik Büyük Harita Kapsayıcısı (ekranın ~%90-95 kullanılabilir yüksekliği) */
 .lf-map-shell {
   position: relative;
   isolation: isolate;
   width: 100%;
   min-height: 600px;
-  height: 72vh;
+  height: calc(100dvh - 150px);
+  max-height: 860px;
   border-radius: 16px;
   overflow: hidden;
   border: 1px solid #CBD5E1;
-  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.08);
-  background: #FFFFFF;
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.09);
+  background: #E2E8F0;
   margin-bottom: 28px;
 }
 
 #sivasLeafletMap {
   width: 100%;
   height: 100%;
+  background: #E2E8F0;
+}
+
+#sivasLeafletMap .leaflet-pane svg,
+#sivasLeafletMap .leaflet-pane canvas,
+#sivasLeafletMap .leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+}
+
+#sivasLeafletMap.lf-mode-sat {
+  background: #0F172A;
+}
+
+/* Leaflet kontrol ve attribution katman güvenliği */
+#sivasLeafletMap .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #334155 !important;
+  font-size: 11px !important;
+  padding: 2px 8px !important;
+  border-top-left-radius: 8px;
 }
 
 /* Sol Üst Sivas'a Odakla / Türkiye'yi Göster Görünüm Seçici */
@@ -152,7 +177,7 @@
   position: absolute;
   top: 84px;
   left: 10px;
-  z-index: 500;
+  z-index: 520;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -175,75 +200,26 @@
   cursor: pointer;
   white-space: nowrap;
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
-  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 
 .lf-view-btn:hover {
-  border-color: #C8102E;
-  color: #C8102E;
+  border-color: #B51232;
+  color: #B51232;
   background: #FDF2F4;
 }
 
 .lf-view-btn.active {
-  background: #C8102E;
-  color: #FFFFFF;
-  border-color: #C8102E;
-  box-shadow: 0 4px 14px rgba(200, 16, 46, 0.34);
+  background: #B51232 !important;
+  color: #FFFFFF !important;
+  border-color: #B51232 !important;
+  box-shadow: 0 4px 14px rgba(181, 18, 50, 0.34);
 }
 
 .lf-view-btn.active:hover {
-  background: #A50D26;
-  color: #FFFFFF;
-  border-color: #A50D26;
-}
-
-/* Geriye dönük uyumluluk */
-.lf-reset-floating {
-  position: absolute;
-  top: 84px;
-  left: 10px;
-  z-index: 500;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 12px;
-  border-radius: 8px;
-  border: 2px solid rgba(15, 23, 42, 0.18);
-  background: #FFFFFF;
-  color: #0F172A;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-}
-
-/* Türkiye görünümünde yalnızca Sivas üzerinde gösterilen net etiket */
-.lf-turkey-sivas-label-wrap {
-  background: transparent;
-  border: none;
-  pointer-events: none;
-}
-
-.lf-turkey-sivas-label {
-  display: inline-block;
-  font-size: 12.5px;
-  font-weight: 900;
-  letter-spacing: 1px;
-  color: #FFFFFF;
-  background: rgba(200, 16, 46, 0.92);
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1.5px solid #FFFFFF;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.32);
-  white-space: nowrap;
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-}
-
-/* Türkiye görünümünde tıklanabilir Sivas poligonu */
-.lf-turkey-sivas-poly {
-  cursor: pointer !important;
+  background: #910E28 !important;
+  color: #FFFFFF !important;
+  border-color: #910E28 !important;
 }
 
 /* Sağ Üst Harita / Uydu Katman Seçici */
@@ -251,7 +227,7 @@
   position: absolute;
   top: 12px;
   right: 12px;
-  z-index: 500;
+  z-index: 520;
   display: flex;
   background: #FFFFFF;
   border: 1px solid #CBD5E1;
@@ -271,79 +247,489 @@
 }
 
 .lf-layer-btn.active {
-  background: #C8102E;
+  background: #B51232;
   color: #FFFFFF;
 }
 
-/* Kırmızı Tekil Harita Pini */
+/* 17 İlçe Adı Etiketleri (Beyaz Konturlu Yüksek Okunabilirlik) */
+.lf-district-label-wrap {
+  background: transparent;
+  border: none;
+  pointer-events: none;
+}
+
+.lf-district-label {
+  display: inline-block;
+  transform: translate(-50%, -50%);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #0F172A;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  text-shadow:
+    -1.5px -1.5px 0 #FFFFFF,
+     1.5px -1.5px 0 #FFFFFF,
+    -1.5px  1.5px 0 #FFFFFF,
+     1.5px  1.5px 0 #FFFFFF,
+     0px    0px   4px rgba(255, 255, 255, 0.96);
+  transition: opacity 0.2s ease, font-size 0.2s ease;
+}
+
+.lf-district-label.is-merkez {
+  font-weight: 800;
+  color: #881337;
+}
+
+.lf-district-label.is-empty {
+  color: #334155;
+  font-weight: 600;
+}
+
+/* Uydu modunda koyu zemin üzerinde okunaklı beyaz metin + koyu kontur */
+#sivasLeafletMap.lf-mode-sat .lf-district-label {
+  color: #F8FAFC;
+  text-shadow:
+    -1.5px -1.5px 0 rgba(15, 23, 42, 0.92),
+     1.5px -1.5px 0 rgba(15, 23, 42, 0.92),
+    -1.5px  1.5px 0 rgba(15, 23, 42, 0.92),
+     1.5px  1.5px 0 rgba(15, 23, 42, 0.92),
+     0px    1px   5px rgba(0, 0, 0, 0.78);
+}
+
+#sivasLeafletMap.lf-mode-sat .lf-district-label.is-merkez {
+  color: #FDE68A;
+}
+
+/* Yakınlaştırmaya göre etiket ölçeği */
+#sivasLeafletMap.lf-zoom-tiny .lf-district-label {
+  font-size: 10.5px;
+}
+
+#sivasLeafletMap.lf-zoom-tiny .lf-district-label.is-minor-dist {
+  display: none;
+}
+
+#sivasLeafletMap.lf-zoom-low:not(.lf-zoom-tiny) .lf-district-label {
+  font-size: 12.5px;
+}
+
+#sivasLeafletMap.lf-zoom-mid .lf-district-label {
+  font-size: 13.5px;
+}
+
+#sivasLeafletMap.lf-zoom-high .lf-district-label {
+  font-size: 15px;
+}
+
+#sivasLeafletMap.lf-zoom-close .lf-district-label {
+  opacity: 0;
+}
+
+/* Türkiye görünümünde yalnızca Sivas üzerinde gösterilen net etiket */
+.lf-turkey-sivas-label-wrap {
+  background: transparent;
+  border: none;
+  pointer-events: none;
+}
+
+.lf-turkey-sivas-label {
+  display: inline-block;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #FFFFFF;
+  background: rgba(181, 18, 50, 0.94);
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1.5px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.34);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.lf-turkey-sivas-poly {
+  cursor: pointer !important;
+}
+
+/* Kategori Renkli Damla SVG Harita Pini (34x44px) */
 .lf-pin-icon {
   background: transparent;
   border: none;
 }
 
-.lf-pin-drop {
-  width: 24px;
-  height: 24px;
-  border-radius: 50% 50% 50% 0;
-  background: #C8102E;
-  position: relative;
-  transform: rotate(-45deg);
-  border: 2.5px solid #FFFFFF;
-  box-shadow: 0 4px 10px rgba(200, 16, 46, 0.45);
-  margin: 2px auto 0;
+.lf-pin-inner {
+  width: 34px;
+  height: 44px;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
+  transform-origin: 17px 43px;
+  filter: drop-shadow(0 3px 5px rgba(15, 23, 42, 0.34));
+  transition: transform 0.16s ease, filter 0.16s ease;
+  cursor: pointer;
 }
 
-.lf-pin-drop span {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #FFFFFF;
-  transform: rotate(45deg);
+.lf-pin-inner:hover {
+  transform: scale(1.09);
+  filter: drop-shadow(0 5px 10px rgba(15, 23, 42, 0.42));
+}
+
+.lf-pin-inner.is-selected {
+  transform: scale(1.16);
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.85)) drop-shadow(0 5px 12px rgba(15, 23, 42, 0.45));
+}
+
+.lf-pin-svg {
   display: block;
+  width: 34px;
+  height: 44px;
+  overflow: visible;
 }
 
-.lf-pin-drop.is-selected {
-  background: #9E0C24;
-  border-color: #FDE68A;
-  box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.44), 0 6px 16px rgba(200, 16, 46, 0.58);
-}
-
-.lf-pin-drop.is-selected span {
-  background: #FEF3C7;
-}
-
-.lf-catalog-card.is-selected {
-  border-color: #C8102E;
-  box-shadow: 0 0 0 2px rgba(200, 16, 46, 0.25), 0 8px 22px rgba(200, 16, 46, 0.14);
-}
-
-/* Şık Dairesel Küme Balonları (Cluster) */
+/* Çok Renkli Donut Halka & Tek Renk Küme Balonları */
 .lf-cluster-wrapper {
   background: transparent;
   border: none;
 }
 
-.lf-cluster-bubble {
+.lf-cluster-single {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: linear-gradient(135deg, #D97706, #C8102E);
   border: 3px solid #FFFFFF;
-  box-shadow: 0 6px 16px rgba(200, 16, 46, 0.45);
+  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.34);
   display: flex;
   align-items: center;
   justify-content: center;
   color: #FFFFFF;
   font-size: 14px;
   font-weight: 800;
+  transition: transform 0.16s ease;
 }
 
-.lf-cluster-bubble.lg {
-  background: linear-gradient(135deg, #C8102E, #881337);
-  font-size: 16px;
+.lf-cluster-single:hover,
+.lf-cluster-donut:hover {
+  transform: scale(1.07);
+}
+
+.lf-cluster-donut {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 5px 12px rgba(15, 23, 42, 0.3));
+  transition: transform 0.16s ease;
+}
+
+.lf-cluster-donut svg {
+  display: block;
+  overflow: visible;
+}
+
+/* Boş İlçe Bildirimi (0 eser bulunan 10 ilçe için) */
+.lf-district-empty-notice {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 540;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(520px, calc(100% - 24px));
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid #FDE68A;
+  border-left: 4px solid #B51232;
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+  color: #0F172A;
+}
+
+.lf-district-empty-notice[hidden] {
+  display: none !important;
+}
+
+.lf-den-icon {
+  color: #B51232;
+  flex: 0 0 auto;
+  display: flex;
+}
+
+.lf-den-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 12.5px;
+  line-height: 1.32;
+}
+
+.lf-den-text strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0F172A;
+}
+
+.lf-den-text span {
+  color: #475569;
+  font-weight: 500;
+}
+
+.lf-den-reset {
+  flex: 0 0 auto;
+  border: none;
+  background: #B51232;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lf-den-reset:hover {
+  background: #910E28;
+}
+
+/* Sağ Alt Etkileşimli ve Daraltılabilir Lejant ("Eser Türleri") */
+.lf-legend-panel {
+  position: absolute;
+  right: 12px;
+  bottom: 28px; /* Leaflet attribution çubuğunu kesinlikle kapatmaz */
+  z-index: 550;
+  width: 248px;
+  max-height: calc(100% - 102px);
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(203, 213, 225, 0.92);
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+  overflow: hidden;
+  transition: width 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lf-legend-panel.is-collapsed {
+  width: auto;
+  min-width: 148px;
+}
+
+.lf-legend-toggle {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #0F172A;
+  font-family: inherit;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.lf-legend-panel.is-collapsed .lf-legend-toggle {
+  border-bottom-color: transparent;
+}
+
+.lf-legend-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0F172A;
+  letter-spacing: 0.01em;
+}
+
+.lf-legend-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #FFFFFF;
+  background: #B51232;
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+
+.lf-legend-badge[hidden] {
+  display: none !important;
+}
+
+.lf-legend-chevron {
+  margin-left: auto;
+  color: #475569;
+  transition: transform 0.2s ease;
+  flex: 0 0 auto;
+}
+
+.lf-legend-panel.is-collapsed .lf-legend-chevron {
+  transform: rotate(180deg);
+}
+
+.lf-legend-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 6px 8px 8px;
+}
+
+.lf-legend-panel.is-collapsed .lf-legend-body {
+  display: none;
+}
+
+.lf-legend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  max-height: 318px;
+  padding-right: 2px;
+}
+
+.lf-legend-item {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 8px;
+  padding: 4px 6px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  color: #0F172A;
+  font-family: inherit;
+  text-align: left;
+  transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+}
+
+.lf-legend-item:hover {
+  background: #F1F5F9;
+}
+
+.lf-legend-item.is-selected {
+  background: #FEF2F2;
+  border-color: rgba(181, 18, 50, 0.35);
+}
+
+.lf-legend-item.is-dim {
+  opacity: 0.45;
+}
+
+.lf-legend-item.is-zero .lf-legend-label {
+  color: #94A3B8;
+}
+
+.lf-legend-chip {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 22px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
+}
+
+.lf-legend-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1E293B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lf-legend-count {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 800;
+  color: #334155;
+  background: #F1F5F9;
+  padding: 1px 6px;
+  border-radius: 99px;
+  min-width: 22px;
+  text-align: center;
+}
+
+.lf-legend-item.is-selected .lf-legend-count {
+  background: #B51232;
+  color: #FFFFFF;
+}
+
+.lf-legend-actions {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #E2E8F0;
+}
+
+.lf-legend-all-btn {
+  width: 100%;
+  height: 29px;
+  border-radius: 7px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.lf-legend-all-btn:hover {
+  border-color: #B51232;
+  color: #B51232;
+  background: #FDF2F4;
+}
+
+.lf-legend-all-btn.is-active {
+  background: #0F172A;
+  color: #FFFFFF;
+  border-color: #0F172A;
+}
+
+.lf-legend-lines {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed #CBD5E1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lf-legend-line-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+  line-height: 1.2;
+}
+
+.lf-line-sample {
+  width: 20px;
+  flex: 0 0 20px;
+  border-radius: 2px;
+}
+
+.lf-line-province {
+  height: 4px;
+  background: #B51232;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9);
+}
+
+.lf-line-district {
+  height: 1.5px;
+  background: #64748B;
 }
 
 /* Tooltip & Popup Kartı */
@@ -354,14 +740,14 @@
   border-radius: 8px !important;
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16) !important;
   padding: 6px 10px !important;
-  font-size: 13px !important;
+  font-size: 12.5px !important;
 }
 
 .lf-custom-popup .leaflet-popup-content-wrapper {
   padding: 0;
   border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.22);
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.24);
 }
 
 .lf-custom-popup .leaflet-popup-content {
@@ -372,7 +758,7 @@
 .lf-popup-img-wrap {
   position: relative;
   width: 100%;
-  height: 145px;
+  height: 142px;
   background: #F1F5F9;
 }
 
@@ -396,7 +782,32 @@
 }
 
 .lf-popup-body {
-  padding: 12px 14px 14px;
+  padding: 11px 14px 14px;
+}
+
+.lf-popup-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.lf-cat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #FFFFFF;
+  padding: 2px 8px;
+  border-radius: 99px;
+  line-height: 1.3;
+}
+
+.lf-cat-badge.is-secondary {
+  background: #F1F5F9;
+  color: #334155;
+  border: 1px solid #CBD5E1;
 }
 
 .lf-popup-body h4 {
@@ -411,7 +822,7 @@
   margin: 0 0 6px;
   font-size: 12.5px;
   font-weight: 700;
-  color: #C8102E;
+  color: #B51232;
 }
 
 .lf-popup-desc {
@@ -446,13 +857,13 @@
 }
 
 .lf-btn-primary {
-  background: #C8102E;
+  background: #B51232;
   color: #FFFFFF;
   border: none;
 }
 
 .lf-btn-primary:hover {
-  background: #9E0C24;
+  background: #910E28;
 }
 
 .lf-btn-secondary {
@@ -483,8 +894,16 @@
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
   .lf-map-shell {
-    height: 58vh;
-    min-height: 440px;
+    height: 62vh;
+    min-height: 460px;
+  }
+  .lf-legend-panel {
+    width: 224px;
+    bottom: 26px;
+    right: 8px;
+  }
+  .lf-legend-list {
+    max-height: 220px;
   }
 }
 
@@ -506,6 +925,23 @@
     font-size: 12px;
     justify-content: flex-start;
   }
+  .lf-district-empty-notice {
+    top: auto;
+    bottom: 72px;
+    flex-wrap: wrap;
+  }
+  .lf-legend-panel {
+    max-width: calc(100% - 16px);
+    width: min(240px, calc(100% - 16px));
+    bottom: 28px;
+    right: 8px;
+  }
+  .lf-legend-panel.is-collapsed {
+    width: auto;
+  }
+  .lf-legend-list {
+    max-height: 190px;
+  }
 }
 
 .lf-catalog-card {
@@ -516,6 +952,11 @@
   background: #FFFFFF;
   border: 1px solid #E2E8F0;
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.lf-catalog-card.is-selected {
+  border-color: #B51232;
+  box-shadow: 0 0 0 2px rgba(181, 18, 50, 0.25), 0 8px 22px rgba(181, 18, 50, 0.14);
 }
 
 .lf-catalog-card .card-img-wrap {
@@ -536,12 +977,27 @@
   position: absolute;
   top: 10px;
   left: 10px;
-  background: rgba(200, 16, 46, 0.92);
+  background: rgba(181, 18, 50, 0.92);
   color: #FFFFFF;
   font-size: 11.5px;
   font-weight: 700;
   padding: 3px 9px;
   border-radius: 99px;
+}
+
+.lf-catalog-card .card-type-dot {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
 }
 
 .lf-catalog-card .card-body {
