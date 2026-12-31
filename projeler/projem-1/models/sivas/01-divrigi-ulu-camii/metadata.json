@@ -1,45 +1,41 @@
 {
   "id": "divrigi-ulu-camii",
   "name": "Divriği Ulu Camii ve Darüşşifası",
-  "version": "2.1.0",
-  "method": "Blender 5.3.1 photo-measured architectural modeling + embedded JPEG PBR maps",
-  "accuracy": "Eğitim amaçlı 3B canlandırma (12 Kültür Portalı referans fotoğrafı esas alınmıştır)",
+  "version": "3.0.0",
+  "method": "Blender 5.3.1 procedural architectural modeling + packed PBR maps (cut stone, carved portal stone, weathered lead roof)",
+  "accuracy": "Eğitim amaçlı 3B canlandırma (6 yönlü referans çizim esas alınmıştır)",
   "dimensionsMeters": {
-    "widthX": 38.44,
-    "depthY": 66.62,
-    "heightZ": 27.65,
+    "widthX": 76.46,
+    "depthY": 46.3,
+    "heightZ": 30.69,
     "minZ": 0.0
   },
   "lod0": {
     "file": "model.glb",
-    "bytes": 1723136,
-    "verts": 3356,
-    "tris": 6126,
-    "meshCount": 140
+    "bytes": 2028260,
+    "verts": 45077,
+    "tris": 23981,
+    "meshCount": 18
   },
   "lod1": {
     "file": "model-lod1.glb",
-    "bytes": 1648900
+    "bytes": 1390208
   },
   "lod2": {
     "file": "model-lod2.glb",
-    "bytes": 490496
+    "bytes": 792056
   },
   "collision": {
     "file": "collision.glb",
     "bytes": 6480
   },
-  "referenceCount": 12,
+  "frontOrientation": "North (Cennet Kapısı) faces +Z in glTF (rotationY = 0)",
   "verifiedParts": [
-    "Genel kütle oranları ve kuzey-güney yönelimi (32 m × 63 m)",
-    "4 anıtsal taçkapı — sivri kemer alınlıkları ve gerçek fotoğraf kabartmaları (Cennet, Batı/Tekstil, Darüşşifa, Doğu/Şah Mahfili)",
-    "Çift fasetli pale-krem taş külah (Mihrap ve Türbe)",
-    "Kuzeybatı minaresi (kesme taş silindirik kaide + çinko önlük + gövde + şerefe + külah)",
-    "Modern koyu mavi-gri kenet çatı ve ışıklık fenerleri",
-    "Pencere yerleri ve sky-free gerçek taş renk paleti"
-  ],
-  "estimatedParts": [
-    "Güney ve doğu kör cephelerinin bazı alt köşe derz detayları",
-    "İç mekân yalnızca ayrı referansla belgelenmiştir (bu dış modelde kapalı kütle)"
+    "Yüksek kesme taş teras platformu (~72m x 42m x 2.5m), istinat duvarları ve merdivenler",
+    "Cami (~10m) ve Darüşşifa (~12m) ana kütleleri, payandalar ve söveli pencereler",
+    "Kademeli kenet kurşun/çinko çatı sistemi ve ışıklık fenerleri",
+    "Çift 12 kenarlı piramidal taş külah (Mihrap ve Türbe) + bronz alemler",
+    "Kuzeybatı burç kaideli minaresi (~24m), kurşun eteklik, şerefe ve külah",
+    "3 anıtsal taçkapı (Kuzey Cennet Kapısı, Batı Tekstil Kapısı, Doğu Darüşşifa Kapısı) — gömme ahşap çift kanatlı kapılar"
   ]
 }

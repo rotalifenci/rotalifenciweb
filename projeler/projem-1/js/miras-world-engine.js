@@ -898,7 +898,7 @@ window.MirasWorldEngine = {
       root.scale.setScalar(sc);
       // Divriği Ulu Camii Blender -X batı cephesi (iki taçkapı + çift külah + minare) glTF'te +Z'ye gelsin
       if (stop.id === "divrigi-ulu-camii") {
-        root.rotation.y = Math.PI / 2;
+        root.rotation.y = 0; // v3: North (Cennet Kapisi) already faces +Z
       }
       root.updateMatrixWorld(true);
       const b2 = new THREE.Box3().setFromObject(root);

@@ -200,7 +200,7 @@ class Sivas3DViewer {
     this.clearHotspots();
 
     const builtInModels = {
-      "divrigi-ulu-camii": "models/sivas/01-divrigi-ulu-camii/model.glb?v=2",
+      "divrigi-ulu-camii": "models/sivas/01-divrigi-ulu-camii/model.glb?v=3",
       "cifte-minareli-medrese": "models/cifte-minareli-medrese.glb"
     };
     const rawUrl = monument.glbUrl || builtInModels[monument.id] || `models/${monument.id}.glb`;
@@ -274,7 +274,7 @@ class Sivas3DViewer {
     const scale = 8.5 / maxDim;
     root.scale.setScalar(scale);
     if (monument && monument.id === "divrigi-ulu-camii") {
-      root.rotation.y = Math.PI / 2;
+      root.rotation.y = 0; // v3: North (Cennet Kapisi) already faces +Z
     }
     root.updateMatrixWorld(true);
 

@@ -412,7 +412,7 @@ window.MirasPlaqueSystem = {
   _getMonumentPhoto(mon) {
     if (mon.id === "sivas-ulu-camii") return "assets/images/sivas-ulu-camii.jpg";
     if (mon.id === "cifte-minareli-medrese") return "assets/images/cifte_minareli_3d.jpg";
-    if (mon.id === "divrigi-ulu-camii") return "models/sivas/01-divrigi-ulu-camii/preview.webp";
+    if (mon.id === "divrigi-ulu-camii") return "models/sivas/01-divrigi-ulu-camii/preview.webp?v=3";
     if (mon.id === "alacahan-kervansarayi") return "models/sivas/18-alacahan-kervansarayi/preview.webp";
     if (mon.id === "sivas-arkeoloji-muzesi") return "assets/images/sivas-arkeoloji-muzesi.jpg";
     if (mon.thumbnail && !String(mon.thumbnail).startsWith("data:image/svg")) return mon.thumbnail;
