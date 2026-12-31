@@ -4,6 +4,64 @@
    masaüstü 2 sütunlu dengeli yerleşim, mobil/tablet/akıllı tahta uyumlu.
    ============================================================================ */
 
+/* Bağımsız sekme: tam genişlik ve serbest dikey kaydırma */
+#tab-stats.content-tab.active {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: calc(100dvh - 64px) !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* 8 sekmenin tek satıra kesilmeden rahat sığması (1280px–1920px) */
+.lt-header-inner,
+.lt-header-inner * {
+  box-sizing: border-box;
+}
+.lt-brand-block {
+  padding-left: 10px !important;
+  padding-right: 12px !important;
+  flex-shrink: 0 !important;
+}
+.lt-brand-title {
+  font-size: 11.5px !important;
+  letter-spacing: 0.01em !important;
+}
+.lt-nav.main-navigation {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 2px !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+}
+.lt-nav.main-navigation::-webkit-scrollbar {
+  display: none;
+}
+.lt-nav .nav-btn {
+  padding: 0 0.44rem !important;
+  font-size: 12.2px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+.lt-header-actions {
+  gap: 6px !important;
+  padding-left: 8px !important;
+  padding-right: 10px !important;
+  flex-shrink: 0 !important;
+}
+.lt-header-actions .lt-route-pill,
+.lt-header-actions .lt-admin-btn {
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+}
+
 .sv-stats-section {
   position: relative;
   width: 100%;

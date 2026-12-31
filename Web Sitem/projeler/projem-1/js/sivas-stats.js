@@ -307,8 +307,10 @@ window.SivasStats = {
       this.renderFacts();
     });
     document.getElementById("svBtnExploreAtlas")?.addEventListener("click", () => {
-      const target = document.getElementById("atlasLayoutAnchor") || document.querySelector(".lt-map-layout");
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (window.SivasApp?.switchTab) {
+        window.SivasApp.switchTab("tab-map");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   },
 
@@ -617,43 +619,47 @@ window.SivasStats = {
     `).join("");
   },
 
-  setupKpiObserver() {
+  animateKpisNow() {
     const nums = document.querySelectorAll(".sv-kpi-num[data-kpi-target]");
     if (!nums.length) return;
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const runAnim = () => {
-      if (this._kpiAnimated) return;
+    if (this._kpiAnimated || reduced) {
       this._kpiAnimated = true;
-      nums.forEach((el) => {
-        const target = Number(el.getAttribute("data-kpi-target")) || 0;
-        if (reduced) { el.textContent = String(target); return; }
-        const dur = 700;
-        const start = performance.now();
-        const step = (now) => {
-          const t = Math.min(1, (now - start) / dur);
-          const eased = 1 - Math.pow(1 - t, 3);
-          el.textContent = String(Math.round(target * eased));
-          if (t < 1) requestAnimationFrame(step);
-          else el.textContent = String(target);
-        };
-        requestAnimationFrame(step);
-      });
-    };
-    if ("IntersectionObserver" in window) {
-      const io = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          runAnim();
-          io.disconnect();
-        }
-      }, { threshold: 0.25 });
-      const sec = document.getElementById("sivasStatsSection");
-      if (sec) io.observe(sec);
-    } else {
-      runAnim();
+      nums.forEach((el) => { el.textContent = el.getAttribute("data-kpi-target") || "0"; });
+      return;
     }
+    this._kpiAnimated = true;
+    nums.forEach((el) => {
+      const target = Number(el.getAttribute("data-kpi-target")) || 0;
+      const dur = 600;
+      const start = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = String(Math.round(target * eased));
+        if (t < 1) requestAnimationFrame(step);
+        else el.textContent = String(target);
+      };
+      requestAnimationFrame(step);
+    });
+  },
+
+  setupKpiObserver() {
+    const nums = document.querySelectorAll(".sv-kpi-num[data-kpi-target]");
+    if (!nums.length) return;
+    if (this._kpiAnimated) {
+      nums.forEach((el) => { el.textContent = el.getAttribute("data-kpi-target") || "0"; });
+      return;
+    }
+    const sec = document.getElementById("tab-stats") || document.getElementById("sivasStatsSection");
+    if (sec && getComputedStyle(sec).display === "none") return;
+    this.animateKpisNow();
   },
 
   jumpToAtlasFilter(distId = "all", catId = "all") {
+    if (window.SivasApp?.switchTab) {
+      window.SivasApp.switchTab("tab-map");
+    }
     if (window.SivasApp?.applyAtlasFilter) {
       window.SivasApp.applyAtlasFilter(distId, catId);
     } else {
@@ -665,7 +671,6 @@ window.SivasStats = {
     if (window.SivasLeafletMap?.applyExternalFilter) {
       window.SivasLeafletMap.applyExternalFilter(distId, catId);
     }
-    const anchor = document.getElementById("atlasLayoutAnchor") || document.querySelector(".lt-map-layout");
-    if (anchor) anchor.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 };

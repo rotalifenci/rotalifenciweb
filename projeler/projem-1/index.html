@@ -36,7 +36,7 @@
   <link rel="stylesheet" href="css/miras-plaque.css?v=1">
   <link rel="stylesheet" href="css/adaptive-responsive.css?v=4">
   <link rel="stylesheet" href="css/heritage-journey.css?v=2">
-  <link rel="stylesheet" href="css/sivas-stats.css?v=1">
+  <link rel="stylesheet" href="css/sivas-stats.css?v=3">
 </head>
 <body class="theme-sivas theme-light-atlas">
 
@@ -59,6 +59,7 @@
       <!-- Orta Yatay Menü Bağlantıları -->
       <nav class="lt-nav main-navigation" aria-label="Ana Menü">
         <button class="nav-btn active" data-tab="tab-map">Tarihi Eserler Atlası</button>
+        <button class="nav-btn" data-tab="tab-stats">Sayılarla Sivas</button>
         <button class="nav-btn" data-tab="tab-monuments">Tarihi Eserler</button>
         <button class="nav-btn" data-tab="tab-3d">3B Keşif</button>
         <button class="nav-btn" data-tab="tab-comparison">Karşılaştırmalı Tarih</button>
@@ -94,9 +95,6 @@
     <!-- 1. SEKMELİK ALAN: 2 SÜTUNLU FERAH HARİTA EKRANI -->
     <!-- ------------------------------------------------------------------ -->
     <section id="tab-map" class="content-tab active">
-      <!-- YENİ BÖLÜM: Sivas'ın Kültürel Mirası Sayılarla (Atlas'ın Hemen Öncesi) -->
-      <section id="sivasStatsSection" class="sv-stats-section" aria-label="Sivas'ın Kültürel Mirası Sayılarla"></section>
-      <div id="atlasLayoutAnchor"></div>
       <div class="lt-map-layout">
         <!-- A) SOL PANEL: "Keşfetmeye Başla" & Seçilebilir Eser Listesi -->
         <aside class="lt-sidebar-card" aria-label="Eser Filtreleme ve Liste">
@@ -292,6 +290,13 @@
           </div>
         </aside>
       </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------ -->
+    <!-- AYRI SEKME: SİVAS'IN KÜLTÜREL MİRASI SAYILARLA (38 ESER İSTATİSTİK) -->
+    <!-- ------------------------------------------------------------------ -->
+    <section id="tab-stats" class="content-tab" aria-label="Sivas'ın Kültürel Mirası Sayılarla">
+      <div id="sivasStatsSection" class="sv-stats-section"></div>
     </section>
 
     <!-- ------------------------------------------------------------------ -->
@@ -1819,7 +1824,7 @@
   <script src="js/miras-world-engine.js?v=49"></script>
   <script src="js/miras-admin-3d.js?v=18"></script>
   <script src="js/heritage-journey.js?v=3"></script>
-  <script src="js/sivas-stats.js?v=1"></script>
-  <script src="js/app.js?v=27"></script>
+  <script src="js/sivas-stats.js?v=4"></script>
+  <script src="js/app.js?v=29"></script>
 </body>
 </html>

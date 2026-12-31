@@ -26,6 +26,7 @@ window.SivasApp = {
 
   TAB_HASH_MAP: {
     "tab-map": "#atlas",
+    "tab-stats": "#sayilarla",
     "tab-monuments": "#eserler",
     "tab-3d": "#3b-kesif",
     "tab-comparison": "#karsilastirma",
@@ -475,6 +476,13 @@ window.SivasApp = {
         window.SivasLeafletMap.init();
         window.SivasLeafletMap.invalidate();
       }, 120);
+    }
+
+    if (tabId === "tab-stats" && window.SivasStats) {
+      setTimeout(() => {
+        window.SivasStats.render();
+        window.SivasStats.animateKpisNow();
+      }, 20);
     }
 
     if (tabId === "tab-comparison" && typeof this.refreshComparisonTypes === "function") {
