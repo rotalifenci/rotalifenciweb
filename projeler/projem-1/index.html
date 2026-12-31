@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="css/miras-plaque.css?v=1">
   <link rel="stylesheet" href="css/adaptive-responsive.css?v=4">
   <link rel="stylesheet" href="css/heritage-journey.css?v=2">
+  <link rel="stylesheet" href="css/sivas-stats.css?v=1">
 </head>
 <body class="theme-sivas theme-light-atlas">
 
@@ -93,13 +94,16 @@
     <!-- 1. SEKMELİK ALAN: 2 SÜTUNLU FERAH HARİTA EKRANI -->
     <!-- ------------------------------------------------------------------ -->
     <section id="tab-map" class="content-tab active">
+      <!-- YENİ BÖLÜM: Sivas'ın Kültürel Mirası Sayılarla (Atlas'ın Hemen Öncesi) -->
+      <section id="sivasStatsSection" class="sv-stats-section" aria-label="Sivas'ın Kültürel Mirası Sayılarla"></section>
+      <div id="atlasLayoutAnchor"></div>
       <div class="lt-map-layout">
         <!-- A) SOL PANEL: "Keşfetmeye Başla" & Seçilebilir Eser Listesi -->
         <aside class="lt-sidebar-card" aria-label="Eser Filtreleme ve Liste">
           <div class="lt-sidebar-head">
-            <h1 class="lt-sidebar-title">Keşfetmeye Başla</h1>
+            <h1 class="lt-sidebar-title">Tarihî Eserler Atlası</h1>
             <p class="lt-sidebar-desc">
-              Tüm alanların seçilmesi zorunlu değildir. Aşağıdan filtreleyebilir veya doğrudan eser seçebilirsiniz.
+              <strong>38 tarihî eseri keşfet.</strong> Filtreleyebilir veya doğrudan eser seçebilirsin.
             </p>
           </div>
 
@@ -107,24 +111,13 @@
             <div class="lt-field">
               <label for="districtFilter">İlçe</label>
               <select id="districtFilter" class="lt-select">
-                <option value="all">Tümü (17 İlçe)</option>
-                <option value="merkez">Merkez</option>
-                <option value="divrigi">Divriği</option>
-                <option value="akincilar">Akıncılar</option>
-                <option value="altinyayla">Altınyayla</option>
-                <option value="dogansar">Doğanşar</option>
-                <option value="gemerek">Gemerek</option>
-                <option value="golova">Gölova</option>
-                <option value="gurun">Gürün</option>
-                <option value="hafik">Hafik</option>
-                <option value="imranli">İmranlı</option>
-                <option value="kangal">Kangal</option>
-                <option value="koyulhisar">Koyulhisar</option>
-                <option value="susehri">Suşehri</option>
-                <option value="sarkisla">Şarkışla</option>
-                <option value="ulas">Ulaş</option>
-                <option value="yildizeli">Yıldızeli</option>
-                <option value="zara">Zara</option>
+                <option value="all">Tüm İlçeler (38)</option>
+                <option value="merkez">Sivas Merkez (27)</option>
+                <option value="divrigi">Divriği (4)</option>
+                <option value="kangal">Kangal (4)</option>
+                <option value="ulas">Ulaş (1)</option>
+                <option value="yildizeli">Yıldızeli (1)</option>
+                <option value="altinyayla">Altınyayla (1)</option>
               </select>
             </div>
 
@@ -143,34 +136,35 @@
             <div class="lt-field">
               <label for="typeFilter">Eser Türü</label>
               <select id="typeFilter" class="lt-select">
-                <option value="all">Tümü (39 Eser)</option>
-                <option value="cami">Camii &amp; Mescit</option>
-                <option value="medrese">Medrese / Dârülhadis</option>
-                <option value="darussifa">Darüşşifa</option>
-                <option value="konak">Tarihî Konak</option>
-                <option value="han">Han / Kervansaray</option>
-                <option value="kopru">Tarihî Köprü</option>
-                <option value="hamam">Hamam</option>
-                <option value="turbe">Türbe / Kümbet</option>
-                <option value="kale">Kale &amp; Mescit</option>
-                <option value="muze">Tarihî Müze Binası</option>
-                <option value="idari">Tarihî İdari Yapı</option>
-                <option value="diger">Diğer Tarihî Yapı</option>
+                <option value="all">Tüm Eserler (38)</option>
+                <option value="konak">Konak (9)</option>
+                <option value="cami">Cami ve Mescit (7)</option>
+                <option value="turbe">Türbe ve Kümbet (5)</option>
+                <option value="medrese">Medrese (4)</option>
+                <option value="kopru">Köprü (3)</option>
+                <option value="hamam">Hamam (3)</option>
+                <option value="han">Han ve Kervansaray (3)</option>
+                <option value="muze">Müze (2)</option>
+                <option value="idari">İdari Yapı (1)</option>
+                <option value="kulliye">Külliye (1)</option>
               </select>
             </div>
 
             <div class="lt-field">
-              <label for="searchMonumentInput">Tarihi Eser Ara / Seç</label>
+              <label for="searchMonumentInput">Tarihî Eser Ara / Seç</label>
               <div class="lt-search-wrap">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="search" id="searchMonumentInput" class="lt-input" placeholder="Eser adı yazın..." autocomplete="off" />
+                <input type="search" id="searchMonumentInput" class="lt-input" placeholder="Örn: sifaiye, gok, divrigi..." autocomplete="off" />
               </div>
             </div>
+            <button type="button" id="btnClearSidebarFilters" class="lf-clear-btn" style="width:100%;justify-content:center;">
+              <span aria-hidden="true">↻</span> Filtreleri Temizle
+            </button>
           </div>
 
           <div class="lt-list-header">
-            <span>Tarihi Eserler</span>
-            <span class="lt-list-count" id="sidebarMonumentCount">39 eser</span>
+            <span>Tarihî Eserler</span>
+            <span class="lt-list-count" id="sidebarMonumentCount">38 eserden 38 tanesi gösteriliyor.</span>
           </div>
 
           <div class="lt-monument-list" id="sidebarMonumentList" role="list">
@@ -322,18 +316,18 @@
           <div class="lf-filter-item lf-filter-item-wide">
             <label for="lfFilterMonument">Tarihî Eser:</label>
             <select id="lfFilterMonument" class="lf-select lf-select-monument" aria-label="Tarihî eser seçin">
-              <option value="all">Tüm Eserler (39)</option>
+              <option value="all">Tüm Eserler (38)</option>
             </select>
           </div>
           <button type="button" id="lfBtnClearFilters" class="lf-clear-btn" title="Tüm filtreleri sıfırla">
             <span aria-hidden="true">↻</span> Filtreleri Temizle
           </button>
-          <span class="lf-count-pill" id="lfResultCount">39 eser</span>
+          <span class="lf-count-pill" id="lfResultCount">38 eser</span>
         </div>
 
         <!-- Tam Genişlik Gerçek Coğrafi Harita (Leaflet + MarkerCluster) -->
         <div class="lf-map-shell">
-          <div id="sivasLeafletMap" aria-label="Sivas 39 Tarihi Eser Gerçek Haritası"></div>
+          <div id="sivasLeafletMap" aria-label="Sivas 38 Tarihi Eser Gerçek Haritası"></div>
 
           <div class="lf-view-toggle" role="group" aria-label="Harita Görünüm Modu">
             <button type="button" id="lfBtnResetView" class="lf-view-btn active" title="Sivas'a Odakla (Sıfırla)">
@@ -350,14 +344,14 @@
           </div>
         </div>
 
-        <!-- 39 Eserin Tam Kart Listesi (Temiz 3/4 Sütun Grid) -->
+        <!-- 38 Eserin Tam Kart Listesi (Temiz 3/4 Sütun Grid) -->
         <div class="monuments-header-bar">
-          <h3>Sivas Türk-İslam Tarihî Eserleri (39 Eser)</h3>
+          <h3>Sivas Türk-İslam Tarihî Eserleri (38 Eser)</h3>
           <p>Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçütle seçilen tarihî ve mimari eserlerin tamamı.</p>
         </div>
 
         <div class="monuments-grid" id="monumentsGrid">
-          <!-- JS tarafından 39 eser kartı doldurulur -->
+          <!-- JS tarafından 38 eser kartı doldurulur -->
         </div>
       </div>
     </section>
@@ -851,10 +845,10 @@
         <div class="sources-card">
           <div style="background:#FDF2F4;border:1px solid #FECACA;border-left:5px solid #C8102E;border-radius:12px;padding:16px 18px;margin-bottom:20px;">
             <h3 style="margin:0 0 6px;color:#0F172A;font-size:1.05rem;">
-              <i class="fa-solid fa-filter" style="color:#C8102E;"></i> Bilimsel Kapsam ve Eser Seçim Metodolojisi (81 → 39 Eser)
+              <i class="fa-solid fa-filter" style="color:#C8102E;"></i> Bilimsel Kapsam ve Eser Seçim Metodolojisi (81 → 38 Eser)
             </h3>
             <p style="margin:0 0 8px;color:#334155;font-size:14px;">
-              Bu platformdaki nihai <strong>39 eser</strong>, <strong>T.C. Kültür ve Turizm Bakanlığı Türkiye Kültür Portalı</strong>'ndaki <strong>81 Sivas kaydı</strong> arasından aşağıdaki 3 bilimsel ölçüt uygulanarak seçilmiştir:
+              Bu platformdaki güncel <strong>38 eser</strong>, <strong>T.C. Kültür ve Turizm Bakanlığı Türkiye Kültür Portalı</strong>'ndaki <strong>81 Sivas kaydı</strong> arasından aşağıdaki 3 bilimsel ölçüt uygulanarak seçilmiştir:
             </p>
             <ol style="margin:0;padding-left:20px;color:#0F172A;font-size:14px;line-height:1.55;">
               <li><strong>Tarihî ve mimari yapı</strong> niteliği taşıması (doğal alanlar kapsam dışı bırakılmıştır).</li>
@@ -1431,8 +1425,8 @@
           <div class="form-group">
             <label for="adminAudioKind">Kategori:</label>
             <select id="adminAudioKind" class="custom-select">
-              <option value="monument">Tarihî Eser (39 Eser)</option>
-              <option value="page">Atlas Sayfası (Giriş & 1–39)</option>
+              <option value="monument">Tarihî Eser (38 Eser)</option>
+              <option value="page">Atlas Sayfası (Giriş & 1–38)</option>
             </select>
           </div>
           <div class="form-group">
@@ -1798,10 +1792,10 @@
   <script src="js/cifte-glb-data.js"></script>
   <script src="js/sivas-antique-map.js"></script>
   <script src="js/sivas-map-data.js"></script>
-  <script src="js/sivas-monuments-data.js?v=8"></script>
+  <script src="js/sivas-monuments-data.js?v=9"></script>
   <script src="js/sivas-borders-geojson.js?v=11"></script>
   <script src="js/turkey-provinces-geojson.js?v=1"></script>
-  <script src="js/leaflet-map.js?v=17"></script>
+  <script src="js/leaflet-map.js?v=18"></script>
   <script src="js/audio-tracks.js?v=14"></script>
   <script src="js/atlas-viewer.js?v=18"></script>
   <script src="js/discovery-scenes-data.js"></script>
@@ -1817,14 +1811,15 @@
   <script src="js/miras-buildings-3d.js?v=2"></script>
   <script src="js/miras-living-world.js?v=4"></script>
   <script src="js/miras-zones-3d.js?v=2"></script>
-  <script src="js/miras-park-layout.js?v=1"></script>
-  <script src="js/miras-journey.js?v=2"></script>
+  <script src="js/miras-park-layout.js?v=2"></script>
+  <script src="js/miras-journey.js?v=3"></script>
   <script src="js/miras-perf-manager.js?v=7"></script>
   <script src="js/miras-world-data.js?v=39"></script>
   <script src="js/miras-plaque-system.js?v=5"></script>
   <script src="js/miras-world-engine.js?v=49"></script>
   <script src="js/miras-admin-3d.js?v=18"></script>
   <script src="js/heritage-journey.js?v=3"></script>
-  <script src="js/app.js?v=25"></script>
+  <script src="js/sivas-stats.js?v=1"></script>
+  <script src="js/app.js?v=27"></script>
 </body>
 </html>

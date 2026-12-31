@@ -44,102 +44,81 @@ window.SivasLeafletMap = {
     "Merkez", "Suşehri", "Şarkışla", "Ulaş", "Yıldızeli", "Zara"
   ],
 
-  // 12 Kategori: Kesin renk paleti + beyaz vektörel SVG simgeler (24x24 viewBox)
+  // 10 Standart Kategori (tek kaynak: window.SIVAS_CATEGORIES)
   CATEGORY_ORDER: [
-    "cami", "medrese", "konak", "muze", "kopru", "kale",
-    "turbe", "kumbet", "hamam", "han", "darussifa", "diger"
+    "konak", "cami", "turbe", "medrese", "kopru",
+    "hamam", "han", "muze", "idari", "kulliye"
   ],
 
   CATEGORY_META: {
+    konak: {
+      label: "Konak",
+      color: "#A16207",
+      svg: `<path d="M12 3L3 9.2h1.8V19.5h14.4V9.2H21L12 3zm-1.4 14.5H7.2v-4.2h3.4v4.2zm6.2 0h-3.4v-4.2h3.4v4.2zm-1-6.5H8.2V8.9h7.6V11z" fill="currentColor"/>`
+    },
     cami: {
       label: "Cami ve Mescit",
       color: "#15803D",
       svg: `<path d="M12 2.4c.7.9 1.6 1.5 2.4 1.6-.9.7-2.2.7-3.1-.1-.6-.5-.7-1.2-.2-1.8-.4.2-.6.7-.5 1.2M12 6.2c-3 1.4-5 3.9-5 6.8h10c0-2.9-2-5.4-5-6.8zM4.5 9.2h2v10.3h-2V9.2zm1 0l1-2.6 1 2.6M7 13h10v6.5h-3.2v-3a1.8 1.8 0 0 0-3.6 0v3H7V13zm11.2-1.2h1.6v7.7h-1.6z" fill="currentColor"/>`
+    },
+    turbe: {
+      label: "Türbe ve Kümbet",
+      color: "#7C3AED",
+      svg: `<path d="M12 2.4l6.2 8.2H5.8L12 2.4zM6.8 11.7h10.4v7.8h-3.4v-3.2a1.8 1.8 0 0 0-3.6 0v3.2H6.8v-7.8z" fill="currentColor"/>`
     },
     medrese: {
       label: "Medrese",
       color: "#2563EB",
       svg: `<path d="M12 6.2c-2.2-1.4-5.2-1.8-8.2-.9A1 1 0 0 0 3 6.3v11a1 1 0 0 0 1.3.95c2.6-.8 5.2-.45 7.2.9a.9.9 0 0 0 1 0c2-1.35 4.6-1.7 7.2-.9A1 1 0 0 0 21 17.3v-11a1 1 0 0 0-.8-1c-3-.9-6-.5-8.2.9zm-1 10.6c-1.8-.9-3.9-1.1-6-.6V7.1c2.1-.6 4.2-.3 6 .8v8.9zm8-.6c-2.1-.5-4.2-.3-6 .6V7.9c1.8-1.1 3.9-1.4 6-.8v9.1z" fill="currentColor"/>`
     },
-    konak: {
-      label: "Tarihî Konak",
-      color: "#EA580C",
-      svg: `<path d="M12 3L3 9.2h1.8V19.5h14.4V9.2H21L12 3zm-1.4 14.5H7.2v-4.2h3.4v4.2zm6.2 0h-3.4v-4.2h3.4v4.2zm-1-6.5H8.2V8.9h7.6V11z" fill="currentColor"/>`
-    },
-    muze: {
-      label: "Müze",
-      color: "#9333EA",
-      svg: `<path d="M12 3L3 7.8v1.7h18V7.8L12 3zM5.2 11v6.2h2.2V11H5.2zm5.7 0v6.2h2.2V11h-2.2zm5.7 0v6.2h2.2V11h-2.2zM3 18.6V20.5h18v-1.9H3z" fill="currentColor"/>`
-    },
     kopru: {
       label: "Köprü",
       color: "#0891B2",
       svg: `<path d="M2.5 9.2h19v2.3h-1.2v6.2h-2.3v-1.5a2.4 2.4 0 0 0-4.8 0v1.5h-2.4v-1.5a2.4 2.4 0 0 0-4.8 0v1.5H3.7v-6.2H2.5V9.2zm3.2-2.2h12.6v1.4H5.7V7z" fill="currentColor"/>`
     },
-    kale: {
-      label: "Kale",
-      color: "#DC2626",
-      svg: `<path d="M4 4h3v2.5h2.2V4h2.6v2.5h2.2V4h3v5.4l-1.5 1.3V19.5h-3v-3.8a1.5 1.5 0 0 0-3 0v3.8h-3V10.7L4 9.4V4zm4.8 7.5v2h1.6v-2H8.8zm4.8 0v2h1.6v-2h-1.6z" fill="currentColor"/>`
-    },
-    turbe: {
-      label: "Türbe",
-      color: "#92400E",
-      svg: `<path d="M12 3.2l.8 1.6h-1.6L12 3.2zM12 5.4c-3.5 1-5.8 3.6-5.8 6.4h11.6c0-2.8-2.3-5.4-5.8-6.4zM5.6 13h12.8v6.5h-4.6v-3a1.8 1.8 0 0 0-3.6 0v3H5.6V13z" fill="currentColor"/>`
-    },
-    kumbet: {
-      label: "Kümbet",
-      color: "#CA8A04",
-      svg: `<path d="M12 2.4l6.2 8.2H5.8L12 2.4zM6.8 11.7h10.4v7.8h-3.4v-3.2a1.8 1.8 0 0 0-3.6 0v3.2H6.8v-7.8z" fill="currentColor"/>`
-    },
     hamam: {
       label: "Hamam",
-      color: "#DB2777",
+      color: "#0D9488",
       svg: `<path d="M9 4.8c-.5.6-.5 1.3 0 1.9M12 3.4c-.5.7-.5 1.5 0 2.2M15 4.8c-.5.6-.5 1.3 0 1.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M12 7.5c-3.2.6-5.7 3-6.1 6h12.2c-.4-3-2.9-5.4-6.1-6zM4.2 14.8h15.6v4.7H4.2v-4.7z" fill="currentColor"/>`
     },
     han: {
       label: "Han ve Kervansaray",
-      color: "#C2410C",
+      color: "#EA580C",
       svg: `<path d="M3.2 5.5h17.6v14h-5.8v-4.6c0-1.9-1.3-3.4-3-3.9-1.7.5-3 2-3 3.9v4.6H3.2v-14zm2.6 2.8v2.4h2.4V8.3H5.8zm10 0v2.4h2.4V8.3h-2.4zm-5.2 0v2.1h2.8V8.3h-2.8z" fill="currentColor"/>`
     },
-    darussifa: {
-      label: "Darüşşifa",
-      color: "#059669",
-      svg: `<path d="M12 3L4.5 6.8V19.5h15V6.8L12 3zm-1.4 6.2h2.8v2.4h2.4v2.8h-2.4v2.4h-2.8v-2.4H8.2v-2.8h2.4V9.2z" fill="currentColor"/>`
+    muze: {
+      label: "Müze",
+      color: "#DB2777",
+      svg: `<path d="M12 3L3 7.8v1.7h18V7.8L12 3zM5.2 11v6.2h2.2V11H5.2zm5.7 0v6.2h2.2V11h-2.2zm5.7 0v6.2h2.2V11h-2.2zM3 18.6V20.5h18v-1.9H3z" fill="currentColor"/>`
     },
-    diger: {
-      label: "Diğer Kültürel Miras",
-      color: "#334155",
-      svg: `<path d="M12 2.8l2.5 5.6 6.1.6-4.6 4.1 1.3 6-5.3-3.1-5.3 3.1 1.3-6-4.6-4.1 6.1-.6L12 2.8z" fill="currentColor"/>`
+    idari: {
+      label: "İdari Yapı",
+      color: "#475569",
+      svg: `<path d="M12 2.5L3 7v2h18V7L12 2.5zM5 10.5v7h2.5v-7H5zm5.75 0v7h2.5v-7h-2.5zm5.75 0v7H19v-7h-2.5zM3 19v2h18v-2H3z" fill="currentColor"/>`
+    },
+    kulliye: {
+      label: "Külliye",
+      color: "#B91C1C",
+      svg: `<path d="M12 2.6c-2.2 1.2-3.6 3.1-3.6 5.4h7.2c0-2.3-1.4-4.2-3.6-5.4zM4 9.5l-1.5 1.8V19.5h5.2V9.5H4zm4.8 0v10h6.4v-10H8.8zm7.5 0v10h5.2v-8.2L20 9.5h-3.7zm-5.2 6h1.8v4h-1.8v-4z" fill="currentColor"/>`
     }
   },
 
-  // Geriye dönük uyumluluk için etiket eşlemesi
   TYPE_LABELS: {
+    konak: "Konak",
     cami: "Cami ve Mescit",
+    turbe: "Türbe ve Kümbet",
     medrese: "Medrese",
-    konak: "Tarihî Konak",
-    muze: "Müze",
     kopru: "Köprü",
-    kale: "Kale",
-    turbe: "Türbe",
-    kumbet: "Kümbet",
     hamam: "Hamam",
     han: "Han ve Kervansaray",
-    darussifa: "Darüşşifa",
-    diger: "Diğer Kültürel Miras"
+    muze: "Müze",
+    idari: "İdari Yapı",
+    kulliye: "Külliye"
   },
 
-  // Çoklu kategoriye sahip / alt türe ayrılan eser eşlemeleri (veritabanı değiştirilmez)
-  SECONDARY_CATEGORIES_BY_ID: {
-    "divrigi-ulu-camii": ["Darüşşifa"],
-    "gok-medrese": ["Müze"],
-    "sifaiye-medresesi": ["Medrese"],
-    "divrigi-kalesi-mescidi": ["Cami ve Mescit"],
-    "sivas-hukumet-konagi": ["Tarihî İdari Yapı"],
-    "somuncu-baba-degirmeni": ["Tarihî Değirmen"]
-  },
+  SECONDARY_CATEGORIES_BY_ID: {},
 
-  KUMBET_IDS: new Set(["guduk-minare", "ahi-emir-ahmed-kumbeti"]),
+  KUMBET_IDS: new Set(),
 
   DEFAULT_CENTER: [39.55, 37.32],
   DEFAULT_ZOOM: 8,
@@ -161,11 +140,9 @@ window.SivasLeafletMap = {
   ],
 
   getPrimaryCategory(mon) {
-    if (!mon) return "diger";
-    if (this.KUMBET_IDS.has(mon.id)) return "kumbet";
-    const tg = String(mon.typeGroup || "diger").toLowerCase();
-    if (tg === "idari") return "diger";
-    if (this.CATEGORY_META[tg]) return tg;
+    if (!mon) return "konak";
+    const cid = String(mon.categoryId || mon.typeGroup || "").toLowerCase();
+    if (this.CATEGORY_META[cid]) return cid;
     const t = String(mon.type || "").toLocaleLowerCase("tr");
     if (t.includes("kümbet")) return "kumbet";
     if (t.includes("darüşşifa")) return "darussifa";
@@ -1168,9 +1145,22 @@ window.SivasLeafletMap = {
 
   getDistrictList() {
     const mons = window.SIVAS_MONUMENTS || [];
-    const set = new Set(this.ALL_DISTRICTS);
+    const set = new Set();
     mons.forEach((m) => { if (m.district) set.add(m.district); });
     return Array.from(set).sort((a, b) => a.localeCompare(b, "tr"));
+  },
+
+  applyExternalFilter(distId = "all", catId = "all") {
+    const dMeta = (window.SIVAS_DISTRICTS_META || []).find((d) => d.id === distId);
+    this.filters.district = dMeta ? dMeta.name : (distId === "all" ? "all" : distId);
+    this.selectedTypes = new Set(catId && catId !== "all" ? [catId] : []);
+    this.filters.monumentId = "all";
+    if (this.initialized) {
+      this.populateFilterOptions(false);
+      this.renderMarkers();
+      this.renderCatalogGrid(this.getFilteredMonuments());
+      this.persistFilters();
+    }
   },
 
   populateFilterOptions(readFromDom = false) {

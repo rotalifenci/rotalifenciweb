@@ -29,23 +29,20 @@ window.MirasJourney = {
     { id: "kultur-elcisi", need: 15, name: "Kültür Elçisi", icon: "fa-landmark", desc: "15 benzersiz eseri tamamladın." },
     { id: "miras-dostu", need: 20, name: "Miras Dostu", icon: "fa-heart", desc: "20 benzersiz eseri tamamladın." },
     { id: "sivas-uzmani", need: 30, name: "Sivas Uzmanı", icon: "fa-award", desc: "30 benzersiz eseri tamamladın." },
-    { id: "miras-koruyucusu", need: 39, name: "Miras Koruyucusu", icon: "fa-shield-halved", desc: "39 eserin ve 117 görevin tamamını bitirdin!" }
+    { id: "miras-koruyucusu", need: 38, name: "Miras Koruyucusu", icon: "fa-shield-halved", desc: "38 eserin ve 114 görevin tamamını bitirdin!" }
   ],
 
   CATEGORY_META: {
-    "Cami": { title: "Camilerin İzinde", desc: "Sivas'ın Selçuklu, Mengücekli ve Osmanlı cami mirası.", icon: "fa-mosque" },
+    "Cami ve Mescit": { title: "Cami ve Mescitlerin İzinde", desc: "Sivas'ın Selçuklu, Mengücekli ve Osmanlı cami ve mescit mirası.", icon: "fa-mosque" },
     "Medrese": { title: "Medreselerin İzinde", desc: "Bilim ve eğitim tarihimizin taş işçiliğiyle süslü merkezleri.", icon: "fa-book-open" },
-    "Darüşşifa": { title: "Darüşşifaların İzinde", desc: "Anadolu'nun tarihî tıp ve şifa yapıları.", icon: "fa-heart-pulse" },
+    "Külliye": { title: "Külliyelerin İzinde", desc: "Birbirini tamamlayan tarihî yapı toplulukları.", icon: "fa-landmark-dome" },
     "Köprü": { title: "Tarihî Köprülerin İzinde", desc: "Kızılırmak ve kervan yolları üzerindeki tarihî köprüler.", icon: "fa-bridge" },
-    "Kale": { title: "Kalelerin İzinde", desc: "Stratejik savunma ve tarihî kale yerleşimleri.", icon: "fa-chess-rook" },
-    "Han / Kervansaray": { title: "Hanların ve Kervansarayların İzinde", desc: "Ticaret yollarının tarihî konaklama durakları.", icon: "fa-archway" },
+    "Han ve Kervansaray": { title: "Han ve Kervansarayların İzinde", desc: "Ticaret yollarının tarihî konaklama durakları.", icon: "fa-archway" },
     "Hamam": { title: "Tarihî Hamamların İzinde", desc: "Sosyal yaşam ve temizlik kültürünün taş yapıları.", icon: "fa-water" },
-    "Türbe": { title: "Türbelerin ve Kümbetlerin İzinde", desc: "Tarihî şahsiyetlere ait anıtsal türbe ve kümbetler.", icon: "fa-monument" },
-    "Kümbet": { title: "Kümbetlerin İzinde", desc: "Selçuklu anıt mezar mimarisinin özgün örnekleri.", icon: "fa-monument" },
+    "Türbe ve Kümbet": { title: "Türbe ve Kümbetlerin İzinde", desc: "Tarihî şahsiyetlere ait anıtsal türbe ve kümbetler.", icon: "fa-monument" },
     "Konak": { title: "Tarihî Konakların İzinde", desc: "Sivas'ın sivil mimari mirası ve geleneksel yaşam alanları.", icon: "fa-house-chimney" },
     "Müze": { title: "Tarihî Müzelerin İzinde", desc: "Millî Mücadele ve kültür tarihini koruyan müze yapıları.", icon: "fa-building-columns" },
-    "İdari Yapı": { title: "Diğer Kültürel Miras Eserleri", desc: "Tarihî idari ve kültürel miras yapıları.", icon: "fa-landmark-flag" },
-    "Diğer": { title: "Diğer Kültürel Miras Eserleri", desc: "Farklı işlevlere sahip tarihî kültür yapıları.", icon: "fa-star" }
+    "İdari Yapı": { title: "İdari Yapıların İzinde", desc: "Devlet işlerinin yürütüldüğü tarihî kamu yapıları.", icon: "fa-landmark-flag" }
   },
 
   state: {
@@ -158,7 +155,7 @@ window.MirasJourney = {
     list.push({
       key: "ALL",
       title: "Tüm Tarihî Eserler",
-      desc: "39 tarihî eserin tamamını türlerine göre gruplanmış keşfet.",
+      desc: "38 tarihî eserin tamamını türlerine göre gruplanmış keşfet.",
       icon: "fa-globe",
       total: mons.length,
       done: mons.filter((m) => completedIds.includes(m.id)).length,

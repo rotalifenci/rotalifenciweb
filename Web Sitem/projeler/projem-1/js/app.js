@@ -55,6 +55,8 @@ window.SivasApp = {
     if (window.CinematicDiscovery) window.CinematicDiscovery.init();
     if (window.HotspotEditor) window.HotspotEditor.init();
     if (window.AtlasViewer) window.AtlasViewer.init();
+    if (window.SivasStats) window.SivasStats.init();
+    this.bindSidebarFilterControls();
     if (window.SivasLeafletMap && this.activeTab === "tab-monuments") {
       window.SivasLeafletMap.init();
     }
@@ -2128,29 +2130,9 @@ focusTarihiKentMeydani() {
   // 9. KARŞILAŞTIRMALI TARİH İNCELEME MODÜLÜ (DİNAMİK TÜR FİLTRESİ + 10 ÖLÇÜT)
   // --------------------------------------------------------------------------
   getMonumentTypeTokens(m) {
-    const tokens = new Set();
-    const raw = String(m.type || "").toLowerCase();
-    const grp = String(m.typeGroup || "").toLowerCase();
-    const addIf = (cond, label) => { if (cond) tokens.add(label); };
-
-    addIf(grp === "cami" || raw.includes("cami") || raw.includes("mescit"), "Cami");
-    addIf(grp === "medrese" || raw.includes("medrese") || raw.includes("dârülhadis"), "Medrese");
-    addIf(grp === "darussifa" || raw.includes("darüşşifa") || raw.includes("şifahane"), "Darüşşifa");
-    addIf(grp === "turbe" || raw.includes("türbe"), "Türbe");
-    addIf(raw.includes("kümbet"), "Kümbet");
-    addIf(grp === "han" || raw.includes("han") || raw.includes("kervansaray"), "Han / Kervansaray");
-    addIf(grp === "hamam" || raw.includes("hamam"), "Hamam");
-    addIf(grp === "kopru" || raw.includes("köprü"), "Köprü");
-    addIf(grp === "kale" || raw.includes("kale"), "Kale");
-    addIf(grp === "konak" || raw.includes("konak"), "Konak");
-    addIf(grp === "muze" || raw.includes("müze"), "Müze");
-    addIf(grp === "idari" || raw.includes("idari"), "İdari Yapı");
-    addIf(raw.includes("çeşme"), "Çeşme");
-
-    if (tokens.size === 0 && m.type) {
-      tokens.add(m.type.trim());
-    }
-    return Array.from(tokens);
+    if (m.category) return [m.category];
+    if (m.type) return [m.type.trim()];
+    return ["Konak"];
   },
 
   initComparisonModule() {
@@ -3438,28 +3420,91 @@ focusTarihiKentMeydani() {
     this.renderSidebarMonumentList();
   },
 
+  _normSearchTr(str) {
+    return String(str || "")
+      .toLocaleLowerCase("tr")
+      .replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u")
+      .replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c");
+  },
+
+  applyAtlasFilter(distId = "all", catId = "all") {
+    this.currentDistrictFilter = distId || "all";
+    this.currentTypeFilter = catId || "all";
+    this.currentPeriodFilter = "all";
+    this.currentSearchQuery = "";
+    const dSel = document.getElementById("districtFilter");
+    const tSel = document.getElementById("typeFilter");
+    const pSel = document.getElementById("periodSelectFilter");
+    const sInp = document.getElementById("searchMonumentInput");
+    if (dSel) dSel.value = this.currentDistrictFilter;
+    if (tSel) tSel.value = this.currentTypeFilter;
+    if (pSel) pSel.value = "all";
+    if (sInp) sInp.value = "";
+    this.renderSidebarMonumentList();
+  },
+
+  bindSidebarFilterControls() {
+    if (this._sidebarFiltersBound) return;
+    this._sidebarFiltersBound = true;
+    const syncAll = () => {
+      this.renderSidebarMonumentList();
+      if (typeof this.renderMonumentsGrid === "function") this.renderMonumentsGrid();
+      if (window.SivasLeafletMap?.applyExternalFilter) {
+        window.SivasLeafletMap.applyExternalFilter(this.currentDistrictFilter || "all", this.currentTypeFilter || "all");
+      }
+    };
+    document.getElementById("typeFilter")?.addEventListener("change", (e) => {
+      this.currentTypeFilter = e.target.value || "all";
+      syncAll();
+    });
+    document.getElementById("districtFilter")?.addEventListener("change", (e) => {
+      this.currentDistrictFilter = e.target.value || "all";
+      syncAll();
+    });
+    document.getElementById("periodSelectFilter")?.addEventListener("change", (e) => {
+      this.currentPeriodFilter = e.target.value || "all";
+      this.renderSidebarMonumentList();
+    });
+    document.getElementById("searchMonumentInput")?.addEventListener("input", (e) => {
+      this.currentSearchQuery = e.target.value || "";
+      this.renderSidebarMonumentList();
+    });
+    document.getElementById("btnClearSidebarFilters")?.addEventListener("click", () => {
+      this.applyAtlasFilter("all", "all");
+      if (window.SivasLeafletMap?.applyExternalFilter) {
+        window.SivasLeafletMap.applyExternalFilter("all", "all");
+      }
+    });
+  },
+
   renderSidebarMonumentList() {
     const listEl = document.getElementById("sidebarMonumentList");
     const countEl = document.getElementById("sidebarMonumentCount");
     if (!listEl || !window.SIVAS_MONUMENTS) return;
 
-    const q = this.currentSearchQuery || "";
-    const filtered = window.SIVAS_MONUMENTS.filter((m) => {
+    const allMons = window.SIVAS_MONUMENTS;
+    const qNorm = this._normSearchTr(this.currentSearchQuery || "");
+    const filtered = allMons.filter((m) => {
       const matchPeriod = this.matchesPeriod(m, this.currentPeriodFilter);
-      const matchType = this.currentTypeFilter === "all" || m.typeGroup === this.currentTypeFilter;
+      const matchType =
+        this.currentTypeFilter === "all" ||
+        m.categoryId === this.currentTypeFilter ||
+        m.typeGroup === this.currentTypeFilter;
       const matchDistrict =
         this.currentDistrictFilter === "all" ||
-        (m.district && m.district.toLowerCase() === this.currentDistrictFilter.toLowerCase());
+        (m.districtId && m.districtId === this.currentDistrictFilter.toLowerCase()) ||
+        (m.district && this._normSearchTr(m.district) === this._normSearchTr(this.currentDistrictFilter));
       const matchQuery =
-        !q ||
-        (m.name || "").toLocaleLowerCase("tr").includes(q) ||
-        (m.district || "").toLocaleLowerCase("tr").includes(q) ||
-        (m.period || "").toLocaleLowerCase("tr").includes(q);
+        !qNorm ||
+        this._normSearchTr(m.name).includes(qNorm) ||
+        this._normSearchTr(m.district).includes(qNorm) ||
+        this._normSearchTr(m.category || m.type).includes(qNorm) ||
+        this._normSearchTr(m.period).includes(qNorm);
       return matchPeriod && matchType && matchDistrict && matchQuery;
     });
 
     if (countEl) {
-      countEl.textContent = `${filtered.length} eser`;
+      countEl.textContent = `${allMons.length} eserden ${filtered.length} tanesi gösteriliyor.`;
     }
 
     if (filtered.length === 0) {

@@ -1,20 +1,133 @@
 // ============================================================================
-// TÜBİTAK 2204-B – SİVAS KÜLTÜREL MİRAS ATLASI
-// NİHAİ 39 TÜRK-İSLAM TARİHÎ ESERİ (TEK KAYNAK - GERÇEK GPS KOORDİNATLI)
+// MİRASIN İZİNDE – SİVAS'IN GENÇ KÂŞİFLERİ (TÜBİTAK 2204-B)
+// MERKEZÎ VE DİNAMİK VERİ TABANI — TEK KAYNAK
+// Güncel Aktif Set: 38 Tarihî Eser • 6 İlçe • 10 Eser Türü
+// NOT: Arşivlenen kayıtlar (isActive: false) öğrenci/model bütünlüğü için korunur.
 // ============================================================================
 
-window.SIVAS_METHODOLOGY = {
-  "sourceName": "Türkiye Kültür Portalı (T.C. Kültür ve Turizm Bakanlığı)",
-  "totalScanned": 81,
-  "selectedCount": 39,
-  "criteria": [
-    "Tarihî ve mimari yapı niteliği taşıması (doğal alanlar hariç)",
-    "İlk inşa tarihinin 1900 öncesi olması",
-    "Türk-İslam medeniyetine ait olması"
-  ]
-};
+window.SIVAS_CATEGORIES = [
+  {
+    "id": "konak",
+    "name": "Konak",
+    "color": "#A16207",
+    "bgSoft": "#FEF3C7",
+    "description": "Geçmişte insanların yaşadığı büyük ve geleneksel evlerdir. Dönemin aile hayatı, yaşam biçimi ve mimarisi hakkında bilgi verir.",
+    "svg": "<path d=\"M12 3L3 9.2h1.8V19.5h14.4V9.2H21L12 3zm-1.4 14.5H7.2v-4.2h3.4v4.2zm6.2 0h-3.4v-4.2h3.4v4.2zm-1-6.5H8.2V8.9h7.6V11z\" fill=\"currentColor\"/>"
+  },
+  {
+    "id": "cami",
+    "name": "Cami ve Mescit",
+    "color": "#15803D",
+    "bgSoft": "#DCFCE7",
+    "description": "İnsanların ibadet etmek için bir araya geldiği yapılardır. Bu eserler, geçmiş dönemlerin mimari ve sanatsal özelliklerini de yansıtır.",
+    "svg": "<path d=\"M12 2.4c.7.9 1.6 1.5 2.4 1.6-.9.7-2.2.7-3.1-.1-.6-.5-.7-1.2-.2-1.8-.4.2-.6.7-.5 1.2M12 6.2c-3 1.4-5 3.9-5 6.8h10c0-2.9-2-5.4-5-6.8zM4.5 9.2h2v10.3h-2V9.2zm1 0l1-2.6 1 2.6M7 13h10v6.5h-3.2v-3a1.8 1.8 0 0 0-3.6 0v3H7V13zm11.2-1.2h1.6v7.7h-1.6z\" fill=\"currentColor\"/>"
+  },
+  {
+    "id": "turbe",
+    "name": "Türbe ve Kümbet",
+    "color": "#7C3AED",
+    "bgSoft": "#EDE9FE",
+    "description": "Geçmişte yaşamış önemli kişilerin mezarlarının bulunduğu, mimari ve sanatsal özellikler taşıyan anıt mezarlardır.",
+    "svg": "<path d=\"M12 2.4l6.2 8.2H5.8L12 2.4zM6.8 11.7h10.4v7.8h-3.4v-3.2a1.8 1.8 0 0 0-3.6 0v3.2H6.8v-7.8z\" fill=\"currentColor\"/>"
+  },
+  {
+    "id": "medrese",
+    "name": "Medrese",
+    "color": "#2563EB",
+    "bgSoft": "#DBEAFE",
+    "description": "Geçmişte öğrencilerin eğitim aldığı, farklı bilim dallarının öğretildiği eğitim yapılarıdır.",
+    "svg": "<path d=\"M12 6.2c-2.2-1.4-5.2-1.8-8.2-.9A1 1 0 0 0 3 6.3v11a1 1 0 0 0 1.3.95c2.6-.8 5.2-.45 7.2.9a.9.9 0 0 0 1 0c2-1.35 4.6-1.7 7.2-.9A1 1 0 0 0 21 17.3v-11a1 1 0 0 0-.8-1c-3-.9-6-.5-8.2.9zm-1 10.6c-1.8-.9-3.9-1.1-6-.6V7.1c2.1-.6 4.2-.3 6 .8v8.9zm8-.6c-2.1-.5-4.2-.3-6 .6V7.9c1.8-1.1 3.9-1.4 6-.8v9.1z\" fill=\"currentColor\"/>"
+  },
+  {
+    "id": "kopru",
+    "name": "Köprü",
+    "color": "#0891B2",
+    "bgSoft": "#CFFAFE",
+    "description": "İnsanların akarsu ve vadiler üzerinden güvenli bir şekilde geçmelerini sağlayan yapılardır. Geçmişte ulaşım ve ticaret için önemli görevler üstlenmiştir.",
+    "svg": "<path d=\"M2.5 9.2h19v2.3h-1.2v6.2h-2.3v-1.5a2.4 2.4 0 0 0-4.8 0v1.5h-2.4v-1.5a2.4 2.4 0 0 0-4.8 0v1.5H3.7v-6.2H2.5V9.2zm3.2-2.2h12.6v1.4H5.7V7z\" fill=\"currentColor\"/>"
+  },
+  {
+    "id": "hamam",
+    "name": "Hamam",
+    "color": "#0D9488",
+    "bgSoft": "#CCFBF1",
+    "description": "İnsanların temizlik ihtiyaçlarını karşıladığı ve bir araya geldiği geleneksel yapılardır.",
+    "svg": "<path d=\"M9 4.8c-.5.6-.5 1.3 0 1.9M12 3.4c-.5.7-.5 1.5 0 2.2M15 4.8c-.5.6-.5 1.3 0 1.9\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M12 7.5c-3.2.6-5.7 3-6.1 6h12.2c-.4-3-2.9-5.4-6.1-6zM4.2 14.8h15.6v4.7H4.2v-4.7z\" fill=\"currentColor\"/>"
+  },
+  {
+    "id": "han",
+    "name": "Han ve Kervansaray",
+    "color": "#EA580C",
+    "bgSoft": "#FFEDD5",
+    "description": "Geçmişte tüccarların ve yolcuların konakladığı, dinlendiği, mallarını sakladığı ve ticaret yaptığı yapılardır.",
+    "svg": "<path d=\"M3.2 5.5h17.6v14h-5.8v-4.6c0-1.9-1.3-3.4-3-3.9-1.7.5-3 2-3 3.9v4.6H3.2v-14zm2.6 2.8v2.4h2.4V8.3H5.8zm10 0v2.4h2.4V8.3h-2.4zm-5.2 0v2.1h2.8V8.3h-2.8z\" fill=\"currentColor\"/>"
+  },
+  {
+    "id": "muze",
+    "name": "Müze",
+    "color": "#DB2777",
+    "bgSoft": "#FCE7F3",
+    "description": "Geçmişten günümüze ulaşan eserlerin korunduğu, incelendiği ve sergilendiği yerlerdir.",
+    "svg": "<path d=\"M12 3L3 7.8v1.7h18V7.8L12 3zM5.2 11v6.2h2.2V11H5.2zm5.7 0v6.2h2.2V11h-2.2zm5.7 0v6.2h2.2V11h-2.2zM3 18.6V20.5h18v-1.9H3z\" fill=\"currentColor\"/>"
+  },
+  {
+    "id": "idari",
+    "name": "İdari Yapı",
+    "color": "#475569",
+    "bgSoft": "#E2E8F0",
+    "description": "Devlet işlerinin yürütüldüğü ve halka çeşitli hizmetlerin sunulduğu yapılardır.",
+    "svg": "<path d=\"M12 2.5L3 7v2h18V7L12 2.5zM5 10.5v7h2.5v-7H5zm5.75 0v7h2.5v-7h-2.5zm5.75 0v7H19v-7h-2.5zM3 19v2h18v-2H3z\" fill=\"currentColor\"/>"
+  },
+  {
+    "id": "kulliye",
+    "name": "Külliye",
+    "color": "#B91C1C",
+    "bgSoft": "#FEE2E2",
+    "description": "Birbirini tamamlayan farklı amaçlara sahip yapıların bir arada bulunduğu mimari topluluktur.",
+    "svg": "<path d=\"M12 2.6c-2.2 1.2-3.6 3.1-3.6 5.4h7.2c0-2.3-1.4-4.2-3.6-5.4zM4 9.5l-1.5 1.8V19.5h5.2V9.5H4zm4.8 0v10h6.4v-10H8.8zm7.5 0v10h5.2v-8.2L20 9.5h-3.7zm-5.2 6h1.8v4h-1.8v-4z\" fill=\"currentColor\"/>"
+  }
+];
 
-window.SIVAS_MONUMENTS = [
+window.SIVAS_DISTRICTS_META = [
+  {
+    "id": "merkez",
+    "name": "Merkez",
+    "displayName": "Sivas Merkez",
+    "geoName": "Merkez"
+  },
+  {
+    "id": "divrigi",
+    "name": "Divriği",
+    "displayName": "Divriği",
+    "geoName": "Divriği"
+  },
+  {
+    "id": "kangal",
+    "name": "Kangal",
+    "displayName": "Kangal",
+    "geoName": "Kangal"
+  },
+  {
+    "id": "ulas",
+    "name": "Ulaş",
+    "displayName": "Ulaş",
+    "geoName": "Ulaş"
+  },
+  {
+    "id": "yildizeli",
+    "name": "Yıldızeli",
+    "displayName": "Yıldızeli",
+    "geoName": "Yıldızeli"
+  },
+  {
+    "id": "altinyayla",
+    "name": "Altınyayla",
+    "displayName": "Altınyayla",
+    "geoName": "Altınyayla"
+  }
+];
+
+window.SIVAS_ALL_MONUMENTS = [
   {
     "id": "divrigi-ulu-camii",
     "name": "Divriği Ulu Camii ve Darüşşifası",
@@ -26,8 +139,8 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "beylikler",
     "buildYear": "1228–1229 (H. 626)",
     "century": "13. Yüzyıl",
-    "type": "Cami ve Darüşşifa",
-    "typeGroup": "cami",
+    "type": "Külliye",
+    "typeGroup": "kulliye",
     "builder": "Ahmed Şah (Mengücek Beyi) ve eşi Melike Turan Melek",
     "architect": "Ahlatlı Hürremşah",
     "featured": true,
@@ -114,7 +227,28 @@ window.SIVAS_MONUMENTS = [
       "Önge, Y., Ateş, İ., & Bayram, S. (1978). Divriği Ulu Camii ve Darüşşifası. Ankara: Vakıflar Genel Müdürlüğü.",
       "Kuban, D. (2001). Cennetin Kapıları: Divriği Ulu Camii ve Şifahanesi. İstanbul: YKY."
     ],
-    "lng": 38.1236
+    "lng": 38.1236,
+    "orderNo": "01",
+    "slug": "divrigi-ulu-camii",
+    "category": "Külliye",
+    "categoryId": "kulliye",
+    "districtId": "divrigi",
+    "description": "UNESCO Dünya Kültür Mirası (1985). 'Anadolu'nun Elhamra'sı' olarak anılan, dünyada hiçbir motifi tekrar etmeyen benzersiz şaheser.",
+    "historicalPeriod": "Mengücekliler Beyliği Dönemi",
+    "constructionDate": "1228–1229 (H. 626)",
+    "latitude": 39.3712,
+    "longitude": 38.1236,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%230d9488%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%230d9488%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%230d9488%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ECami%20%2F%20Mescit%20%E2%80%A2%20Divri%C4%9Fi%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EDivri%C4%9Fi%20Ulu%20Camii%20ve%20Dar%C3%BC%C5%9F%C5%9Fifas%C4%B1%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Cennet Kapısı (Kuzey Taçkapı) ve Darüşşifa Taçkapısı üzerinde",
+      "originalScript": "امر بعمارة هذا الجامع المبارك في ايام دولة السلطan الاعظم علاء الدنيا والدين كيقباد... العبد الضعيف احمد شاه بن سليمان شاه... سنة ست وعشرين وستمائة",
+      "transcription": "Emere bi-imâreti hâze'l-câmi'i'l-mubârek fî eyyâmi devleti's-sultâni'l-a'zam 'Alâi'd-dünyâ ve'd-dîn Keykubâd... el-abdü'd-daîf Ahmed Şâh bin Süleymân Şâh... senete sittin ve 'işrîne ve sitte-mie [626]",
+      "translation": "Bu mübarek caminin inşasını, ulu sultan Alâeddin Keykubad'ın saltanat günlerinde, zayıf kul Süleyman Şah oğlu Ahmed Şah 626 yılında (M. 1228-1229) emretti.",
+      "verificationStatus": "Kitabeler kapılarda eksiksiz mevcuttur; mimar Ahlatlı Hürremşah'ın imzası da yer alır."
+    },
+    "isActive": true
   },
   {
     "id": "cifte-minareli-medrese",
@@ -127,7 +261,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "ilhanli",
     "buildYear": "1271–1272 (H. 670)",
     "century": "13. Yüzyıl",
-    "type": "Medrese (Dârülhadis)",
+    "type": "Medrese",
     "typeGroup": "medrese",
     "builder": "Şemseddin Muhammed el-Cüveynî (İlhanlı Başveziri / Sahip-Divan)",
     "architect": "Bilinmiyor (Mimari üslup Tebriz ve Azerbaycan tesirli Selçuklu taş ustalarına işaret eder)",
@@ -251,7 +385,28 @@ window.SIVAS_MONUMENTS = [
       "Öney, G. (1992). Anadolu Selçuklu Çini Sanatı. Ankara: Türkiye İş Bankası Kültür Yayınları.",
       "T.C. Kültür ve Turizm Bakanlığı Sivas Kültür Varlıklarını Koruma Bölge Kurulu Envanteri, Eser No: 58.00.01."
     ],
-    "lng": 37.0142
+    "lng": 37.0142,
+    "orderNo": "02",
+    "slug": "cifte-minareli-medrese",
+    "category": "Medrese",
+    "categoryId": "medrese",
+    "districtId": "merkez",
+    "description": "1271 yılında Sivas'ta aynı anda yükselen üç büyük medreseden biridir; Anadolu Selçuklu taş işçiliği ile İlhanlı dönemi çini sanatının doruk noktasını temsil eder.",
+    "historicalPeriod": "İlhanlı / Selçuklu Dönemi",
+    "constructionDate": "1271–1272 (H. 670)",
+    "latitude": 39.7483,
+    "longitude": 37.0142,
+    "imageUrl": "assets/images/cifte_minareli_3d.jpg",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Doğu taçkapısının kavsara kuşağı üzerinde, iki satırlık sülüs hatlı Arapça kitabe",
+      "originalScript": "امر بعمارة هذه المدرسة المباركة دار الحديث في ايام دولة السلطان الاعظم غياث الدنيا والدين كikhusrev بن قليج ارسلان خلد الله دولته الصاحب الاعظم شمس الدنيا والدين محمد بن محمد الجويني صاحب الديوان... في سنة سبعين وستمائة",
+      "transcription": "Emere bi-imâreti hâzihi'l-medreseti'l-mubâreketi Dâri'l-Hadîs fî eyyâmi devleti's-sultâni'l-a'zam Gıyâsi'd-dünyâ ve'd-dîn Keyhüsrev bin Kılıçarslan halledallâhu devletehû es-Sâhibü'l-a'zam Şemsü'd-dünyâ ve'd-dîn Muhammed bin Muhammed el-Cüveynî Sâhib-i Dîvân... fî seneti seb'îne ve sitte-mie [670]",
+      "translation": "Bu mübarek Dârülhadis Medresesi'nin inşasını, ulu sultan Kılıçarslan oğlu Gıyaseddin Keyhüsrev'in -Allah saltanatını ebedi kılsın- saltanatı günlerinde, yüce sahip, dünya ve dinin güneşi Sahip-Divan Şemseddin Muhammed bin Muhammed el-Cüveynî 670 yılında (M. 1271-1272) emretti.",
+      "verificationStatus": "Kitabe yerinde mevcuttur; Vakıflar Genel Müdürlüğü ve Türk Tarih Kurumu kitabe korpusunda tescillidir."
+    },
+    "isActive": true
   },
   {
     "id": "sivas-ulu-camii",
@@ -264,7 +419,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "selcuklu",
     "buildYear": "1196–1197 (H. 593)",
     "century": "12. Yüzyıl Sonu",
-    "type": "Ulu Cami",
+    "type": "Cami ve Mescit",
     "typeGroup": "cami",
     "builder": "Kızılarslan bin İbrahim (Kutbeddin Melikşah dönemi)",
     "architect": "Bilinmiyor",
@@ -342,7 +497,28 @@ window.SIVAS_MONUMENTS = [
       "Gabriel, A. (1934). Monuments Turcs d'Anatolie, Tome II: Sivas, Amasya. Paris: De Boccard.",
       "Aslanapa, O. (1989). Türk Sanatı. İstanbul: Remzi Kitabevi."
     ],
-    "lng": 37.0159
+    "lng": 37.0159,
+    "orderNo": "03",
+    "slug": "sivas-ulu-camii",
+    "category": "Cami ve Mescit",
+    "categoryId": "cami",
+    "districtId": "merkez",
+    "description": "Anadolu'nun en eski ulu camilerinden biridir; eğik minaresi Selçuklu tuğla işçiliğinin şaheseridir.",
+    "historicalPeriod": "Danişmendli / Anadolu Selçuklu Geçiş Dönemi",
+    "constructionDate": "1196–1197 (H. 593)",
+    "latitude": 39.7463,
+    "longitude": 37.0159,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%230d9488%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%230d9488%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%230d9488%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ECami%20%2F%20Mescit%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3ESivas%20Ulu%20Camii%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Caminin güney duvarında ve minare kaidesinde",
+      "originalScript": "بني هذا الجامع المبارك في ايام السلطان كليج ارسلان بن مسعود... سنة ثلاث وتسعين وخمسمائة",
+      "transcription": "Büniye hâze'l-câmi'u'l-mubârek fî eyyâmi's-sultân... senete selâsin ve tis'îne ve hamse-mie [593]",
+      "translation": "Bu mübarek ulu cami Kutbeddin Melikşah döneminde Kızılarslan bin İbrahim tarafından 593 yılında (M. 1196-1197) inşa edilmiştir.",
+      "verificationStatus": "Kitabe cami cephesinde mevcuttur."
+    },
+    "isActive": true
   },
   {
     "id": "gok-medrese",
@@ -355,7 +531,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "selcuklu",
     "buildYear": "1271 (H. 670)",
     "century": "13. Yüzyıl",
-    "type": "Medrese ve Müze",
+    "type": "Medrese",
     "typeGroup": "medrese",
     "builder": "Sahip Ata Fahreddin Ali (Selçuklu Başveziri)",
     "architect": "Kölük bin Abdullah",
@@ -464,7 +640,28 @@ window.SIVAS_MONUMENTS = [
       "Sözen, M. (1970). Anadolu Medreseleri. İstanbul: İTÜ.",
       "Vakıflar Genel Müdürlüğü Sivas Gök Medrese Restorasyon Raporu (2019)."
     ],
-    "lng": 37.0168
+    "lng": 37.0168,
+    "orderNo": "04",
+    "slug": "gok-medrese",
+    "category": "Medrese",
+    "categoryId": "medrese",
+    "districtId": "merkez",
+    "description": "Mimar Kölük bin Abdullah'ın başyapıtıdır; Türk-İslam sanatında figürlü taş kabartmaları ve çini tezyinatı birleştiren en önemli anıttır.",
+    "historicalPeriod": "Anadolu Selçuklu Dönemi",
+    "constructionDate": "1271 (H. 670)",
+    "latitude": 39.7441,
+    "longitude": 37.0168,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%230284c7%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%230284c7%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%230284c7%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3EMedrese%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EG%C3%B6k%20Medrese%20Vak%C4%B1f%20M%C3%BCzesi%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Mermer taçkapının giriş kemeri üzerinde",
+      "originalScript": "امر ببناء هذه المدرسة المباركة في ايام دولة السلطان الاعظم غياث الدنيا والدين كikhusrev بن قليج ارسلان العبد الضعيف المحتاج الى رحمة الله علي بن الحسين... في سنة سبعين وستمائة",
+      "transcription": "Emere bi-binâi hâzihi'l-medreseti'l-mubâreketi fî eyyâmi devleti's-sultâni'l-a'zam Gıyâsi'd-dünyâ ve'd-dîn Keyhüsrev bin Kılıçarslan el-abdü'd-daîf el-muhtâc ilâ rahmetillâh Ali bin el-Hüseyin... fî seneti seb'îne ve sitte-mie [670]",
+      "translation": "Bu mübarek medresenin inşasını, ulu sultan Kılıçarslan oğlu Gıyaseddin Keyhüsrev'in saltanatı günlerinde, Allah'ın rahmetine muhtaç zayıf kul Ali bin el-Hüseyin (Sahip Ata) 670 yılında (M. 1271) emretti.",
+      "verificationStatus": "Kitabe yerinde tam ve eksiksiz mevcuttur."
+    },
+    "isActive": true
   },
   {
     "id": "buruciye-medresesi",
@@ -565,7 +762,28 @@ window.SIVAS_MONUMENTS = [
       "Kuran, A. (1969). Anadolu Medreseleri. Ankara: ODTÜ.",
       "Sözen, M. (1970). Anadolu Medreseleri. İstanbul: İTÜ."
     ],
-    "lng": 37.0137
+    "lng": 37.0137,
+    "orderNo": "05",
+    "slug": "buruciye-medresesi",
+    "category": "Medrese",
+    "categoryId": "medrese",
+    "districtId": "merkez",
+    "description": "1271 yılında Sivas'ta yapılan üçüncü büyük medresedir; Selçuklu plan geometrisinin en dengeli örneğidir.",
+    "historicalPeriod": "Anadolu Selçuklu Dönemi",
+    "constructionDate": "1271 (H. 670)",
+    "latitude": 39.7489,
+    "longitude": 37.0137,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%230284c7%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%230284c7%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%230284c7%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3EMedrese%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EBuruciye%20Medresesi%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Taçkapı kavsarasının üst kemer bordüründe",
+      "originalScript": "امر بعمارة هذه المدرسة المباركة العبد الضعيف المحتاج الى رحمة الله تعالى مظفر بن هبة الله البروجردي... في سنة سبعين وستمائة",
+      "transcription": "Emere bi-imâreti hâzihi'l-medreseti'l-mubâreketi el-abdü'd-daîf el-muhtâc ilâ rahmetillâhi teâlâ Muzaffer bin Hibetillâh el-Burûcirdî... fî seneti seb'îne ve sitte-mie [670]",
+      "translation": "Bu mübarek medresenin inşasını, Allah Teâlâ'nın rahmetine muhtaç zayıf kul Hibetullah oğlu Muzaffer el-Burucirdi 670 yılında (M. 1271) emretti.",
+      "verificationStatus": "Kitabe yerinde mevcuttur."
+    },
+    "isActive": true
   },
   {
     "id": "kursunlu-hamam",
@@ -632,7 +850,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.0152
+    "lng": 37.0152,
+    "orderNo": "06",
+    "slug": "kursunlu-hamam",
+    "category": "Hamam",
+    "categoryId": "hamam",
+    "districtId": "merkez",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "1576 (16. Yüzyıl)",
+    "latitude": 39.7472,
+    "longitude": 37.0152,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%230e7490%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%230e7490%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%230e7490%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETarih%C3%AE%20Hamam%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EKur%C5%9Funlu%20Hamam%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Kurşunlu Hamam",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "ataturk-kongre-muzesi",
@@ -645,7 +884,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "cumhuriyet",
     "buildYear": "1892 (Kongre: 4-11 Eylül 1919)",
     "century": "19. Yüzyıl Sonu / 20. Yüzyıl Başı",
-    "type": "Tarihî Müze Binası",
+    "type": "Müze",
     "typeGroup": "muze",
     "builder": "Sivas Valisi Mazlum Paşazade Mehmed Memduh Bey (Mülki İdadi Olarak)",
     "architect": "Bilinmiyor",
@@ -723,7 +962,28 @@ window.SIVAS_MONUMENTS = [
       "Atatürk, M. K. (1927). Nutuk. Ankara: Türk Tarih Kurumu.",
       "Sivas Valiliği (2019). 100. Yılında Sivas Kongresi. Sivas."
     ],
-    "lng": 37.0128
+    "lng": 37.0128,
+    "orderNo": "07",
+    "slug": "ataturk-kongre-muzesi",
+    "category": "Müze",
+    "categoryId": "muze",
+    "districtId": "merkez",
+    "description": "'Manda ve himaye kabul olunamaz' kararının alındığı, vatanın bölünmez bütünlüğünün tescillendiği tarihî merkezdir.",
+    "historicalPeriod": "Geç Osmanlı & Cumhuriyet / Milli Mücadele",
+    "constructionDate": "1892 (Kongre: 4-11 Eylül 1919)",
+    "latitude": 39.7491,
+    "longitude": 37.0128,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%23C8102E%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%23C8102E%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%23C8102E%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETarih%C3%AE%20M%C3%BCze%20Binas%C4%B1%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3ESivas%20Atat%C3%BCrk%20ve%20Kongre%20M%C3%BCzesi%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Giriş kapısı üzerinde inşa kitabesi",
+      "originalScript": "Mekteb-i İdâdî-i Mülkî binası olarak 1310 (1892) senesinde Valî Memduh Bey tarafından inşa olunmuştur.",
+      "transcription": "Mekteb-i İdâdî-i Mülkî - Sene 1310",
+      "translation": "Sivas Sivil Lise Binası - Hicri 1310 (Miladi 1892).",
+      "verificationStatus": "Kitabe ve arşiv kayıtları doğrulanmıştır."
+    },
+    "isActive": true
   },
   {
     "id": "sifaiye-medresesi",
@@ -736,8 +996,8 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "selcuklu",
     "buildYear": "1217–1218 (H. 614)",
     "century": "13. Yüzyıl Başı",
-    "type": "Darüşşifa ve Tıp Medresesi",
-    "typeGroup": "darussifa",
+    "type": "Medrese",
+    "typeGroup": "medrese",
     "builder": "I. İzzeddin Keykavus (Anadolu Selçuklu Sultanı)",
     "architect": "Bilinmiyor",
     "featured": true,
@@ -824,7 +1084,28 @@ window.SIVAS_MONUMENTS = [
       "Cantay, G. (1992). Anadolu Selçuklu Dönemi Şifahaneleri. Ankara: Atatürk Kültür Merkezi.",
       "Kuran, A. (1969). Anadolu Medreseleri. Ankara."
     ],
-    "lng": 37.0147
+    "lng": 37.0147,
+    "orderNo": "08",
+    "slug": "sifaiye-medresesi",
+    "category": "Medrese",
+    "categoryId": "medrese",
+    "districtId": "merkez",
+    "description": "İslam medeniyetinde tıp eğitiminin ve modern klinik hastane anlayışının taşla vücut bulmuş anıtıdır.",
+    "historicalPeriod": "Anadolu Selçuklu Dönemi",
+    "constructionDate": "1217–1218 (H. 614)",
+    "latitude": 39.7485,
+    "longitude": 37.0147,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%230f766e%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%230f766e%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%230f766e%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3EDar%C3%BC%C5%9F%C5%9Fifa%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3E%C5%9Eifaiye%20Medresesi%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Ön cephe taçkapı kemeri üzerinde ve Sultan Türbesi cephesinde",
+      "originalScript": "امر ببناء هذا المارستان المبارك دار الشفاء... السلطان الاعظم عز الدنيا والدين كikhusrev بن كيقباد... في سنة اربع عشرة وستمائة",
+      "transcription": "Emere bi-binâi hâze'l-mâristâni'l-mubârek Dâri'ş-Şifâ... es-sultânü'l-a'zam 'İzzü'd-dünyâ ve'd-dîn Keykâvus bin Keyhusrev... fî seneti erba'a 'aşrate ve sitte-mie [614]",
+      "translation": "Bu mübarek şifahane ve hastanenin inşasını ulu sultan Keyhüsrev oğlu İzzeddin Keykavus 614 yılında (M. 1217) emretti.",
+      "verificationStatus": "Kitabe yerinde sapasağlam durmaktadır."
+    },
+    "isActive": true
   },
   {
     "id": "egri-kopru",
@@ -837,7 +1118,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "selcuklu",
     "buildYear": "13. Yüzyıl (Selçuklu) - 16. Yüzyıl Onarımı",
     "century": "13. ve 16. Yüzyıl",
-    "type": "Tarihî Köprü",
+    "type": "Köprü",
     "typeGroup": "kopru",
     "builder": "Selçuklu Sultanları (Osmanlı Döneminde Genişletildi)",
     "architect": "Bilinmiyor",
@@ -913,7 +1194,28 @@ window.SIVAS_MONUMENTS = [
     "references": [
       "Çulpan, C. (1975). Türk Taş Köprüleri. Ankara: Türk Tarih Kurumu."
     ],
-    "lng": 37.0322
+    "lng": 37.0322,
+    "orderNo": "09",
+    "slug": "egri-kopru",
+    "category": "Köprü",
+    "categoryId": "kopru",
+    "districtId": "merkez",
+    "description": "Kızılırmak akıntısını kırmak amacıyla nehir tabanına kırık eksenli oturtulmuş dünyadaki nadir mühendislik harikalarındandır.",
+    "historicalPeriod": "Selçuklu Temelli / Osmanlı Onarımlı",
+    "constructionDate": "13. Yüzyıl (Selçuklu) - 16. Yüzyıl Onarımı",
+    "latitude": 39.7267,
+    "longitude": 37.0322,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%231d4ed8%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%231d4ed8%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%231d4ed8%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETarih%C3%AE%20K%C3%B6pr%C3%BC%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EE%C4%9Fri%20K%C3%B6pr%C3%BC%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Köprü üzerinde özgün yapım kitabesi günümüze ulaşmamıştır",
+      "originalScript": "Kitabesi mevcut değildir (Osmanlı tahrir defterlerinde 'Kantara-i Cisr-i Kebir' adıyla anılır).",
+      "transcription": "Kitabe bulunmamaktadır.",
+      "translation": "Tarihî kaynaklar ve kemer yapı tekniği eserin Selçuklu çağında inşa edilip Osmanlı döneminde onarıldığını kanıtlar.",
+      "verificationStatus": "Kitabesiz tarihî anıt."
+    },
+    "isActive": true
   },
   {
     "id": "sivas-arkeoloji-muzesi",
@@ -926,7 +1228,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "1900 Öncesi (Tarihî Sanat Mektebi)",
     "century": "19. Yüzyıl Sonu",
-    "type": "Tarihî Müze Binası",
+    "type": "Müze",
     "typeGroup": "muze",
     "builder": "Kaynaklarda doğrulanıyor",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -980,7 +1282,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.0081
+    "lng": 37.0081,
+    "orderNo": "10",
+    "slug": "sivas-arkeoloji-muzesi",
+    "category": "Müze",
+    "categoryId": "muze",
+    "districtId": "merkez",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Geç Dönemi",
+    "constructionDate": "1900 Öncesi (Tarihî Sanat Mektebi)",
+    "latitude": 39.7544,
+    "longitude": 37.0081,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%23C8102E%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%23C8102E%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%23C8102E%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETarih%C3%AE%20M%C3%BCze%20Binas%C4%B1%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3ESivas%20Arkeoloji%20M%C3%BCzesi%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Sivas Arkeoloji Müzesi",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "kale-camii",
@@ -993,7 +1316,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "1580 (H. 988)",
     "century": "16. Yüzyıl",
-    "type": "Cami",
+    "type": "Cami ve Mescit",
     "typeGroup": "cami",
     "builder": "Ali Bey oğlu Mahmud Paşa (Sultan III. Murad dönemi Sivas Valisi)",
     "architect": "Mimar Sinan Ekolü Osmanlı Mimarı",
@@ -1070,7 +1393,28 @@ window.SIVAS_MONUMENTS = [
     "references": [
       "Yüksel, İ. A. (1983). Osmanlı Mimarisinde Klasik Devir. İstanbul: Fetih Cemiyeti."
     ],
-    "lng": 37.0138
+    "lng": 37.0138,
+    "orderNo": "11",
+    "slug": "kale-camii",
+    "category": "Cami ve Mescit",
+    "categoryId": "cami",
+    "districtId": "merkez",
+    "description": "Mimar Sinan dönemi klasik Osmanlı mimarisinin Sivas'taki en seçkin örneğidir.",
+    "historicalPeriod": "Klasik Osmanlı Dönemi",
+    "constructionDate": "1580 (H. 988)",
+    "latitude": 39.7478,
+    "longitude": 37.0138,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%230d9488%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%230d9488%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%230d9488%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ECami%20%2F%20Mescit%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EKale%20Camii%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Son cemaat yeri giriş kapısı mermer lentosu üzerinde",
+      "originalScript": "بنى هذا المسجد لوجه الله تعالى صاحب الخيرات محمود باشا... في سنة ثمان وثمانين وتسعمائة",
+      "transcription": "Benâ hâze'l-mescide li-vechillâhi teâlâ sâhibü'l-hayrât Mahmûd Paşa... fî seneti semânin ve semânîne ve tis'a-mie [988]",
+      "translation": "Bu mescidi hayır sahibi Mahmud Paşa Allah rızası için 988 yılında (M. 1580) yaptırmıştır.",
+      "verificationStatus": "Mermer kitabe özgün olarak kapı üstünde durmaktadır."
+    },
+    "isActive": true
   },
   {
     "id": "guduk-minare",
@@ -1083,7 +1427,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "selcuklu",
     "buildYear": "1347 (14. Yüzyıl)",
     "century": "14. Yüzyıl",
-    "type": "Türbe / Kümbet",
+    "type": "Türbe ve Kümbet",
     "typeGroup": "turbe",
     "builder": "Eretna Beyi Alâeddin Eretna (oğlu Şeyh Hasan için)",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -1137,11 +1481,32 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.0221
+    "lng": 37.0221,
+    "orderNo": "12",
+    "slug": "guduk-minare",
+    "category": "Türbe ve Kümbet",
+    "categoryId": "turbe",
+    "districtId": "merkez",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Eretna Beyliği Dönemi",
+    "constructionDate": "1347 (14. Yüzyıl)",
+    "latitude": 39.7418,
+    "longitude": 37.0221,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%237c2d12%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%237c2d12%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%237c2d12%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ET%C3%BCrbe%20%2F%20K%C3%BCmbet%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EG%C3%BCd%C3%BCk%20Minare%20(%C5%9Eeyh%20Hasan%20T%C3%BCrbesi)%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Güdük Minare (Şeyh Hasan Türbesi)",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "divrigi-kalesi-mescidi",
-    "name": "Divriği Kalesi ve Mescidi",
+    "name": "Divriği Kale Mescidi",
     "district": "Divriği",
     "locationDesc": "Sivas • Divriği İlçesi",
     "lat": 39.3746,
@@ -1150,8 +1515,8 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "mengucekli",
     "buildYear": "12.–13. Yüzyıl",
     "century": "12.–13. Yüzyıl",
-    "type": "Kale ve Mescit",
-    "typeGroup": "kale",
+    "type": "Cami ve Mescit",
+    "typeGroup": "cami",
     "builder": "Kaynaklarda doğrulanıyor",
     "architect": "Kaynaklarda tespit edilememiştir",
     "featured": false,
@@ -1162,7 +1527,7 @@ window.SIVAS_MONUMENTS = [
       "lost": "Ayrıntılı rölöve ve kazı verileri öğrencilerin literatür araştırmasıyla tamamlanmaktadır."
     },
     "digitalTablet": {
-      "name": "Divriği Kalesi ve Mescidi",
+      "name": "Divriği Kale Mescidi",
       "buildDate": "12.–13. Yüzyıl",
       "period": "Mengücekliler Dönemi",
       "patron": "Kaynaklarda doğrulanıyor",
@@ -1204,7 +1569,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 38.1268
+    "lng": 38.1268,
+    "orderNo": "13",
+    "slug": "divrigi-kalesi-mescidi",
+    "category": "Cami ve Mescit",
+    "categoryId": "cami",
+    "districtId": "divrigi",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Mengücekliler Dönemi",
+    "constructionDate": "12.–13. Yüzyıl",
+    "latitude": 39.3746,
+    "longitude": 38.1268,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%23475569%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%23475569%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%23475569%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3EKale%20%26%20Mescit%20%E2%80%A2%20Divri%C4%9Fi%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EDivri%C4%9Fi%20Kalesi%20ve%20Mescidi%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Divriği Kalesi ve Mescidi",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "tashan",
@@ -1217,7 +1603,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "19. Yüzyıl",
     "century": "19. Yüzyıl",
-    "type": "Han / Kervansaray",
+    "type": "Han ve Kervansaray",
     "typeGroup": "han",
     "builder": "Kaynaklarda doğrulanıyor",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -1271,7 +1657,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.0119
+    "lng": 37.0119,
+    "orderNo": "14",
+    "slug": "tashan",
+    "category": "Han ve Kervansaray",
+    "categoryId": "han",
+    "districtId": "merkez",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "19. Yüzyıl",
+    "latitude": 39.7499,
+    "longitude": 37.0119,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%239a3412%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%239a3412%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%239a3412%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3EHan%20%2F%20Kervansaray%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3ETa%C5%9Fhan%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Taşhan",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "kesik-kopru",
@@ -1284,7 +1691,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "selcuklu",
     "buildYear": "13.–14. Yüzyıl (1900 Öncesi)",
     "century": "Orta Çağ",
-    "type": "Tarihî Köprü",
+    "type": "Köprü",
     "typeGroup": "kopru",
     "builder": "Kaynaklarda doğrulanıyor",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -1338,7 +1745,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 36.9935
+    "lng": 36.9935,
+    "orderNo": "15",
+    "slug": "kesik-kopru",
+    "category": "Köprü",
+    "categoryId": "kopru",
+    "districtId": "merkez",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Anadolu Selçuklu / Osmanlı",
+    "constructionDate": "13.–14. Yüzyıl (1900 Öncesi)",
+    "latitude": 39.7145,
+    "longitude": 36.9935,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%231d4ed8%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%231d4ed8%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%231d4ed8%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETarih%C3%AE%20K%C3%B6pr%C3%BC%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EKesik%20K%C3%B6pr%C3%BC%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Kesik Köprü",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "susamislar-konagi",
@@ -1351,7 +1779,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "19. Yüzyıl",
     "century": "19. Yüzyıl",
-    "type": "Tarihî Konak",
+    "type": "Konak",
     "typeGroup": "konak",
     "builder": "Kaynaklarda doğrulanıyor",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -1405,7 +1833,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.0164
+    "lng": 37.0164,
+    "orderNo": "16",
+    "slug": "susamislar-konagi",
+    "category": "Konak",
+    "categoryId": "konak",
+    "districtId": "merkez",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "19. Yüzyıl",
+    "latitude": 39.7506,
+    "longitude": 37.0164,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%23b45309%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%23b45309%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%23b45309%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETarih%C3%AE%20Konak%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3ESusam%C4%B1%C5%9Flar%20Kona%C4%9F%C4%B1%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Susamışlar Konağı",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "inonu-konagi",
@@ -1418,7 +1867,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "19. Yüzyıl",
     "century": "19. Yüzyıl",
-    "type": "Tarihî Konak",
+    "type": "Konak",
     "typeGroup": "konak",
     "builder": "Kaynaklarda doğrulanıyor",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -1472,7 +1921,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.0108
+    "lng": 37.0108,
+    "orderNo": "17",
+    "slug": "inonu-konagi",
+    "category": "Konak",
+    "categoryId": "konak",
+    "districtId": "merkez",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "19. Yüzyıl",
+    "latitude": 39.7453,
+    "longitude": 37.0108,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%23b45309%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%23b45309%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%23b45309%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETarih%C3%AE%20Konak%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3E%C4%B0n%C3%B6n%C3%BC%20Kona%C4%9F%C4%B1%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "İnönü Konağı",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "alacahan-kervansarayi",
@@ -1485,7 +1955,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "12. Yüzyıl (Selçuklu / Osmanlı Onarımı)",
     "century": "Orta Çağ / Osmanlı",
-    "type": "Han / Kervansaray",
+    "type": "Han ve Kervansaray",
     "typeGroup": "han",
     "builder": "Kaynaklarda doğrulanıyor",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -1539,7 +2009,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.5542
+    "lng": 37.5542,
+    "orderNo": "18",
+    "slug": "alacahan-kervansarayi",
+    "category": "Han ve Kervansaray",
+    "categoryId": "han",
+    "districtId": "kangal",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Anadolu Selçuklu / Osmanlı",
+    "constructionDate": "12. Yüzyıl (Selçuklu / Osmanlı Onarımı)",
+    "latitude": 39.1194,
+    "longitude": 37.5542,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%239a3412%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%239a3412%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%239a3412%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3EHan%20%2F%20Kervansaray%20%E2%80%A2%20Kangal%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EAlacahan%20Kervansaray%C4%B1%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Alacahan Kervansarayı",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "mihrali-bey-konagi",
@@ -1552,7 +2043,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "1889 (19. Yüzyıl)",
     "century": "19. Yüzyıl",
-    "type": "Tarihî Konak",
+    "type": "Konak",
     "typeGroup": "konak",
     "builder": "Mihrali Bey",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -1606,7 +2097,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.0432
+    "lng": 37.0432,
+    "orderNo": "19",
+    "slug": "mihrali-bey-konagi",
+    "category": "Konak",
+    "categoryId": "konak",
+    "districtId": "ulas",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "1889 (19. Yüzyıl)",
+    "latitude": 39.4618,
+    "longitude": 37.0432,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%23b45309%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%23b45309%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%23b45309%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETarih%C3%AE%20Konak%20%E2%80%A2%20Ula%C5%9F%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EMihrali%20Bey%20Kona%C4%9F%C4%B1%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Mihrali Bey Konağı",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "sivas-hukumet-konagi",
@@ -1619,7 +2131,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "1884 (H. 1301)",
     "century": "19. Yüzyıl Sonu",
-    "type": "Tarihî İdari Yapı",
+    "type": "İdari Yapı",
     "typeGroup": "idari",
     "builder": "Halil Rıfat Paşa (Sivas Valisi, sonradan Osmanlı Sadrazamı)",
     "architect": "Bilinmiyor",
@@ -1686,7 +2198,28 @@ window.SIVAS_MONUMENTS = [
       "Sivas Vilayet Salnameleri (1301/1884).",
       "Kaya, İ. (2004). Halil Rıfat Paşa ve Sivas. Sivas Araştırmaları."
     ],
-    "lng": 37.0143
+    "lng": 37.0143,
+    "orderNo": "20",
+    "slug": "sivas-hukumet-konagi",
+    "category": "İdari Yapı",
+    "categoryId": "idari",
+    "districtId": "merkez",
+    "description": "Osmanlı modernleşme döneminde taşrada inşa edilen ilk ve en anıtsal taş vilayet konaklarındandır.",
+    "historicalPeriod": "Geç Osmanlı Dönemi",
+    "constructionDate": "1884 (H. 1301)",
+    "latitude": 39.7496,
+    "longitude": 37.0143,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%23991b1b%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%23991b1b%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%23991b1b%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETarih%C3%AE%20%C4%B0dari%20Yap%C4%B1%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3ESivas%20H%C3%BCk%C3%BCmet%20Kona%C4%9F%C4%B1%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Giriş kapısı üzerindeki mermer kitabe panosu",
+      "originalScript": "Devlet-i Aliyye-i Osmâniyye Sivas Vilâyeti Hükûmet Konağı - İnşâsı: Valî Halil Rıfat Paşa, Sene 1301",
+      "transcription": "Sivas Vilâyeti Hükûmet Konağı - Fî sene 1301",
+      "translation": "Sivas Vilayeti Hükümet Konağı - Sene 1884.",
+      "verificationStatus": "Mermer kitabe cephede yer almaktadır."
+    },
+    "isActive": true
   },
   {
     "id": "meydan-hamami",
@@ -1753,7 +2286,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.0139
+    "lng": 37.0139,
+    "orderNo": "21",
+    "slug": "meydan-hamami",
+    "category": "Hamam",
+    "categoryId": "hamam",
+    "districtId": "merkez",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "16. Yüzyıl",
+    "latitude": 39.7457,
+    "longitude": 37.0139,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%230e7490%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%230e7490%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%230e7490%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETarih%C3%AE%20Hamam%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EMeydan%20Hamam%C4%B1%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Meydan Hamamı",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "kemankes-kara-mustafa-pasa-camii",
@@ -1766,7 +2320,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "1640 (17. Yüzyıl)",
     "century": "17. Yüzyıl",
-    "type": "Cami",
+    "type": "Cami ve Mescit",
     "typeGroup": "cami",
     "builder": "Sadrazam Kemankeş Kara Mustafa Paşa",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -1820,7 +2374,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 36.5978
+    "lng": 36.5978,
+    "orderNo": "22",
+    "slug": "kemankes-kara-mustafa-pasa-camii",
+    "category": "Cami ve Mescit",
+    "categoryId": "cami",
+    "districtId": "yildizeli",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "1640 (17. Yüzyıl)",
+    "latitude": 39.8692,
+    "longitude": 36.5978,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%230d9488%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%230d9488%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%230d9488%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ECami%20%2F%20Mescit%20%E2%80%A2%20Y%C4%B1ld%C4%B1zeli%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EKemanke%C5%9F%20Kara%20Mustafa%20Pa%C5%9Fa%20Camii%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Kemankeş Kara Mustafa Paşa Camii",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "ahi-emir-ahmed-kumbeti",
@@ -1833,7 +2408,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "selcuklu",
     "buildYear": "1333 (14. Yüzyıl)",
     "century": "14. Yüzyıl",
-    "type": "Türbe / Kümbet",
+    "type": "Türbe ve Kümbet",
     "typeGroup": "turbe",
     "builder": "Kaynaklarda doğrulanıyor",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -1887,7 +2462,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.0203
+    "lng": 37.0203,
+    "orderNo": "23",
+    "slug": "ahi-emir-ahmed-kumbeti",
+    "category": "Türbe ve Kümbet",
+    "categoryId": "turbe",
+    "districtId": "merkez",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Anadolu Selçuklu / Eretna",
+    "constructionDate": "1333 (14. Yüzyıl)",
+    "latitude": 39.7468,
+    "longitude": 37.0203,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%237c2d12%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%237c2d12%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%237c2d12%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ET%C3%BCrbe%20%2F%20K%C3%BCmbet%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EAhi%20Emir%20Ahmed%20K%C3%BCmbeti%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Ahi Emir Ahmed Kümbeti",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "akaylar-konagi",
@@ -1900,7 +2496,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "19. Yüzyıl",
     "century": "19. Yüzyıl",
-    "type": "Tarihî Konak",
+    "type": "Konak",
     "typeGroup": "konak",
     "builder": "Kaynaklarda doğrulanıyor",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -1954,7 +2550,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.0185
+    "lng": 37.0185,
+    "orderNo": "24",
+    "slug": "akaylar-konagi",
+    "category": "Konak",
+    "categoryId": "konak",
+    "districtId": "merkez",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "19. Yüzyıl",
+    "latitude": 39.7434,
+    "longitude": 37.0185,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%23b45309%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%23b45309%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%23b45309%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETarih%C3%AE%20Konak%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EAkaylar%20Kona%C4%9F%C4%B1%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Akaylar Konağı",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "ayanaga-konagi",
@@ -1967,7 +2584,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "19. Yüzyıl",
     "century": "19. Yüzyıl",
-    "type": "Tarihî Konak",
+    "type": "Konak",
     "typeGroup": "konak",
     "builder": "Kaynaklarda doğrulanıyor",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -2021,7 +2638,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 38.1179
+    "lng": 38.1179,
+    "orderNo": "25",
+    "slug": "ayanaga-konagi",
+    "category": "Konak",
+    "categoryId": "konak",
+    "districtId": "divrigi",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "19. Yüzyıl",
+    "latitude": 39.3694,
+    "longitude": 38.1179,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%23b45309%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%23b45309%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%23b45309%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETarih%C3%AE%20Konak%20%E2%80%A2%20Divri%C4%9Fi%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EAyana%C4%9Fa%20Kona%C4%9F%C4%B1%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Ayanağa Konağı",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "alacahan-camii",
@@ -2034,7 +2672,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "1900 Öncesi",
     "century": "Osmanlı Dönemi",
-    "type": "Cami",
+    "type": "Cami ve Mescit",
     "typeGroup": "cami",
     "builder": "Kaynaklarda doğrulanıyor",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -2088,7 +2726,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.5568
+    "lng": 37.5568,
+    "orderNo": "26",
+    "slug": "alacahan-camii",
+    "category": "Cami ve Mescit",
+    "categoryId": "cami",
+    "districtId": "kangal",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "1900 Öncesi",
+    "latitude": 39.1211,
+    "longitude": 37.5568,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%230d9488%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%230d9488%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%230d9488%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ECami%20%2F%20Mescit%20%E2%80%A2%20Kangal%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EAlacahan%20Camii%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Alacahan Camii",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "tarihi-mehmet-ali-hamami",
@@ -2155,7 +2814,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.0046
+    "lng": 37.0046,
+    "orderNo": "27",
+    "slug": "tarihi-mehmet-ali-hamami",
+    "category": "Hamam",
+    "categoryId": "hamam",
+    "districtId": "merkez",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "1900 Öncesi",
+    "latitude": 39.7492,
+    "longitude": 37.0046,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%230e7490%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%230e7490%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%230e7490%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETarih%C3%AE%20Hamam%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3ETarih%C3%AE%20Mehmet%20Ali%20Hamam%C4%B1%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Tarihî Mehmet Ali Hamamı",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "kangal-merkez-camii",
@@ -2168,7 +2848,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "1900 Öncesi",
     "century": "Osmanlı Dönemi",
-    "type": "Cami",
+    "type": "Cami ve Mescit",
     "typeGroup": "cami",
     "builder": "Kaynaklarda doğrulanıyor",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -2222,7 +2902,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.3867
+    "lng": 37.3867,
+    "orderNo": "28",
+    "slug": "kangal-merkez-camii",
+    "category": "Cami ve Mescit",
+    "categoryId": "cami",
+    "districtId": "kangal",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "1900 Öncesi",
+    "latitude": 39.2335,
+    "longitude": 37.3867,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%230d9488%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%230d9488%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%230d9488%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ECami%20%2F%20Mescit%20%E2%80%A2%20Kangal%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EKangal%20Merkez%20Camii%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Kangal Merkez Camii",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "abdulvahabi-gazi-turbesi",
@@ -2235,7 +2936,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "1900 Öncesi (Yenilemeler: Osmanlı)",
     "century": "İslam / Osmanlı Geleneği",
-    "type": "Türbe",
+    "type": "Türbe ve Kümbet",
     "typeGroup": "turbe",
     "builder": "Kaynaklarda doğrulanıyor",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -2289,7 +2990,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.0365
+    "lng": 37.0365,
+    "orderNo": "29",
+    "slug": "abdulvahabi-gazi-turbesi",
+    "category": "Türbe ve Kümbet",
+    "categoryId": "turbe",
+    "districtId": "merkez",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "1900 Öncesi (Yenilemeler: Osmanlı)",
+    "latitude": 39.7461,
+    "longitude": 37.0365,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%237c2d12%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%237c2d12%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%237c2d12%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ET%C3%BCrbe%20%2F%20K%C3%BCmbet%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EAbd%C3%BClvahabi%20Gazi%20T%C3%BCrbesi%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Abdülvahabi Gazi Türbesi",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "muhurdarzade-konagi",
@@ -2302,7 +3024,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "19. Yüzyıl",
     "century": "19. Yüzyıl",
-    "type": "Tarihî Konak",
+    "type": "Konak",
     "typeGroup": "konak",
     "builder": "Kaynaklarda doğrulanıyor",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -2356,7 +3078,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 38.1135
+    "lng": 38.1135,
+    "orderNo": "30",
+    "slug": "muhurdarzade-konagi",
+    "category": "Konak",
+    "categoryId": "konak",
+    "districtId": "divrigi",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "19. Yüzyıl",
+    "latitude": 39.3688,
+    "longitude": 38.1135,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%23b45309%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%23b45309%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%23b45309%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETarih%C3%AE%20Konak%20%E2%80%A2%20Divri%C4%9Fi%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EM%C3%BCh%C3%BCrdarzade%20Kona%C4%9F%C4%B1%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Mühürdarzade Konağı",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "semsi-sivasi-turbesi",
@@ -2369,7 +3112,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "16. Yüzyıl Sonu",
     "century": "16. Yüzyıl",
-    "type": "Türbe",
+    "type": "Türbe ve Kümbet",
     "typeGroup": "turbe",
     "builder": "Kaynaklarda doğrulanıyor",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -2423,7 +3166,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.0145
+    "lng": 37.0145,
+    "orderNo": "31",
+    "slug": "semsi-sivasi-turbesi",
+    "category": "Türbe ve Kümbet",
+    "categoryId": "turbe",
+    "districtId": "merkez",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "16. Yüzyıl Sonu",
+    "latitude": 39.7459,
+    "longitude": 37.0145,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%237c2d12%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%237c2d12%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%237c2d12%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ET%C3%BCrbe%20%2F%20K%C3%BCmbet%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3E%C5%9Eemsi%20Sivasi%20T%C3%BCrbesi%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Şemsi Sivasi Türbesi",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "yesil-konak",
@@ -2436,7 +3200,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "19. Yüzyıl",
     "century": "19. Yüzyıl",
-    "type": "Tarihî Konak",
+    "type": "Konak",
     "typeGroup": "konak",
     "builder": "Kaynaklarda doğrulanıyor",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -2490,7 +3254,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.0091
+    "lng": 37.0091,
+    "orderNo": "32",
+    "slug": "yesil-konak",
+    "category": "Konak",
+    "categoryId": "konak",
+    "districtId": "merkez",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "19. Yüzyıl",
+    "latitude": 39.7448,
+    "longitude": 37.0091,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%23b45309%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%23b45309%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%23b45309%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETarih%C3%AE%20Konak%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EYe%C5%9Fil%20Konak%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Yeşil Konak",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "altinyayla-merkez-camii",
@@ -2503,7 +3288,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "1900 Öncesi",
     "century": "Osmanlı Dönemi",
-    "type": "Cami",
+    "type": "Cami ve Mescit",
     "typeGroup": "cami",
     "builder": "Kaynaklarda doğrulanıyor",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -2557,7 +3342,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 36.7512
+    "lng": 36.7512,
+    "orderNo": "33",
+    "slug": "altinyayla-merkez-camii",
+    "category": "Cami ve Mescit",
+    "categoryId": "cami",
+    "districtId": "altinyayla",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "1900 Öncesi",
+    "latitude": 39.2768,
+    "longitude": 36.7512,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%230d9488%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%230d9488%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%230d9488%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ECami%20%2F%20Mescit%20%E2%80%A2%20Alt%C4%B1nyayla%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EAlt%C4%B1nyayla%20Merkez%20Camii%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Altınyayla Merkez Camii",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "seyh-coban-turbesi",
@@ -2570,7 +3376,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "selcuklu",
     "buildYear": "13.–14. Yüzyıl",
     "century": "13.–14. Yüzyıl",
-    "type": "Türbe",
+    "type": "Türbe ve Kümbet",
     "typeGroup": "turbe",
     "builder": "Kaynaklarda doğrulanıyor",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -2624,7 +3430,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.0232
+    "lng": 37.0232,
+    "orderNo": "34",
+    "slug": "seyh-coban-turbesi",
+    "category": "Türbe ve Kümbet",
+    "categoryId": "turbe",
+    "districtId": "merkez",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Anadolu Selçuklu / Eretna",
+    "constructionDate": "13.–14. Yüzyıl",
+    "latitude": 39.7524,
+    "longitude": 37.0232,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%237c2d12%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%237c2d12%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%237c2d12%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ET%C3%BCrbe%20%2F%20K%C3%BCmbet%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3E%C5%9Eeyh%20%C3%87oban%20T%C3%BCrbesi%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Şeyh Çoban Türbesi",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "abdi-aga-konagi",
@@ -2637,7 +3464,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "19. Yüzyıl",
     "century": "19. Yüzyıl",
-    "type": "Tarihî Konak",
+    "type": "Konak",
     "typeGroup": "konak",
     "builder": "Kaynaklarda doğrulanıyor",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -2691,7 +3518,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.0151
+    "lng": 37.0151,
+    "orderNo": "35",
+    "slug": "abdi-aga-konagi",
+    "category": "Konak",
+    "categoryId": "konak",
+    "districtId": "merkez",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "19. Yüzyıl",
+    "latitude": 39.7439,
+    "longitude": 37.0151,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%23b45309%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%23b45309%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%23b45309%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETarih%C3%AE%20Konak%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EAbdi%20A%C4%9Fa%20Kona%C4%9F%C4%B1%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Abdi Ağa Konağı",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "osman-aga-konagi",
@@ -2704,7 +3552,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "19. Yüzyıl",
     "century": "19. Yüzyıl",
-    "type": "Tarihî Konak",
+    "type": "Konak",
     "typeGroup": "konak",
     "builder": "Kaynaklarda doğrulanıyor",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -2758,7 +3606,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.0067
+    "lng": 37.0067,
+    "orderNo": "36",
+    "slug": "osman-aga-konagi",
+    "category": "Konak",
+    "categoryId": "konak",
+    "districtId": "merkez",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "19. Yüzyıl",
+    "latitude": 39.7469,
+    "longitude": 37.0067,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%23b45309%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%23b45309%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%23b45309%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETarih%C3%AE%20Konak%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EOsman%20A%C4%9Fa%20Kona%C4%9F%C4%B1%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Osman Ağa Konağı",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "behram-pasa-hani",
@@ -2771,7 +3640,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "1573 (16. Yüzyıl)",
     "century": "16. Yüzyıl",
-    "type": "Han / Kervansaray",
+    "type": "Han ve Kervansaray",
     "typeGroup": "han",
     "builder": "Sivas Beylerbeyi Behram Paşa",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -2825,7 +3694,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.0112
+    "lng": 37.0112,
+    "orderNo": "37",
+    "slug": "behram-pasa-hani",
+    "category": "Han ve Kervansaray",
+    "categoryId": "han",
+    "districtId": "merkez",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "1573 (16. Yüzyıl)",
+    "latitude": 39.7481,
+    "longitude": 37.0112,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%239a3412%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%239a3412%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%239a3412%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3EHan%20%2F%20Kervansaray%20%E2%80%A2%20Merkez%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EBehram%20Pa%C5%9Fa%20Han%C4%B1%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Behram Paşa Hanı",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "halil-rifat-pasa-koprusu",
@@ -2838,7 +3728,7 @@ window.SIVAS_MONUMENTS = [
     "periodGroup": "osmanli",
     "buildYear": "19. Yüzyıl (1880'ler)",
     "century": "19. Yüzyıl",
-    "type": "Tarihî Köprü",
+    "type": "Köprü",
     "typeGroup": "kopru",
     "builder": "Sivas Valisi Halil Rıfat Paşa",
     "architect": "Kaynaklarda tespit edilememiştir",
@@ -2892,7 +3782,28 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.5125
+    "lng": 37.5125,
+    "orderNo": "38",
+    "slug": "halil-rifat-pasa-koprusu",
+    "category": "Köprü",
+    "categoryId": "kopru",
+    "districtId": "kangal",
+    "description": "Türkiye Kültür Portalı'ndaki 81 kayıt arasından 3 bilimsel ölçüt (tarihî-mimari yapı, 1900 öncesi ilk inşa, Türk-İslam medeniyeti) doğrultusunda seçilen 39 eserden biridir.",
+    "historicalPeriod": "Osmanlı Dönemi",
+    "constructionDate": "19. Yüzyıl (1880'ler)",
+    "latitude": 39.1462,
+    "longitude": 37.5125,
+    "imageUrl": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22440%22%20viewBox%3D%220%200%20800%20440%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23e2e8f0%22%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22800%22%20height%3D%22440%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22800%22%20height%3D%2210%22%20fill%3D%22%231d4ed8%22%2F%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(400%2C175)%22%20fill%3D%22%231d4ed8%22%20opacity%3D%220.22%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M-90%2C55%20L-90%2C-10%20L0%2C-75%20L90%2C-10%20L90%2C55%20Z%22%2F%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%22-24%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2245%22%20fill%3D%22%23f8fafc%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%22300%22%20y%3D%22255%22%20width%3D%22200%22%20height%3D%2232%22%20rx%3D%2216%22%20fill%3D%22%231d4ed8%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22276%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3ETarih%C3%AE%20K%C3%B6pr%C3%BC%20%E2%80%A2%20Kangal%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22328%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%230f172a%22%3EHalil%20R%C4%B1fat%20Pa%C5%9Fa%20K%C3%B6pr%C3%BCs%C3%BC%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22362%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%3ET%C3%9CB%C4%B0TAK%202204-B%20%E2%80%A2%20T%C3%BCrkiye%20K%C3%BClt%C3%BCr%20Portal%C4%B1%20Kapsam%C4%B1%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
+    "gallery": [],
+    "modelUrl": "",
+    "inscription": {
+      "location": "Halil Rıfat Paşa Köprüsü",
+      "originalScript": "Transkripsiyon araştırma aşamasındadır.",
+      "transcription": "Transkripsiyon araştırma aşamasındadır.",
+      "translation": "Eserin özgün kitabe metni ve çevirisi kaynak doğrulaması tamamlandığında eklenecektir.",
+      "verificationStatus": "Araştırma aşamasında"
+    },
+    "isActive": true
   },
   {
     "id": "somuncu-baba-degirmeni",
@@ -2959,6 +3870,14 @@ window.SIVAS_MONUMENTS = [
       "T.C. Kültür ve Turizm Bakanlığı — Türkiye Kültür Portalı (Sivas Envanteri)",
       "Sivas İl Kültür ve Turizm Müdürlüğü Kayıtları"
     ],
-    "lng": 37.2741
+    "lng": 37.2741,
+    "isActive": false,
+    "category": "Tarihî Değirmen / Kültür Yapısı",
+    "categoryId": "arsiv",
+    "districtId": "gürün"
   }
 ];
+
+window.SIVAS_MONUMENTS = window.SIVAS_ALL_MONUMENTS.filter(function (m) {
+  return m && m.isActive !== false;
+});

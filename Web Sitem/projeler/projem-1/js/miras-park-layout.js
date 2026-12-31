@@ -67,19 +67,24 @@
   }
 
   function classifyTheme(stop) {
+    const cid = String(stop?.categoryId || "").toLowerCase();
+    if (cid === "medrese") return "medrese";
+    if (cid === "cami" || cid === "kulliye") return "cami";
+    if (cid === "konak") return "konak";
+    if (cid === "turbe") return "turbe";
+    if (cid === "kopru") return "kopru";
+    if (cid === "han") return "han";
+    if (cid === "hamam") return "hamam";
+    if (cid === "muze" || cid === "idari") return "muze";
     const t = normTr(`${stop?.type || ""} ${stop?.name || ""} ${stop?.id || ""}`);
-    if (t.includes("medrese") || t.includes("darussifa") || t.includes("sifaiye")) {
-      return t.includes("divrigi") && t.includes("cami") ? "cami" : "medrese";
-    }
+    if (t.includes("medrese") || t.includes("sifaiye")) return "medrese";
     if (t.includes("muze") || t.includes("kongre") || t.includes("hukumet")) return "muze";
     if (t.includes("kervansaray") || t.includes("tashan") || t.includes("han")) return "han";
     if (t.includes("kopru")) return "kopru";
-    if (t.includes("kale")) return "kale";
     if (t.includes("hamam")) return "hamam";
-    if (t.includes("turbe") || t.includes("kumbet") || t.includes("minare") && t.includes("guduk")) return "turbe";
+    if (t.includes("turbe") || t.includes("kumbet")) return "turbe";
     if (t.includes("konak")) return "konak";
     if (t.includes("cami") || t.includes("mescit")) return "cami";
-    if (t.includes("degirmen")) return "kopru";
     return "konak";
   }
 
