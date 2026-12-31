@@ -313,18 +313,24 @@ window.MirasPlaqueSystem = {
       "sivas-arkeoloji-muzesi": { x: 4.6, z: 6.2, ry: -0.18 }
     };
     const off = offsets[stop.id] || { x: 2.8, z: 3.8, ry: -0.16 };
-    plaqueGrp.position.set(off.x, 0, off.z);
-    plaqueGrp.rotation.y = off.ry;
-    stopGroup.add(plaqueGrp);
-
-    // Dünya koordinatını hesapla
-    stopGroup.updateMatrixWorld(true);
     const worldPos = new THREE.Vector3();
-    plaqueGrp.getWorldPosition(worldPos);
-    // Zemine oturt (arazi eğimi varsa tam y = terrainY)
-    const zoneId = engine?.progress?.zone || "divrigi";
-    const ty = window.MirasEnvTex?.getHeight ? window.MirasEnvTex.getHeight(worldPos.x, worldPos.z, zoneId) : stopBaseY;
-    plaqueGrp.position.y = ty - stopBaseY;
+    if (stop.parkPlaquePos && engine?.parkLayout && engine.scene) {
+      // Park modunda: görüş koridorunu kapatmayan kesin dünya koordinatına yerleştir
+      plaqueGrp.position.set(stop.parkPlaquePos.x, stopBaseY, stop.parkPlaquePos.z);
+      plaqueGrp.rotation.y = stop.parkPlaquePos.rotY || 0;
+      (engine.envGroup || stopGroup.parent || engine.scene).add(plaqueGrp);
+    } else {
+      plaqueGrp.position.set(off.x, 0, off.z);
+      plaqueGrp.rotation.y = off.ry;
+      stopGroup.add(plaqueGrp);
+      // Dünya koordinatını hesapla
+      stopGroup.updateMatrixWorld(true);
+      plaqueGrp.getWorldPosition(worldPos);
+      // Zemine oturt (arazi eğimi varsa tam y = terrainY)
+      const zoneId = engine?.progress?.zone || "divrigi";
+      const ty = window.MirasEnvTex?.getHeight ? window.MirasEnvTex.getHeight(worldPos.x, worldPos.z, zoneId) : stopBaseY;
+      plaqueGrp.position.y = ty - stopBaseY;
+    }
     plaqueGrp.updateMatrixWorld(true);
     plaqueGrp.getWorldPosition(worldPos);
 

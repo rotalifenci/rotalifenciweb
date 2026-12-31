@@ -21,6 +21,8 @@ window.MirasWorldEngine = {
   activeAction: null,
   loadedStopMeshes: [],
   colliders: [],
+  parkLayout: null,
+  parkStops: null,
   hotspotDomItems: [],
   config: null,
   progress: null,
@@ -275,12 +277,41 @@ window.MirasWorldEngine = {
   // --------------------------------------------------------------------------
   // Bölgeye Özel 360° Tarihî Keşif Dünyası (Divriği, Merkez, Köprüler, Han, Konaklar, Kaleler)
   // --------------------------------------------------------------------------
+  _resolveParkRawStops(zoneId) {
+    // 1. Aktif özel gezi rotası varsa (2..39 eser) onu temel al
+    const jState = window.MirasJourney?.state;
+    const cfgStops = this.config?.stops || [];
+    const mons = window.SIVAS_MONUMENTS || [];
+    if (jState?.routeStarted && Array.isArray(jState.routeStopIds) && jState.routeStopIds.length > 0) {
+      const seen = new Set();
+      const out = [];
+      jState.routeStopIds.forEach((id, idx) => {
+        if (seen.has(id)) return;
+        seen.add(id);
+        let st = cfgStops.find((s) => s.id === id && s.published !== false);
+        if (!st) {
+          const m = mons.find((x) => x.id === id);
+          if (m && window.MirasWorldData?._makeStopObj) {
+            st = window.MirasWorldData._makeStopObj(m, { x: 0, z: 0, rotY: 0, scale: 1.0, order: idx + 1, zone: zoneId });
+          }
+        }
+        if (st) out.push(Object.assign({}, st, { order: idx + 1 }));
+      });
+      if (out.length > 0) return out;
+    }
+    // 2. Yoksa seçili bölgenin eserleri
+    return cfgStops
+      .filter((s) => (s.zone || "merkez") === zoneId && s.published !== false)
+      .sort((a, b) => (a.order || 99) - (b.order || 99));
+  },
+
   async buildZoneWorld(zoneId, preserveSavedPos = false) {
     const prevZone = this.progress.zone;
     this.progress.zone = zoneId;
     const seq = ++this._zoneBuildSeq;
     this._priorityStopReady = false;
     this._minimapTimer = 99;
+    this._lastMmState = "";
 
     // Eski bölge IndexedDB blob URL'lerini serbest bırak (karakter URL'sine dokunulmaz!)
     if (this._activeEnvObjectUrls?.length) {
@@ -292,13 +323,56 @@ window.MirasWorldEngine = {
     this.clearGroup(this.routeGroup);
     this.loadedStopMeshes = [];
     this.colliders = [];
+    this.parkLayout = null;
+    this.parkStops = null;
     this.clearHotspots();
     if (window.MirasPlaqueSystem?.reset) window.MirasPlaqueSystem.reset();
 
-    if (window.MirasZones3D?.buildZone) {
+    let zoneStops = [];
+    let zSpawn = { x: 0, z: 2.0, rotY: Math.PI, camYaw: 0 };
+
+    if (window.MirasParkLayout?.planPark && window.MirasParkLayout?.buildParkScene) {
+      const rawStops = this._resolveParkRawStops(zoneId);
+      const layout = window.MirasParkLayout.planPark(rawStops, { zoneId, seed: zoneId.length * 73 + rawStops.length * 19 });
+      this.parkLayout = layout;
+      this.parkStops = layout.stops.map((g, idx) => Object.assign({}, g.stop, {
+        order: idx + 1,
+        parkPlaquePos: g.plaquePos,
+        parkEntryPoint: g.entryPoint,
+        parkTheme: g.theme,
+        parkTargetSize: g.profile.targetSize,
+        parkFootprint: { w: g.profile.footW, d: g.profile.footD }
+      }));
+      zoneStops = this.parkStops;
+      zSpawn = layout.spawn;
+      // Büyük parklar için kamera görüş mesafesini otomatik genişlet
+      const maxSpan = Math.max(layout.bounds.w, layout.bounds.d);
+      if (this.camera) {
+        this.camera.far = Math.max(460, maxSpan * 1.35 + 220);
+        this.camera.updateProjectionMatrix();
+      }
+      if (this.scene?.fog) {
+        this.scene.fog.density = maxSpan > 350 ? 0.0011 : 0.0016;
+      }
+      if (this.sunLight?.shadow?.camera) {
+        const sc = Math.min(110, Math.max(58, maxSpan * 0.28));
+        this.sunLight.shadow.camera.left = -sc;
+        this.sunLight.shadow.camera.right = sc;
+        this.sunLight.shadow.camera.top = sc;
+        this.sunLight.shadow.camera.bottom = -sc;
+        this.sunLight.shadow.camera.far = Math.max(220, sc * 3.2);
+        this.sunLight.shadow.camera.updateProjectionMatrix();
+      }
+      window.MirasParkLayout.buildParkScene(this, layout);
+    } else if (window.MirasZones3D?.buildZone) {
       window.MirasZones3D.buildZone(this, zoneId);
+      zoneStops = this.getZoneStops(zoneId);
+      zSpawn = window.MirasZones3D?.getSpawn ? window.MirasZones3D.getSpawn(zoneId) : zSpawn;
+      this.buildRoutePaths(zoneStops);
     } else {
       this.buildHistoricStreet();
+      zoneStops = this.getZoneStops(zoneId);
+      this.buildRoutePaths(zoneStops);
     }
 
     // İsteğe bağlı özel yüklenmiş çevre .glb modeli (Yönetim Panelinden)
@@ -316,20 +390,20 @@ window.MirasWorldEngine = {
       });
     }
 
-    // Bölgedeki Durakları ve Altın Chevron Gezi Rotasını Oluştur
-    const zoneStops = this.getZoneStops(zoneId);
+    // Durakları yükle (büyük rotalarda performans için ilk durak öncelikli!)
     if (!zoneStops.length) this._priorityStopReady = true;
-    this.buildRoutePaths(zoneStops);
     zoneStops.forEach((stop, idx) => this.buildStopNode(stop, seq, idx === 0));
 
-    // Bölgeye özel tarihî sokak başlangıç noktası (ilk esere ~17-20 m, doğrudan esere dönük!)
-    const zSpawn = window.MirasZones3D?.getSpawn ? window.MirasZones3D.getSpawn(zoneId) : { x: 0, z: 3.5, rotY: Math.PI, camYaw: 0 };
+    // Park/bölge başlangıç noktası (ilk esere ~18-24 m, yüzü doğrudan esere dönük!)
+    const bnd = this.parkLayout?.bounds || { minX: -44, maxX: 44, minZ: -44, maxZ: 44 };
     const canRestore = preserveSavedPos && prevZone === zoneId && this.progress.inWorld && this.progress.pos &&
       typeof this.progress.pos.x === "number" && typeof this.progress.pos.z === "number" &&
+      this.progress.pos.x >= bnd.minX + 4 && this.progress.pos.x <= bnd.maxX - 4 &&
+      this.progress.pos.z >= bnd.minZ + 4 && this.progress.pos.z <= bnd.maxZ - 4 &&
       !this._collidesAt(this.progress.pos.x, this.progress.pos.z, 0.45);
-    const spawnX = canRestore ? THREE.MathUtils.clamp(this.progress.pos.x, -44, 44) : zSpawn.x;
-    const spawnZ = canRestore ? THREE.MathUtils.clamp(this.progress.pos.z, -44, 44) : zSpawn.z;
-    const spawnY = window.MirasEnvTex?.getHeight ? window.MirasEnvTex.getHeight(spawnX, spawnZ, zoneId) : 0;
+    const spawnX = canRestore ? THREE.MathUtils.clamp(this.progress.pos.x, bnd.minX + 4, bnd.maxX - 4) : zSpawn.x;
+    const spawnZ = canRestore ? THREE.MathUtils.clamp(this.progress.pos.z, bnd.minZ + 4, bnd.maxZ - 4) : zSpawn.z;
+    const spawnY = this.parkLayout ? 0.14 : (window.MirasEnvTex?.getHeight ? window.MirasEnvTex.getHeight(spawnX, spawnZ, zoneId) : 0);
     const spawnRot = (canRestore && typeof this.progress.rotY === "number") ? this.progress.rotY : zSpawn.rotY;
     this.characterGroup.position.set(spawnX, spawnY, spawnZ);
     this.characterGroup.rotation.y = spawnRot;
@@ -733,6 +807,9 @@ window.MirasWorldEngine = {
   },
 
   getZoneStops(zoneId) {
+    if (this.parkStops && this.parkStops.length > 0 && (!zoneId || zoneId === this.progress?.zone)) {
+      return this.parkStops;
+    }
     return (this.config.stops || [])
       .filter((s) => (s.zone || "merkez") === zoneId && s.published !== false)
       .sort((a, b) => (a.order || 99) - (b.order || 99));
@@ -794,11 +871,19 @@ window.MirasWorldEngine = {
 
   async buildStopNode(stop, zoneSeq = this._zoneBuildSeq, isPriority = false) {
     const group = new THREE.Group();
-    const terrainY = window.MirasEnvTex?.getHeight ? window.MirasEnvTex.getHeight(stop.x, stop.z, this.progress.zone || "divrigi") : 0;
+    const terrainY = this.parkLayout ? 0.14 : (window.MirasEnvTex?.getHeight ? window.MirasEnvTex.getHeight(stop.x, stop.z, this.progress.zone || "divrigi") : 0);
     const stopBaseY = (stop.y || 0) + terrainY;
     group.position.set(stop.x, stopBaseY, stop.z);
     group.rotation.y = stop.rotY || 0;
     this.stopsGroup.add(group);
+
+    // Park modunda eserin üzerinde durak numarası rozeti
+    if (this.parkLayout && window.MirasParkLayout?.createStopBadgeSprite) {
+      const doneBadge = this.progress.visitedStops.includes(stop.id);
+      const badge = window.MirasParkLayout.createStopBadgeSprite(THREE, stop.order || 1, stop.name, doneBadge);
+      badge.position.set(0, stop.parkFootprint ? Math.max(8.5, stop.parkTargetSize * 0.72) : 9.0, 0);
+      group.add(badge);
+    }
 
     // Keşif durağı dairesel platform işareti
     const done = this.progress.visitedStops.includes(stop.id);
@@ -868,10 +953,12 @@ window.MirasWorldEngine = {
     };
     this.loadedStopMeshes.push(record);
 
-    // Varsayılan çarpışma kutusu (yapının içinden geçilmesin)
+    // Varsayılan çarpışma kutusu (yapının içinden geçilmesin, GLB yüklendiğinde Box3 ile güncellenir)
+    const defHw = stop.parkFootprint ? (Math.abs(Math.sin(stop.rotY || 0)) > 0.5 ? stop.parkFootprint.d : stop.parkFootprint.w) * 0.44 : 3.6;
+    const defHd = stop.parkFootprint ? (Math.abs(Math.sin(stop.rotY || 0)) > 0.5 ? stop.parkFootprint.w : stop.parkFootprint.d) * 0.44 : 3.2;
     const colBox = new THREE.Box3(
-      new THREE.Vector3(stop.x - 3.6, 0, stop.z - 3.2),
-      new THREE.Vector3(stop.x + 3.6, 6, stop.z + 3.2)
+      new THREE.Vector3(stop.x - defHw, -1, stop.z - defHd),
+      new THREE.Vector3(stop.x + defHw, 12, stop.z + defHd)
     );
     this.colliders.push(colBox);
     if (window.MirasPlaqueSystem?.attachForStop) {
@@ -891,9 +978,9 @@ window.MirasWorldEngine = {
       const b1 = new THREE.Box3().setFromObject(root);
       const s1 = b1.getSize(new THREE.Vector3());
       const maxDim = Math.max(s1.x, s1.y, s1.z) || 1;
-      const targetSize = stop.id === "cifte-minareli-medrese"
+      const targetSize = stop.parkTargetSize || (stop.id === "cifte-minareli-medrese"
         ? 16.8
-        : (stop.id === "divrigi-ulu-camii" ? 20.5 : (stop.id === "sivas-ulu-camii" || stop.id === "alacahan-kervansarayi" ? 19.5 : (stop.id === "sivas-arkeoloji-muzesi" ? 18.0 : 9.5)));
+        : (stop.id === "divrigi-ulu-camii" ? 20.5 : (stop.id === "sivas-ulu-camii" || stop.id === "alacahan-kervansarayi" ? 19.5 : (stop.id === "sivas-arkeoloji-muzesi" ? 18.0 : 9.5))));
       const sc = (targetSize / maxDim) * (stop.scale || 1);
       root.scale.setScalar(sc);
       // Divriği Ulu Camii Blender -X batı cephesi (iki taçkapı + çift külah + minare) glTF'te +Z'ye gelsin
@@ -926,8 +1013,14 @@ window.MirasWorldEngine = {
       record._activeRoot = root;
       group.add(root);
 
+      group.updateMatrixWorld(true);
       const wb = new THREE.Box3().setFromObject(root);
       wb.getSize(record.size);
+      // Gerçek THREE.Box3 ayak izine göre çarpışma kutusunu güncelle (0 iç içe girme!)
+      colBox.set(
+        new THREE.Vector3(wb.min.x + 0.35, -1, wb.min.z + 0.35),
+        new THREE.Vector3(wb.max.x - 0.35, Math.max(8, wb.max.y), wb.max.z - 0.35)
+      );
       record.center.set(stop.x, stopBaseY + record.size.y * 0.45, stop.z);
       record.hasRealGlb = true;
       if (isPriority) this._priorityStopReady = true;
@@ -1415,19 +1508,21 @@ window.MirasWorldEngine = {
   rescueCharacter() {
     this.exitInspectMode();
     const cur = this.characterGroup.position;
-    const candidates = [
-      { x: 0, z: THREE.MathUtils.clamp(cur.z, -26, 24) },
-      { x: 0, z: 11 },
-      { x: 0, z: 22 },
-      { x: 0, z: -12 },
-      { x: 8, z: -12 },
-      { x: -8, z: -12 }
-    ];
+    const candidates = this.parkLayout
+      ? [this.parkLayout.spawn, ...this.parkLayout.stops.map((g) => g.entryPoint)]
+      : [
+          { x: 0, z: THREE.MathUtils.clamp(cur.z, -26, 24) },
+          { x: 0, z: 11 },
+          { x: 0, z: 22 },
+          { x: 0, z: -12 },
+          { x: 8, z: -12 },
+          { x: -8, z: -12 }
+        ];
     let safe = candidates.find((c) => !this._collidesAt(c.x, c.z, 0.55));
     if (!safe) {
-      safe = window.MirasZones3D?.getSpawn ? window.MirasZones3D.getSpawn(this.progress.zone) : { x: 0, z: 3.5 };
+      safe = this.parkLayout?.spawn || (window.MirasZones3D?.getSpawn ? window.MirasZones3D.getSpawn(this.progress.zone) : { x: 0, z: 3.5 });
     }
-    const sy = window.MirasEnvTex?.getHeight ? window.MirasEnvTex.getHeight(safe.x, safe.z, this.progress.zone || "divrigi") : 0;
+    const sy = this.parkLayout ? 0.14 : (window.MirasEnvTex?.getHeight ? window.MirasEnvTex.getHeight(safe.x, safe.z, this.progress.zone || "divrigi") : 0);
     this.characterGroup.position.set(safe.x, sy, safe.z);
     this._currentSpeed = 0;
     this._currentCamDist = this.camDist;
@@ -1505,8 +1600,9 @@ window.MirasWorldEngine = {
       this._currentSpeed = moveSpeed;
       const stepX = moveX * moveSpeed * dt;
       const stepZ = moveZ * moveSpeed * dt;
-      const tryX = THREE.MathUtils.clamp(cur.x + stepX, -44, 44);
-      const tryZ = THREE.MathUtils.clamp(cur.z + stepZ, -44, 44);
+      const bnd = this.parkLayout?.bounds || { minX: -44, maxX: 44, minZ: -44, maxZ: 44 };
+      const tryX = THREE.MathUtils.clamp(cur.x + stepX, bnd.minX + 3, bnd.maxX - 3);
+      const tryZ = THREE.MathUtils.clamp(cur.z + stepZ, bnd.minZ + 3, bnd.maxZ - 3);
 
       const prevX = cur.x;
       const prevZ = cur.z;
@@ -1514,8 +1610,8 @@ window.MirasWorldEngine = {
       const hitZ = this._collidesAt(cur.x, tryZ);
       if (!hitX) cur.x = tryX;
       if (!hitZ) cur.z = tryZ;
-      // Karakter daima arazi eğimine tam otursun (uçma veya zemine batma yok!)
-      const groundY = window.MirasEnvTex?.getHeight ? window.MirasEnvTex.getHeight(cur.x, cur.z, this.progress.zone || "divrigi") : 0;
+      // Karakter daima arazi eğimine/park zeminine tam otursun (uçma veya zemine batma yok!)
+      const groundY = this.parkLayout ? 0.14 : (window.MirasEnvTex?.getHeight ? window.MirasEnvTex.getHeight(cur.x, cur.z, this.progress.zone || "divrigi") : 0);
       cur.y = groundY;
       movedDist = Math.hypot(cur.x - prevX, cur.z - prevZ);
       blocked = hitX && hitZ;
@@ -1547,15 +1643,17 @@ window.MirasWorldEngine = {
       this.playAnim("idle", 1.0);
     }
 
-    // Yakındaki tarihî eseri bul
+    // Yakındaki tarihî eseri bul (büyük yapılarda ayak izine göre orantılı mesafe!)
     let closest = null;
-    let bestD = 9.5;
+    let bestScore = Infinity;
     for (const rec of this.loadedStopMeshes) {
       const d = Math.hypot(
         this.characterGroup.position.x - rec.stop.x,
         this.characterGroup.position.z - rec.stop.z
       );
-      if (d < bestD) { bestD = d; closest = rec; }
+      const fp = rec.stop.parkFootprint;
+      const reach = fp ? Math.max(10.5, Math.max(fp.w, fp.d) * 0.6 + 6.5) : 9.5;
+      if (d < reach && d < bestScore) { bestScore = d; closest = rec; }
     }
     this.nearbyStop = closest;
     const banner = document.getElementById("mwApproachBanner");
@@ -1835,36 +1933,75 @@ window.MirasWorldEngine = {
     this._lastMmState = stateKey;
 
     const ctx = cvs.getContext("2d");
-    const scale = 2.45;
-    const toX = (x) => w / 2 + x * scale;
-    const toY = (z) => h / 2 + z * scale;
-
     ctx.fillStyle = "#1a2921";
     ctx.fillRect(0, 0, w, h);
 
-    // Bölgeye özel nehir/sokak ağı ve meydanlar (gerçek sahneyle uyumlu)
-    if (this.progress.zone === "kopruler") {
-      ctx.fillStyle = "#2b6f8c";
-      ctx.fillRect(0, toY(-19), w, 26 * scale);
-    }
-    ctx.fillStyle = "#475569";
-    ctx.fillRect(toX(-17), toY(-26), 34 * scale, 22 * scale); // Ana Meydan
-    ctx.fillRect(toX(-3.8), toY(-14), 7.6 * scale, 38 * scale); // Ana Taş Cadde
-    if (this.progress.zone === "merkez" || this.progress.zone === "kangal" || this.progress.zone === "konaklar") {
-      ctx.fillRect(toX(-26), toY(-3), 52 * scale, 5.2 * scale); // Bağlantı Sokağı
-    }
+    let toX, toY, scale;
+    if (this.parkLayout) {
+      const b = this.parkLayout.bounds;
+      const pad = 12;
+      const sx = (w - pad * 2) / Math.max(40, b.w);
+      const sz = (h - pad * 2) / Math.max(40, b.d);
+      scale = Math.min(sx, sz);
+      toX = (x) => w / 2 + (x - b.cx) * scale;
+      toY = (z) => h / 2 + (z - b.cz) * scale;
 
-    // Yol çizgisi (aktif gezi güzergâhı)
+      // Gerçek yol ağı (12 m ana / 7 m yan)
+      this.parkLayout.roads.forEach((r) => {
+        ctx.strokeStyle = r.kind === "main" ? "#94a3b8" : "#64748b";
+        ctx.lineWidth = Math.max(2, r.width * scale);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(toX(r.x1), toY(r.z1));
+        ctx.lineTo(toX(r.x2), toY(r.z2));
+        ctx.stroke();
+      });
+      // Meydanlar
+      this.parkLayout.plazas.forEach((p) => {
+        ctx.fillStyle = p.isStart ? "rgba(251,191,36,0.38)" : "rgba(203,213,225,0.45)";
+        const pw = Math.max(5, p.w * scale);
+        const pd = Math.max(5, p.d * scale);
+        ctx.fillRect(toX(p.cx) - pw / 2, toY(p.cz) - pd / 2, pw, pd);
+      });
+      // Gerçek A* gezi rotası çizgisi
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2.1;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      (this.parkLayout.routePolylines || []).forEach((seg, si) => {
+        (seg.points || []).forEach((pt, pi) => {
+          if (si === 0 && pi === 0) ctx.moveTo(toX(pt.x), toY(pt.z));
+          else ctx.lineTo(toX(pt.x), toY(pt.z));
+        });
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+    } else {
+      scale = 2.45;
+      toX = (x) => w / 2 + x * scale;
+      toY = (z) => h / 2 + z * scale;
+      if (this.progress.zone === "kopruler") {
+        ctx.fillStyle = "#2b6f8c";
+        ctx.fillRect(0, toY(-19), w, 26 * scale);
+      }
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(toX(-17), toY(-26), 34 * scale, 22 * scale);
+      ctx.fillRect(toX(-3.8), toY(-14), 7.6 * scale, 38 * scale);
+      if (this.progress.zone === "merkez" || this.progress.zone === "kangal" || this.progress.zone === "konaklar") {
+        ctx.fillRect(toX(-26), toY(-3), 52 * scale, 5.2 * scale);
+      }
+      const stopsFallback = this.getZoneStops(this.progress.zone);
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(20));
+      stopsFallback.forEach((s) => ctx.lineTo(toX(s.x), toY(s.z)));
+      ctx.lineTo(toX(0), toY(-34));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
     const stops = this.getZoneStops(this.progress.zone);
-    ctx.strokeStyle = "#f59e0b";
-    ctx.lineWidth = 2.5;
-    ctx.setLineDash([4, 3]);
-    ctx.beginPath();
-    ctx.moveTo(toX(0), toY(20));
-    stops.forEach((s) => ctx.lineTo(toX(s.x), toY(s.z)));
-    ctx.lineTo(toX(0), toY(-34));
-    ctx.stroke();
-    ctx.setLineDash([]);
 
     // Durak noktaları (yeşil onay / altın aktif / kilitli rehberli)
     const nextStop = stops.find((s) => !this.progress.earnedStamps.includes(s.id));
@@ -1918,13 +2055,30 @@ window.MirasWorldEngine = {
       this.showGuideToast("Aktif durak bulunamadı. Haritadan bir keşif bölgesi seçebilirsin.");
       return;
     }
-    const dx = stop.x - this.characterGroup.position.x;
-    const dz = stop.z - this.characterGroup.position.z;
-    const dist = Math.round(Math.hypot(dx, dz));
-    const targetYaw = Math.atan2(dx, dz);
-    this.characterGroup.rotation.y = targetYaw;
+    const px = this.characterGroup.position.x;
+    const pz = this.characterGroup.position.z;
+    let targetX = stop.parkEntryPoint ? stop.parkEntryPoint.x : stop.x;
+    let targetZ = stop.parkEntryPoint ? stop.parkEntryPoint.z : stop.z;
+    let dist = Math.round(Math.hypot(stop.x - px, stop.z - pz));
+    if (this.parkLayout && window.MirasParkLayout?.findPath) {
+      const path = window.MirasParkLayout.findPath(this.parkLayout, px, pz, targetX, targetZ);
+      if (path.length >= 2) {
+        dist = Math.round(window.MirasParkLayout.polylineLength(path));
+        targetX = path[1].x;
+        targetZ = path[1].z;
+        // İlk segmentten aktif hedefe kadar A* rota çizgisini güncelle
+        const idx = this.parkLayout.routePolylines.findIndex((seg) => seg.stopId === stop.id);
+        if (idx >= 0) {
+          this.parkLayout.routePolylines[idx].points = path;
+          window.MirasParkLayout.drawParkRouteArrows(this, this.parkLayout);
+        }
+      }
+    }
+    const dx = targetX - px;
+    const dz = targetZ - pz;
+    this.characterGroup.rotation.y = Math.atan2(dx, dz);
     this.centerCameraBehindCharacter();
-    this.showGuideToast(`Yönlendirme güncellendi! <strong>${stop.name}</strong> yaklaşık <strong>${dist} m</strong> (sanal mesafe) ileride. Altın renkli okları takip et.`);
+    this.showGuideToast(`Yönlendirme güncellendi! <strong>${stop.name}</strong> yürünebilir rota üzerinden yaklaşık <strong>${dist} m</strong> ileride. Altın renkli okları takip et.`);
   },
 
   updateJourneyHUD(dt) {
@@ -2203,6 +2357,7 @@ window.MirasWorldEngine = {
       this.saveProgress();
       entryCard?.classList.remove("is-planner-full");
       document.getElementById("mwEntryOverlay").style.display = "none";
+      this.buildZoneWorld(this.progress.zone || "divrigi", false);
       this.loadCharacter(this.progress.character || "eren");
       this.showGuideToast("Merhaba! Sivas'ın tarihî eserlerini birlikte keşfedeceğiz. Gezi haritamızı inceleyelim ve yönlendirme işaretlerini takip ederek ilk eserimize ulaşalım.");
     });
