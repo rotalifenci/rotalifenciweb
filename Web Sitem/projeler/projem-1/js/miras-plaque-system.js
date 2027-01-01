@@ -450,6 +450,13 @@ window.MirasPlaqueSystem = {
   },
 
   openModal(stop) {
+    // Literatür taraması aktarılmış eserlerde 6 bölümlü yeni bilgi paneli + gerçek sesli rehberi aç
+    if (stop && window.EserBilgiPaneli?.hasRichContent?.(stop.id)) {
+      this.stopAudio();
+      this._hidePrompt();
+      window.EserBilgiPaneli.open(stop.id, { section: "bolum2" });
+      return;
+    }
     const mon = (window.SIVAS_MONUMENTS || []).find((m) => m.id === stop.id) || stop;
     this._activeMon = mon;
     this.stopAudio();

@@ -1732,8 +1732,30 @@ window.MirasWorldEngine = {
       this.progress.visitedStops.push(rec.stop.id);
       this.saveProgress();
     }
+    // Doğrulanmış literatür bilgi noktaları varsa model üzerinde onları göster
+    const rich = window.EserBilgiPaneli?.getRecord?.(rec.stop.id);
+    if (rich?.modelBilgiNoktalari?.length) {
+      rec.stop._origHotspots = rec.stop._origHotspots || rec.stop.hotspots;
+      rec.stop.hotspots = rich.modelBilgiNoktalari.map((p) => ({
+        id: p.id,
+        name: p.name,
+        desc: `${p.desc} ${p.purpose ? "Amaç: " + p.purpose : ""} ${p.artisticImportance ? "Önem: " + p.artisticImportance : ""}`.trim(),
+        normPos: p.normPos,
+        kind: p.kind || "detail"
+      }));
+    }
     this.playAnim("inspect", 1.0);
     this.renderStopHotspots(rec);
+    if (rich && window.EserBilgiPaneli?.open) {
+      const mode = window.MirasJourney?.getAudioModeForDuration?.(window.MirasJourney?.state?.durationMinutes) || "kisa";
+      window.EserBilgiPaneli.open(rec.stop.id, { audioMode: mode === "detayli" ? "detayli" : "kisa", allowAutoPlay: false });
+      // Sonraki eserin sesini arka planda hafifçe ön-hazırla (preload=metadata)
+      const zStops = this.getZoneStops(this.progress.zone) || [];
+      const curIdx = zStops.findIndex((s) => s.id === rec.stop.id);
+      if (curIdx >= 0 && zStops[curIdx + 1]) {
+        window.EserBilgiPaneli.prefetchNext(zStops[curIdx + 1].id);
+      }
+    }
     this.showGuideToast(rec.stop.guideLines?.approach || `${rec.stop.name} yakından inceleniyor.`);
     document.getElementById("mwExitInspectBtn").style.display = "inline-flex";
     this.updateHUD();

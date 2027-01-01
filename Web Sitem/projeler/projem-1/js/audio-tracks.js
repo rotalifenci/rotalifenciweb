@@ -125,10 +125,15 @@ window.AudioTracks = {
     return window.AUDIO_TRACKS.pages[pageNum] || "";
   },
 
-  getMonumentUrl(monumentId, fallbackObj) {
+  getMonumentUrl(monumentId, fallbackObj, mode = "kisa") {
     if (!monumentId) return "";
     const ov = this._loadOverrides();
     if (ov.monuments[monumentId] !== undefined) return ov.monuments[monumentId];
+    const rich = window.ESERLER_ICERIK && window.ESERLER_ICERIK[monumentId];
+    if (rich) {
+      if (mode === "detayli" && rich.detayliSesDosyasi) return rich.detayliSesDosyasi;
+      if (rich.kisaSesDosyasi) return rich.kisaSesDosyasi;
+    }
     if (fallbackObj && fallbackObj.audioUrl) return fallbackObj.audioUrl;
     return window.AUDIO_TRACKS.monuments[monumentId] || "";
   },

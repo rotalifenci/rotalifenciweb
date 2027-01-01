@@ -191,7 +191,21 @@ window.MirasJourney = {
       });
     });
 
-    const recommendedMinutes = ordered.length * 5;
+    const audioMode = this.getAudioModeForDuration(durationMinutes || ordered.length * 5);
+    // Ulaşım (1.0 dk) + gerçek seslendirme süresi + inceleme/gözlem + soru/geçiş süresi
+    let totalSec = 0;
+    ordered.forEach((m) => {
+      const rich = window.ESERLER_ICERIK && window.ESERLER_ICERIK[m.id];
+      const audioSec = rich
+        ? (audioMode === "detayli" ? (rich.detayliSesSuresi || 75) : (rich.kisaSesSuresi || 32))
+        : (audioMode === "detayli" ? 75 : 32);
+      const travelSec = 60;
+      const inspectSec = audioMode === "detayli" ? 90 : 50;
+      const obsSec = audioMode === "detayli" ? 60 : 35;
+      const questSec = 60;
+      totalSec += travelSec + audioSec + inspectSec + obsSec + questSec;
+    });
+    const recommendedMinutes = ordered.length ? Math.max(5, Math.ceil(totalSec / 60)) : 0;
     const effectiveMinutes = (this.state.timeMode === "manual" && Number(durationMinutes) > 0)
       ? Number(durationMinutes)
       : recommendedMinutes;
@@ -201,6 +215,7 @@ window.MirasJourney = {
       stops: ordered,
       recommendedMinutes,
       selectedMinutes: effectiveMinutes,
+      audioMode,
       minPerStop: dyn.minPerStop,
       questionsPerStop: dyn.qPerStop,
       totalTasks: ordered.length * dyn.qPerStop,
@@ -209,8 +224,22 @@ window.MirasJourney = {
     };
   },
 
-  // 39 eserin her biri için zamana duyarlı 5 soruluk doğrulanmış havuz (tekrarsız)
+  // Seçilen gezi süresine göre önerilen sesli rehber modu
+  getAudioModeForDuration(totalMinutes) {
+    const mins = Number(totalMinutes) || 20;
+    if (mins <= 30) return "kisa";
+    if (mins >= 60) return "detayli";
+    return "karma";
+  },
+
+  // 38 eserin her biri için zamana duyarlı doğrulanmış soru havuzu (tekrarsız)
   getQuestsForMonument(m, count = null) {
+    const rich = window.ESERLER_ICERIK && window.ESERLER_ICERIK[m.id];
+    if (rich && Array.isArray(rich.sorular) && rich.sorular.length > 0) {
+      const dynRich = this.calcQuestionsPerStop(this.state.durationMinutes || 20, this.state.routeStopIds.length || 4);
+      const lim = count !== null ? count : Math.max(1, Math.min(rich.sorular.length, dynRich.qPerStop || 3));
+      return rich.sorular.slice(0, lim);
+    }
     const id = m.id;
     const isGok = id === "gok-medrese";
     const purposeOpt = isGok ? "Eğitim" : (m.type || "Kültürel ve toplumsal hizmet");
@@ -413,7 +442,7 @@ window.MirasJourney = {
     const stamps = progress?.earnedStamps || [];
     const quests = progress?.completedQuests || [];
     const routeCount = this.state.routeStopIds.length || stamps.length || 4;
-    const isGrand = stamps.length >= 39 && quests.length >= 117;
+    const isGrand = stamps.length >= 38 && quests.length >= 114;
     title.textContent = isGrand ? "Sivas Kültürel Miras Koruyucusu Sertifikası" : "Sertifikalarım";
 
     const docNo = `SVS-2204B-${new Date().getFullYear()}-${String(stamps.length).padStart(2, "0")}${String(quests.length).padStart(3, "0")}`;
