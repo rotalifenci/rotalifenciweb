@@ -540,7 +540,8 @@ window.MirasPlaqueSystem = {
 
       <div class="mp-footer">
         <button type="button" class="mp-btn" id="mpBtnCloseBottom">✖ Kapat</button>
-        <button type="button" class="mp-btn accent" id="mpBtnContinue">🚶 Keşfe Devam Et</button>
+        <button type="button" class="mp-btn" id="mpBtnContinue">🚶 Keşfe Devam Et</button>
+        <button type="button" class="mp-btn accent" id="mpBtnFinishReview">✓ İncelemeyi Bitir</button>
       </div>
     `;
 
@@ -584,6 +585,11 @@ window.MirasPlaqueSystem = {
 
     document.getElementById("mpBtnCloseBottom")?.addEventListener("click", () => this.closeModal());
     document.getElementById("mpBtnContinue")?.addEventListener("click", () => this.closeModal());
+    document.getElementById("mpBtnFinishReview")?.addEventListener("click", () => {
+      const mId = mon.id;
+      this.closeModal();
+      window.EserTestSistemi?.open?.(mId);
+    });
     this._modalEl.classList.add("open");
   },
 

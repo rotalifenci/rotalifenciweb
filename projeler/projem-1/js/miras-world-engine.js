@@ -2476,8 +2476,11 @@ window.MirasWorldEngine = {
     const stamps = stops.filter((s) => this.progress.earnedStamps.includes(s.id));
     const plaqueReads = Array.isArray(this.progress.plaqueReadIds) ? this.progress.plaqueReadIds : [];
     const plaqueAudios = Array.isArray(this.progress.plaqueAudioDoneIds) ? this.progress.plaqueAudioDoneIds : [];
+    const quizDoneIds = Array.isArray(this.progress.quizCompletedIds) ? this.progress.quizCompletedIds : [];
+    const explorerBadges = Array.isArray(this.progress.explorerBadges) ? this.progress.explorerBadges : [];
     const discoveryPts = typeof this.progress.discoveryPoints === "number" ? this.progress.discoveryPoints : 0;
     const readStops = stops.filter((s) => plaqueReads.includes(s.id));
+    const badgeStops = stops.filter((s) => explorerBadges.includes(s.id) || quizDoneIds.includes(s.id));
     body.innerHTML = `
       <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:12px;font-size:13px;line-height:1.7;">
         <strong>Rehber:</strong> ${nm} &bull;
@@ -2485,11 +2488,14 @@ window.MirasWorldEngine = {
         <strong>Mühür:</strong> ${stamps.length} &bull;
         <strong>Görev:</strong> ${this.progress.completedQuests.length}<br>
         <strong>📖 Kitabe İncelendi:</strong> ${plaqueReads.length}/${stops.length} &bull;
-        <strong>🔊 Sesli Anlatım Tamamlandı:</strong> ${plaqueAudios.length} &bull;
+        <strong>🔊 Sesli Anlatım:</strong> ${plaqueAudios.length} &bull;
+        <strong>🏅 Kaşif Rozeti:</strong> ${explorerBadges.length} &bull;
         <strong>⭐ Keşif Puanı:</strong> ${discoveryPts}
       </div>
       <h4 style="margin:8px 0 6px;font-size:14px;">Kazanılan Keşif Mühürleri</h4>
       ${stamps.length ? stamps.map((s) => `<div style="padding:7px 10px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:9px;margin-bottom:6px;font-size:13px;">✓ <strong>${s.name}</strong> (${s.district} — ${s.period})</div>`).join("") : `<p style="font-size:13px;color:#64748b;">Henüz mühür kazanılmadı. Bir eserin 3 görevini tamamlayarak mühür kazanabilirsin.</p>`}
+      <h4 style="margin:12px 0 6px;font-size:14px;">Kültürel Miras Kaşifi Rozetleri (3 Soruluk Mini Keşif)</h4>
+      ${badgeStops.length ? badgeStops.map((s) => `<div style="padding:6px 10px;border:1px solid #fde68a;background:#fffbeb;border-radius:9px;margin-bottom:5px;font-size:12.5px;">🏅 <strong>${s.name}</strong> — Tanıyorum ✓ • Değer Veriyorum ✓ • Koruyorum ✓</div>`).join("") : `<p style="font-size:13px;color:#64748b;">Bir eseri inceledikten sonra <strong>İncelemeyi Bitir</strong> butonuna basıp 3 soruluk mini keşfi tamamlayarak rozet kazanabilirsin.</p>`}
       <h4 style="margin:12px 0 6px;font-size:14px;">İncelenen Eser Kitabeleri (+10 puan)</h4>
       ${readStops.length ? readStops.map((s) => `<div style="padding:6px 10px;border:1px solid #fde68a;background:#fffbeb;border-radius:9px;margin-bottom:5px;font-size:12.5px;">📖 <strong>${s.name}</strong> — Kitabe İncelendi ${plaqueAudios.includes(s.id) ? "• 🔊 Sesli Anlatım Tamamlandı" : ""}</div>`).join("") : `<p style="font-size:13px;color:#64748b;">Henüz kitabe incelenmedi. Eser önündeki tanıtım kitabesine yaklaşıp <strong>E</strong> tuşuna bas veya tıkla.</p>`}
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">

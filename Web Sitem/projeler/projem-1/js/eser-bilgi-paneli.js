@@ -397,6 +397,11 @@ window.EserBilgiPaneli = {
           ${acc("bolum6", "📚", "6. Daha Fazla Bilgi ve Kaynaklar", b6Html)}
         </div>
       </div>
+
+      <div class="ebp-finish-bar">
+        <span class="ebp-finish-hint">🎯 3 soruluk mini keşif ile pekiştir!</span>
+        <button type="button" class="ebp-finish-btn" id="ebpBtnFinishReview">✓ İncelemeyi Bitir</button>
+      </div>
     `;
 
     this._bindEvents(rec, audioUrl, hasMp3);
@@ -452,6 +457,10 @@ window.EserBilgiPaneli = {
 
   _bindEvents(rec, audioUrl, hasMp3) {
     document.getElementById("ebpBtnClose")?.addEventListener("click", () => this.close());
+    document.getElementById("ebpBtnFinishReview")?.addEventListener("click", () => {
+      this.stopAudio();
+      window.EserTestSistemi?.open?.(rec.id);
+    });
     this._el.querySelectorAll("[data-amode]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const m = btn.getAttribute("data-amode");

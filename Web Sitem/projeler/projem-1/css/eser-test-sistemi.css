@@ -1,0 +1,592 @@
+/* ============================================================================
+   MİRASIN İZİNDE — Eser İncelemesi Sonrası Etkileşimli Test Sistemi
+   "KEŞFETTİKLERİMİZİ HATIRLAYALIM" — 5. sınıf dostu, cezasız, sesli rehberli
+   ============================================================================ */
+
+.ets-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1420;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(15, 23, 42, 0.66);
+  backdrop-filter: blur(5px);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.ets-backdrop.open {
+  display: flex;
+  animation: etsFadeIn 0.2s ease;
+}
+
+@keyframes etsFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ets-card {
+  position: relative;
+  width: min(640px, 100%);
+  max-height: min(90vh, 820px);
+  display: flex;
+  flex-direction: column;
+  background: #fffdf9;
+  color: #1e293b;
+  border: 2px solid #d6b67c;
+  border-radius: 22px;
+  box-shadow: 0 28px 70px rgba(15, 23, 42, 0.42);
+  overflow: hidden;
+}
+
+.ets-head {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 52%, #991b1b 100%);
+  color: #fff;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.ets-head-main {
+  min-width: 0;
+}
+
+.ets-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fde68a;
+}
+
+.ets-title {
+  margin: 2px 0 0;
+  font-size: clamp(16px, 2.5vw, 20px);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.ets-close {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(15, 23, 42, 0.42);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ets-close:hover {
+  background: #dc2626;
+}
+
+.ets-body {
+  padding: 16px 18px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+/* Eser şeridi */
+.ets-mon-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #f8f3e8;
+  border: 1px solid #e2cfa8;
+}
+
+.ets-mon-thumb {
+  flex: 0 0 72px;
+  width: 72px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid #d6c8b0;
+  background: #e2e8f0;
+}
+
+.ets-mon-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ets-mon-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.ets-mon-sub {
+  font-size: 11.8px;
+  color: #475569;
+  margin-top: 2px;
+}
+
+/* 1/3 – 2/3 – 3/3 ilerleme göstergesi */
+.ets-progress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ets-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 11.8px;
+  font-weight: 800;
+  border: 1.5px solid #e2e8f0;
+}
+
+.ets-step.active {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #f59e0b;
+}
+
+.ets-step.done {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #22c55e;
+}
+
+/* Soru kökü ve hoparlör */
+.ets-q-wrap {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ets-q-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  margin-bottom: 6px;
+}
+
+.ets-q-text {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: #0f172a;
+}
+
+.ets-spk-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 11px;
+  border-radius: 12px;
+  border: 1.5px solid #d97706;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.ets-spk-btn:hover:not(:disabled) {
+  background: #fef3c7;
+  transform: translateY(-1px);
+}
+
+.ets-spk-btn.playing {
+  background: #991b1b;
+  color: #fff;
+  border-color: #991b1b;
+}
+
+.ets-spk-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-color: #cbd5e1;
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.ets-spk-mini {
+  min-width: 30px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 800;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+  cursor: pointer;
+  margin-left: 8px;
+}
+
+.ets-spk-mini:hover:not(:disabled) {
+  background: #fef3c7;
+  border-color: #f59e0b;
+}
+
+.ets-spk-mini.playing {
+  background: #991b1b;
+  color: #fff;
+  border-color: #991b1b;
+}
+
+.ets-spk-mini:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Seçenekler */
+.ets-options {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ets-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.38;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+}
+
+.ets-opt:hover:not(:disabled) {
+  border-color: #0284c7;
+  background: #f0f9ff;
+  transform: translateY(-1px);
+}
+
+.ets-opt:disabled {
+  cursor: default;
+}
+
+.ets-opt-key {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 900;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.ets-opt.wrong {
+  border-color: #ef4444;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.ets-opt.wrong .ets-opt-key {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.ets-opt.correct {
+  border-color: #16a34a;
+  background: #dcfce7;
+  color: #14532d;
+  animation: etsPop 0.35s ease;
+}
+
+.ets-opt.correct .ets-opt-key {
+  background: #16a34a;
+  color: #fff;
+}
+
+@keyframes etsPop {
+  0% { transform: scale(0.98); }
+  55% { transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+
+/* Geri bildirim ve ipucu kutuları */
+.ets-feedback {
+  padding: 11px 13px;
+  border-radius: 13px;
+  font-size: 13.4px;
+  line-height: 1.48;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+}
+
+.ets-feedback.warn {
+  border-color: #f59e0b;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.ets-feedback.success {
+  border-color: #22c55e;
+  background: #f0fdf4;
+  color: #14532d;
+}
+
+.ets-feedback.info {
+  border-color: #38bdf8;
+  background: #f0f9ff;
+  color: #0c4a6e;
+}
+
+.ets-hint-box {
+  margin-top: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px dashed #d97706;
+  color: #451a03;
+  font-size: 13px;
+}
+
+.ets-help-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* Alt aksiyonlar */
+.ets-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.ets-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1.5px solid #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ets-btn:hover:not(:disabled) {
+  background: #f8fafc;
+}
+
+.ets-btn.primary {
+  border-color: #991b1b;
+  background: linear-gradient(135deg, #b91c1c, #991b1b);
+  color: #fff;
+}
+
+.ets-btn.primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+}
+
+.ets-btn.success {
+  border-color: #15803d;
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  color: #fff;
+}
+
+.ets-btn.amber {
+  border-color: #d97706;
+  background: #fef3c7;
+  color: #78350f;
+}
+
+/* Başarı konfetisi */
+.ets-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 4;
+}
+
+.ets-confetti span {
+  position: absolute;
+  top: -10px;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  animation: etsFall 1.15s ease-out forwards;
+}
+
+@keyframes etsFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(340px) rotate(520deg); opacity: 0; }
+}
+
+/* Test sonu ekranı */
+.ets-finish {
+  text-align: center;
+  padding: 6px 4px 2px;
+}
+
+.ets-badge-medal {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 16px 24px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  border: 2px solid #f59e0b;
+  box-shadow: 0 12px 28px rgba(245, 158, 11, 0.22);
+  margin: 10px 0 14px;
+}
+
+.ets-badge-icon {
+  font-size: 38px;
+  line-height: 1;
+}
+
+.ets-badge-label {
+  font-size: 16px;
+  font-weight: 900;
+  color: #92400e;
+}
+
+.ets-badge-sub {
+  font-size: 12px;
+  color: #78350f;
+  font-weight: 600;
+}
+
+.ets-finish-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin: 10px 0 14px;
+}
+
+.ets-finish-tile {
+  padding: 12px 8px;
+  border-radius: 14px;
+  background: #f0fdf4;
+  border: 1.5px solid #22c55e;
+  color: #166534;
+  font-size: 12.2px;
+  font-weight: 900;
+}
+
+.ets-finish-tile .ets-chk {
+  display: block;
+  font-size: 20px;
+  margin-bottom: 3px;
+}
+
+.ets-finish-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 8px;
+}
+
+/* EserBilgiPaneli içindeki "İncelemeyi Bitir" yapışkan alt çubuğu */
+.ebp-finish-bar {
+  padding: 10px 14px;
+  background: linear-gradient(180deg, #fff8eb 0%, #f5ebd4 100%);
+  border-top: 1.5px solid #d6b67c;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.ebp-finish-hint {
+  font-size: 11.4px;
+  font-weight: 700;
+  color: #78350f;
+}
+
+.ebp-finish-btn {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 0;
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(21, 128, 61, 0.25);
+}
+
+.ebp-finish-btn:hover {
+  filter: brightness(1.06);
+}
+
+@media (max-width: 600px) {
+  .ets-backdrop {
+    padding: 8px;
+    align-items: flex-end;
+  }
+  .ets-card {
+    max-height: 92vh;
+    border-radius: 20px 20px 14px 14px;
+  }
+  .ets-progress,
+  .ets-finish-grid {
+    gap: 6px;
+  }
+  .ets-step {
+    font-size: 10.5px;
+    padding: 6px 4px;
+  }
+  .ets-q-text {
+    font-size: 14.5px;
+  }
+  .ets-opt {
+    padding: 11px 12px;
+    font-size: 13.4px;
+  }
+  .ets-finish-actions .ets-btn {
+    flex: 1 1 100%;
+  }
+}
