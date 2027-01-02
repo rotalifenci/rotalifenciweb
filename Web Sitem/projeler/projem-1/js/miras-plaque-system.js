@@ -450,7 +450,23 @@ window.MirasPlaqueSystem = {
   },
 
   openModal(stop) {
-    // Literatür taraması aktarılmış eserlerde 6 bölümlü yeni bilgi paneli + gerçek sesli rehberi aç
+    // 13 bağımsız sesli keşif noktası tanımlıysa (ör. 01 Divriği) doğrudan 01 Kimlik Kartı'nı aç!
+    if (stop && window.KesifNoktalariSistemi?.hasDataset?.(stop.id)) {
+      this.stopAudio();
+      this._hidePrompt();
+      const eng = this.engine;
+      const rec = eng?.stopObjects?.find?.((r) => r.stop?.id === stop.id);
+      if (rec && eng?.enterInspectMode && (!eng.inspectingStop || eng.inspectingStop.stop?.id !== stop.id)) {
+        eng.enterInspectMode(rec);
+      }
+      const ds = window.KESIF_NOKTALARI[stop.id];
+      const p01 = ds?.noktalar?.find((p) => p.num === "01");
+      if (p01) {
+        window.KesifNoktalariSistemi.openPoint(p01.id);
+        return;
+      }
+    }
+    // Literatür taraması aktarılmış eserlerde 6 bölümlü bilgi panelini aç
     if (stop && window.EserBilgiPaneli?.hasRichContent?.(stop.id)) {
       this.stopAudio();
       this._hidePrompt();

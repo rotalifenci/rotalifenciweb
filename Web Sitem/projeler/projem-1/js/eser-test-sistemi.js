@@ -346,10 +346,16 @@ window.EserTestSistemi = {
 
     const q = entry.sorular[this._qIdx];
     const hasAudio = q.audioDurumu === "tamamlandi" && q.sesDosyalari;
+    const knDs = window.KESIF_NOKTALARI && window.KESIF_NOKTALARI[entry.id];
     const richMon = window.EserBilgiPaneli?.getRecord?.(entry.id);
-    const replayInfoAudioUrl = richMon
-      ? (q.sesBolumu === "detayli" ? richMon.detayliSesDosyasi : richMon.kisaSesDosyasi)
-      : "";
+    let replayInfoAudioUrl = "";
+    if (knDs?.noktalar?.length) {
+      const targetNum = q.kategori === "taniyorum" ? "01" : "11";
+      const matchPt = knDs.noktalar.find((x) => x.num === targetNum) || knDs.noktalar[0];
+      replayInfoAudioUrl = matchPt?.audioPath || "";
+    } else if (richMon) {
+      replayInfoAudioUrl = q.sesBolumu === "detayli" ? richMon.detayliSesDosyasi : richMon.kisaSesDosyasi;
+    }
     const letters = ["A", "B", "C", "D"];
 
     const stepsHtml = entry.sorular.map((item, i) => {

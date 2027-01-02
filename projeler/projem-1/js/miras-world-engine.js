@@ -1732,6 +1732,17 @@ window.MirasWorldEngine = {
       this.progress.visitedStops.push(rec.stop.id);
       this.saveProgress();
     }
+    // 13 bağımsız sesli keşif noktası varsa (ör. 01 Divriği) yeni sistemi bağla
+    if (window.KesifNoktalariSistemi?.hasDataset?.(rec.stop.id)) {
+      this.playAnim("inspect", 1.0);
+      window.EserBilgiPaneli?.close?.();
+      window.KesifNoktalariSistemi.mountForStop(this, rec);
+      this.showGuideToast(`${rec.stop.name} üzerindeki 13 sesli keşif noktasına tıklayarak bilgileri eksiksiz dinleyebilirsin!`);
+      document.getElementById("mwExitInspectBtn").style.display = "inline-flex";
+      this.updateHUD();
+      return;
+    }
+
     // Doğrulanmış literatür bilgi noktaları varsa model üzerinde onları göster
     const rich = window.EserBilgiPaneli?.getRecord?.(rec.stop.id);
     if (rich?.modelBilgiNoktalari?.length) {
@@ -1764,6 +1775,7 @@ window.MirasWorldEngine = {
   exitInspectMode() {
     this.inspectingStop = null;
     this.clearHotspots();
+    window.KesifNoktalariSistemi?.unmount?.();
     document.getElementById("mwExitInspectBtn").style.display = "none";
     this.updateHUD();
   },
@@ -1800,6 +1812,7 @@ window.MirasWorldEngine = {
   },
 
   updateHotspotPositions() {
+    window.KesifNoktalariSistemi?.updatePositions?.();
     if (!this.hotspotDomItems.length) return;
     const w = this.container.clientWidth;
     const h = this.container.clientHeight;

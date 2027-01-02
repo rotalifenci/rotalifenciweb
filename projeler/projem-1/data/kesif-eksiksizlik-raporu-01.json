@@ -1,0 +1,141 @@
+{
+  "monumentId": "divrigi-ulu-camii",
+  "updatedAt": "2027-01-02T12:38:46",
+  "checks": [
+    {
+      "num": "01",
+      "baslik": "Eserin Kimlik Kartı",
+      "kaynakParagraf": 3,
+      "sesDosyasi": "audio/01_divrigi_ulu_cami/01_kimlik_karti.mp3",
+      "sesSuresiSn": 218.42,
+      "kelimeSayisi": 388,
+      "eksikAnahtarIfade": [],
+      "durum": "tam_metin_hazir_kitabe_cevirisi_belgede_yok"
+    },
+    {
+      "num": "02",
+      "baslik": "Konumu ve Coğrafi Bilgileri",
+      "kaynakParagraf": 1,
+      "sesDosyasi": "audio/01_divrigi_ulu_cami/02_konum.mp3",
+      "sesSuresiSn": 26.93,
+      "kelimeSayisi": 45,
+      "eksikAnahtarIfade": [],
+      "durum": "tam_metin_hazir"
+    },
+    {
+      "num": "03",
+      "baslik": "Yapılış Amacı ve Kullanımı",
+      "kaynakParagraf": 1,
+      "sesDosyasi": "audio/01_divrigi_ulu_cami/03_yapilis_amaci.mp3",
+      "sesSuresiSn": 35.88,
+      "kelimeSayisi": 63,
+      "eksikAnahtarIfade": [],
+      "durum": "tam_metin_hazir"
+    },
+    {
+      "num": "04",
+      "baslik": "Mimari Özellikleri",
+      "kaynakParagraf": 3,
+      "sesDosyasi": "audio/01_divrigi_ulu_cami/04_mimari_ozellikler.mp3",
+      "sesSuresiSn": 66.84,
+      "kelimeSayisi": 110,
+      "eksikAnahtarIfade": [],
+      "durum": "tam_metin_hazir"
+    },
+    {
+      "num": "05",
+      "baslik": "Yapım Malzemeleri ve Teknikleri",
+      "kaynakParagraf": 1,
+      "sesDosyasi": "audio/01_divrigi_ulu_cami/05_yapim_malzemeleri.mp3",
+      "sesSuresiSn": 16.82,
+      "kelimeSayisi": 26,
+      "eksikAnahtarIfade": [],
+      "durum": "tam_metin_hazir"
+    },
+    {
+      "num": "06",
+      "baslik": "Sanatsal Özellikleri ve Süslemeleri",
+      "kaynakParagraf": 1,
+      "sesDosyasi": "audio/01_divrigi_ulu_cami/06_sanatsal_ozellikler.mp3",
+      "sesSuresiSn": 41.04,
+      "kelimeSayisi": 66,
+      "eksikAnahtarIfade": [],
+      "durum": "tam_metin_hazir"
+    },
+    {
+      "num": "07",
+      "baslik": "Kitabeleri ve Tarihî Yazıtları",
+      "kaynakParagraf": 1,
+      "sesDosyasi": "audio/01_divrigi_ulu_cami/07_kitabeler.mp3",
+      "sesSuresiSn": 50.16,
+      "kelimeSayisi": 89,
+      "eksikAnahtarIfade": [],
+      "durum": "turkce_aciklama_hazir_ozgun_okunus_bekliyor"
+    },
+    {
+      "num": "08",
+      "baslik": "Tarihsel Olaylar ve Kişiler",
+      "kaynakParagraf": 1,
+      "sesDosyasi": "audio/01_divrigi_ulu_cami/08_tarihsel_olaylar.mp3",
+      "sesSuresiSn": 22.2,
+      "kelimeSayisi": 38,
+      "eksikAnahtarIfade": [],
+      "durum": "tam_metin_hazir"
+    },
+    {
+      "num": "09",
+      "baslik": "Toplumsal ve Kültürel Önemi",
+      "kaynakParagraf": 1,
+      "sesDosyasi": "audio/01_divrigi_ulu_cami/09_kulturel_onem.mp3",
+      "sesSuresiSn": 19.2,
+      "kelimeSayisi": 29,
+      "eksikAnahtarIfade": [],
+      "durum": "tam_metin_hazir"
+    },
+    {
+      "num": "10",
+      "baslik": "Tarihsel Değişimleri ve Restorasyonları",
+      "kaynakParagraf": 1,
+      "sesDosyasi": "audio/01_divrigi_ulu_cami/10_restorasyon.mp3",
+      "sesSuresiSn": 23.35,
+      "kelimeSayisi": 36,
+      "eksikAnahtarIfade": [],
+      "durum": "tam_metin_hazir"
+    },
+    {
+      "num": "11",
+      "baslik": "Kültürel Miras Statüsü ve Korunması",
+      "kaynakParagraf": 1,
+      "sesDosyasi": "audio/01_divrigi_ulu_cami/11_kulturel_miras_koruma.mp3",
+      "sesSuresiSn": 55.39,
+      "kelimeSayisi": 103,
+      "eksikAnahtarIfade": [],
+      "durum": "tam_metin_hazir"
+    },
+    {
+      "num": "12",
+      "baslik": "Eserin Özgün ve Dikkat Çekici Özellikleri",
+      "kaynakParagraf": 1,
+      "sesDosyasi": "audio/01_divrigi_ulu_cami/12_ozgun_ozellikler.mp3",
+      "sesSuresiSn": 38.95,
+      "kelimeSayisi": 60,
+      "eksikAnahtarIfade": [],
+      "durum": "tam_metin_hazir"
+    },
+    {
+      "num": "13",
+      "baslik": "Kaynakça ve Tarihsel Kanıtlar",
+      "kaynakParagraf": 31,
+      "sesDosyasi": "audio/01_divrigi_ulu_cami/13_kaynakca.mp3",
+      "sesSuresiSn": 201.86,
+      "kelimeSayisi": 270,
+      "eksikAnahtarIfade": [],
+      "durum": "tam_metin_hazir"
+    }
+  ],
+  "uygulanamayanVeyaEksik": [
+    "01: Modelde okunabilir yapım kitabesi yok; belgede ana kitabe çevirisi yok — Dijital Kimlik Kartı kullanıldı.",
+    "02: Belgede açık adres/mahalle yok — yalnızca Sivas / Divriği aktarıldı.",
+    "07: Minber iç mekânda olduğundan dış modelde yok; özgün Arapça metin, çevriyazı, tam çeviri ve Arapça okunuş belgede bulunmadığından 07 'inceleme bekliyor' olarak ayrıldı."
+  ]
+}
