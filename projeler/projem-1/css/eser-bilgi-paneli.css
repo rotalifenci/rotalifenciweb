@@ -102,13 +102,18 @@
 }
 
 .ebp-hero-row {
-  display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
+  display: flex;
+  align-items: flex-start;
   gap: 10px;
-  align-items: start;
+}
+
+.ebp-hero-row > div {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .ebp-thumb {
+  flex: 0 0 112px;
   width: 112px;
   height: 84px;
   object-fit: cover;

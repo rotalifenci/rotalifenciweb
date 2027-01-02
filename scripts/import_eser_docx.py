@@ -63,6 +63,25 @@ GLOSSARY = {
     "tescil": "Tarihî bir eserin resmî kurumlar tarafından koruma altına alınması.",
     "hadis": "Hz. Muhammed'in söz, davranış ve onaylarını aktaran metinler.",
     "unesco dünya miras listesi": "Tüm insanlık için ortak değer taşıyan doğal ve kültürel alanların uluslararası listesi.",
+    "fıkıh": "İslam hukukunu inceleyen ve kurallarını araştıran bilim dalı.",
+    "dârü’l-hadis": "Hz. Muhammed'in söz ve davranışlarının (hadis) öğretildiği tarihî eğitim kurumu.",
+    "darülkurra": "Kur'an-ı Kerim okuma eğitiminin verildiği medrese bölümü.",
+    "müderris": "Selçuklu ve Osmanlı medreselerinde ders veren öğretmen.",
+    "mukarnas": "Kapı, mihrap veya nişlerin üst kısmında bal peteğini andıran kademeli taş süsleme.",
+    "kabara": "Yapıların kapı veya duvarlarında bulunan yuvarlak, kabartmalı süsleme ögesi.",
+    "mâ’kılî": "Harflerin köşeli ve geometrik biçimde düzenlendiği çini veya tuğla yazı türü.",
+    "kûfi": "Köşeli ve düz çizgilerden oluşan eski bir Arapça hat (yazı) türü.",
+    "niş": "Bir duvarın içine doğru açılmış küçük oyuk veya girinti bölümü.",
+    "hazire": "Cami, türbe veya medreselerin çevresinde duvarla ayrılmış küçük mezarlık alanı.",
+    "son cemaat yeri": "Caminin ana giriş önünde, cemaatin namaz kılabildiği yarı açık bölüm.",
+    "vakfiye": "Bir vakfın amacını, gelirlerini ve kurallarını belirten resmî tarihî belge.",
+    "şerefe": "Minarede ezan okunması için yapılan balkon biçimindeki bölüm.",
+    "petek": "Minarede şerefe ile külah arasındaki üst gövde bölümü.",
+    "külah": "Minare veya türbelerin üstünü örten konik biçimli çatı bölümü.",
+    "çini mozaik": "Farklı renkli küçük çini parçalarının desen oluşturacak şekilde birleştirilmesi tekniği.",
+    "sırlı tuğla": "Üzeri parlak ve renkli cam benzeri bir tabakayla kaplanmış pişmiş tuğla.",
+    "hayat ağacı": "Tarihî sanat eserlerinde bereket, yaşam, bilim veya sonsuzluğu simgeleyen ağaç motifi.",
+    "rumi": "Anadolu Selçuklu sanatında sık kullanılan kıvrımlı ve stilize yaprak/hayvan kaynaklı süsleme motifi.",
 }
 
 # ----------------------------------------------------------------------------
@@ -299,6 +318,36 @@ def parse_docx(docx_path: Path):
         sources.append(pending_src)
 
     # 3 Kriter-Kaynak Eşleştirme Tablosunu birleştir (başlık tekrarını at, boş ilk hücreyi devral!)
+    # Tüm URL'lerden #page=... ve #... parçalarını atarak taban URL -> kaynakNo haritası kur
+    def _base_url(u: str) -> str:
+        return (u or "").split("#", 1)[0].rstrip("/").lower()
+
+    url_to_srcno = {}
+    for s in sources:
+        for lk in s.get("baglantilar", []):
+            bu = _base_url(lk.get("url", ""))
+            if bu and bu not in url_to_srcno:
+                url_to_srcno[bu] = s["kaynakNo"]
+
+    def _resolve_srcno(label: str, url: str) -> int:
+        # 1) Önce açık "N. " öneki (03 ve 04 formatları)
+        nm = re.match(r"^(?:Kaynak\s+)?(\d+)\s*[.\-·•]", (label or "").strip())
+        if nm:
+            cand = int(nm.group(1))
+            if any(s["kaynakNo"] == cand for s in sources):
+                return cand
+        # 2) Taban URL eşleşmesi (02 formatı için %100 güvenilir)
+        bu = _base_url(url)
+        if bu in url_to_srcno:
+            return url_to_srcno[bu]
+        # 3) Yazar adı / yıl yedek eşleşmesi
+        nl = norm_tr(label)
+        for s in sources:
+            ya = norm_tr(s.get("yazar", "").split(",")[0])
+            if ya and ya in nl:
+                return s["kaynakNo"]
+        return 0
+
     mappings = []
     last_head = ""
     for ti, tbl in enumerate(tables):
@@ -318,44 +367,89 @@ def parse_docx(docx_path: Path):
 
             # Her kaynak satırını ayrı eşleştirme olarak da kaydet
             src_refs = []
-            # Kaynak N · <bölüm/sayfa>\nBul: <ifade>
             raw_lines = [ln.strip() for ln in c2_text.splitlines() if ln.strip()]
-            link_idx = 0
-            cur_ref = None
-            for ln in raw_lines:
-                km = re.match(r"Kaynak\s+(\d+)\s*[·•\-]\s*(.+?)(?:Bul:\s*(.+))?$", ln)
-                if km:
-                    if cur_ref:
-                        src_refs.append(cur_ref)
-                    s_no = int(km.group(1))
-                    detail = (km.group(2) or "").strip()
-                    bul_inline = (km.group(3) or "").strip()
-                    # PDF sayfa no ve basılı sayfa no
-                    pm = re.search(r"PDF\s*(\d+)", detail, re.I)
-                    sm = re.search(r"\bs\.\s*([0-9\-–]+)", detail)
-                    lk_obj = c2_links[link_idx] if link_idx < len(c2_links) else None
-                    if lk_obj:
-                        link_idx += 1
-                    cur_ref = {
-                        "kaynakNo": s_no,
-                        "bolumSayfa": detail.replace("Bul:", "").strip(),
+
+            # Format A (01): "Kaynak N · <bölüm/sayfa>\nBul: <ifade>"
+            if any(re.match(r"^Kaynak\s+\d+\s*[·•\-]", ln) for ln in raw_lines):
+                link_idx = 0
+                cur_ref = None
+                for ln in raw_lines:
+                    km = re.match(r"Kaynak\s+(\d+)\s*[·•\-]\s*(.+?)(?:Bul:\s*(.+))?$", ln)
+                    if km:
+                        if cur_ref:
+                            src_refs.append(cur_ref)
+                        s_no = int(km.group(1))
+                        detail = (km.group(2) or "").strip()
+                        bul_inline = (km.group(3) or "").strip()
+                        pm = re.search(r"PDF\s*(?:s\.\s*)?(\d+)", detail, re.I)
+                        sm = re.search(r"\bs\.\s*([0-9\-–]+)", detail)
+                        lk_obj = c2_links[link_idx] if link_idx < len(c2_links) else None
+                        if lk_obj:
+                            link_idx += 1
+                        cur_ref = {
+                            "kaynakNo": s_no,
+                            "bolumSayfa": detail.replace("Bul:", "").strip(),
+                            "sayfaNo": sm.group(1) if sm else "",
+                            "pdfSayfaNo": pm.group(1) if pm else "",
+                            "aramaIfadesi": bul_inline,
+                            "url": lk_obj["url"] if lk_obj else "",
+                            "linkText": lk_obj["text"] if lk_obj else "",
+                        }
+                    elif (ln.startswith("Bul:") or ln.startswith("Ara:")) and cur_ref:
+                        cur_ref["aramaIfadesi"] = re.sub(r"^(?:Bul|Ara):\s*", "", ln).strip()
+                if cur_ref:
+                    src_refs.append(cur_ref)
+                while link_idx < len(c2_links):
+                    lk = c2_links[link_idx]
+                    link_idx += 1
+                    if src_refs:
+                        src_refs[-1].setdefault("ekBaglantilar", []).append(lk)
+            else:
+                # Format B (02/03/04): Her w:hyperlink metni tam kaynak başlığını taşır; ardından "Ara: ..." gelir.
+                flat_c2 = re.sub(r"\s+", " ", c2_text).strip()
+                # Bağlantıların flat_c2 içindeki başlangıç/bitiş konumlarını bul
+                spans = []
+                cursor = 0
+                for lk in c2_links:
+                    lt = re.sub(r"\s+", " ", (lk.get("text") or "")).strip()
+                    pos = flat_c2.find(lt, cursor) if lt else -1
+                    if pos >= 0:
+                        spans.append((pos, pos + len(lt), lt, lk))
+                        cursor = pos + len(lt)
+                    else:
+                        spans.append((-1, -1, lt, lk))
+
+                for idx, (st, en, lt, lk) in enumerate(spans):
+                    seg = ""
+                    if en >= 0:
+                        next_st = len(flat_c2)
+                        for j in range(idx + 1, len(spans)):
+                            if spans[j][0] >= 0:
+                                next_st = spans[j][0]
+                                break
+                        seg = flat_c2[en:next_st].strip()
+                    # seg içindeki bölüm/sayfa ve "Ara: ..." kısmını ayır
+                    bolum_part = ""
+                    ara_part = ""
+                    am = re.search(r"\bAra:\s*(.+)$", seg)
+                    if am:
+                        ara_part = am.group(1).strip().rstrip("/").strip()
+                        bolum_part = seg[:am.start()].strip().rstrip(".").strip()
+                    else:
+                        bolum_part = seg.strip().rstrip("/").strip()
+
+                    full_detail = " — ".join(x for x in [lt, bolum_part] if x)
+                    pm = re.search(r"PDF\s*(?:s\.\s*)?(\d+)", full_detail, re.I)
+                    sm = re.search(r"\bs\.\s*([0-9\-–]+)", full_detail)
+                    src_refs.append({
+                        "kaynakNo": _resolve_srcno(lt, lk.get("url", "")),
+                        "bolumSayfa": full_detail,
                         "sayfaNo": sm.group(1) if sm else "",
                         "pdfSayfaNo": pm.group(1) if pm else "",
-                        "aramaIfadesi": bul_inline,
-                        "url": lk_obj["url"] if lk_obj else "",
-                        "linkText": lk_obj["text"] if lk_obj else "",
-                    }
-                elif ln.startswith("Bul:") and cur_ref:
-                    cur_ref["aramaIfadesi"] = ln.replace("Bul:", "", 1).strip()
-            if cur_ref:
-                src_refs.append(cur_ref)
-
-            # Eşleşmeyen ekstra bağlantıları ekle
-            while link_idx < len(c2_links):
-                lk = c2_links[link_idx]
-                link_idx += 1
-                if src_refs:
-                    src_refs[-1].setdefault("ekBaglantilar", []).append(lk)
+                        "aramaIfadesi": ara_part,
+                        "url": lk.get("url", ""),
+                        "linkText": lt,
+                    })
 
             mappings.append({
                 "tabloNo": ti + 1,
@@ -771,7 +865,937 @@ def build_curated_profile(mon_id: str, parsed: dict):
             "notNote": "4. taç kapı (Şah Mahfili Taç Kapısı) ve minber/kitabe detayları mevcut dış kabuk 3B modelde görünmediği için rastgele model noktası konulmamış, metin/fotoğraf alanında açıklanmıştır.",
         }
 
-    # Diğer 37 gelecek DOCX için genel otomatik taslak üretici
+    if mon_id == "cifte-minareli-medrese":
+        return {
+            "alternatifAdlar": ["Vezir Şemseddin Medresesi", "Dârü'l-Hadis (Hadis Okulu)"],
+            "il": "Sivas",
+            "ilce": "Merkez",
+            "donem": "13. yüzyıl (Anadolu Selçuklu dönemi)",
+            "beylik": "Anadolu Selçuklu dönemi (İlhanlı veziri tarafından yaptırılmıştır)",
+            "yapimTarihi": "1271–1272 (Hicrî 670)",
+            "alternatifYapimTarihleri": [
+                "1271 (Kültür Portalı — Hicrî 670 karşılığı)",
+                "1271–1272 (TDV İslâm Ansiklopedisi — Ertuğrul, 1993)",
+            ],
+            "yaptiranlar": [
+                {"rol": "Banisi", "ad": "İlhanlı veziri Sahip Şemseddin Muhammed Cüveyni"},
+            ],
+            "mimarlar": ["Kesin olarak bilinmiyor (kitabede okunamamaktadır)"],
+            "ustalar": [
+                {"rol": "Bazı araştırmacıların atfı (kesin değil)", "ad": "Kölük bin Abdullah"},
+            ],
+            "kimlikKarti": {
+                "tamAd": "Çifte Minareli Medrese",
+                "alternatifAdlar": ["Vezir Şemseddin Medresesi", "Dârü'l-Hadis (Hadis Okulu)"],
+                "eserTuru": "Medrese",
+                "donem": "13. yüzyıl (Anadolu Selçuklu dönemi)",
+                "beylik": "İlhanlı veziri tarafından yaptırılmış Anadolu Selçuklu dönemi eseri",
+                "yapimTarihiGorusleri": "Hicrî 670 — kaynaklarda 1271 veya 1271–1272 olarak verilir",
+                "yaptiranlar": "Sahip Şemseddin Muhammed Cüveyni",
+                "mimar": "Kitabede okunamadığından kesin bilinmiyor (bazı araştırmacılar Kölük bin Abdullah kabul eder)",
+                "ustalar": "Özgün taş, tuğla ve çini ustaları (belgede ek isim verilmemiştir)",
+                "ozgunMetin": sec("01"),
+            },
+            "konumBilgileri": {
+                "il": "Sivas",
+                "ilce": "Merkez",
+                "mahalle": "Eski Kale Mahallesi",
+                "acikAdres": "Eski Kale Mahallesi, Çifteminare Sokak No: 1, Merkez/Sivas (Şifaiye Medresesi'nin karşısı)",
+                "ozgunMetin": sec("02"),
+            },
+            "yapilisAmaci": {
+                "ilkAmac": "Dinî bilimlerin, hadis ilminin ve İslam hukukunun öğretildiği bir medrese olarak kurulmuştur.",
+                "gecmisKullanimlar": [
+                    "Yıkılan bölümünün yerine 1882 yılında hastane binası yapılmıştır.",
+                    "Aynı bina daha sonra askerî ortaokul (Askerî Rüştiye) ve ilkokul olarak kullanılmıştır.",
+                ],
+                "ozgunMetin": sec("03"),
+            },
+            "mimariOzellikler": {
+                "plan": "Açık avlulu, dört eyvanlı ve iki katlı (1960'lı yıllar kazılarına göre; günümüze esas olarak doğu giriş cephesi ulaşmıştır)",
+                "olculer": "Ön cephe genişliği: 37,54 metre",
+                "katSayisi": "Kazılara göre 2 katlı",
+                "tackapiSayisi": 1,
+                "tackapilar": ["Doğu giriş taç kapısı (üzerinde iki minare yükselir)"],
+                "disCephe": "Pencere ve nişler asimetrik yerleştirilmiş; köşelerde silindirik yarım sütunlar bulunur.",
+                "ustOrtu": "Dikdörtgen kaideler üzerinde yükselen silindirik gövdeli iki minare, şerefeler ve sonradan yenilenmiş petek-külahlar",
+                "ozgunMetin": sec("04"),
+            },
+            "yapimMalzemeleri": {
+                "malzemeler": ["Kesme taş", "Tuğla", "Mermer", "Firuze ve patlıcan moru sırlı çiniler"],
+                "teknikler": ["Taş işçiliği", "Tuğla-çini mozaik ve geometrik yazı tekniği (mâ'kılî)"],
+                "ozgunMetin": sec("05"),
+            },
+            "sanatsalOzellikler": {
+                "ozet": "Taç kapıda asimetrik bitkisel ve geometrik desenler (figürlü süsleme yoktur). Güney yan niş üstünde beş kollu yıldızlı yuvarlak kabara. Minarelerde firuze ve mor çinilerle köşeli mâ'kılî yazı.",
+                "yorumNotu": "Bir araştırmada yüksek minareleri ve gösterişli taç kapısıyla İlhanlı yönetiminin Sivas'taki siyasi gücünü yansıttığı yorumu yapılmıştır (kesin tarihsel hüküm değil, araştırmacı görüşüdür).",
+                "ozgunMetin": sec("06"),
+            },
+            "kitabeler": {
+                "bulunduguBolum": "Taç kapı, eyvan hücre duvarları ve minare kaideleri",
+                "yaziDili": "Arapça",
+                "yaziTuru": "Celî, kûfi ve mâ'kılî",
+                "not": "Taç kapı en üstünde beyaz mermerde Tevbe suresinin 122. ayeti yer alır. Eyvan hücre duvarlarında kûfi yazıyla Allah adı; kuzey minare panosunda Allah, güneyde Muhammed, Ebubekir, Ömer, Osman ve Ali isimleri tespit edilmiştir. Belgede tam özgün metinler bulunmadığı için eklenmemiştir.",
+                "ozgunMetin": sec("07"),
+            },
+            "tarihselOlaylar": {
+                "kisiler": ["Sahip Şemseddin Muhammed Cüveyni", "Osman Hamdi Bey (15 Haziran 1908 onarım girişimi)", "Haluk Karamağaralı (1960'lı yıllar kazı başkanı)", "Sırrı Paşa"],
+                "olaylar": [
+                    "15 Haziran 1908'de Müze-i Hümayun Müdürü Osman Hamdi Bey medresenin onarılmasını gündeme getirmiştir.",
+                    "1972'de yıldırım düşmesi sonucu güney minare gövdesinde oluşan çatlaklar Vakıflar Genel Müdürlüğü'nce onarılmıştır.",
+                ],
+                "ozgunMetin": sec("08"),
+            },
+            "kulturelOnemi": {"ozgunMetin": sec("09")},
+            "restorasyonlar": {
+                "gunumuzeUlasmayan": "Sırrı Paşa döneminde harap ön cephe dışındaki bölümler yıktırılmış, ana eyvan yerine 1882'de hastane yapılmıştır. 1960'lı yıllarda kazılar yapılmış, 1946 ve 1972 onarımlarının ardından 2007–2010'da ön cephe ve minareler yenilenmiştir.",
+                "ozgunMetin": sec("10"),
+            },
+            "korumaStatusu": {
+                "unescoYili": 2014,
+                "unescoKayitNo": "5907",
+                "unescoDurumu": "UNESCO Dünya Mirası Geçici Listesi — Anadolu Selçuklu Medreseleri",
+                "tescilTarihi": "8 Temmuz 1977",
+                "tescilKararNo": "A-646",
+                "riskler": ["Zamanla dökülen çiniler", "Yıldırım ve hava koşulları", "Özgün biçimi bozabilen hatalı onarım riski"],
+                "ozgunMetin": sec("11"),
+            },
+            "ozgunOzellikler": {"ozgunMetin": sec("12")},
+            "ogrenciIcerigi": {
+                "bolum1_taniyalim": {
+                    "baslik": "Eseri Tanıyalım",
+                    "metin": "Çifte Minareli Medrese, Sivas'ın merkezinde Şifaiye Medresesi'nin karşısında yer alır. Vezir Şemseddin Medresesi ve Dârü'l-Hadis (Hadis Okulu) adlarıyla da bilinir. On üçüncü yüzyılda Anadolu Selçuklu döneminde İlhanlı veziri Sahip Şemseddin Muhammed Cüveyni tarafından yaptırılmıştır. Mimarının adı kitabede okunamadığından kesin bilinmemektedir.",
+                    "tarihNotu": "Kitabede Hicrî 670 tarihi yer alır; kaynaklarda 1271 veya 1271–1272 olarak geçer.",
+                },
+                "bolum2_mimari": {
+                    "baslik": "Mimarisini Keşfedelim",
+                    "metin": "Kazılara göre yapı açık avlulu, dört eyvanlı ve iki katlıydı. Günümüze esas olarak 37,54 metre genişliğindeki doğu giriş cephesi ulaşmıştır. Kesme taş cephenin ortasındaki taç kapının üzerinde tuğla ve sırlı çinilerle bezeli iki minare yükselir. Pencereler ve nişler simetrik olmayan bir düzenle yerleştirilmiştir; güney niş üstünde yıldızlı bir kabara bulunur.",
+                },
+                "bolum3_gecmis": {
+                    "baslik": "Geçmişe Yolculuk",
+                    "metin": "Geçmişte dinî bilimlerin, hadis ilminin ve İslam hukukunun öğretildiği bir eğitim yapısıydı. Sırrı Paşa döneminde yıkılan bölümünün yerine 1882'de hastane, sonra askerî ortaokul ve ilkokul yapılmıştır. Osman Hamdi Bey 1908'de yapının onarımını gündeme getirmiştir. 1946, 1972 ve 2007–2010 yıllarında onarılmış; 1960'lı yıllarda kazıları yapılmıştır.",
+                },
+                "bolum4_biliyorMuydun": {
+                    "baslik": "Bunları Biliyor musun?",
+                    "maddeler": [
+                        "Taç kapısı üzerinde iki minare bulunan az sayıdaki tarihî yapıdan biridir.",
+                        "Girişin kuzeyindeki bir niş, Konya İnce Minareli Medrese'nin taç kapısının küçük bir örneği biçiminde tasarlanmıştır.",
+                        "Minarelerde firuze ve patlıcan moru çinilerle oluşturulan köşeli yazı türüne mâ'kılî denir.",
+                    ],
+                },
+                "bolum5_koruyalim": {
+                    "baslik": "Mirasımızı Koruyalım",
+                    "metin": "Çifte Minareli Medrese 8 Temmuz 1977'de A-646 sayılı kararla tescil edilmiş, 2014'te 'Anadolu Selçuklu Medreseleri' başlığıyla UNESCO Dünya Mirası Geçici Listesi'ne alınmıştır. Bazı onarımlarda çini ve yazı süslemelerinin özgün biçiminin bozulabildiği belirtilmiştir. Bilimsel koruma ve dokunmadan inceleme çok önemlidir.",
+                },
+            },
+            "kisaTanitim": "Sivas merkezdeki Çifte Minareli Medrese, 13. yüzyılda yaptırılan bir hadis okuludur. Taç kapısı üzerindeki firuze çinili iki minaresiyle Sivas'ın sembolüdür ve UNESCO Geçici Listesi'ndedir.",
+            "hizliKesif": {
+                "tanitim": "Sivas merkezdeki Çifte Minareli Medrese, 13. yüzyılda yaptırılan bir hadis okuludur. Taç kapı üzerindeki firuze çinili iki minaresiyle şehrin en tanınan simgesidir.",
+                "ucOzellik": [
+                    "Taç kapı üzerinde iki minare yükselen nadir 13. yüzyıl medresesi",
+                    "Kesme taş cephede simetrik olmayan nişler ve beş kollu yıldızlı kabara",
+                    "Firuze ve mor çinilerle işlenmiş köşeli mâ'kılî yazı süslemeleri",
+                ],
+                "ilgincBilgi": "Girişin kuzeyindeki küçük bir niş, Konya İnce Minareli Medrese'nin taç kapısının minyatür bir örneği gibi tasarlanmıştır.",
+                "gozlemGorevi": "Ön cephedeki sağ ve sol pencere ile nişlere bak: İki taraf birebir simetrik mi, yoksa farklılıklar var mı?",
+                "korumaMesaji": "Minarelerdeki firuze ve mor çiniler çok narindir; onları dokunmadan incelemeli ve bilimsel restorasyona özen göstermeliyiz.",
+            },
+            "dikkatCekiciBilgiler": [
+                "Taç kapısı üzerinde iki minare bulunan az sayıdaki tarihî yapıdan biridir.",
+                "Girişin kuzeyindeki niş, Konya İnce Minareli Medrese'nin taç kapısının küçük bir örneği gibi tasarlanmıştır.",
+                "Güney yan niş üstünde birbirini kesen beş kollu yıldızlı kabara vardır.",
+                "Minare kaidelerinin kuzeyinde Allah, güneyinde Muhammed, Ebubekir, Ömer, Osman ve Ali isimleri tespit edilmiştir.",
+            ],
+            "kulturelMirasMesajlari": [
+                "Çifte Minareli Medrese'nin yalnızca ön cephesi günümüze tam olarak ulaşmıştır; ayakta kalan her taş ve çini parçası geçmişin değerli bir izidir.",
+                "Geçmişteki bazı onarımların çini ve yazı biçimini etkileyebildiği bilindiği için, tarihî eserleri uzmanların yürüttüğü bilimsel yöntemlerle korumak gerekir.",
+                "Sivas'ın sembolü olan bu yapı 2014'ten beri UNESCO Dünya Mirası Geçici Listesi'ndedir; çevresini temiz tutmak ve zarar vermemek bizim görevimizdir.",
+            ],
+            "gozlemGorevleri": [
+                {
+                    "id": "cifte-gozlem-1",
+                    "tur": "Gözlem yapma",
+                    "baslik": "Taç Kapı ve Simetriyi İncele",
+                    "gorev": "3B modelde ön cephedeki taç kapının sağ ve solundaki pencere, niş ve sütunları karşılaştır. Hangi taş işçiliği ayrıntıları dikkatini çekiyor?",
+                    "modeldeGorulebilir": True,
+                },
+                {
+                    "id": "cifte-gozlem-2",
+                    "tur": "Mimari ayrıntı bulma",
+                    "baslik": "Arka Cephe Çini Panolarını ve Temel İzlerini Bul",
+                    "gorev": "Modelin arkasına geçerek minarelerdeki firuze çinili kare panoları ve kazılarda ortaya çıkarılan alçak temel duvarlarını incele.",
+                    "modeldeGorulebilir": True,
+                },
+                {
+                    "id": "cifte-gozlem-3",
+                    "tur": "Kültürel mirası koruma",
+                    "baslik": "Sadece Ön Cephe Neden Kaldı?",
+                    "gorev": "Bir eserin yıkılma tehlikesi karşısında Osman Hamdi Bey gibi koruma girişimleri ve bilimsel restorasyon neden bu kadar önemlidir?",
+                    "modeldeGorulebilir": True,
+                },
+            ],
+            "kesifEtkinlikleri": [
+                "Taç kapının üzerinde yükselen iki minareyi ve şerefelerini incele.",
+                "Ön cephedeki niş, pencere ve köşe yarım sütunlarını say.",
+                "Kültürel mirasın korunmasında çini ve yazıların özgünlüğünün önemini tartış.",
+            ],
+            # Tartışmalı 1271/1271-1272, mimar adı (Kölük bin Abdullah) ve kazı yılları tek cevaplı soruya KONULMADI!
+            "sorular": [
+                {
+                    "id": "cifte-lit-q1",
+                    "category": "kesfet",
+                    "categoryLabel": "1. Tanıma & Kimlik",
+                    "type": "quiz",
+                    "title": "Diğer Adı ve İşlevi",
+                    "prompt": "Çifte Minareli Medrese hangi bilimlerin öğretildiği bir eğitim kurumu olarak yapılmıştır?",
+                    "options": [
+                        "Dinî bilimler, hadis ilmi ve İslam hukuku",
+                        "Yalnızca müzik ve tiyatro",
+                        "Sadece denizcilik ve haritacılık",
+                        "Askerî havacılık eğitimi",
+                    ],
+                    "answerIndex": 0,
+                    "hints": ["Yapının diğer adlarından biri Dârü'l-Hadis (Hadis Okulu)'dir."],
+                    "explanation": "Medrese dinî bilimlerin, hadis ilminin ve İslam hukukunun öğretilmesi için kurulmuştur.",
+                    "kaynakRef": "Kültür Portalı; Akar (2021), s. 14",
+                },
+                {
+                    "id": "cifte-lit-q2",
+                    "category": "tarih",
+                    "categoryLabel": "2. Yaptıran",
+                    "type": "quiz",
+                    "title": "Medreseyi Yaptıran Kişi",
+                    "prompt": "Çifte Minareli Medrese kim tarafından yaptırılmıştır?",
+                    "options": [
+                        "Sahip Şemseddin Muhammed Cüveyni",
+                        "Ahmed Şah",
+                        "Mimar Sinan",
+                        "Osman Hamdi Bey",
+                    ],
+                    "answerIndex": 0,
+                    "hints": ["Diğer adlarından biri Vezir Şemseddin Medresesi'dir."],
+                    "explanation": "13. yüzyılda İlhanlı veziri Sahip Şemseddin Muhammed Cüveyni tarafından yaptırılmıştır.",
+                    "kaynakRef": "Ertuğrul (1993); Kültür Portalı",
+                },
+                {
+                    "id": "cifte-lit-q3",
+                    "category": "mimari",
+                    "categoryLabel": "3. Malzeme ve Sanat",
+                    "type": "quiz",
+                    "title": "Mâ'kılî Yazı ve Malzeme",
+                    "prompt": "Minarelerde firuze ve patlıcan moru renkli sırlı çinilerle oluşturulan köşeli yazı türüne ne ad verilir?",
+                    "options": ["Mâ'kılî", "Karikatür", "Minyatür", "Vitray"],
+                    "answerIndex": 0,
+                    "hints": ["Harfleri düz ve köşeli biçimde düzenlenmiş geometrik yazı türüdür."],
+                    "explanation": "Gök (2019) çalışmasına göre minarelerdeki tuğla ve çini geometrik yazı türü mâ'kılîdir.",
+                    "kaynakRef": "Gök (2019), s. 211",
+                },
+                {
+                    "id": "cifte-lit-q4",
+                    "category": "deger",
+                    "categoryLabel": "4. UNESCO ve Tescil",
+                    "type": "quiz",
+                    "title": "Koruma Statüsü",
+                    "prompt": "Çifte Minareli Medrese 2014 yılında hangi başlık altında UNESCO Dünya Mirası Geçici Listesi'ne alınmıştır?",
+                    "options": [
+                        "Anadolu Selçuklu Medreseleri",
+                        "Osmanlı Sarayları",
+                        "Karadeniz Kaleleri",
+                        "Antik Tiyatrolar",
+                    ],
+                    "answerIndex": 0,
+                    "hints": ["Kayıt numarası 5907'dir ve Gök Medrese ile aynı listededir."],
+                    "explanation": "2014 yılında 'Anadolu Selçuklu Medreseleri' başlığıyla UNESCO Dünya Mirası Geçici Listesi'ne dahil edilmiştir.",
+                    "kaynakRef": "UNESCO Tentative Lists 5907; Kültür Portalı",
+                },
+                {
+                    "id": "cifte-lit-q5",
+                    "category": "koru",
+                    "categoryLabel": "5. Mirası Koru",
+                    "type": "scenario",
+                    "title": "Özgün Çini ve Yazıları Korumak",
+                    "prompt": "Araştırmalara göre bazı onarımlarda yazı ve çini süslemelerinin özgün biçimi bozulabilmiştir. Böyle bir tarihî eseri korumak için ne yapılmalıdır?",
+                    "options": [
+                        "Uzmanlar tarafından belgelenerek bilimsel restorasyon uygulanmalı, ziyaretçiler de çini ve taşlara dokunmamalıdır.",
+                        "Eski çinilerin tamamı sökülüp yerine plastik kaplama yapılmalıdır.",
+                        "Tarihî yapıların duvarlarına herkes yazı yazabilmelidir.",
+                    ],
+                    "answerIndex": 0,
+                    "outcomes": [
+                        "Çok doğru! Özgün doku ve yazıların korunması bilimsel onarım ve bilinçli ziyaretçiyle mümkündür.",
+                        "Plastik kaplama tarihî eserin özgünlüğünü ve bilimsel değerini yok eder.",
+                        "Duvarlara yazı yazmak tarihî mirasa kalıcı zarar verir.",
+                    ],
+                    "hints": ["Mirasımızı Koruyalım bölümünü hatırla."],
+                    "explanation": "Özgün biçimi korumak için bilimsel restorasyon ilkelerine uyulması büyük önem taşır.",
+                    "kaynakRef": "Gök (2019), s. 205; Kaynaş ve Dişli (2022), s. 213",
+                },
+            ],
+            "kisaSesMetni": (
+                "Sivas merkezde yer alan Çifte Minareli Medrese, on üçüncü yüzyılda yaptırılan ünlü bir hadis okuludur. "
+                "Vezir Şemseddin Medresesi adıyla da bilinir. "
+                "Günümüze ulaşan taş ön cephesinin ortasındaki taç kapı üzerinde, firuze ve mor çinili iki minare yükselir. "
+                "Sivas'ın sembolü olan bu yapı, iki bin on dört yılında UNESCO Dünya Mirası Geçici Listesi'ne alındı. "
+                "Ön cephedeki nişleri ve minare çinilerini dikkatle incele."
+            ),
+            "detayliSesMetni": (
+                "Büyük bir giriş kapısının üzerinde iki görkemli minare yükselseydi nasıl görünürdü?\n\n"
+                "İşte Sivas merkezde, Şifaiye Medresesi'nin hemen karşısında bulunan Çifte Minareli Medrese tam olarak böyle bir yapı.\n\n"
+                "On üçüncü yüzyılda, Anadolu Selçuklu döneminde, İlhanlı veziri Sahip Şemseddin Muhammed Cüveyni tarafından yaptırıldı. "
+                "Dârü'l-Hadis, yani Hadis Okulu adıyla da bilinen bu yerde dinî bilimler ve İslam hukuku öğretiliyordu.\n\n"
+                "Kazılara göre eskiden açık avlulu, dört eyvanlı ve iki katlıydı. "
+                "Bugün ise esas olarak otuz yedi buçuk metreyi aşan taş ön cephesi ayaktadır.\n\n"
+                "Minarelerdeki firuze ve patlıcan moru çinilerle köşeli mâ'kılî yazılar işlenmiştir. "
+                "Taç kapının güney nişinin üstünde ise beş kollu yıldızlı bir kabara bulunur.\n\n"
+                "Bin dokuz yüz yetmiş yedide tescil edilen medrese, iki bin on dörtte UNESCO Dünya Mirası Geçici Listesi'ne alındı. "
+                "Bu eşsiz çini ve taş işçiliğini koruyarak geleceğe taşımak hepimizin görevidir."
+            ),
+            "modelBilgiNoktalari": [
+                {
+                    "id": "cifte-tackapi",
+                    "name": "Doğu Taç Kapısı",
+                    "desc": "Kesme taş ve yer yer mermerden yapılmış anıtsal giriş kapısıdır. Bitkisel ve geometrik kabartmalarla süslenmiştir.",
+                    "purpose": "Medresenin ana girişini oluşturur ve yapım kitabesini taşır.",
+                    "artisticImportance": "Taç kapı üzerinde iki minare yükselmesi bakımından nadir örneklerdendir; en üstte Tevbe suresinin 122. ayeti yer alır.",
+                    "normPos": [0.0, 0.24, 0.36],
+                    "kind": "evidence",
+                    "photoAvailable": True,
+                },
+                {
+                    "id": "cifte-minareler",
+                    "name": "Çifte Minareler ve Şerefeler",
+                    "desc": "Taç kapı üzerindeki dikdörtgen kaidelerden yükselen silindirik tuğla gövdeli iki minaredir. Petek ve külah bölümleri sonradan yenilenmiştir.",
+                    "purpose": "Yapıya anıtsal bir yükseklik kazandırarak Sivas'ın simgesi hâline gelmiştir.",
+                    "artisticImportance": "Tuğla ile birlikte firuze ve patlıcan moru sırlı çiniler kullanılmıştır.",
+                    "normPos": [-0.10, 0.82, 0.08],
+                    "kind": "detail",
+                    "photoAvailable": True,
+                },
+                {
+                    "id": "cifte-yan-cephe",
+                    "name": "Ön Cephe Nişleri, Pencereler ve Köşe Kuleleri",
+                    "desc": "Taç kapının iki yanında simetrik olmayan düzenle yerleştirilmiş pencereler, duvar nişleri ve silindirik köşe yarım sütunları yer alır.",
+                    "purpose": "37,54 metrelik cepheye ritim, ışık ve dayanıklılık kazandırır.",
+                    "artisticImportance": "Kuzeydeki bir niş Konya İnce Minareli Medrese'nin küçük bir örneği gibi tasarlanmıştır.",
+                    "normPos": [0.34, 0.22, 0.26],
+                    "kind": "detail",
+                    "photoAvailable": True,
+                },
+                {
+                    "id": "cifte-arka-kufi",
+                    "name": "Arka Cephe Kûfî Çini Panoları",
+                    "desc": "Minare kaidelerinin arka yüzünde firuze çinili kare mâ'kılî yazı panoları yer alır. Alt kısımda ise 1960'lı yıllarda kazılan avlu temel izleri görülür.",
+                    "purpose": "Yıkılan medrese bölümünün izlerini ve özgün yazı süslemelerini taşır.",
+                    "artisticImportance": "Kuzey panoda Allah, güney panoda ise Muhammed, Ebubekir, Ömer, Osman ve Ali isimleri tespit edilmiştir.",
+                    "normPos": [-0.10, 0.42, -0.18],
+                    "kind": "inscription",
+                    "photoAvailable": True,
+                },
+            ],
+            "notNote": "Mevcut 3B model 10 gerçek fotoğraftan ölçülmüş ön cephe ve alçak kazı temellerini gösterir; yıkılmış olan dört eyvanlı asıl medrese bölümü yalnızca arkeolojik temel izleriyle temsil edilir.",
+        }
+
+    if mon_id == "sivas-ulu-camii":
+        return {
+            "alternatifAdlar": ["Cami-i Kebir"],
+            "il": "Sivas",
+            "ilce": "Merkez",
+            "donem": "12. yüzyıl sonu (farklı görüş: 12. yüzyılın daha erken dönemi)",
+            "beylik": "Anadolu Selçuklu (1196–1197 kitabesi) / Bazı araştırmacılara göre Danişmentliler",
+            "yapimTarihi": "1196–1197 (Hicrî 593)",
+            "alternatifYapimTarihleri": [
+                "1196–1197 (H. 593) — 1955'te bulunan yapım kitabesine göre Kutbüddin Melikşah dönemi",
+                "12. yüzyılın daha erken bölümü — mimari özelliklerine göre Danişmentliler dönemi görüşü",
+            ],
+            "yaptiranlar": [
+                {"rol": "Kitabeye göre yaptıran", "ad": "Kızılarslan bin İbrahim (Kutbüddin Melikşah dönemi)"},
+            ],
+            "mimarlar": ["MEB tanıtımında Kul Ahi olarak belirtilmiştir (kitabe kaynaklı tartışmalar nedeniyle kesin ifade edilmez)"],
+            "ustalar": [],
+            "kimlikKarti": {
+                "tamAd": "Sivas Ulu Camii",
+                "alternatifAdlar": ["Cami-i Kebir"],
+                "eserTuru": "Cami ve Mescit",
+                "donem": "12. yüzyıl (Anadolu Selçuklu / Danişmentliler görüş ayrılığı)",
+                "beylik": "Anadolu Selçuklu (kitabeye göre) veya Danişmentliler (bazı araştırmacılara göre)",
+                "yapimTarihiGorusleri": "1196–1197 (kitabeye göre) veya 12. yüzyılın daha erken dönemi (Danişmentli görüşü)",
+                "yaptiranlar": "Kızılarslan bin İbrahim (Kutbüddin Melikşah zamanı)",
+                "mimar": "MEB tanıtımında Kul Ahi olarak belirtilmiştir",
+                "ozgunMetin": sec("01"),
+            },
+            "konumBilgileri": {
+                "il": "Sivas",
+                "ilce": "Merkez",
+                "mahalle": "Cami-i Kebir Mahallesi",
+                "acikAdres": "Cami-i Kebir Mahallesi, Hoca Ahmet Yesevi Caddesi, 58040 Merkez/Sivas",
+                "ozgunMetin": sec("02"),
+            },
+            "yapilisAmaci": {
+                "ilkAmac": "İbadet amacıyla inşa edilmiş ve cami olarak kullanılmıştır.",
+                "gecmisKullanimlar": ["Caminin avlusu ve son cemaat yeri Anadolu cami mimarisinin erken örnekleri arasındadır."],
+                "ozgunMetin": sec("03"),
+            },
+            "mimariOzellikler": {
+                "plan": "Doğu-batı yönünde dikdörtgen planlı, düz toprak damla (ilk yapımında) örtülü çok sütunlu cami",
+                "olculer": "İç ölçüler: 54,70 × 33,70 metre • 50 taş taşıyıcı, 11 sahın, kuzeyde 3 giriş kapısı",
+                "ustOrtu": "İlk yapımında ahşap kirişli düz toprak dam; günümüzde eğimli çatı örtüsü. Güneydoğuda sekizgen kaideli, tek şerefeli eğik tuğla minare.",
+                "ozgunMetin": sec("04"),
+            },
+            "yapimMalzemeleri": {
+                "malzemeler": ["Kesme taş (ana yapı)", "Tuğla (minare)", "Sırlı tuğla ve çiniler", "Ahşap kirişler (ilk örtü)"],
+                "teknikler": ["Sivri kemerlerle bağlanan 50 taş taşıyıcı", "Çini kuşak ve kûfi yazı işçiliği"],
+                "ozgunMetin": sec("05"),
+            },
+            "sanatsalOzellikler": {
+                "ozet": "Giriş kapıları sadedir. 1955'te ortaya çıkarılan özgün mihrapta sekizgen ve kare geometrik desenler ile 7 sıra mukarnas vardır. Minarede çini kuşaklar ve kûfi yazı şeritleri bulunur.",
+                "ozgunMetin": sec("06"),
+            },
+            "kitabeler": {
+                "bulunduguBolum": "Yapım kitabesi (Sivas Müzesi'nde) ve 1213 tarihli minare kitabesi",
+                "kitabeSayisi": 2,
+                "yaziTuru": "Minarede kûfi yazı şeritleri",
+                "not": "1955 kazısında bulunan 2 kitabeden yapım kitabesi 593 (1196–1197) yılını, ikincisi ise minarenin 1213'te eklendiğini gösterir. Belgede özgün kitabe metinlerinin farklı okumaları bulunduğundan tam metin/çeviri eklenmemiştir.",
+                "ozgunMetin": sec("07"),
+            },
+            "tarihselOlaylar": {
+                "kisiler": ["Kızılarslan bin İbrahim", "Kutbüddin Melikşah", "İhramcızade İsmail Hakkı Toprak (v. 2 Ağustos 1969, hazirede defnedilmiştir)"],
+                "olaylar": [
+                    "1213 yılında tuğla minare yapıya eklendi.",
+                    "1525, 1955 ve 2005 yıllarında kapsamlı onarımlar gerçekleştirildi.",
+                    "25 Temmuz 2025'te başlatılan restorasyonun 2027 yılı sonunda bitirilmesi hedeflenmektedir (25 Nisan 2026 tarihli açıklama).",
+                ],
+                "ozgunMetin": sec("08"),
+            },
+            "kulturelOnemi": {"ozgunMetin": sec("09")},
+            "restorasyonlar": {
+                "devamEdenCalisma": "25 Temmuz 2025'te başlayan restorasyonda 25 Nisan 2026 itibarıyla 50 taşıyıcıdan 30'u tamamlanmıştır; çalışmaların 2027 yılı sonunda bitirilmesi hedeflenmektedir (henüz tamamlanmamıştır).",
+                "ozgunMetin": sec("10"),
+            },
+            "korumaStatusu": {
+                "koruyucuKurumlar": ["T.C. Kültür ve Turizm Bakanlığı", "Vakıflar Genel Müdürlüğü"],
+                "riskler": ["116 cm'lik minare eğimi (izleme ve koruma altında)", "Zaman içinde oluşan yapısal yıpranma"],
+                "ozgunMetin": sec("11"),
+            },
+            "ozgunOzellikler": {"ozgunMetin": sec("12")},
+            "ogrenciIcerigi": {
+                "bolum1_taniyalim": {
+                    "baslik": "Eseri Tanıyalım",
+                    "metin": "Sivas Ulu Camii, Cami-i Kebir adıyla da bilinir ve Sivas merkezdeki en eski tarihî camilerdendir. 1955'te bulunan kitabeye göre 1196–1197 yıllarında Anadolu Selçuklu döneminde yaptırılmıştır. Ancak bazı araştırmacılar mimari özelliklerinden dolayı daha erken bir dönemde Danişmentliler tarafından yapıldığını kabul eder.",
+                    "tarihNotu": "Kitabeye göre 1196–1197 (H. 593); bazı görüşlere göre 12. yüzyılın daha erken dönemi.",
+                },
+                "bolum2_mimari": {
+                    "baslik": "Mimarisini Keşfedelim",
+                    "metin": "Dikdörtgen planlı caminin iç ölçüleri 54,70 × 33,70 metredir. İçeride 50 taş taşıyıcı, kıbleye dik uzanan 11 uzun bölüm (sahın) oluşturur. Güneydoğudaki sekizgen kaideli tuğla minare ise 1213 yılında eklenmiştir ve sırlı tuğla, çini ile kûfi yazılarla süslenmiştir.",
+                },
+                "bolum3_gecmis": {
+                    "baslik": "Geçmişe Yolculuk",
+                    "metin": "Cami Osmanlı döneminde 1525'te, Cumhuriyet döneminde ise 1955 ve 2005'te onarılmıştır. 1955 onarımına İhramcızade İsmail Hakkı Toprak öncülük etmiş ve vefatında caminin haziresine defnedilmiştir. 25 Temmuz 2025'te başlayan yeni restorasyonun 2027 sonunda tamamlanması hedeflenmektedir.",
+                },
+                "bolum4_biliyorMuydun": {
+                    "baslik": "Bunları Biliyor musun?",
+                    "maddeler": [
+                        "Güneydoğudaki eğik minare, düşey doğrultudan 116 santimetre eğiktir ve caminin günümüze ulaşan en eski özgün bölümüdür.",
+                        "Geçmişte caminin müezzinleri vakıf gelirleriyle kuşlar için yem satın alıp karlı günlerde çatıya serpmiştir.",
+                        "Camiye ait geleneksel kilim seccadelerinde koçboynuzu, saçbağı ve göz motifleri belgelenmiştir.",
+                    ],
+                },
+                "bolum5_koruyalim": {
+                    "baslik": "Mirasımızı Koruyalım",
+                    "metin": "Sivas Ulu Camii, Kültür ve Turizm Bakanlığı ile Vakıflar Genel Müdürlüğü tarafından koruma altındadır. Yüzlerce yıllık eğik minaresinin ve taş taşıyıcılarının ayakta kalması için bilimsel restorasyon çalışmaları yürütülmektedir. Tarihî ibadet mekânlarında sessiz ve saygılı davranmalıyız.",
+                },
+            },
+            "kisaTanitim": "Cami-i Kebir adıyla da bilinen Sivas Ulu Camii, 12. yüzyıldan kalma çok sütunlu bir tarihî camidir. 50 taş taşıyıcısı, 116 santimetre eğik tuğla minaresi ve kuşlara yem vakfıyla ünlüdür.",
+            "hizliKesif": {
+                "tanitim": "Cami-i Kebir adıyla da bilinen Sivas Ulu Camii, 12. yüzyıldan kalma çok sütunlu bir camidir. 116 santimetre eğik tuğla minaresi en eski özgün bölümüdür.",
+                "ucOzellik": [
+                    "50 taş taşıyıcısı ve 11 uzun sahınıyla Anadolu'nun erken dönem camisi",
+                    "1213 tarihli, 116 cm eğik tuğla minarede çini ve kûfi yazılar",
+                    "Kuşlara yem vakfı ve geleneksel kilim seccade kültürü",
+                ],
+                "ilgincBilgi": "Geçmişte caminin müezzinleri karlı kış günlerinde vakıf parasıyla kuşlara yem alıp caminin çatısına serpmiştir.",
+                "gozlemGorevi": "3B modelde güneydoğudaki tuğla minareye dikkatlice bak: Eğik duruşunu ve sekizgen kaidesini fark edebiliyor musun?",
+                "korumaMesaji": "Minarenin ve 50 taş taşıyıcının korunması için bilimsel restorasyon sürüyor; biz de esere zarar vermeden incelemeliyiz.",
+            },
+            "dikkatCekiciBilgiler": [
+                "25 Nisan 2026 tarihli açıklamaya göre minare düşey doğrultudan 116 santimetre eğiktir.",
+                "Geçmişte müezzinler vakıf gelirleriyle kuşlara yem alıp karlı günlerde çatıya serpmiştir.",
+                "Camiye ait kilim seccadelerde koçboynuzu, saçbağı ve göz motifleri belgelenmiştir.",
+                "1955'te ortaya çıkarılan özgün mihrapta 7 sıra mukarnas ve sekizgen-kare süslemeler vardır.",
+            ],
+            "kulturelMirasMesajlari": [
+                "Sivas Ulu Camii'nin eğik tuğla minaresi, 1213'ten günümüze ulaşan en eski özgün bölümüdür ve özenle izlenip korunmaktadır.",
+                "Kuşlara yem vakfı geleneği, atalarımızın tarihî eserleri canlılarla paylaşan merhametli kültürünü gösterir.",
+                "Yürütülen bilimsel restorasyon çalışmalarına ve cami adabına saygı göstererek bu ortak mirası gelecek nesillere taşıyabiliriz.",
+            ],
+            "gozlemGorevleri": [
+                {
+                    "id": "ulucami-gozlem-1",
+                    "tur": "Gözlem yapma",
+                    "baslik": "Eğik Minareyi ve Kaidesini İncele",
+                    "gorev": "3B modeli döndürerek güneydoğudaki tuğla minareyi bul. Eğimini, sekizgen kaidesini ve şerefe altındaki çini detaylarını incele.",
+                    "modeldeGorulebilir": True,
+                },
+                {
+                    "id": "ulucami-gozlem-2",
+                    "tur": "Mimari ayrıntı bulma",
+                    "baslik": "Ana Yapı ile Minarenin Malzeme Farkı",
+                    "gorev": "Caminin kesme taş duvarları ile minarenin tuğla gövdesini karşılaştır. Renk ve doku farklarını fark ediyor musun?",
+                    "modeldeGorulebilir": True,
+                },
+                {
+                    "id": "ulucami-gozlem-3",
+                    "tur": "Kültürel mirası koruma",
+                    "baslik": "Kuşlara Yem Vakfı ve Yaşayan Miras",
+                    "gorev": "Cami gibi yüzlerce yıllık bir yapının bugün hâlâ korunabilmesi ve merhamet geleneğini yaşatabilmesi için biz neler yapabiliriz?",
+                    "modeldeGorulebilir": True,
+                },
+            ],
+            "kesifEtkinlikleri": [
+                "Minarenin eğik duruşunu farklı kamera açılarından gözlemle.",
+                "Ana ibadet mekânının yatay dikdörtgen kütlesi ile kuzey girişlerini incele.",
+                "Kuşlara yem vakfı geleneğini sınıf arkadaşlarınla paylaş.",
+            ],
+            # Tartışmalı Danişmentli vs Selçuklu tarihi, Kul Ahi atfı, A-646 tescil ve 1972 UNESCO tek cevaplı soruya KONULMADI!
+            "sorular": [
+                {
+                    "id": "ulucami-lit-q1",
+                    "category": "kesfet",
+                    "categoryLabel": "1. Tanıma & Özgünlük",
+                    "type": "quiz",
+                    "title": "En Eski Özgün Bölüm",
+                    "prompt": "25 Nisan 2026 tarihli restorasyon açıklamasında Sivas Ulu Camii'nin eğik minaresinin düşey doğrultudan ne kadar eğik olduğu belirtilmiştir?",
+                    "options": ["116 santimetre", "12 santimetre", "5 metre", "25 metre"],
+                    "answerIndex": 0,
+                    "hints": ["Bir metreden biraz fazladır."],
+                    "explanation": "Açıklamaya göre minare düşey doğrultudan 116 santimetre eğiktir ve yapının en eski özgün bölümüdür.",
+                    "kaynakRef": "Anadolu Ajansı (25 Nisan 2026)",
+                },
+                {
+                    "id": "ulucami-lit-q2",
+                    "category": "mimari",
+                    "categoryLabel": "2. İç Mekân Planı",
+                    "type": "quiz",
+                    "title": "Taşıyıcılar ve Sahınlar",
+                    "prompt": "Sivas Ulu Camii'nin iç mekânında kaç taş taşıyıcı ve kaç sahın (uzun bölüm) bulunmaktadır?",
+                    "options": [
+                        "50 taş taşıyıcı ve 11 sahın",
+                        "4 taş taşıyıcı ve 2 sahın",
+                        "12 taş taşıyıcı ve 3 sahın",
+                        "100 taş taşıyıcı ve 20 sahın",
+                    ],
+                    "answerIndex": 0,
+                    "hints": ["Çok sütunlu erken dönem cami planına sahiptir."],
+                    "explanation": "İç mekân 50 taş taşıyıcının sivri kemerlerle bağlanmasıyla 11 sahına ayrılmıştır.",
+                    "kaynakRef": "MEB Okul Dışı Öğrenme; Sivas Kültür Rotası",
+                },
+                {
+                    "id": "ulucami-lit-q3",
+                    "category": "deger",
+                    "categoryLabel": "3. Kültürel Gelenek",
+                    "type": "quiz",
+                    "title": "Kuşlara Yem Geleneği",
+                    "prompt": "Geçmişte Sivas Ulu Camii'nin müezzinleri vakıf gelirleriyle karlı günlerde ne yapmışlardır?",
+                    "options": [
+                        "Kuşlar için yem alıp caminin çatısına serpmişlerdir.",
+                        "Caminin kapılarını bütün kış kapatmışlardır.",
+                        "Minareyi tamamen beyaza boyamışlardır.",
+                        "Avluya demir çit örmüşlerdir.",
+                    ],
+                    "answerIndex": 0,
+                    "hints": ["Vakıf kültüründeki canlılara merhamet örneğini hatırla."],
+                    "explanation": "Üçer (1996) çalışmasında Sivas'ta Kuşlara Yem Vakfı ve çatıya yem serpme geleneği aktarılmıştır.",
+                    "kaynakRef": "Üçer (1996), s. 223",
+                },
+                {
+                    "id": "ulucami-lit-q4",
+                    "category": "tarih",
+                    "categoryLabel": "4. Restorasyon ve Kişiler",
+                    "type": "quiz",
+                    "title": "1955 Onarımına Öncülük",
+                    "prompt": "Caminin onarılmasına öncülük eden ve vefatında caminin haziresine defnedilen kişi kimdir?",
+                    "options": [
+                        "İhramcızade İsmail Hakkı Toprak",
+                        "Kaluyan el-Konevi",
+                        "Osman Hamdi Bey",
+                        "Hattat Mehmed",
+                    ],
+                    "answerIndex": 0,
+                    "hints": ["2 Ağustos 1969 tarihinde vefat etmiştir."],
+                    "explanation": "İhramcızade İsmail Hakkı Toprak caminin tamirine öncülük etmiş ve hazireye defnedilmiştir.",
+                    "kaynakRef": "Öngören (2012), TDV İslâm Ansiklopedisi",
+                },
+                {
+                    "id": "ulucami-lit-q5",
+                    "category": "koru",
+                    "categoryLabel": "5. Mirası Koru",
+                    "type": "scenario",
+                    "title": "Eski Bir Caminin Onarım Süreci",
+                    "prompt": "2025 yılında başlayan ve 2027 sonunda bitirilmesi hedeflenen kapsamlı restorasyonda nasıl bir tutum sergilenmelidir?",
+                    "options": [
+                        "Uzmanların çalışmasına saygı duyulmalı, güvenlik uyarılarına uyulmalı ve yapıya zarar verecek davranışlardan kaçınılmalıdır.",
+                        "Restorasyon alanına girip taşlara dokunulmalıdır.",
+                        "Eğik minare tarihî değeri gözetilmeden yıkılıp yeniden yapılmalıdır.",
+                    ],
+                    "answerIndex": 0,
+                    "outcomes": [
+                        "Harika! Bilimsel restorasyona ve güvenlik kurallarına uymak ortak mirasımızı korur.",
+                        "Çalışma alanına girmek hem tehlikelidir hem de tarihî dokuya zarar verebilir.",
+                        "1213 tarihli minare caminin en eski özgün bölümüdür; yıkılamaz, özenle korunmalıdır.",
+                    ],
+                    "hints": ["Restorasyon henüz devam etmektedir; koruma bilinciyle düşün."],
+                    "explanation": "Kültür ve Turizm Bakanlığı ile Vakıflar Genel Müdürlüğü korumayı bilimsel ilkelerle yürütür.",
+                    "kaynakRef": "Anadolu Ajansı (25 Nisan 2026); Küre Ansiklopedi",
+                },
+            ],
+            "kisaSesMetni": (
+                "Cami-i Kebir adıyla da bilinen Sivas Ulu Camii, on ikinci yüzyıldan günümüze ulaşan en önemli camilerden biridir. "
+                "İçinde elli taş taşıyıcı ve on bir uzun bölüm bulunur. "
+                "Güneydoğusundaki eğik tuğla minaresi bin iki yüz on üç yılında eklenmiştir. "
+                "Geçmişte karlı günlerde çatısına kuşlar için yem serpilen bu tarihî cami, günümüzde bilimsel restorasyonla korunmaktadır."
+            ),
+            "detayliSesMetni": (
+                "Yüz on altı santimetre eğik olduğu hâlde yüzyıllardır ayakta duran bir minare gördün mü?\n\n"
+                "Sivas merkezde yer alan Sivas Ulu Camii, yani Cami-i Kebir, Anadolu'nun erken dönem Türk camilerinden biridir.\n\n"
+                "Bin dokuz yüz elli beş yılında bulunan kitabeye göre bin yüz doksan altı ile doksan yedi yıllarında yapılmıştır. "
+                "Bazı araştırmacılar ise mimari özelliklerinden dolayı Danişmentliler döneminde daha erken inşa edildiğini düşünür.\n\n"
+                "Dikdörtgen planlı caminin içinde elli taş taşıyıcı ve on bir uzun bölüm, yani sahın bulunur. "
+                "Bin iki yüz on üç yılında eklenen tuğla minaresi, çini süslemeleri ve kûfi yazılarıyla yapının en eski özgün bölümüdür.\n\n"
+                "Geçmişte caminin müezzinleri vakıf gelirleriyle karlı günlerde çatıya kuşlar için yem serperdi.\n\n"
+                "İki bin yirmi beş yılında başlayan kapsamlı restorasyonun iki bin yirmi yedi sonunda bitirilmesi hedeflenmektedir. "
+                "Bu değerli mirası saygıyla korumak hepimizin sorumluluğudur."
+            ),
+            "modelBilgiNoktalari": [
+                {
+                    "id": "ulucami-egik-minare",
+                    "name": "1213 Tarihli Eğik Tuğla Minare",
+                    "desc": "Güneydoğu köşede yükselen silindirik tuğla minare, düşey doğrultudan 116 cm eğiktir ve tek şerefelidir.",
+                    "purpose": "Ezan okunan ve caminin günümüze ulaşan en eski özgün bölümüdür.",
+                    "artisticImportance": "Tuğla gövdesinde ve şerefe altında firuze çiniler ve kûfi yazı şeritleri yer alır.",
+                    "normPos": [0.41, 0.71, -0.35],
+                    "kind": "evidence",
+                    "photoAvailable": True,
+                },
+                {
+                    "id": "ulucami-minare-kaide",
+                    "name": "Sekizgen Minare Kaidesi",
+                    "desc": "Tuğla örgülü sekizgen kaide üzerinde silindirik minare gövdesi yükselir.",
+                    "purpose": "Minare gövdesini taşır ve zemine sağlam biçimde aktarır.",
+                    "artisticImportance": "Sırlı tuğla ve çini süslemeleriyle erken dönem Anadolu Türk sanatını yansıtır.",
+                    "normPos": [0.41, 0.14, -0.38],
+                    "kind": "detail",
+                    "photoAvailable": True,
+                },
+                {
+                    "id": "ulucami-kuzey-giris",
+                    "name": "Kuzey Avlu Giriş Cephesi",
+                    "desc": "Avludan ibadet alanına açılan sade biçimli giriş kapıları ve sivri kemerli pencereler yer alır.",
+                    "purpose": "Cemaatin avludan ve son cemaat yerinden ibadet alanına girişini sağlar.",
+                    "artisticImportance": "Sade kapı düzenlemesi ve avlulu planıyla erken dönem Anadolu cami mimarisini temsil eder.",
+                    "normPos": [0.32, 0.10, 0.48],
+                    "kind": "detail",
+                    "photoAvailable": True,
+                },
+                {
+                    "id": "ulucami-tas-duvar",
+                    "name": "Kesme Taş Cephe ve Pencereler",
+                    "desc": "Yatay dikdörtgen kütlenin kesme taş duvarları ve kemerli pencereleridir.",
+                    "purpose": "54,70 × 33,70 metrelik ibadet alanını dış etkenlerden korur ve aydınlatır.",
+                    "artisticImportance": "Ana yapının kesme taş örgüsü, minarenin tuğla dokusuyla güçlü bir malzeme karşıtlığı oluşturur.",
+                    "normPos": [-0.26, 0.12, 0.48],
+                    "kind": "detail",
+                    "photoAvailable": True,
+                },
+            ],
+            "notNote": "50 taş taşıyıcı ve 1955'te ortaya çıkarılan özgün mihrap mevcut kapalı dış kabuk 3B modelin içinde bulunduğundan dışarıdan model noktası konulmamış, bilgi metninde açıklanmıştır.",
+        }
+
+    if mon_id == "gok-medrese":
+        return {
+            "alternatifAdlar": ["Sâhibiye Medresesi"],
+            "il": "Sivas",
+            "ilce": "Merkez",
+            "donem": "13. yüzyıl (Anadolu Selçuklu Devleti)",
+            "beylik": "Anadolu Selçuklu Devleti (Sultan III. Gıyaseddin Keyhüsrev dönemi)",
+            "yapimTarihi": "Ağustos 1271 (Hicrî 670)",
+            "alternatifYapimTarihleri": [],
+            "yaptiranlar": [
+                {"rol": "Banisi", "ad": "Vezir Sahip Ata Fahreddin Ali"},
+            ],
+            "mimarlar": ["Konyalı Kaluyan (Kaluyan el-Konevi)"],
+            "ustalar": [],
+            "kimlikKarti": {
+                "tamAd": "Gök Medrese Vakıf Müzesi",
+                "alternatifAdlar": ["Sâhibiye Medresesi"],
+                "eserTuru": "Medrese",
+                "donem": "13. yüzyıl (Anadolu Selçuklu Devleti)",
+                "beylik": "Anadolu Selçuklu Devleti — Sultan III. Gıyaseddin Keyhüsrev dönemi",
+                "yapimTarihiGorusleri": "Ağustos 1271 (Hicrî 670)",
+                "yaptiranlar": "Vezir Sahip Ata Fahreddin Ali",
+                "mimar": "Konyalı Kaluyan (Kaluyan el-Konevi)",
+                "ozgunMetin": sec("01"),
+            },
+            "konumBilgileri": {
+                "il": "Sivas",
+                "ilce": "Merkez",
+                "mahalle": "Gökmedrese Mahallesi",
+                "acikAdres": "Gökmedrese Mahallesi, Gökmedrese Caddesi No: 1, Merkez/Sivas",
+                "ozgunMetin": sec("02"),
+            },
+            "yapilisAmaci": {
+                "ilkAmac": "İslam hukuku (fıkıh) ve din eğitimi vermek amacıyla kurulmuştur.",
+                "gecmisKullanimlar": [
+                    "Daha sonraki dönemlerde astronomi, kimya ve matematik dersleri de verilmiştir.",
+                    "Osmanlı döneminde eğitim ve vakıf kurumu olarak faaliyet göstermeye devam etmiştir.",
+                    "1926 yılında bir süre İmam ve Hatip Okulu olarak kullanılmıştır.",
+                    "20. yüzyılda Sivas Müzesi olarak hizmet vermiştir (başlangıç yılı kaynaklarda 1926 veya 1934 olarak farklı verilir).",
+                    "2021 yılında Gök Medrese Vakıf Müzesi olarak ziyarete açılmıştır.",
+                ],
+                "ozgunMetin": sec("03"),
+            },
+            "mimariOzellikler": {
+                "plan": "Dikdörtgen planlı, açık avlulu, dört eyvanlı ve kaynaklarda iki katlı olarak tanımlanan medrese",
+                "olculer": "Ön cephe genişliği: 31,25 m (taç kapı ~1/3) • Avlu: 24,25 × 14,50 m",
+                "katSayisi": "Kaynaklarda 2 katlı olarak tanımlanmıştır (kesin oda sayısı kaynaklarda farklı olduğundan yazılmamıştır)",
+                "tackapiSayisi": 1,
+                "tackapilar": ["Beyaz mermer ön taç kapı (iki yanında minareler ve solunda üç lüleli kitabeli çeşme)"],
+                "disCephe": "Köşelerde destek kuleleri, süslemeli pencereler ve sol yanda üç su çıkışlı çeşme.",
+                "ozgunMetin": sec("04"),
+            },
+            "yapimMalzemeleri": {
+                "malzemeler": ["Kesme taş", "Beyaz mermer (taç kapı)", "Tuğla", "Firuze ve mor çiniler"],
+                "teknikler": ["Çini kaplama", "Mescit kubbesinde tuğla ve çini mozaik birlikte"],
+                "ozgunMetin": sec("05"),
+            },
+            "sanatsalOzellikler": {
+                "ozet": "Taç kapıda bitkisel ve geometrik süslemeler, sekiz köşeli yıldızlar, nar-kuş-çift başlı yırtıcı kuşlu hayat ağacı motifleri ve 14 sıra mukarnas. Minarelerde firuze ve mor çinilerle kıvrımlı dallar ve rumi motifleri.",
+                "yorumNotu": "Kifayet Özkul hayat ağacını barış, bereket, bilim, güç ve sonsuzlukla; Fatih Semerci ise kapı köşelerindeki koç, tilki, boğa, ördek, at, kuş, aslan, yılan ve fil başlarının burçları temsil etmiş olabileceğini yorumlamıştır (kesin tarihsel hüküm değil, araştırmacı yorumlarıdır).",
+                "ozgunMetin": sec("06"),
+            },
+            "kitabeler": {
+                "bulunduguBolum": "Taç kapı, küçük sütun üstündeki iki pano, mescit mihrabı ve kubbe altı",
+                "yaziTuru": "Mescit mihrabında kûfi yazı (Âyetel Kürsî)",
+                "not": "Yapım kitabesinde Sultan III. Gıyaseddin Keyhüsrev, Sahip Ata ve 670 (1271) yılı yer alır. İki panoda mimar Kaluyan el-Konevi'nin adı yazılıdır. Kemer çevresinde Bakara suresi 285–286. ayetleri, mescit kubbesinde üç hadis rivayeti ve güney pencere üstünde 'Yerlerin en faziletlisi camilerdir.' ifadesi bulunur.",
+                "ozgunMetin": sec("07"),
+            },
+            "tarihselOlaylar": {
+                "kisiler": ["Sahip Ata Fahreddin Ali", "Konyalı Kaluyan", "Kutbüddin Şirazi (müderris — astronomi ve matematik)", "Müftü Sarı Hatipzade ve Seyyid Abdullah (Osmanlı dönemi onarımı)", "Vali Reşit Akif Paşa (1904 onarımı)"],
+                "olaylar": [
+                    "Vakfiyesinde bir müderris, iki yardımcı öğretmen ve yirmi öğrenci öngörülmüştür.",
+                    "1824 depreminde medrese büyük hasar görmüş ve ana eyvanı yıkılmıştır.",
+                    "2014–2020 restorasyonunun ardından 2021'de Vakıf Müzesi olarak açılmıştır.",
+                ],
+                "ozgunMetin": sec("08"),
+            },
+            "kulturelOnemi": {"ozgunMetin": sec("09")},
+            "restorasyonlar": {
+                "yenidenAcilisTarihi": "2021 (Vakıf Müzesi olarak)",
+                "gunumuzeUlasmayan": "Medreseyle birlikte yapılan aşevi (Dar-ı Ziyafe) günümüze ulaşmamıştır; 1824 depreminde ana eyvan yıkılmıştır.",
+                "ozgunMetin": sec("10"),
+            },
+            "korumaStatusu": {
+                "unescoYili": 2014,
+                "unescoKayitNo": "5907",
+                "unescoDurumu": "UNESCO Dünya Mirası Geçici Listesi — Anadolu Selçuklu Medreseleri",
+                "tescilTarihi": "8 Temmuz 1977",
+                "tescilKararNo": "A-646",
+                "koruyucuKurumlar": ["Vakıflar Genel Müdürlüğü (mülkiyet)"],
+                "riskler": ["Özgün çini ve süslemelerdeki bozulmalar (2022 tarihli değerlendirme)"],
+                "ozgunMetin": sec("11"),
+            },
+            "ozgunOzellikler": {"ozgunMetin": sec("12")},
+            "ogrenciIcerigi": {
+                "bolum1_taniyalim": {
+                    "baslik": "Eseri Tanıyalım",
+                    "metin": "Gök Medrese, Sâhibiye Medresesi adıyla da bilinir ve adını gök mavisi ile firuze çinilerinden almıştır. Ağustos 1271'de Anadolu Selçuklu veziri Sahip Ata Fahreddin Ali tarafından yaptırılmıştır. Mimarı Konyalı Kaluyan'dır (Kaluyan el-Konevi). Günümüzde Vakıf Müzesi olarak ziyarete açıktır.",
+                    "tarihNotu": "Ağustos 1271 (Hicrî 670).",
+                },
+                "bolum2_mimari": {
+                    "baslik": "Mimarisini Keşfedelim",
+                    "metin": "Açık avlulu, dört eyvanlı ve iki katlı plandaki medresenin 24,25 × 14,50 metrelik bir avlusu vardır. Beyaz mermer taç kapısı 31,25 metrelik ön cephenin yaklaşık üçte birini kaplar. Taç kapının iki yanında çinili minareler, solunda ise üç su çıkışlı kitabeli bir çeşme yer alır.",
+                },
+                "bolum3_gecmis": {
+                    "baslik": "Geçmişe Yolculuk",
+                    "metin": "Başlangıçta fıkıh ve din eğitimi verilen medresede sonraları astronomi, kimya ve matematik de okutuldu; ünlü bilgin Kutbüddin Şirazi burada müderrislik yaptı. 1824 depreminde ana eyvanı yıkılan yapı 1904'te ve 2014–2020 yıllarında onarıldı. 20. yüzyılda bir süre Sivas Müzesi olarak hizmet verdikten sonra 2021'de Vakıf Müzesi olarak açıldı.",
+                },
+                "bolum4_biliyorMuydun": {
+                    "baslik": "Bunları Biliyor musun?",
+                    "maddeler": [
+                        "Mermer taç kapısının üst bölümü, bal peteğini andıran 14 sıra mukarnasla süslenmiştir.",
+                        "Kapının üst köşelerinde koç, tilki, boğa, ördek, at, kuş, aslan, yılan ve fil başları bulunur; bir araştırmacı bunların burçları simgelemiş olabileceğini belirtmiştir.",
+                        "Vakfiyesine göre medresede 1 müderris, 2 yardımcı öğretmen ve 20 öğrencinin bulunması öngörülmüştür.",
+                    ],
+                },
+                "bolum5_koruyalim": {
+                    "baslik": "Mirasımızı Koruyalım",
+                    "metin": "8 Temmuz 1977'de A-646 kararıyla tescil edilen Gök Medrese, 15 Nisan 2014'te 'Anadolu Selçuklu Medreseleri' başlığıyla UNESCO Dünya Mirası Geçici Listesi'ne alındı. 2022 araştırmasına göre bütünlüğünü korusa da özgün süslemelerde bozulmalar vardır; dikkatle ve dokunmadan incelemeliyiz.",
+                },
+            },
+            "kisaTanitim": "Adını gök mavisi ve firuze çinilerinden alan Gök Medrese, Ağustos 1271'de yaptırılmıştır. Mermer taç kapısı, 14 sıra mukarnası ve hayvan başı kabartmalarıyla UNESCO Geçici Listesi'ndedir.",
+            "hizliKesif": {
+                "tanitim": "Adını firuze çinilerinden alan Gök Medrese, Ağustos 1271'de yaptırılan ünlü bir Selçuklu eğitim yapısıdır. Bugün Vakıf Müzesi olarak ziyarete açıktır.",
+                "ucOzellik": [
+                    "Mimar Konyalı Kaluyan'ın eseri olan beyaz mermer taç kapılı medrese",
+                    "14 sıra mukarnas, hayat ağacı ve hayvan başı kabartmaları",
+                    "Astronomi ve matematik bilgini Kutbüddin Şirazi'nin ders verdiği okul",
+                ],
+                "ilgincBilgi": "Taç kapının üst köşelerindeki koç, tilki, boğa, ördek, at, kuş, aslan, yılan ve fil başlarının burçları simgelemiş olabileceği araştırılmıştır.",
+                "gozlemGorevi": "Tarihî bir medreseyi gezerken taç kapıdaki mermer taş işçiliğini ve minarelerdeki firuze-mor çinileri karşılaştır.",
+                "korumaMesaji": "2022 araştırmasında özgün süslemelerde bozulmalar gözlendi; bu çini ve mermer eserleri dokunmadan korumalıyız.",
+            },
+            "dikkatCekiciBilgiler": [
+                "Mermer taç kapının üst bölümünde bal peteğini andıran 14 sıra mukarnas vardır.",
+                "Kapının üst köşelerinde 9 farklı hayvan başı (koç, tilki, boğa, ördek, at, kuş, aslan, yılan, fil) kabartması yer alır.",
+                "Taç kapı kemerinin çevresinde Bakara suresinin 285. ve 286. ayetleri yazılıdır.",
+                "Vakfiyesinde 1 müderris, 2 yardımcı öğretmen ve 20 öğrenci öngörülmüştür.",
+            ],
+            "kulturelMirasMesajlari": [
+                "Gök Medrese'nin firuze çinileri ve beyaz mermer işçiliği 1271'den günümüze kalan çok özel bir sanat mirasıdır.",
+                "Bir zamanlar bilginlerin ders verdiği bu yapı bugün Vakıf Müzesi olarak yaşamaya devam etmektedir; onu ziyaret ederken müze kurallarına uymalıyız.",
+                "Depremler ve zamanla oluşan süsleme bozulmalarına karşı bilimsel koruma çalışmaları ve ziyaretçi duyarlılığı büyük önem taşır.",
+            ],
+            "gozlemGorevleri": [
+                {
+                    "id": "gokmedrese-gozlem-1",
+                    "tur": "Gözlem yapma",
+                    "baslik": "Taç Kapıdaki Motifleri Listele",
+                    "gorev": "Gök Medrese'nin bilgi ve fotoğraflarında yer alan hayat ağacı, sekiz köşeli yıldız ve hayvan başı motiflerinden hangilerini bulabiliyorsun?",
+                    "modeldeGorulebilir": False,
+                },
+                {
+                    "id": "gokmedrese-gozlem-2",
+                    "tur": "Mimari ayrıntı bulma",
+                    "baslik": "Medrese Bölümlerini Eşleştir",
+                    "gorev": "Girişin sağındaki mescit, solundaki darülkurra ve dışarıdaki üç çıkışlı çeşmenin günlük hayattaki işlevlerini defterine yaz.",
+                    "modeldeGorulebilir": False,
+                },
+                {
+                    "id": "gokmedrese-gozlem-3",
+                    "tur": "Kültürel mirası koruma",
+                    "baslik": "Müze Olarak Yaşayan Miras",
+                    "gorev": "Eski bir medresenin 2021'de Vakıf Müzesi olarak yeniden açılması kültürel mirasın korunmasına nasıl katkı sağlar?",
+                    "modeldeGorulebilir": False,
+                },
+            ],
+            "kesifEtkinlikleri": [
+                "Hayat ağacı motifinde nar, kuş ve çift başlı yırtıcı kuş figürlerini ayırt et.",
+                "Vakfiyede öngörülen 1 müderris, 2 yardımcı öğretmen ve 20 öğrenci sayısını incele.",
+                "Gök Medrese ile Çifte Minareli Medrese'yi yapım tarihi, malzeme ve çini renkleri bakımından karşılaştır.",
+            ],
+            # Tartışmalı eski müze başlangıç yılı (1926 vs 1934) ve kesin olmayan oda sayısı tek cevaplı soruya KONULMADI!
+            "sorular": [
+                {
+                    "id": "gokmedrese-lit-q1",
+                    "category": "kesfet",
+                    "categoryLabel": "1. Kimlik & İsim",
+                    "type": "quiz",
+                    "title": "Adının Kaynağı",
+                    "prompt": "Sâhibiye Medresesi adıyla da bilinen Gök Medrese adını nereden almıştır?",
+                    "options": [
+                        "Gök mavisi ve firuze renkli çinilerinden",
+                        "Yalnızca çatısının renginden",
+                        "Bir gölün kıyısında kurulmasından",
+                        "Gökyüzündeki bir yıldızın adından",
+                    ],
+                    "answerIndex": 0,
+                    "hints": ["Minarelerindeki parlak mavi-turkuaz çinileri düşün."],
+                    "explanation": "Eser, adını gök mavisi ve firuze renkli çinilerinden almıştır.",
+                    "kaynakRef": "TDV İslâm Ansiklopedisi — Gökmedrese",
+                },
+                {
+                    "id": "gokmedrese-lit-q2",
+                    "category": "tarih",
+                    "categoryLabel": "2. Mimar & Yaptıran",
+                    "type": "quiz",
+                    "title": "Gök Medrese'nin Mimarı",
+                    "prompt": "Taç kapı yanındaki iki yazı panosunda adı belirtilen Gök Medrese mimarı kimdir?",
+                    "options": [
+                        "Konyalı Kaluyan (Kaluyan el-Konevi)",
+                        "Mimar Sinan",
+                        "Ahlatlı Hürrem Şah",
+                        "Tiflisli Ahmed",
+                    ],
+                    "answerIndex": 0,
+                    "hints": ["Konyalı bir Selçuklu ustasıdır."],
+                    "explanation": "Küçük sütunlar üstündeki iki panoda yapının Konyalı usta Kaluyan'ın eseri olduğu yazılıdır.",
+                    "kaynakRef": "Şahin (2006), s. 147; TDV — Gökmedrese",
+                },
+                {
+                    "id": "gokmedrese-lit-q3",
+                    "category": "deger",
+                    "categoryLabel": "3. Eğitim ve Bilim",
+                    "type": "quiz",
+                    "title": "Medresedeki Bilgin",
+                    "prompt": "Matematik ve astronomi çalışmalarıyla tanınıp Gök Medrese'de müderrislik (öğretmenlik) yapan bilgin kimdir?",
+                    "options": [
+                        "Kutbüddin Şirazi",
+                        "Osman Hamdi Bey",
+                        "İhramcızade İsmail Hakkı Toprak",
+                        "Reşit Akif Paşa",
+                    ],
+                    "answerIndex": 0,
+                    "hints": ["VGM resmî tanıtım kaydında adı geçen bilim insanıdır."],
+                    "explanation": "Matematik ve astronomi çalışmalarıyla tanınan Kutbüddin Şirazi burada müderrislik yapmıştır.",
+                    "kaynakRef": "Vakıflar Genel Müdürlüğü",
+                },
+                {
+                    "id": "gokmedrese-lit-q4",
+                    "category": "mimari",
+                    "categoryLabel": "4. Taç Kapı Sanatı",
+                    "type": "quiz",
+                    "title": "Mukarnas Sırası",
+                    "prompt": "Gök Medrese'nin beyaz mermer taç kapısının üst bölümü kaç sıra mukarnasla süslenmiştir?",
+                    "options": ["14 sıra", "3 sıra", "2 sıra", "40 sıra"],
+                    "answerIndex": 0,
+                    "hints": ["Bal peteğini andıran kademeli taş süslemelerin sayısını hatırla."],
+                    "explanation": "Semerci (2017) araştırmasına göre taç kapının üst bölümünde 14 sıra mukarnas bulunur.",
+                    "kaynakRef": "Semerci (2017), s. 317",
+                },
+                {
+                    "id": "gokmedrese-lit-q5",
+                    "category": "koru",
+                    "categoryLabel": "5. Mirası Koru",
+                    "type": "scenario",
+                    "title": "Bozulmaya Başlayan Çini ve Süslemeler",
+                    "prompt": "2022 tarihli bilimsel değerlendirmeye göre Gök Medrese genel bütünlüğünü korusa da özgün süslemelerinde bozulmalar vardır. Ziyaretçi olarak ne yapmalısın?",
+                    "options": [
+                        "Çinilere ve mermer kabartmalara dokunmadan incelemeli, müze kurallarına uymalıyım.",
+                        "Dökülen bir çini parçasını hatıra olarak yanıma almalıyım.",
+                        "Taç kapıdaki kabartmalara yaslanarak fotoğraf çekilmeliyim.",
+                    ],
+                    "answerIndex": 0,
+                    "outcomes": [
+                        "Harika! Kurallara uymak ve dokunmadan incelemek 1271 tarihli özgün dokuyu korur.",
+                        "Tarihî eserden parça almak mirasa ciddi zarar verir ve yasaktır.",
+                        "Kabartmalara yaslanmak hassas taş ve mermer işçiliğini aşındırır.",
+                    ],
+                    "hints": ["Mirasımızı Koruyalım bölümünü hatırla."],
+                    "explanation": "Konak (2022) çalışması özgün çini ve süslemelerin korunma durumuna dikkat çekmektedir.",
+                    "kaynakRef": "Konak (2022), Öz",
+                },
+            ],
+            "kisaSesMetni": (
+                "Adını gök mavisi ve firuze çinilerinden alan Gök Medrese, bin iki yüz yetmiş bir yılında Sivas'ta yaptırıldı. "
+                "Sâhibiye Medresesi olarak da bilinir. "
+                "Beyaz mermer taç kapısı, on dört sıra mukarnası ve hayvan başı kabartmalarıyla çok dikkat çekicidir. "
+                "Bugün Vakıf Müzesi olarak ziyaret edilen bu eşsiz yapı, UNESCO Dünya Mirası Geçici Listesi'nde yer alıyor."
+            ),
+            "detayliSesMetni": (
+                "Gök mavisi çinilerle süslü bir okulun yüzlerce yıl önce nasıl bir bilim yuvası olduğunu merak ediyor musun?\n\n"
+                "Sivas merkezdeki Gök Medrese, diğer adıyla Sâhibiye Medresesi, ağustos bin iki yüz yetmiş birde vezir Sahip Ata Fahreddin Ali tarafından yaptırıldı. "
+                "Mimarı Konyalı Kaluyan'dır.\n\n"
+                "Başlangıçta fıkıh ve din eğitimi verilen medresede zamanla astronomi, kimya ve matematik dersleri de okutuldu. "
+                "Ünlü bilgin Kutbüddin Şirazi burada öğretmenlik yaptı.\n\n"
+                "Beyaz mermer taç kapısında on dört sıra mukarnas, hayat ağacı motifleri ve dokuz farklı hayvan başı kabartması bulunur. "
+                "Bir araştırmacı bu hayvan başlarının burçları simgelemiş olabileceğini düşünmektedir.\n\n"
+                "Bin sekiz yüz yirmi dört depreminde zarar gören yapı, çeşitli onarımlardan sonra iki bin yirmi birde Vakıf Müzesi olarak açıldı. "
+                "İki bin on dörtte UNESCO Dünya Mirası Geçici Listesi'ne alınan bu eseri koruyarak geleceğe taşımalıyız."
+            ),
+            # Henüz 3B GLB modeli mevcut olmadığı için uydurma model noktası EKLENMEDİ!
+            "modelBilgiNoktalari": [],
+            "notNote": "Gök Medrese Vakıf Müzesi için henüz 3B GLB modeli oluşturulmadığından model üzerinde etkileşim noktası tanımlanmamıştır; başka bir eserin modeli kesinlikle atanmamıştır.",
+        }
+
+    # Diğer 34 gelecek DOCX için genel otomatik taslak üretici
     def short_snip(txt, max_words=55):
         words = (txt or "").replace("\n", " ").split()
         if len(words) <= max_words:

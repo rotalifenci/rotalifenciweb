@@ -224,6 +224,7 @@ window.EserBilgiPaneli = {
       <div class="ebp-kv">
         ${mim.plan ? `<strong>Plan</strong><span>${this._esc(mim.plan)}</span>` : ""}
         ${mim.katSayisi ? `<strong>Kat</strong><span>${this._esc(mim.katSayisi)}</span>` : ""}
+        ${mim.olculer ? `<strong>Ölçüler</strong><span>${this._esc(mim.olculer)}</span>` : ""}
         ${mim.tackapiSayisi ? `<strong>Taç Kapı</strong><span>${mim.tackapiSayisi} adet (${this._esc((mim.tackapilar || []).join(", "))})</span>` : ""}
         ${mal.malzemeler?.length ? `<strong>Malzeme</strong><span>${this._linkGlossary(mal.malzemeler.join(", "))}</span>` : ""}
         ${mal.teknikler?.length ? `<strong>Teknik</strong><span>${this._linkGlossary(mal.teknikler.join(", "))}</span>` : ""}
@@ -232,11 +233,12 @@ window.EserBilgiPaneli = {
       ${kit.ozgunMetin ? `
         <div class="ebp-note-box" style="background:#f8fafc;border-color:#94a3b8;color:#0f172a;margin-top:8px;">
           <strong>📜 Kitabe İnceleme Alanı</strong><br>
-          ${kit.bulunduguBolum ? `<b>Bölüm:</b> ${this._esc(kit.bulunduguBolum)} • ` : ""}
-          ${kit.yaziDili ? `<b>Dil:</b> ${this._esc(kit.yaziDili)} • ` : ""}
+          ${kit.bulunduguBolum ? `<b>Bölüm:</b> ${this._esc(kit.bulunduguBolum)}${(kit.yaziDili || kit.yaziTuru) ? " • " : "<br>"}` : ""}
+          ${kit.yaziDili ? `<b>Dil:</b> ${this._esc(kit.yaziDili)}${kit.yaziTuru ? " • " : "<br>"}` : ""}
           ${kit.yaziTuru ? `<b>Yazı Türü:</b> ${this._linkGlossary(kit.yaziTuru)}<br>` : ""}
+          ${kit.kitabeSayisi && !kit.toplamMetinSayisi ? `<b>Kitabe Sayısı:</b> ${kit.kitabeSayisi}<br>` : ""}
           ${kit.toplamMetinSayisi ? `<b>Metin Sayısı:</b> ${kit.toplamMetinSayisi} (${kit.kitabeSayisi} kitabe, ${kit.ayetSayisi} ayet, ${kit.hadisSayisi} hadis)<br>` : ""}
-          ${kit.yazan ? `<b>Hattat:</b> ${this._esc(kit.yazan)} ` : ""}${kit.minberUstasi ? `• <b>Minber Ustası:</b> ${this._esc(kit.minberUstasi)}<br>` : ""}
+          ${kit.yazan ? `<b>Hattat:</b> ${this._esc(kit.yazan)}` : ""}${kit.yazan && kit.minberUstasi ? " • " : ""}${kit.minberUstasi ? `<b>Minber Ustası:</b> ${this._esc(kit.minberUstasi)}` : ""}${kit.yazan || kit.minberUstasi ? "<br>" : ""}
           <span style="color:#475569;font-size:11px;">${this._esc(kit.not || "Orijinal metin ve çeviri belgede yer almıyorsa eklenmemiştir.")}</span>
         </div>
       ` : ""}
@@ -251,6 +253,7 @@ window.EserBilgiPaneli = {
         </div>
       ` : ""}
       ${res.yenidenAcilisTarihi ? `<p style="margin-top:7px;"><strong>Restorasyon &amp; Açılış:</strong> ${this._esc(res.yenidenAcilisTarihi)} tarihinde yeniden ziyarete açılmıştır.</p>` : ""}
+      ${res.devamEdenCalisma ? `<div class="ebp-note-box" style="margin-top:7px;"><strong>Güncel Restorasyon Notu:</strong> ${this._esc(res.devamEdenCalisma)}</div>` : ""}
     `;
 
     const b4Html = `
@@ -266,7 +269,14 @@ window.EserBilgiPaneli = {
 
     const b5Html = `
       <p>${this._linkGlossary(og.bolum5_koruyalim?.metin || "")}</p>
-      ${kor.unescoYili ? `<div class="ebp-kv"><strong>UNESCO Yılı</strong><span>${kor.unescoYili} (Kayıt No: ${this._esc(kor.unescoKayitNo || "—")})</span><strong>Tescil</strong><span>${this._esc(kor.tescilTarihi || "—")} • Karar No: ${this._esc(kor.tescilKararNo || "—")}</span><strong>Riskler</strong><span>${this._esc((kor.riskler || []).join(", "))}</span></div>` : ""}
+      ${(kor.unescoYili || kor.tescilTarihi || kor.koruyucuKurumlar?.length) ? `
+        <div class="ebp-kv">
+          ${kor.unescoYili ? `<strong>UNESCO Durumu</strong><span>${this._esc(kor.unescoDurumu || "UNESCO")} (${kor.unescoYili}${kor.unescoKayitNo ? `, Kayıt No: ${this._esc(kor.unescoKayitNo)}` : ""})</span>` : ""}
+          ${kor.tescilTarihi ? `<strong>Tescil</strong><span>${this._esc(kor.tescilTarihi)}${kor.tescilKararNo ? ` • Karar No: ${this._esc(kor.tescilKararNo)}` : ""}</span>` : ""}
+          ${kor.koruyucuKurumlar?.length ? `<strong>Koruma Kurumları</strong><span>${this._esc(kor.koruyucuKurumlar.join(", "))}</span>` : ""}
+          ${kor.riskler?.length ? `<strong>Riskler</strong><span>${this._esc(kor.riskler.join(", "))}</span>` : ""}
+        </div>
+      ` : ""}
       ${(rec.kulturelMirasMesajlari || []).map((msg) => `<div class="ebp-protect-box">🌱 ${this._esc(msg)}</div>`).join("")}
     `;
 

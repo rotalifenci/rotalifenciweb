@@ -1,36 +1,36 @@
 {
-  "updatedAt": "2027-01-02T00:47:53",
+  "updatedAt": "2027-01-02T12:07:28",
   "lastImport": {
-    "fileName": "01_Divrigi_Ulu_Cami_.docx",
-    "monumentId": "divrigi-ulu-camii",
-    "eserNo": "01",
-    "eserAdi": "Divriği Ulu Camii ve Darüşşifası",
+    "fileName": "04_Gok_Medrese_Vakif_Muzesi.docx",
+    "monumentId": "gok-medrese",
+    "eserNo": "04",
+    "eserAdi": "Gök Medrese Vakıf Müzesi",
     "matchKind": "EXACT",
     "matchScore": 100,
     "infoCategoriesCount": 12,
     "totalSectionsWithRefs": 13,
-    "sourcesCount": 15,
+    "sourcesCount": 11,
     "tablesCount": 3,
-    "mappingsCount": 30,
-    "hyperlinksCount": 63,
-    "uniqueUrlsCount": 29,
-    "controlNotesCount": 2,
+    "mappingsCount": 34,
+    "hyperlinksCount": 67,
+    "uniqueUrlsCount": 23,
+    "controlNotesCount": 1,
     "shortAudioStatus": "tamamlandi",
-    "shortAudioFile": "assets/audio/eserler/01/01_divrigi_ulu_cami_kisa.mp3",
-    "shortAudioSec": 31.92,
+    "shortAudioFile": "assets/audio/eserler/04/04_gok_medrese_vakif_muzesi_kisa.mp3",
+    "shortAudioSec": 27.72,
     "shortAudioTech": {
-      "bytes": 191520,
-      "durationSec": 31.92,
+      "bytes": 166320,
+      "durationSec": 27.72,
       "sampleRateHz": 24000,
       "bitrateKbps": 48,
       "channels": 1,
       "mode": "mono"
     },
-    "longAudioFile": "assets/audio/eserler/01/01_divrigi_ulu_cami_detayli.mp3",
-    "longAudioSec": 76.94,
+    "longAudioFile": "assets/audio/eserler/04/04_gok_medrese_vakif_muzesi_detayli.mp3",
+    "longAudioSec": 66.26,
     "longAudioTech": {
-      "bytes": 461664,
-      "durationSec": 76.94,
+      "bytes": 397584,
+      "durationSec": 66.26,
       "sampleRateHz": 24000,
       "bitrateKbps": 48,
       "channels": 1,
@@ -38,13 +38,13 @@
     },
     "observationsCount": 3,
     "questionsCount": 5,
-    "modelHotspotsCount": 5,
+    "modelHotspotsCount": 0,
     "errors": []
   },
   "summary": {
     "totalMonuments": 38,
-    "importedCount": 1,
-    "audioReadyCount": 1
+    "importedCount": 4,
+    "audioReadyCount": 4
   },
   "progressTable": [
     {
@@ -65,11 +65,11 @@
       "eserAdi": "Çifte Minareli Medrese",
       "ilce": "Merkez",
       "tur": "Medrese",
-      "durum": "Belge bekleniyor",
-      "kisaSesSuresi": null,
-      "detayliSesSuresi": null,
-      "kaynakSayisi": 0,
-      "eslestirmeSayisi": 0
+      "durum": "Tamamlandı",
+      "kisaSesSuresi": 32.57,
+      "detayliSesSuresi": 70.63,
+      "kaynakSayisi": 12,
+      "eslestirmeSayisi": 25
     },
     {
       "eserNo": "03",
@@ -77,11 +77,11 @@
       "eserAdi": "Sivas Ulu Camii",
       "ilce": "Merkez",
       "tur": "Cami ve Mescit",
-      "durum": "Belge bekleniyor",
-      "kisaSesSuresi": null,
-      "detayliSesSuresi": null,
-      "kaynakSayisi": 0,
-      "eslestirmeSayisi": 0
+      "durum": "Tamamlandı",
+      "kisaSesSuresi": 28.85,
+      "detayliSesSuresi": 68.06,
+      "kaynakSayisi": 13,
+      "eslestirmeSayisi": 25
     },
     {
       "eserNo": "04",
@@ -89,11 +89,11 @@
       "eserAdi": "Gök Medrese Vakıf Müzesi",
       "ilce": "Merkez",
       "tur": "Medrese",
-      "durum": "Belge bekleniyor",
-      "kisaSesSuresi": null,
-      "detayliSesSuresi": null,
-      "kaynakSayisi": 0,
-      "eslestirmeSayisi": 0
+      "durum": "Tamamlandı",
+      "kisaSesSuresi": 27.72,
+      "detayliSesSuresi": 66.26,
+      "kaynakSayisi": 11,
+      "eslestirmeSayisi": 34
     },
     {
       "eserNo": "05",
