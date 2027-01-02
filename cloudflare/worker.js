@@ -3533,6 +3533,459 @@ async function handleTubitakPool(request, env, ctx, url, secret) {
 }
 
 // ----------------------------------------------------------------------------
+// KAZANIM BAZLI AKILLI SORU VE SINAV ÜRETİCİ API (/api/exam-generator)
+// Tablolar: kazanimlar, sinav_setleri, sorular (mevcut tablolara dokunmaz)
+// ----------------------------------------------------------------------------
+let isolateExamGenTablesReady = false;
+
+async function ensureExamGeneratorTables(env) {
+  if (!env.ROTALI_DB) throw new Error("ROTALI_DB veritabanı bağlı değil.");
+  if (isolateExamGenTablesReady) return;
+  await env.ROTALI_DB.prepare(
+    `CREATE TABLE IF NOT EXISTS kazanimlar (
+      id TEXT PRIMARY KEY,
+      sinif TEXT NOT NULL,
+      unite TEXT NOT NULL,
+      kod TEXT NOT NULL,
+      metin TEXT NOT NULL,
+      olusturma_tarihi TEXT NOT NULL DEFAULT ''
+    )`
+  ).run();
+  await env.ROTALI_DB.prepare(
+    `CREATE TABLE IF NOT EXISTS sinav_setleri (
+      id TEXT PRIMARY KEY,
+      baslik TEXT NOT NULL,
+      aciklama TEXT NOT NULL DEFAULT '',
+      kategori TEXT NOT NULL,
+      sinif TEXT NOT NULL,
+      unite TEXT NOT NULL DEFAULT '',
+      durum TEXT NOT NULL DEFAULT 'taslak',
+      ayarlar_json TEXT NOT NULL DEFAULT '{}',
+      material_id TEXT NOT NULL DEFAULT '',
+      olusturma_tarihi TEXT NOT NULL,
+      guncelleme_tarihi TEXT NOT NULL
+    )`
+  ).run();
+  await env.ROTALI_DB.prepare(
+    `CREATE TABLE IF NOT EXISTS sorular (
+      id TEXT PRIMARY KEY,
+      sinav_seti_id TEXT NOT NULL,
+      sira_no INTEGER NOT NULL,
+      soru_tipi TEXT NOT NULL,
+      kazanim_kodu TEXT NOT NULL DEFAULT '',
+      zorluk TEXT NOT NULL DEFAULT 'orta',
+      soru_metni TEXT NOT NULL,
+      secenekler_json TEXT NOT NULL DEFAULT '{}',
+      cevap_metni TEXT NOT NULL DEFAULT '',
+      cozum_ve_rubrik_json TEXT NOT NULL DEFAULT '{}'
+    )`
+  ).run();
+  await env.ROTALI_DB.prepare(
+    `CREATE INDEX IF NOT EXISTS idx_sorular_set_sira ON sorular (sinav_seti_id, sira_no ASC)`
+  ).run().catch(() => {});
+  isolateExamGenTablesReady = true;
+}
+
+function normalizeExamGrade(g) {
+  const s = String(g || "5").replace(/[^5-8]/g, "").slice(0, 1);
+  return ["5", "6", "7", "8"].includes(s) ? s : "5";
+}
+
+function buildSmartExamPrompt(opts) {
+  const grade = normalizeExamGrade(opts.grade);
+  const programLabel = grade === "8"
+    ? "MEB Fen Bilimleri Öğretim Programı (8. Sınıf LGS)"
+    : `Türkiye Yüzyılı Maarif Modeli (TYMM - ${grade}. Sınıf)`;
+  const mode = opts.soruTipi === "acik_uclu" ? "acik_uclu" : (opts.soruTipi === "karma" ? "karma" : "coktan_secme");
+  const totalCount = Math.min(30, Math.max(1, parseInt(opts.totalCount || 5, 10) || 5));
+  const outcomes = Array.isArray(opts.outcomes) ? opts.outcomes : [];
+  const styleText = String(opts.style || "dengeli").trim();
+  const diff = opts.difficulty || { kolay: 30, orta: 50, zor: 20 };
+  const manualDist = Array.isArray(opts.distribution) ? opts.distribution : [];
+
+  const outcomesBlock = outcomes.map((o, i) => {
+    const manualItem = manualDist.find(d => d.code === o.code);
+    const quota = manualItem && Number(manualItem.count) > 0 ? ` [HEDEF SORU ADEDİ: ${manualItem.count}]` : "";
+    return `${i + 1}. [${o.code}] ${o.text}${quota}`;
+  }).join("\n");
+
+  const typeRules = mode === "acik_uclu"
+    ? `Tüm sorular "acik_uclu" (açık uçlu, MEB ortak sınav formatında) olmalıdır.`
+    : mode === "karma"
+      ? `Soruların yaklaşık yarısı "coktan_secme", yarısı "acik_uclu" olmalıdır.`
+      : `Tüm sorular "coktan_secme" (4 şıklı: A, B, C, D) olmalıdır.`;
+
+  const extraSingle = opts.singleRegen
+    ? `\nTek bir soru yeniden üretiyorsun. Önceki soru şuydu (bundan farklı, daha özgün bir soru yaz): ${String(opts.previousQuestion || "").slice(0, 300)}\n`
+    : "";
+
+  return `Sen uzman bir Ortaokul Fen Bilimleri ölçme-değerlendirme yazarısın.
+Öğretim Programı: ${programLabel}
+Sınıf Düzeyi: ${grade}. Sınıf
+Ünite: ${String(opts.unit || "Seçili Ünite")}
+Toplam Soru Sayısı: ${totalCount}
+Zorluk Dağılımı Hedefi: Kolay %${Number(diff.kolay ?? 30)}, Orta %${Number(diff.orta ?? 50)}, Zor %${Number(diff.zor ?? 20)}
+Soru Tarzı: ${styleText}
+${typeRules}
+${extraSingle}
+Seçili Kazanımlar:
+${outcomesBlock}
+
+ZORUNLU PEDAGOJİK KURALLAR:
+1. TAM KAZANIM UYUMU: Her soru YALNIZCA yukarıdaki kazanım(lar) kapsamında olmalıdır. Üst sınıf kavramlarına asla taşma yapma (grade spillover yasağı).
+2. TÜRKÇE DİL KALİTESİ: Sade, net, bilimsel olarak hatasız, anlatım bozukluğu olmayan, ${grade}. sınıf seviyesine uygun Türkçe kullan.
+3. AÇIK UÇLU ("acik_uclu") KURALLARI:
+   - Ölçülebilir ve net soru kökü yaz.
+   - "tam_puan_cevabi" (ideal örnek cevap), "anahtar_kavramlar" (dizi) ve "puanlama_rubrigi" (kısmi puan kriterleri dizisi, örn. [{"kriter":"...","puan":5}]) alanlarını eksiksiz doldur.
+4. ÇOKTAN SEÇMELİ ("coktan_secme") KURALLARI:
+   - 4 seçenek (A, B, C, D) birbirine yakın uzunlukta, mantıklı ve kavram yanılgılarına dayalı çeldiricilerden oluşmalı.
+   - Doğru şıkta ipucu veren dil kalıpları ("hepsi", "daima", en uzun şık) kullanma.
+   - "dogru_secenek" ("A"|"B"|"C"|"D") ve "detayli_cozum" (doğru şıkkın gerekçesi + diğer şıkların neden elendiği) alanlarını eksiksiz doldur.
+5. Her soruda "kazanim_kodu" ve "zorluk" ("kolay"|"orta"|"zor") alanları bulunmalıdır.
+6. Yanıtı SADECE geçerli bir JSON nesnesi olarak döndür (markdown backtick ekleme!):
+
+{
+  "sorular": [
+    {
+      "sira_no": 1,
+      "soru_tipi": "coktan_secme",
+      "kazanim_kodu": "${outcomes[0]?.code || "FB." + grade + ".1.1"}",
+      "zorluk": "orta",
+      "soru_metni": "...",
+      "secenekler": { "A": "...", "B": "...", "C": "...", "D": "..." },
+      "dogru_secenek": "B",
+      "detayli_cozum": "...",
+      "tam_puan_cevabi": "",
+      "anahtar_kavramlar": [],
+      "puanlama_rubrigi": []
+    }
+  ]
+}`;
+}
+
+function parseJsonObjectLoose(rawText) {
+  const s = String(rawText || "").trim().replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```$/i, "").trim();
+  try { return JSON.parse(s); } catch {}
+  const first = s.indexOf("{");
+  const last = s.lastIndexOf("}");
+  if (first >= 0 && last > first) {
+    return JSON.parse(s.slice(first, last + 1));
+  }
+  throw new Error("Yapay zekâ yanıtı geçerli JSON formatında okunamadı.");
+}
+
+async function callGeminiStructured(env, prompt) {
+  const apiKey = String(env.GEMINI_API_KEY || "").trim();
+  if (!apiKey) {
+    const err = new Error("GEMINI_API_KEY sunucu ortam değişkeni henüz tanımlanmamış. Yönetici panelinde Cloudflare Worker sırrı olarak eklenmesi gerekir.");
+    err.statusCode = 503;
+    err.code = "GEMINI_API_KEY_MISSING";
+    throw err;
+  }
+  const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+  let lastErr = null;
+  for (const model of models) {
+    try {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.45,
+            responseMimeType: "application/json"
+          }
+        })
+      });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => "");
+        lastErr = new Error(`Gemini API hatası (${model} HTTP ${res.status}): ${txt.slice(0, 220)}`);
+        continue;
+      }
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+      if (!rawText) {
+        lastErr = new Error(`Gemini boş yanıt döndürdü (${model}).`);
+        continue;
+      }
+      return { parsed: parseJsonObjectLoose(rawText), model };
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  const outErr = lastErr || new Error("Soru üretim servisine şu anda ulaşılamıyor.");
+  outErr.statusCode = outErr.statusCode || 502;
+  throw outErr;
+}
+
+function normalizeGeneratedQuestions(list, fallbackType, outcomes) {
+  const arr = Array.isArray(list) ? list : [];
+  const defaultCode = outcomes?.[0]?.code || "";
+  return arr.map((q, idx) => {
+    const qType = (q.soru_tipi === "acik_uclu" || q.soru_tipi === "coktan_secme")
+      ? q.soru_tipi
+      : (fallbackType === "acik_uclu" ? "acik_uclu" : "coktan_secme");
+    const zorluk = ["kolay", "orta", "zor"].includes(String(q.zorluk || "").toLowerCase())
+      ? String(q.zorluk).toLowerCase()
+      : "orta";
+    const sec = qType === "coktan_secme" ? {
+      A: String(q.secenekler?.A || ""),
+      B: String(q.secenekler?.B || ""),
+      C: String(q.secenekler?.C || ""),
+      D: String(q.secenekler?.D || "")
+    } : {};
+    const dogru = qType === "coktan_secme"
+      ? (["A", "B", "C", "D"].includes(String(q.dogru_secenek || "").toUpperCase()) ? String(q.dogru_secenek).toUpperCase() : "A")
+      : "";
+    return {
+      id: q.id || `q-${Date.now()}-${idx + 1}-${crypto.randomUUID().slice(0, 6)}`,
+      sira_no: idx + 1,
+      soru_tipi: qType,
+      kazanim_kodu: String(q.kazanim_kodu || defaultCode).trim(),
+      zorluk,
+      soru_metni: String(q.soru_metni || "").trim(),
+      secenekler: sec,
+      cevap_metni: qType === "acik_uclu" ? String(q.tam_puan_cevabi || q.cevap_metni || "").trim() : dogru,
+      cozum_ve_rubrik: qType === "acik_uclu"
+        ? {
+            tam_puan_cevabi: String(q.tam_puan_cevabi || q.cevap_metni || "").trim(),
+            anahtar_kavramlar: Array.isArray(q.anahtar_kavramlar) ? q.anahtar_kavramlar.map(String) : [],
+            puanlama_rubrigi: Array.isArray(q.puanlama_rubrigi) ? q.puanlama_rubrigi : []
+          }
+        : {
+            dogru_secenek: dogru,
+            detayli_cozum: String(q.detayli_cozum || "").trim()
+          }
+    };
+  }).filter(q => q.soru_metni.length > 0);
+}
+
+async function handleExamGenerator(request, env, ctx, url) {
+  if (request.method === "OPTIONS") return jsonResp({ ok: true }, 200);
+  await ensureExamGeneratorTables(env);
+
+  const hasProdSecret = Boolean(env && (env.ADMIN_AUTH_SECRET || env.GITHUB_TOKEN));
+  const checkAdmin = async () => {
+    if (!hasProdSecret) return { ok: true };
+    return verifyAdminFileAccess(request, env);
+  };
+
+  if (request.method === "GET") {
+    const action = String(url.searchParams.get("action") || "list_published").trim();
+
+    if (action === "list_published") {
+      const grade = url.searchParams.get("grade") || "";
+      const category = url.searchParams.get("category") || "";
+      const parts = ["durum = 'yayinda'"];
+      const params = [];
+      if (grade) { parts.push("sinif = ?"); params.push(normalizeExamGrade(grade)); }
+      if (category === "test" || category === "yazili") { parts.push("kategori = ?"); params.push(category); }
+      const rows = await env.ROTALI_DB.prepare(
+        `SELECT * FROM sinav_setleri WHERE ${parts.join(" AND ")} ORDER BY guncelleme_tarihi DESC`
+      ).bind(...params).all();
+      return jsonResp({ ok: true, exams: rows.results || [] });
+    }
+
+    if (action === "get_exam") {
+      const id = String(url.searchParams.get("id") || "").trim();
+      if (!id) return jsonResp({ ok: false, error: "Sınav kimliği gerekli." }, 400);
+      const exam = await env.ROTALI_DB.prepare(`SELECT * FROM sinav_setleri WHERE id = ? LIMIT 1`).bind(id).first();
+      if (!exam) return jsonResp({ ok: false, error: "Sınav bulunamadı." }, 404);
+      if (exam.durum !== "yayinda") {
+        const auth = await checkAdmin();
+        if (!auth.ok) return jsonResp({ ok: false, error: "Bu taslak yalnızca yönetici tarafından görüntülenebilir." }, 403);
+      }
+      const qRes = await env.ROTALI_DB.prepare(
+        `SELECT * FROM sorular WHERE sinav_seti_id = ? ORDER BY sira_no ASC`
+      ).bind(id).all();
+      const sorular = (qRes.results || []).map(r => {
+        let secenekler = {}, cozumVeRubrik = {};
+        try { secenekler = JSON.parse(r.secenekler_json || "{}"); } catch {}
+        try { cozumVeRubrik = JSON.parse(r.cozum_ve_rubrik_json || "{}"); } catch {}
+        return {
+          id: r.id,
+          sinav_seti_id: r.sinav_seti_id,
+          sira_no: r.sira_no,
+          soru_tipi: r.soru_tipi,
+          kazanim_kodu: r.kazanim_kodu,
+          zorluk: r.zorluk,
+          soru_metni: r.soru_metni,
+          secenekler,
+          cevap_metni: r.cevap_metni,
+          cozum_ve_rubrik: cozumVeRubrik
+        };
+      });
+      return jsonResp({ ok: true, exam, sorular });
+    }
+
+    if (action === "list_all" || action === "list_kazanimlar") {
+      const auth = await checkAdmin();
+      if (!auth.ok) return jsonResp({ ok: false, error: auth.error || "Yönetici yetkisi gerekli." }, auth.status || 401);
+      if (action === "list_kazanimlar") {
+        const grade = url.searchParams.get("grade") || "";
+        const q = grade
+          ? await env.ROTALI_DB.prepare(`SELECT * FROM kazanimlar WHERE sinif = ? ORDER BY kod ASC`).bind(normalizeExamGrade(grade)).all()
+          : await env.ROTALI_DB.prepare(`SELECT * FROM kazanimlar ORDER BY sinif ASC, kod ASC`).all();
+        return jsonResp({ ok: true, kazanimlar: q.results || [] });
+      }
+      const rows = await env.ROTALI_DB.prepare(`SELECT * FROM sinav_setleri ORDER BY guncelleme_tarihi DESC`).all();
+      const qCounts = await env.ROTALI_DB.prepare(`SELECT sinav_seti_id, COUNT(*) AS cnt FROM sorular GROUP BY sinav_seti_id`).all();
+      const cntMap = {};
+      for (const c of (qCounts.results || [])) cntMap[c.sinav_seti_id] = Number(c.cnt || 0);
+      const exams = (rows.results || []).map(r => ({ ...r, soru_sayisi: cntMap[r.id] || 0 }));
+      return jsonResp({ ok: true, exams, aiConfigured: Boolean(env && env.GEMINI_API_KEY) });
+    }
+
+    return jsonResp({ ok: false, error: "Bilinmeyen GET işlemi." }, 400);
+  }
+
+  if (request.method === "POST") {
+    const auth = await checkAdmin();
+    if (!auth.ok) return jsonResp({ ok: false, error: auth.error || "Yönetici yetkisi gerekli." }, auth.status || 401);
+
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") return jsonResp({ ok: false, error: "Geçersiz JSON isteği." }, 400);
+    const action = String(body.action || "").trim();
+
+    if (action === "save_kazanim") {
+      const sinif = normalizeExamGrade(body.sinif);
+      const unite = String(body.unite || "").trim().slice(0, 160);
+      const kod = String(body.kod || "").trim().slice(0, 40);
+      const metin = String(body.metin || "").trim().slice(0, 500);
+      if (!unite || !kod || !metin) return jsonResp({ ok: false, error: "Ünite, kazanım kodu ve metni zorunludur." }, 400);
+      const id = String(body.id || `kaz-${sinif}-${kod.replace(/[^a-zA-Z0-9.-]/g, "_")}`).slice(0, 100);
+      const now = new Date().toISOString();
+      await env.ROTALI_DB.prepare(
+        `INSERT OR REPLACE INTO kazanimlar (id, sinif, unite, kod, metin, olusturma_tarihi) VALUES (?, ?, ?, ?, ?, ?)`
+      ).bind(id, sinif, unite, kod, metin, now).run();
+      return jsonResp({ ok: true, kazanim: { id, sinif, unite, kod, metin, olusturma_tarihi: now } });
+    }
+
+    if (action === "delete_kazanim") {
+      const id = String(body.id || "").trim();
+      if (!id) return jsonResp({ ok: false, error: "Silinecek kazanım kimliği gerekli." }, 400);
+      await env.ROTALI_DB.prepare(`DELETE FROM kazanimlar WHERE id = ?`).bind(id).run();
+      return jsonResp({ ok: true, deletedId: id });
+    }
+
+    if (action === "generate_questions" || action === "regenerate_question") {
+      const outcomes = Array.isArray(body.outcomes) ? body.outcomes.filter(o => o && o.code && o.text) : [];
+      if (outcomes.length === 0) {
+        return jsonResp({ ok: false, error: "Lütfen en az bir kazanım seçiniz." }, 400);
+      }
+      const isSingle = action === "regenerate_question";
+      const prompt = buildSmartExamPrompt({
+        grade: body.grade,
+        unit: body.unit,
+        soruTipi: body.soruTipi || (body.kategori === "yazili" ? "acik_uclu" : "coktan_secme"),
+        totalCount: isSingle ? 1 : body.totalCount,
+        difficulty: body.difficulty,
+        style: body.style,
+        outcomes,
+        distribution: body.distribution,
+        singleRegen: isSingle,
+        previousQuestion: body.previousQuestion
+      });
+      const { parsed, model } = await callGeminiStructured(env, prompt);
+      const fallbackType = body.soruTipi === "acik_uclu" || body.kategori === "yazili" ? "acik_uclu" : "coktan_secme";
+      const sorular = normalizeGeneratedQuestions(parsed?.sorular || parsed?.questions || [], fallbackType, outcomes);
+      if (sorular.length === 0) {
+        return jsonResp({ ok: false, error: "Yapay zekâ geçerli soru üretemedi. Lütfen tekrar deneyin." }, 502);
+      }
+      return jsonResp({ ok: true, model, sorular });
+    }
+
+    if (action === "save_exam") {
+      const baslik = String(body.baslik || "").trim().slice(0, 180);
+      const aciklama = String(body.aciklama || "").trim().slice(0, 600);
+      const kategori = body.kategori === "yazili" ? "yazili" : "test";
+      const sinif = normalizeExamGrade(body.sinif);
+      const unite = String(body.unite || "").trim().slice(0, 180);
+      const durum = body.durum === "yayinda" ? "yayinda" : "taslak";
+      const rawQuestions = Array.isArray(body.sorular) ? body.sorular : [];
+      if (!baslik) return jsonResp({ ok: false, error: "Sınav/çalışma başlığı zorunludur." }, 400);
+      if (rawQuestions.length === 0) return jsonResp({ ok: false, error: "Kaydetmek için en az 1 soru bulunmalıdır." }, 400);
+
+      const now = new Date().toISOString();
+      const id = String(body.id || `smx-${Date.now()}-${crypto.randomUUID().slice(0, 6)}`).replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 80);
+      const existing = await env.ROTALI_DB.prepare(`SELECT olusturma_tarihi, material_id FROM sinav_setleri WHERE id = ? LIMIT 1`).bind(id).first();
+      const createdAt = existing?.olusturma_tarihi || now;
+      const materialId = existing?.material_id || `mat-smx-${id}`;
+
+      await env.ROTALI_DB.prepare(
+        `INSERT OR REPLACE INTO sinav_setleri (id, baslik, aciklama, kategori, sinif, unite, durum, ayarlar_json, material_id, olusturma_tarihi, guncelleme_tarihi)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ).bind(id, baslik, aciklama, kategori, sinif, unite, durum, JSON.stringify(body.ayarlar || {}), materialId, createdAt, now).run();
+
+      await env.ROTALI_DB.prepare(`DELETE FROM sorular WHERE sinav_seti_id = ?`).bind(id).run();
+      for (let i = 0; i < rawQuestions.length; i++) {
+        const q = rawQuestions[i] || {};
+        const qId = String(q.id || `q-${id}-${i + 1}`).slice(0, 100);
+        const qType = q.soru_tipi === "acik_uclu" ? "acik_uclu" : "coktan_secme";
+        const zorluk = ["kolay", "orta", "zor"].includes(String(q.zorluk || "").toLowerCase()) ? String(q.zorluk).toLowerCase() : "orta";
+        const secJson = JSON.stringify(q.secenekler || {});
+        const crObj = q.cozum_ve_rubrik || {};
+        const crJson = JSON.stringify(crObj);
+        const cevapMetni = qType === "acik_uclu"
+          ? String(crObj.tam_puan_cevabi || q.cevap_metni || "")
+          : String(crObj.dogru_secenek || q.cevap_metni || "");
+        await env.ROTALI_DB.prepare(
+          `INSERT INTO sorular (id, sinav_seti_id, sira_no, soru_tipi, kazanim_kodu, zorluk, soru_metni, secenekler_json, cevap_metni, cozum_ve_rubrik_json)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        ).bind(qId, id, i + 1, qType, String(q.kazanim_kodu || ""), zorluk, String(q.soru_metni || ""), secJson, cevapMetni, crJson).run();
+      }
+
+      // Yayınlandığında materials tablosuna güvenli upsert (sekme sayaç rozetini dinamik günceller!)
+      if (durum === "yayinda") {
+        const targetCategory = kategori === "yazili" ? "denemeler" : "soru-bankasi";
+        const matObj = {
+          id: materialId,
+          grade: sinif,
+          category: targetCategory,
+          targetSection: targetCategory,
+          unit: unite || `${sinif}. Sınıf Genel`,
+          title: baslik,
+          desc: aciklama || `${rawQuestions.length} soruluk ${kategori === "yazili" ? "MEB formatında açık uçlu yazılıya hazırlık" : "kazanım bazlı çoktan seçmeli test"}.`,
+          description: aciklama || "",
+          format: "AKILLI-SINAV",
+          fileUrl: `#smart-exam/${id}`,
+          smartExamId: id,
+          smartExamCategory: kategori,
+          questionCount: rawQuestions.length,
+          visibility: "public",
+          tags: [kategori === "yazili" ? "yaziliya-hazirlik" : "test-deneme", "akilli-sinav"],
+          createdAt,
+          updatedAt: now
+        };
+        await upsertMaterialsInD1(env, [matObj], { isEdit: Boolean(existing?.material_id), reason: "smart-exam-publish" });
+      } else {
+        // Taslağa çekildiyse mevcut materyal kartını gizle/kaldır
+        await env.ROTALI_DB.prepare(`DELETE FROM materials WHERE id = ?`).bind(materialId).run().catch(() => {});
+      }
+
+      return jsonResp({ ok: true, id, materialId, durum, kategori, sinif, soru_sayisi: rawQuestions.length, guncelleme_tarihi: now });
+    }
+
+    if (action === "delete_exam") {
+      const id = String(body.id || "").trim();
+      if (!id) return jsonResp({ ok: false, error: "Silinecek sınav kimliği gerekli." }, 400);
+      const existing = await env.ROTALI_DB.prepare(`SELECT material_id FROM sinav_setleri WHERE id = ? LIMIT 1`).bind(id).first();
+      await env.ROTALI_DB.prepare(`DELETE FROM sorular WHERE sinav_seti_id = ?`).bind(id).run();
+      await env.ROTALI_DB.prepare(`DELETE FROM sinav_setleri WHERE id = ?`).bind(id).run();
+      if (existing?.material_id) {
+        await env.ROTALI_DB.prepare(`DELETE FROM materials WHERE id = ?`).bind(existing.material_id).run().catch(() => {});
+      }
+      return jsonResp({ ok: true, deletedId: id });
+    }
+
+    return jsonResp({ ok: false, error: "Bilinmeyen POST işlemi." }, 400);
+  }
+
+  return jsonResp({ ok: false, error: "Method not allowed" }, 405);
+}
+
+// ----------------------------------------------------------------------------
 // API ROUTER (/api/*)
 // ----------------------------------------------------------------------------
 async function handleApi(request, env, ctx, url) {
@@ -3941,6 +4394,9 @@ async function handleApi(request, env, ctx, url) {
     }
     if (route === "tubitak-pool") {
       return await handleTubitakPool(request, env, ctx, url, secret);
+    }
+    if (route === "exam-generator") {
+      return await handleExamGenerator(request, env, ctx, url);
     }
 
     return jsonResp({ ok: false, error: "Bilinmeyen API uç noktası: " + route }, 404);

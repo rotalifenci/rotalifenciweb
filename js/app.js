@@ -1728,11 +1728,14 @@ function matchesSubTabCategory(item, subTab) {
     if (target === "etkinlikler") {
         return itemCat === "etkinlikler" || itemCat === "etkinlik" || itemCat === "foy";
     }
-        if (target === "soru-bankasi") {
-        // Kullanıcı talimatı: Yaprak test / Test / Deneme bölümündeki tüm içerikler kaldırıldı, tüm sınav ve test içerikleri sadece Yazılıya Hazırlık bölümünde gösterilir.
+    const isSmartExam = Boolean(item.smartExamId || String(item.format || "").toUpperCase() === "AKILLI-SINAV" || String(item.fileUrl || "").startsWith("#smart-exam/"));
+    if (target === "soru-bankasi") {
+        // Akıllı Sınav Üretici tarafından TEST / DENEME sekmesine yayınlanan içerikler gösterilir; mevcut davranış korunur.
+        if (isSmartExam) return itemCat === "soru-bankasi";
         return false;
     }
     if (target === "denemeler") {
+        if (isSmartExam) return itemCat === "denemeler";
         return itemCat === "denemeler" || itemCat === "deneme" || itemCat === "soru-bankasi" || itemCat === "test" || itemCat === "yaprak-test" || format.includes("açık uçlu") || format.includes("yaprak test") || format.includes("yazılı") || format.includes("test") || format.includes("sınav");
     }
     if (target === "egitsel-oyunlar" || target === "oyunlar") {
@@ -11989,6 +11992,9 @@ function updateAdminNavUI() {
                         <a href="yaprak-test.html" target="_blank" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer border border-indigo-500 whitespace-nowrap" title="📝 Rotalı Fenci Soru Hazırlama Portalı (Yönetici)">
                             <i class="fa-solid fa-file-pen text-amber-300"></i> <span>Soru Hazırlama</span>
                         </a>
+                        <button type="button" onclick="if (window.RotaliSmartExam) RotaliSmartExam.openAdminModal()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer border border-emerald-500 whitespace-nowrap" title="✨ Kazanım Bazlı Akıllı Soru ve Sınav Üretici (Yönetici)">
+                            <i class="fa-solid fa-wand-magic-sparkles text-amber-200"></i> <span>Soru / Sınav Üretici</span>
+                        </button>
                         <button type="button" onclick="if (window.RotaliCloud) RotaliCloud.openSettingsModal()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-indigo-100 font-black text-xs flex items-center gap-1.5 shadow-sm transition-all border border-indigo-700/60 active:scale-95 cursor-pointer whitespace-nowrap" title="☁️ Supabase Bulut Veritabanı ve Depolama Ayarları">
                             <i class="fa-solid fa-cloud"></i> <span>Bulut Ayarları</span>
                         </button>
@@ -12030,6 +12036,9 @@ function updateAdminNavUI() {
                     <a href="yaprak-test.html" target="_blank" class="block px-4 py-3 rounded-2xl text-base font-black tracking-wider uppercase text-white bg-indigo-600 hover:bg-indigo-700 flex items-center gap-2.5 shadow-md">
                         <i class="fa-solid fa-file-pen text-amber-300 text-lg"></i> <span>📝 ROTALI FENCİ SORU HAZIRLAMA</span>
                     </a>
+                    <button type="button" onclick="if (window.RotaliSmartExam) RotaliSmartExam.openAdminModal()" class="w-full text-left px-4 py-3 rounded-2xl text-base font-black tracking-wider uppercase text-white bg-emerald-600 hover:bg-emerald-700 flex items-center gap-2.5 shadow-md cursor-pointer">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-200 text-lg"></i> <span>SORU / SINAV ÜRETİCİ</span>
+                    </button>
                     <button type="button" onclick="triggerUploadModal('5', 'ders-notu')" class="w-full text-left px-4 py-3 rounded-2xl text-base font-black tracking-wider uppercase text-white bg-blue-600 hover:bg-blue-700 flex items-center gap-2.5 shadow-md cursor-pointer">
                         <i class="fa-solid fa-plus text-lg"></i> <span>YENİ MATERYAL EKLE</span>
                     </button>
@@ -15975,6 +15984,13 @@ async function openOrDownloadMaterial(id, fallbackUrl = "#", fileName = "materya
         if (found.fileName && found.fileName !== "materyal.pdf") fileName = found.fileName;
         if (found.fileUrl && found.fileUrl !== "#" && found.fileUrl !== "") fallbackUrl = found.fileUrl;
         if (found.format && !format) format = found.format;
+    }
+
+    // Akıllı Sınav / Yazılıya Hazırlık doğrudan öğrenci ve akıllı tahta ekranını açar
+    const smartExamId = (found && found.smartExamId) || (String(fallbackUrl || "").startsWith("#smart-exam/") ? String(fallbackUrl).slice("#smart-exam/".length) : "");
+    if (smartExamId && window.RotaliSmartExam && typeof window.RotaliSmartExam.openViewer === "function") {
+        window.RotaliSmartExam.openViewer(smartExamId);
+        return;
     }
 
     let checkFormat = String((found && found.format) || format || "").toUpperCase();
