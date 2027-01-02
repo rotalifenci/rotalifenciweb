@@ -369,12 +369,12 @@ def parse_docx(docx_path: Path):
             src_refs = []
             raw_lines = [ln.strip() for ln in c2_text.splitlines() if ln.strip()]
 
-            # Format A (01): "Kaynak N · <bölüm/sayfa>\nBul: <ifade>"
-            if any(re.match(r"^Kaynak\s+\d+\s*[·•\-]", ln) for ln in raw_lines):
+            # Format A (01/06/07/08/09/10): "Kaynak N [·•-] <bölüm/sayfa>\n(Bul|Ara): <ifade>"
+            if any(re.match(r"^Kaynak\s+\d+\b", ln) for ln in raw_lines):
                 link_idx = 0
                 cur_ref = None
                 for ln in raw_lines:
-                    km = re.match(r"Kaynak\s+(\d+)\s*[·•\-]\s*(.+?)(?:Bul:\s*(.+))?$", ln)
+                    km = re.match(r"^Kaynak\s+(\d+)(?:\s*[·•\-]\s*(.*?))?(?:\s*(?:Bul|Ara):\s*(.+))?$", ln)
                     if km:
                         if cur_ref:
                             src_refs.append(cur_ref)
@@ -388,7 +388,7 @@ def parse_docx(docx_path: Path):
                             link_idx += 1
                         cur_ref = {
                             "kaynakNo": s_no,
-                            "bolumSayfa": detail.replace("Bul:", "").strip(),
+                            "bolumSayfa": detail.replace("Bul:", "").strip() or (lk_obj["text"] if lk_obj else f"Kaynak {s_no}"),
                             "sayfaNo": sm.group(1) if sm else "",
                             "pdfSayfaNo": pm.group(1) if pm else "",
                             "aramaIfadesi": bul_inline,

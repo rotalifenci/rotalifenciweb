@@ -1,51 +1,179 @@
 {
-  "updatedAt": "2027-01-02T12:07:28",
-  "lastImport": {
-    "fileName": "04_Gok_Medrese_Vakif_Muzesi.docx",
-    "monumentId": "gok-medrese",
-    "eserNo": "04",
-    "eserAdi": "Gök Medrese Vakıf Müzesi",
-    "matchKind": "EXACT",
-    "matchScore": 100,
-    "infoCategoriesCount": 12,
-    "totalSectionsWithRefs": 13,
-    "sourcesCount": 11,
-    "tablesCount": 3,
-    "mappingsCount": 34,
-    "hyperlinksCount": 67,
-    "uniqueUrlsCount": 23,
-    "controlNotesCount": 1,
-    "shortAudioStatus": "tamamlandi",
-    "shortAudioFile": "assets/audio/eserler/04/04_gok_medrese_vakif_muzesi_kisa.mp3",
-    "shortAudioSec": 27.72,
-    "shortAudioTech": {
-      "bytes": 166320,
-      "durationSec": 27.72,
-      "sampleRateHz": 24000,
-      "bitrateKbps": 48,
-      "channels": 1,
-      "mode": "mono"
-    },
-    "longAudioFile": "assets/audio/eserler/04/04_gok_medrese_vakif_muzesi_detayli.mp3",
-    "longAudioSec": 66.26,
-    "longAudioTech": {
-      "bytes": 397584,
-      "durationSec": 66.26,
-      "sampleRateHz": 24000,
-      "bitrateKbps": 48,
-      "channels": 1,
-      "mode": "mono"
-    },
-    "observationsCount": 3,
-    "questionsCount": 5,
-    "modelHotspotsCount": 0,
-    "errors": []
-  },
+  "updatedAt": "2027-01-02T14:39:17",
+  "lastBatch": "01–10 DOCX integration (05–08, 10 matched to 38-monument list; 09 Sivas Kalesi added to content DB)",
   "summary": {
-    "totalMonuments": 38,
-    "importedCount": 4,
-    "audioReadyCount": 4
+    "totalActiveMonuments": 38,
+    "contentDbCount": 10,
+    "audioReadyCount": 4,
+    "extraDbRecordsNotIn38": [
+      "sivas-kalesi"
+    ]
   },
+  "batchDetails": [
+    {
+      "file": "01_Divrigi_Ulu_Cami_.docx",
+      "monumentId": "divrigi-ulu-camii",
+      "action": "korundu_dogrulandi",
+      "sections": 13,
+      "sources": 15,
+      "mappings": 30,
+      "links": 63,
+      "matchesExisting": true,
+      "unresolvedRefs": 0,
+      "emptyRows": 0
+    },
+    {
+      "file": "02_Cifte_Minareli_Medrese.docx",
+      "monumentId": "cifte-minareli-medrese",
+      "action": "korundu_dogrulandi",
+      "sections": 13,
+      "sources": 12,
+      "mappings": 25,
+      "links": 53,
+      "matchesExisting": true,
+      "unresolvedRefs": 0,
+      "emptyRows": 0
+    },
+    {
+      "file": "03_Sivas_Ulu_Camii.docx",
+      "monumentId": "sivas-ulu-camii",
+      "action": "korundu_dogrulandi",
+      "sections": 13,
+      "sources": 13,
+      "mappings": 25,
+      "links": 57,
+      "matchesExisting": true,
+      "unresolvedRefs": 0,
+      "emptyRows": 0
+    },
+    {
+      "file": "04_Gok_Medrese_Vakif_Muzesi.docx",
+      "monumentId": "gok-medrese",
+      "action": "korundu_dogrulandi",
+      "sections": 13,
+      "sources": 11,
+      "mappings": 34,
+      "links": 67,
+      "matchesExisting": true,
+      "unresolvedRefs": 0,
+      "emptyRows": 0
+    },
+    {
+      "file": "05_Buruciye_Medresesi.docx",
+      "monumentId": "buruciye-medresesi",
+      "eserNo": "05",
+      "eserAdi": "Buruciye Medresesi",
+      "action": "guncellendi_icerik_db",
+      "sections": 13,
+      "sources": 9,
+      "mappings": 34,
+      "links": 51,
+      "uniqueUrls": 18,
+      "controlNotes": 1,
+      "unresolvedRefs": 0,
+      "emptyRows": 0,
+      "missingFields": [
+        "mimar",
+        "ses_mp3"
+      ]
+    },
+    {
+      "file": "06_Kursunlu_Hamam.docx",
+      "monumentId": "kursunlu-hamam",
+      "eserNo": "06",
+      "eserAdi": "Kurşunlu Hamam",
+      "action": "guncellendi_icerik_db",
+      "sections": 13,
+      "sources": 10,
+      "mappings": 36,
+      "links": 46,
+      "uniqueUrls": 16,
+      "controlNotes": 1,
+      "unresolvedRefs": 0,
+      "emptyRows": 0,
+      "missingFields": [
+        "mimar",
+        "ses_mp3"
+      ]
+    },
+    {
+      "file": "07_Sivas_Ataturk_ve_Kongre_Muzesi.docx",
+      "monumentId": "ataturk-kongre-muzesi",
+      "eserNo": "07",
+      "eserAdi": "Sivas Atatürk ve Kongre Müzesi",
+      "action": "guncellendi_icerik_db",
+      "sections": 13,
+      "sources": 9,
+      "mappings": 40,
+      "links": 49,
+      "uniqueUrls": 22,
+      "controlNotes": 1,
+      "unresolvedRefs": 0,
+      "emptyRows": 0,
+      "missingFields": [
+        "mimar",
+        "ses_mp3"
+      ]
+    },
+    {
+      "file": "08_Sifaiye_Medresesi.docx",
+      "monumentId": "sifaiye-medresesi",
+      "eserNo": "08",
+      "eserAdi": "Şifaiye Medresesi",
+      "action": "guncellendi_icerik_db",
+      "sections": 13,
+      "sources": 13,
+      "mappings": 42,
+      "links": 55,
+      "uniqueUrls": 22,
+      "controlNotes": 1,
+      "unresolvedRefs": 0,
+      "emptyRows": 0,
+      "missingFields": [
+        "mimar",
+        "ses_mp3"
+      ]
+    },
+    {
+      "file": "09_Sivas_Kalesi.docx",
+      "monumentId": "sivas-kalesi",
+      "eserNo": "09",
+      "eserAdi": "Sivas Kalesi (Topraktepe)",
+      "action": "yeni_eklendi_icerik_db",
+      "sections": 13,
+      "sources": 8,
+      "mappings": 37,
+      "links": 48,
+      "uniqueUrls": 20,
+      "controlNotes": 3,
+      "unresolvedRefs": 0,
+      "emptyRows": 0,
+      "missingFields": [
+        "mimar",
+        "ses_mp3"
+      ]
+    },
+    {
+      "file": "10_Egri_Kopru.docx",
+      "monumentId": "egri-kopru",
+      "eserNo": "09",
+      "eserAdi": "Eğri Köprü",
+      "action": "guncellendi_icerik_db",
+      "sections": 13,
+      "sources": 8,
+      "mappings": 36,
+      "links": 48,
+      "uniqueUrls": 18,
+      "controlNotes": 3,
+      "unresolvedRefs": 0,
+      "emptyRows": 0,
+      "missingFields": [
+        "tescil",
+        "mimar",
+        "ses_mp3"
+      ]
+    }
+  ],
   "progressTable": [
     {
       "eserNo": "01",
@@ -101,11 +229,11 @@
       "eserAdi": "Buruciye Medresesi",
       "ilce": "Merkez",
       "tur": "Medrese",
-      "durum": "Belge bekleniyor",
+      "durum": "Belge aktarıldı (ses bekleniyor)",
       "kisaSesSuresi": null,
       "detayliSesSuresi": null,
-      "kaynakSayisi": 0,
-      "eslestirmeSayisi": 0
+      "kaynakSayisi": 9,
+      "eslestirmeSayisi": 34
     },
     {
       "eserNo": "06",
@@ -113,11 +241,11 @@
       "eserAdi": "Kurşunlu Hamam",
       "ilce": "Merkez",
       "tur": "Hamam",
-      "durum": "Belge bekleniyor",
+      "durum": "Belge aktarıldı (ses bekleniyor)",
       "kisaSesSuresi": null,
       "detayliSesSuresi": null,
-      "kaynakSayisi": 0,
-      "eslestirmeSayisi": 0
+      "kaynakSayisi": 10,
+      "eslestirmeSayisi": 36
     },
     {
       "eserNo": "07",
@@ -125,11 +253,11 @@
       "eserAdi": "Sivas Atatürk ve Kongre Müzesi",
       "ilce": "Merkez",
       "tur": "Müze",
-      "durum": "Belge bekleniyor",
+      "durum": "Belge aktarıldı (ses bekleniyor)",
       "kisaSesSuresi": null,
       "detayliSesSuresi": null,
-      "kaynakSayisi": 0,
-      "eslestirmeSayisi": 0
+      "kaynakSayisi": 9,
+      "eslestirmeSayisi": 40
     },
     {
       "eserNo": "08",
@@ -137,11 +265,11 @@
       "eserAdi": "Şifaiye Medresesi",
       "ilce": "Merkez",
       "tur": "Medrese",
-      "durum": "Belge bekleniyor",
+      "durum": "Belge aktarıldı (ses bekleniyor)",
       "kisaSesSuresi": null,
       "detayliSesSuresi": null,
-      "kaynakSayisi": 0,
-      "eslestirmeSayisi": 0
+      "kaynakSayisi": 13,
+      "eslestirmeSayisi": 42
     },
     {
       "eserNo": "09",
@@ -149,11 +277,11 @@
       "eserAdi": "Eğri Köprü",
       "ilce": "Merkez",
       "tur": "Köprü",
-      "durum": "Belge bekleniyor",
+      "durum": "Belge aktarıldı (ses bekleniyor)",
       "kisaSesSuresi": null,
       "detayliSesSuresi": null,
-      "kaynakSayisi": 0,
-      "eslestirmeSayisi": 0
+      "kaynakSayisi": 8,
+      "eslestirmeSayisi": 36
     },
     {
       "eserNo": "10",

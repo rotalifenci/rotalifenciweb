@@ -285,8 +285,8 @@ window.EserBilgiPaneli = {
         <strong>Kaynak ${s.kaynakNo}:</strong> ${this._esc(s.kunye)}
         ${s.not ? `<div style="color:#64748b;font-size:10.5px;margin-top:2px;">• ${this._esc(s.not)}</div>` : ""}
         <div class="ebp-src-links">
-          ${s.url ? `<a href="${this._esc(s.url)}" target="_blank" rel="noopener">Kaynağı aç</a>` : ""}
-          ${s.pdfUrl ? `<a href="${this._esc(s.pdfUrl)}" target="_blank" rel="noopener">Tam metin PDF</a>` : ""}
+          ${s.url ? `<a href="${this._esc(s.url)}" target="_blank" rel="noopener noreferrer">Kaynağı aç</a>` : ""}
+          ${s.pdfUrl ? `<a href="${this._esc(s.pdfUrl)}" target="_blank" rel="noopener noreferrer">Tam metin PDF</a>` : ""}
         </div>
         ${s.destekledigiBilgiler?.length ? `<div style="color:#475569;font-size:10.5px;margin-top:3px;">Desteklediği bilgi sayısı: <b>${s.destekledigiBilgiler.length}</b></div>` : ""}
       </div>
@@ -296,7 +296,7 @@ window.EserBilgiPaneli = {
       const refs = (mp.kaynakReferanslari || []).map((r) => `
         <div style="margin-top:3px;">
           <b>Kaynak ${r.kaynakNo}</b> · ${this._esc(r.bolumSayfa)}
-          ${r.url ? ` <a href="${this._esc(r.url)}" target="_blank" rel="noopener" style="color:#1d4ed8;font-weight:700;">[Aç]</a>` : ""}
+          ${r.url ? ` <a href="${this._esc(r.url)}" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;font-weight:700;">[Aç]</a>` : ""}
           ${r.aramaIfadesi ? ` <button type="button" class="ebp-copy-btn" data-copy="${this._esc(r.aramaIfadesi)}">Bul: "${this._esc(r.aramaIfadesi)}" kopyala</button>` : ""}
         </div>
       `).join("");

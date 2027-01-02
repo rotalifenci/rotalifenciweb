@@ -716,8 +716,8 @@ window.KesifNoktalariSistemi = {
             ${s.not ? `<div style="color:#64748b;font-size:10.6px;margin-top:2px;">• ${this._esc(s.not)}</div>` : ""}
             <div class="kn-src-actions">
               <button type="button" class="kn-abtn" data-kn-src-audio="${s.audioPath}" style="min-height:26px;font-size:10.8px;">🔊 Dinle</button>
-              ${s.url ? `<a href="${this._esc(s.url)}" target="_blank" rel="noopener">Kaynağı aç</a>` : ""}
-              ${s.pdfUrl ? `<a href="${this._esc(s.pdfUrl)}" target="_blank" rel="noopener">Tam metin PDF</a>` : ""}
+              ${s.url ? `<a href="${this._esc(s.url)}" target="_blank" rel="noopener noreferrer">Kaynağı aç</a>` : ""}
+              ${s.pdfUrl ? `<a href="${this._esc(s.pdfUrl)}" target="_blank" rel="noopener noreferrer">Tam metin PDF</a>` : ""}
             </div>
           </div>
         `).join("")}</div>`

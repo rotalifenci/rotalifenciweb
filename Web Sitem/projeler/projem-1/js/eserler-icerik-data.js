@@ -1,4 +1,4 @@
-// Otomatik üretildi: scripts/import_eser_docx.py
+// Otomatik üretildi: scripts/integrate_01_10_dossiers.py
 // Kök ve Web Sitem/ aynası çift yazım ile eşit tutulur.
 
 window.ESER_SOZLUK = {
@@ -10418,6 +10418,12541 @@ window.ESERLER_ICERIK = {
     "kaynakDosyaSurumu": 2,
     "sonGuncellemeTarihi": "2027-01-02T12:07:28",
     "icerikKontrolDurumu": "dogrulandi_kismi_kaynak_denetimli"
+  },
+  "buruciye-medresesi": {
+    "id": "buruciye-medresesi",
+    "eserNo": "05",
+    "belgeSiraNo": "05",
+    "eserAdi": "Buruciye Medresesi",
+    "belgeBasligi": "05. Buruciye Medresesi",
+    "alternatifAdlar": [
+      "Hoca Mesut Medresesi"
+    ],
+    "eserTuru": "Medrese",
+    "il": "Sivas",
+    "ilce": "Merkez",
+    "donem": "13. yüzyıl (Anadolu Selçuklu Devleti — Sultan III. Gıyaseddin Keyhüsrev dönemi)",
+    "yapimTarihi": "1271 / 1271–1272 (Hicri 670)",
+    "alternatifYapimTarihleri": [
+      "1271 (Hicri 670 — Sivas Kültür Envanteri)",
+      "1271–1272 (Hicri 670 — TDV İslâm Ansiklopedisi)"
+    ],
+    "yaptiranlar": [
+      {
+        "rol": "Banisi",
+        "ad": "Muzaffer Burucerdi"
+      }
+    ],
+    "mimarlar": [],
+    "ustalar": [],
+    "merkeziVeriEslesmesi": true,
+    "kimlikKarti": {
+      "tamAd": "Buruciye Medresesi",
+      "alternatifAdlar": [
+        "Hoca Mesut Medresesi"
+      ],
+      "eserTuru": "Medrese",
+      "donem": "13. yüzyıl (Anadolu Selçuklu Devleti — Sultan III. Gıyaseddin Keyhüsrev dönemi)",
+      "yapimTarihiGorusleri": "1271 / 1271–1272 (Hicri 670)",
+      "yaptiranlar": "Muzaffer Burucerdi",
+      "mimar": "",
+      "ozgunMetin": "Buruciye Medresesi, Hoca Mesut Medresesi adıyla da bilinmektedir. 13. yüzyılda, Anadolu Selçuklu Sultanı III. Gıyaseddin Keyhüsrev döneminde Muzaffer Burucerdi tarafından yaptırılmıştır. Yapım kitabesinde Hicri 670 yılı yer almaktadır. Bu tarih bazı kaynaklarda 1271, bazı kaynaklarda 1271–1272 olarak verilmiştir. Mimarı bilinmemektedir."
+    },
+    "konumBilgileri": {
+      "il": "Sivas",
+      "ilce": "Merkez",
+      "acikAdres": "Eskikale Mahallesi, tarihî kent meydanı, Merkez/Sivas",
+      "ozgunMetin": "Sivas’ın Merkez ilçesinde, Eskikale Mahallesi’nde, tarihî kent meydanında yer almaktadır."
+    },
+    "yapilisAmaci": {
+      "ozgunMetin": "Bilimsel çalışmaların yapılması ve eğitim verilmesi amacıyla medrese olarak inşa edilmiştir. Uzun yıllar dönemin pozitif bilimlerinin okutulduğu bir eğitim kurumu olarak kullanılmıştır. Ana eyvanın iki yanındaki odalar kışlık dershane olarak düzenlenmiştir. Cumhuriyet döneminde müze olarak kullanılmış, daha sonra hediyelik eşya satış yerleri ve kafelere ev sahipliği yapmıştır. 2015 yılında Sivas İl Müftülüğüne tahsis edilmiş, Kur’an-ı Kerim, Arapça, Osmanlıca, hat, ebru ve tezhip gibi alanlarda eğitimler verilmiştir."
+    },
+    "mimariOzellikler": {
+      "ozgunMetin": "Medrese yaklaşık 30 × 36 metre boyutlarında, kareye yakın dikdörtgen ve simetrik bir plana göre yapılmıştır. Ortasında üstü açık bir avlu ve dört eyvan bulunmaktadır. Eyvan, bir tarafı avluya açık, üstü örtülü mekândır. Avlunun iki yanında sütunlu ve kemerli geçitler (revaklar), bunların arkasında öğrenci odaları yer almaktadır. Odalar beşik tonoz adı verilen kemerli tavanlarla örtülmüştür.\n\nAna giriş batı yönündedir. Ön cephede büyük taç kapı, iki yanında pencereler ve köşelerde kuleler bulunmaktadır. Giriş eyvanı kubbeyle örtülmüş, girişin solunda türbe, sağında mescit düzenlenmiştir. Ana eyvanın iki yanında üst bölümlere ulaşan merdivenler bulunmaktadır. Kaynaklarda kat sayısı farklı verilmiş; bazı bölümlerde asma kat bulunduğu belirtilmiştir."
+    },
+    "yapimMalzemeleri": {
+      "ozgunMetin": "Yapıda kesme taş, moloz taş, devşirme malzeme, tuğla ve çini kullanılmıştır. Ön cephe, eyvanlar ve revaklarda düzgün kesilmiş taşlar; yan duvarlarda moloz taş tercih edilmiştir. Sütun başlıklarında daha eski yapılardan alınarak yeniden kullanılan taş parçalarına yer verilmiştir. Türbenin kubbesinde ve kubbeye geçiş bölümlerinde tuğla ve çini kullanılmıştır."
+    },
+    "sanatsalOzellikler": {
+      "ozgunMetin": "Taş süslemeler özellikle taç kapıda yoğunlaşmıştır. Yıldızlar, geometrik şekiller, kıvrımlı rumi motifleri ve bitkisel desenler taşa işlenmiştir. Kapının iki yanındaki küçük nişlerin üzerinde daire biçimli süslemeler (rozetler) ve kabartmalar bulunmaktadır. Türbede mavi ve siyah çiniler, yıldız biçimli desenler ve çiniden yapılmış yazı kuşakları kullanılmıştır."
+    },
+    "kitabeler": {
+      "ozgunMetin": "Taç kapının üstündeki iki satırlık yapım kitabesi sülüs adı verilen yazı biçimiyle hazırlanmıştır. Kitabede Sultan III. Gıyaseddin Keyhüsrev, medreseyi yaptıran Muzaffer Burucerdi ve Hicri 670 tarihi belirtilmiştir. Giriş kapısının üzerindeki yazı kuşağına Âl-i İmrân suresinin 18. ve 19. ayetleri işlenmiştir. Taç kapının yan yüzlerinde ve daire biçimli süslemelerinde de yazılar bulunmaktadır. Türbedeki çini yazı kuşağında medreseyi yaptıran kişinin adı yer almaktadır."
+    },
+    "tarihselOlaylar": {
+      "ozgunMetin": "Medreseyi yaptıran Muzaffer Burucerdi’nin İran’ın Hemedan yakınlarındaki Burucird şehrinden geldiği kabul edilmektedir. Mezarı medresenin girişinin solundaki türbede bulunmaktadır. 1903 tarihli Sivas Salnamesi’nde (yıllık), medresenin Timur döneminde zarar gördüğü belirtilmiştir. Bu bilgi tarihî bir kayıtta yer alan anlatım olarak değerlendirilmiştir."
+    },
+    "kulturelOnemi": {
+      "ozgunMetin": "Buruciye Medresesi, Anadolu Selçuklu döneminin önemli eğitim yapılarından biridir. Medresedeki yazılı madalyonlarda vakıf düzenine ilişkin bilgiler bulunmaktadır. Bu kayıtlarda bir öğretmen (müderris), üç yardımcı öğretmen, otuz fıkıh âlimi, dört hafız, imam, müezzin ve kütüphane görevlisinden söz edilmiştir. Yapının taş ve çini süslemeleri dönemin sanat anlayışını yansıtmaktadır."
+    },
+    "restorasyonlar": {
+      "ozgunMetin": "Uzun süre bakımsız kalan medrese onarılarak yeniden kullanılabilir hâle getirilmiştir. 1956 yılında ölçüm ve çizim çalışmalarıyla başlayan kapsamlı koruma çalışmaları 1960’lı yıllarda sürdürülmüştür. Bu süreçte Vakıflar Genel Müdürlüğü ve Millî Eğitim Bakanlığına bağlı birimler görev almıştır. Daha sonra 2005 yılında zemin güçlendirme, su tahliye sistemi, elektrik tesisatı, kubbe örtüsü ve duvar onarımları yapılmıştır.\n\nSivas İl Özel İdaresi tarafından “Buruciye’de Usta Sesleri Yükseliyor” projesi kapsamında yeni restorasyon çalışmaları başlatıldığı duyurulmuştur."
+    },
+    "korumaStatusu": {
+      "ozgunMetin": "Sivas İl Kültür ve Turizm Müdürlüğünün kaydına göre 8 Temmuz 1977 tarihinde A-646 sayılı kararla tescil edilmiştir. Mülkiyeti Vakıflar Genel Müdürlüğüne aittir. Kültür envanterinde birinci derece anıtsal yapı olarak belirtilmiştir. 15 Nisan 2014 tarihinde “Anadolu Selçuklu Medreseleri” başlığı altında UNESCO Dünya Mirası Geçici Listesi’ne kültürel varlık olarak dahil edilmiştir.",
+      "unescoYili": 2014,
+      "unescoKayitNo": "5907",
+      "unescoDurumu": "UNESCO Dünya Mirası Geçici Listesi — Anadolu Selçuklu Medreseleri",
+      "tescilTarihi": "8 Temmuz 1977",
+      "tescilKararNo": "A-646",
+      "koruyucuKurumlar": [
+        "Vakıflar Genel Müdürlüğü (mülkiyet)"
+      ]
+    },
+    "ozgunOzellikler": {
+      "ozgunMetin": "Medresenin simetrik planı ve dengeli ön cephesi dikkat çekmektedir. Taç kapının üst kısmı, bal peteğini andıran on bir sıra mukarnasla (kademeli taş süsleme) yapılmıştır. Kapı çevresindeki bitkisel ve geometrik desenler ile türbedeki çini işçiliği eserin belirgin özelliklerindendir."
+    },
+    "akademikIcerik": {
+      "baslik": "05. Buruciye Medresesi",
+      "bolumler": {
+        "01": {
+          "num": "01",
+          "title": "Eserin Kimlik Kartı",
+          "text": "Buruciye Medresesi, Hoca Mesut Medresesi adıyla da bilinmektedir. 13. yüzyılda, Anadolu Selçuklu Sultanı III. Gıyaseddin Keyhüsrev döneminde Muzaffer Burucerdi tarafından yaptırılmıştır. Yapım kitabesinde Hicri 670 yılı yer almaktadır. Bu tarih bazı kaynaklarda 1271, bazı kaynaklarda 1271–1272 olarak verilmiştir. Mimarı bilinmemektedir.",
+          "paragraphs": [
+            {
+              "text": "Buruciye Medresesi, Hoca Mesut Medresesi adıyla da bilinmektedir. 13. yüzyılda, Anadolu Selçuklu Sultanı III. Gıyaseddin Keyhüsrev döneminde Muzaffer Burucerdi tarafından yaptırılmıştır. Yapım kitabesinde Hicri 670 yılı yer almaktadır. Bu tarih bazı kaynaklarda 1271, bazı kaynaklarda 1271–1272 olarak verilmiştir. Mimarı bilinmemektedir.",
+              "links": []
+            }
+          ]
+        },
+        "02": {
+          "num": "02",
+          "title": "Konumu ve Coğrafi Bilgileri",
+          "text": "Sivas’ın Merkez ilçesinde, Eskikale Mahallesi’nde, tarihî kent meydanında yer almaktadır.",
+          "paragraphs": [
+            {
+              "text": "Sivas’ın Merkez ilçesinde, Eskikale Mahallesi’nde, tarihî kent meydanında yer almaktadır.",
+              "links": []
+            }
+          ]
+        },
+        "03": {
+          "num": "03",
+          "title": "Yapılış Amacı ve Kullanımı",
+          "text": "Bilimsel çalışmaların yapılması ve eğitim verilmesi amacıyla medrese olarak inşa edilmiştir. Uzun yıllar dönemin pozitif bilimlerinin okutulduğu bir eğitim kurumu olarak kullanılmıştır. Ana eyvanın iki yanındaki odalar kışlık dershane olarak düzenlenmiştir. Cumhuriyet döneminde müze olarak kullanılmış, daha sonra hediyelik eşya satış yerleri ve kafelere ev sahipliği yapmıştır. 2015 yılında Sivas İl Müftülüğüne tahsis edilmiş, Kur’an-ı Kerim, Arapça, Osmanlıca, hat, ebru ve tezhip gibi alanlarda eğitimler verilmiştir.",
+          "paragraphs": [
+            {
+              "text": "Bilimsel çalışmaların yapılması ve eğitim verilmesi amacıyla medrese olarak inşa edilmiştir. Uzun yıllar dönemin pozitif bilimlerinin okutulduğu bir eğitim kurumu olarak kullanılmıştır. Ana eyvanın iki yanındaki odalar kışlık dershane olarak düzenlenmiştir. Cumhuriyet döneminde müze olarak kullanılmış, daha sonra hediyelik eşya satış yerleri ve kafelere ev sahipliği yapmıştır. 2015 yılında Sivas İl Müftülüğüne tahsis edilmiş, Kur’an-ı Kerim, Arapça, Osmanlıca, hat, ebru ve tezhip gibi alanlarda eğitimler verilmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "04": {
+          "num": "04",
+          "title": "Mimari Özellikleri",
+          "text": "Medrese yaklaşık 30 × 36 metre boyutlarında, kareye yakın dikdörtgen ve simetrik bir plana göre yapılmıştır. Ortasında üstü açık bir avlu ve dört eyvan bulunmaktadır. Eyvan, bir tarafı avluya açık, üstü örtülü mekândır. Avlunun iki yanında sütunlu ve kemerli geçitler (revaklar), bunların arkasında öğrenci odaları yer almaktadır. Odalar beşik tonoz adı verilen kemerli tavanlarla örtülmüştür.\n\nAna giriş batı yönündedir. Ön cephede büyük taç kapı, iki yanında pencereler ve köşelerde kuleler bulunmaktadır. Giriş eyvanı kubbeyle örtülmüş, girişin solunda türbe, sağında mescit düzenlenmiştir. Ana eyvanın iki yanında üst bölümlere ulaşan merdivenler bulunmaktadır. Kaynaklarda kat sayısı farklı verilmiş; bazı bölümlerde asma kat bulunduğu belirtilmiştir.",
+          "paragraphs": [
+            {
+              "text": "Medrese yaklaşık 30 × 36 metre boyutlarında, kareye yakın dikdörtgen ve simetrik bir plana göre yapılmıştır. Ortasında üstü açık bir avlu ve dört eyvan bulunmaktadır. Eyvan, bir tarafı avluya açık, üstü örtülü mekândır. Avlunun iki yanında sütunlu ve kemerli geçitler (revaklar), bunların arkasında öğrenci odaları yer almaktadır. Odalar beşik tonoz adı verilen kemerli tavanlarla örtülmüştür.",
+              "links": []
+            },
+            {
+              "text": "Ana giriş batı yönündedir. Ön cephede büyük taç kapı, iki yanında pencereler ve köşelerde kuleler bulunmaktadır. Giriş eyvanı kubbeyle örtülmüş, girişin solunda türbe, sağında mescit düzenlenmiştir. Ana eyvanın iki yanında üst bölümlere ulaşan merdivenler bulunmaktadır. Kaynaklarda kat sayısı farklı verilmiş; bazı bölümlerde asma kat bulunduğu belirtilmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "05": {
+          "num": "05",
+          "title": "Yapım Malzemeleri ve Teknikleri",
+          "text": "Yapıda kesme taş, moloz taş, devşirme malzeme, tuğla ve çini kullanılmıştır. Ön cephe, eyvanlar ve revaklarda düzgün kesilmiş taşlar; yan duvarlarda moloz taş tercih edilmiştir. Sütun başlıklarında daha eski yapılardan alınarak yeniden kullanılan taş parçalarına yer verilmiştir. Türbenin kubbesinde ve kubbeye geçiş bölümlerinde tuğla ve çini kullanılmıştır.",
+          "paragraphs": [
+            {
+              "text": "Yapıda kesme taş, moloz taş, devşirme malzeme, tuğla ve çini kullanılmıştır. Ön cephe, eyvanlar ve revaklarda düzgün kesilmiş taşlar; yan duvarlarda moloz taş tercih edilmiştir. Sütun başlıklarında daha eski yapılardan alınarak yeniden kullanılan taş parçalarına yer verilmiştir. Türbenin kubbesinde ve kubbeye geçiş bölümlerinde tuğla ve çini kullanılmıştır.",
+              "links": []
+            }
+          ]
+        },
+        "06": {
+          "num": "06",
+          "title": "Sanatsal Özellikleri ve Süslemeleri",
+          "text": "Taş süslemeler özellikle taç kapıda yoğunlaşmıştır. Yıldızlar, geometrik şekiller, kıvrımlı rumi motifleri ve bitkisel desenler taşa işlenmiştir. Kapının iki yanındaki küçük nişlerin üzerinde daire biçimli süslemeler (rozetler) ve kabartmalar bulunmaktadır. Türbede mavi ve siyah çiniler, yıldız biçimli desenler ve çiniden yapılmış yazı kuşakları kullanılmıştır.",
+          "paragraphs": [
+            {
+              "text": "Taş süslemeler özellikle taç kapıda yoğunlaşmıştır. Yıldızlar, geometrik şekiller, kıvrımlı rumi motifleri ve bitkisel desenler taşa işlenmiştir. Kapının iki yanındaki küçük nişlerin üzerinde daire biçimli süslemeler (rozetler) ve kabartmalar bulunmaktadır. Türbede mavi ve siyah çiniler, yıldız biçimli desenler ve çiniden yapılmış yazı kuşakları kullanılmıştır.",
+              "links": []
+            }
+          ]
+        },
+        "07": {
+          "num": "07",
+          "title": "Kitabeleri ve Tarihî Yazıtları",
+          "text": "Taç kapının üstündeki iki satırlık yapım kitabesi sülüs adı verilen yazı biçimiyle hazırlanmıştır. Kitabede Sultan III. Gıyaseddin Keyhüsrev, medreseyi yaptıran Muzaffer Burucerdi ve Hicri 670 tarihi belirtilmiştir. Giriş kapısının üzerindeki yazı kuşağına Âl-i İmrân suresinin 18. ve 19. ayetleri işlenmiştir. Taç kapının yan yüzlerinde ve daire biçimli süslemelerinde de yazılar bulunmaktadır. Türbedeki çini yazı kuşağında medreseyi yaptıran kişinin adı yer almaktadır.",
+          "paragraphs": [
+            {
+              "text": "Taç kapının üstündeki iki satırlık yapım kitabesi sülüs adı verilen yazı biçimiyle hazırlanmıştır. Kitabede Sultan III. Gıyaseddin Keyhüsrev, medreseyi yaptıran Muzaffer Burucerdi ve Hicri 670 tarihi belirtilmiştir. Giriş kapısının üzerindeki yazı kuşağına Âl-i İmrân suresinin 18. ve 19. ayetleri işlenmiştir. Taç kapının yan yüzlerinde ve daire biçimli süslemelerinde de yazılar bulunmaktadır. Türbedeki çini yazı kuşağında medreseyi yaptıran kişinin adı yer almaktadır.",
+              "links": []
+            }
+          ]
+        },
+        "08": {
+          "num": "08",
+          "title": "Tarihsel Olaylar ve Kişiler",
+          "text": "Medreseyi yaptıran Muzaffer Burucerdi’nin İran’ın Hemedan yakınlarındaki Burucird şehrinden geldiği kabul edilmektedir. Mezarı medresenin girişinin solundaki türbede bulunmaktadır. 1903 tarihli Sivas Salnamesi’nde (yıllık), medresenin Timur döneminde zarar gördüğü belirtilmiştir. Bu bilgi tarihî bir kayıtta yer alan anlatım olarak değerlendirilmiştir.",
+          "paragraphs": [
+            {
+              "text": "Medreseyi yaptıran Muzaffer Burucerdi’nin İran’ın Hemedan yakınlarındaki Burucird şehrinden geldiği kabul edilmektedir. Mezarı medresenin girişinin solundaki türbede bulunmaktadır. 1903 tarihli Sivas Salnamesi’nde (yıllık), medresenin Timur döneminde zarar gördüğü belirtilmiştir. Bu bilgi tarihî bir kayıtta yer alan anlatım olarak değerlendirilmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "09": {
+          "num": "09",
+          "title": "Toplumsal ve Kültürel Önemi",
+          "text": "Buruciye Medresesi, Anadolu Selçuklu döneminin önemli eğitim yapılarından biridir. Medresedeki yazılı madalyonlarda vakıf düzenine ilişkin bilgiler bulunmaktadır. Bu kayıtlarda bir öğretmen (müderris), üç yardımcı öğretmen, otuz fıkıh âlimi, dört hafız, imam, müezzin ve kütüphane görevlisinden söz edilmiştir. Yapının taş ve çini süslemeleri dönemin sanat anlayışını yansıtmaktadır.",
+          "paragraphs": [
+            {
+              "text": "Buruciye Medresesi, Anadolu Selçuklu döneminin önemli eğitim yapılarından biridir. Medresedeki yazılı madalyonlarda vakıf düzenine ilişkin bilgiler bulunmaktadır. Bu kayıtlarda bir öğretmen (müderris), üç yardımcı öğretmen, otuz fıkıh âlimi, dört hafız, imam, müezzin ve kütüphane görevlisinden söz edilmiştir. Yapının taş ve çini süslemeleri dönemin sanat anlayışını yansıtmaktadır.",
+              "links": []
+            }
+          ]
+        },
+        "10": {
+          "num": "10",
+          "title": "Tarihsel Değişimleri ve Restorasyonları",
+          "text": "Uzun süre bakımsız kalan medrese onarılarak yeniden kullanılabilir hâle getirilmiştir. 1956 yılında ölçüm ve çizim çalışmalarıyla başlayan kapsamlı koruma çalışmaları 1960’lı yıllarda sürdürülmüştür. Bu süreçte Vakıflar Genel Müdürlüğü ve Millî Eğitim Bakanlığına bağlı birimler görev almıştır. Daha sonra 2005 yılında zemin güçlendirme, su tahliye sistemi, elektrik tesisatı, kubbe örtüsü ve duvar onarımları yapılmıştır.\n\nSivas İl Özel İdaresi tarafından “Buruciye’de Usta Sesleri Yükseliyor” projesi kapsamında yeni restorasyon çalışmaları başlatıldığı duyurulmuştur.",
+          "paragraphs": [
+            {
+              "text": "Uzun süre bakımsız kalan medrese onarılarak yeniden kullanılabilir hâle getirilmiştir. 1956 yılında ölçüm ve çizim çalışmalarıyla başlayan kapsamlı koruma çalışmaları 1960’lı yıllarda sürdürülmüştür. Bu süreçte Vakıflar Genel Müdürlüğü ve Millî Eğitim Bakanlığına bağlı birimler görev almıştır. Daha sonra 2005 yılında zemin güçlendirme, su tahliye sistemi, elektrik tesisatı, kubbe örtüsü ve duvar onarımları yapılmıştır.",
+              "links": []
+            },
+            {
+              "text": "Sivas İl Özel İdaresi tarafından “Buruciye’de Usta Sesleri Yükseliyor” projesi kapsamında yeni restorasyon çalışmaları başlatıldığı duyurulmuştur.",
+              "links": []
+            }
+          ]
+        },
+        "11": {
+          "num": "11",
+          "title": "Kültürel Miras Statüsü ve Korunması",
+          "text": "Sivas İl Kültür ve Turizm Müdürlüğünün kaydına göre 8 Temmuz 1977 tarihinde A-646 sayılı kararla tescil edilmiştir. Mülkiyeti Vakıflar Genel Müdürlüğüne aittir. Kültür envanterinde birinci derece anıtsal yapı olarak belirtilmiştir. 15 Nisan 2014 tarihinde “Anadolu Selçuklu Medreseleri” başlığı altında UNESCO Dünya Mirası Geçici Listesi’ne kültürel varlık olarak dahil edilmiştir.",
+          "paragraphs": [
+            {
+              "text": "Sivas İl Kültür ve Turizm Müdürlüğünün kaydına göre 8 Temmuz 1977 tarihinde A-646 sayılı kararla tescil edilmiştir. Mülkiyeti Vakıflar Genel Müdürlüğüne aittir. Kültür envanterinde birinci derece anıtsal yapı olarak belirtilmiştir. 15 Nisan 2014 tarihinde “Anadolu Selçuklu Medreseleri” başlığı altında UNESCO Dünya Mirası Geçici Listesi’ne kültürel varlık olarak dahil edilmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "12": {
+          "num": "12",
+          "title": "Eserin Özgün ve Dikkat Çekici Özellikleri",
+          "text": "Medresenin simetrik planı ve dengeli ön cephesi dikkat çekmektedir. Taç kapının üst kısmı, bal peteğini andıran on bir sıra mukarnasla (kademeli taş süsleme) yapılmıştır. Kapı çevresindeki bitkisel ve geometrik desenler ile türbedeki çini işçiliği eserin belirgin özelliklerindendir.",
+          "paragraphs": [
+            {
+              "text": "Medresenin simetrik planı ve dengeli ön cephesi dikkat çekmektedir. Taç kapının üst kısmı, bal peteğini andıran on bir sıra mukarnasla (kademeli taş süsleme) yapılmıştır. Kapı çevresindeki bitkisel ve geometrik desenler ile türbedeki çini işçiliği eserin belirgin özelliklerindendir.",
+              "links": []
+            }
+          ]
+        },
+        "13": {
+          "num": "13",
+          "title": "Kaynakça ve Tarihsel Kanıtlar",
+          "text": "Yüklenen üç araştırma belgesindeki bilgiler, erişilebilen özgün kaynaklarla karşılaştırılmıştır. Aşağıdaki bağlantılar tıklanabilir. PDF sayfaları görüntüleyicideki sayfa sırasını gösterir.\n\n1. Sivas İl Kültür ve Turizm Müdürlüğü. Buruciye Medresesi. Sivas Kültür Envanteri.\n\nKaynağı aç\n\n2. Eyice, S. (1992). Burûciye Medresesi. TDV İslâm Ansiklopedisi.\n\nKaynağı aç\n\n3. UNESCO Dünya Mirası Merkezi. (2014). Anatolian Seljuks Madrasahs. Geçici Liste, kayıt no. 5907.\n\nKaynağı aç\n\n4. T.C. Kültür ve Turizm Bakanlığı. Buruciye Medresesi – Kültür Envanteri.\n\nKaynağı aç\n\n5. Semerci, F. (2017). Anadolu Selçuklu Medreselerinin Cephesel ve Mekânsal Kalite Analizi: Sivas Kenti Örneği. İslam Medeniyeti Araştırmaları Dergisi.\n\nKaynağı aç\n\n6. Şaman Doğan, N. ve Metin Kuşçu, H. (2020). Sivas Buruciye Medresesi (1271) Ön Yüz Düzeninde Orantı ve Modüler Sistem Arayışı Üzerine Bir Deneme. USAD, 13, 27–78.\n\nKaynağı aç\n\n7. İnan Ocak, Z. ve Tanyeli, G. (2019). Buruciye Medresesi’nin 1956–68 Restorasyonu Üzerinden Türkiye Koruma Tarihinin Kısa Bir Okuması. Restorasyon, 19.\n\nKaynağı aç\n\n8. Sivas İl Müftülüğü. (6 Ekim 2016). Yeni eğitim-öğretim yılında da Buruciye Medresesinde eğitimler devam ediyor.\n\nKaynağı aç\n\n9. Sivas İl Özel İdaresi. Buruciye Medresesi’nde Restorasyon Çalışmaları Başladı. (Kurumsal duyurunun arama dizinindeki metni.)\n\nKaynağı aç",
+          "paragraphs": [
+            {
+              "text": "Yüklenen üç araştırma belgesindeki bilgiler, erişilebilen özgün kaynaklarla karşılaştırılmıştır. Aşağıdaki bağlantılar tıklanabilir. PDF sayfaları görüntüleyicideki sayfa sırasını gösterir.",
+              "links": []
+            },
+            {
+              "text": "1. Sivas İl Kültür ve Turizm Müdürlüğü. Buruciye Medresesi. Sivas Kültür Envanteri.",
+              "links": []
+            },
+            {
+              "text": "Kaynağı aç",
+              "links": [
+                {
+                  "text": "Kaynağı aç",
+                  "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+                  "relId": "rId34"
+                }
+              ]
+            },
+            {
+              "text": "2. Eyice, S. (1992). Burûciye Medresesi. TDV İslâm Ansiklopedisi.",
+              "links": []
+            },
+            {
+              "text": "Kaynağı aç",
+              "links": [
+                {
+                  "text": "Kaynağı aç",
+                  "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+                  "relId": "rId35"
+                }
+              ]
+            },
+            {
+              "text": "3. UNESCO Dünya Mirası Merkezi. (2014). Anatolian Seljuks Madrasahs. Geçici Liste, kayıt no. 5907.",
+              "links": []
+            },
+            {
+              "text": "Kaynağı aç",
+              "links": [
+                {
+                  "text": "Kaynağı aç",
+                  "url": "https://whc.unesco.org/en/tentativelists/5907/",
+                  "relId": "rId13"
+                }
+              ]
+            },
+            {
+              "text": "4. T.C. Kültür ve Turizm Bakanlığı. Buruciye Medresesi – Kültür Envanteri.",
+              "links": []
+            },
+            {
+              "text": "Kaynağı aç",
+              "links": [
+                {
+                  "text": "Kaynağı aç",
+                  "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/burucye-medreses",
+                  "relId": "rId36"
+                }
+              ]
+            },
+            {
+              "text": "5. Semerci, F. (2017). Anadolu Selçuklu Medreselerinin Cephesel ve Mekânsal Kalite Analizi: Sivas Kenti Örneği. İslam Medeniyeti Araştırmaları Dergisi.",
+              "links": []
+            },
+            {
+              "text": "Kaynağı aç",
+              "links": [
+                {
+                  "text": "Kaynağı aç",
+                  "url": "https://dergipark.org.tr/tr/download/article-file/388118",
+                  "relId": "rId18"
+                }
+              ]
+            },
+            {
+              "text": "6. Şaman Doğan, N. ve Metin Kuşçu, H. (2020). Sivas Buruciye Medresesi (1271) Ön Yüz Düzeninde Orantı ve Modüler Sistem Arayışı Üzerine Bir Deneme. USAD, 13, 27–78.",
+              "links": []
+            },
+            {
+              "text": "Kaynağı aç",
+              "links": [
+                {
+                  "text": "Kaynağı aç",
+                  "url": "https://dergipark.org.tr/tr/download/article-file/1511378",
+                  "relId": "rId37"
+                }
+              ]
+            },
+            {
+              "text": "7. İnan Ocak, Z. ve Tanyeli, G. (2019). Buruciye Medresesi’nin 1956–68 Restorasyonu Üzerinden Türkiye Koruma Tarihinin Kısa Bir Okuması. Restorasyon, 19.",
+              "links": []
+            },
+            {
+              "text": "Kaynağı aç",
+              "links": [
+                {
+                  "text": "Kaynağı aç",
+                  "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf",
+                  "relId": "rId38"
+                }
+              ]
+            },
+            {
+              "text": "8. Sivas İl Müftülüğü. (6 Ekim 2016). Yeni eğitim-öğretim yılında da Buruciye Medresesinde eğitimler devam ediyor.",
+              "links": []
+            },
+            {
+              "text": "Kaynağı aç",
+              "links": [
+                {
+                  "text": "Kaynağı aç",
+                  "url": "https://sivas.diyanet.gov.tr/sayfalar/contentdetail.aspx?MenuCategory=kurumsal&contentid=243",
+                  "relId": "rId39"
+                }
+              ]
+            },
+            {
+              "text": "9. Sivas İl Özel İdaresi. Buruciye Medresesi’nde Restorasyon Çalışmaları Başladı. (Kurumsal duyurunun arama dizinindeki metni.)",
+              "links": []
+            },
+            {
+              "text": "Kaynağı aç",
+              "links": [
+                {
+                  "text": "Kaynağı aç",
+                  "url": "https://www.sivasilozelidaresi.gov.tr/buruciye-medresesinde-restorasyon-calismalari-basladi",
+                  "relId": "rId40"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "ogrenciIcerigi": {
+      "bolum1_taniyalim": {
+        "baslik": "Eseri Tanıyalım",
+        "metin": "Buruciye Medresesi, Hoca Mesut Medresesi adıyla da bilinmektedir. 13. yüzyılda, Anadolu Selçuklu Sultanı III. Gıyaseddin Keyhüsrev döneminde Muzaffer Burucerdi tarafından yaptırılmıştır. Yapım kitabesinde Hicri 670 yılı yer almaktadır. Bu tarih bazı kaynaklarda 1271, bazı kaynaklarda 1271–1272 olarak verilmiştir. Mimarı bilinmemektedir.\n\nSivas’ın Merkez ilçesinde, Eskikale Mahallesi’nde, tarihî kent meydanında yer almaktadır."
+      },
+      "bolum2_mimari": {
+        "baslik": "Mimarisini Keşfedelim",
+        "metin": "Medrese yaklaşık 30 × 36 metre boyutlarında, kareye yakın dikdörtgen ve simetrik bir plana göre yapılmıştır. Ortasında üstü açık bir avlu ve dört eyvan bulunmaktadır. Eyvan, bir tarafı avluya açık, üstü örtülü mekândır. Avlunun iki yanında sütunlu ve kemerli geçitler (revaklar), bunların arkasında öğrenci odaları yer almaktadır. Odalar beşik tonoz adı verilen kemerli tavanlarla örtülmüştür.\n\nAna giriş batı yönündedir. Ön cephede büyük taç kapı, iki yanında pencereler ve köşelerde kuleler bulunmaktadır. Giriş eyvanı kubbeyle örtülmüş, girişin solunda türbe, sağında mescit düzenlenmiştir. Ana eyvanın iki yanında üst bölümlere ulaşan merdivenler bulunmaktadır. Kaynaklarda kat sayısı farklı verilmiş; bazı bölümlerde asma kat bulunduğu belirtilmiştir.\n\nYapıda kesme taş, moloz taş, devşirme malzeme, tuğla ve çini kullanılmıştır. Ön cephe, eyvanlar ve revaklarda düzgün kesilmiş taşlar; yan duvarlarda moloz taş tercih edilmiştir. Sütun başlıklarında daha eski yapılardan alınarak yeniden kullanılan taş parçalarına yer verilmiştir. Türbenin kubbesinde ve kubbeye geçiş bölümlerinde tuğla ve çini kullanılmıştır.\n\nTaş süslemeler özellikle taç kapıda yoğunlaşmıştır. Yıldızlar, geometrik şekiller, kıvrımlı rumi motifleri ve bitkisel desenler taşa işlenmiştir. Kapının iki yanındaki küçük nişlerin üzerinde daire biçimli süslemeler (rozetler) ve kabartmalar bulunmaktadır. Türbede mavi ve siyah çiniler, yıldız biçimli desenler ve çiniden yapılmış yazı kuşakları kullanılmıştır."
+      },
+      "bolum3_gecmis": {
+        "baslik": "Geçmişe Yolculuk",
+        "metin": "Bilimsel çalışmaların yapılması ve eğitim verilmesi amacıyla medrese olarak inşa edilmiştir. Uzun yıllar dönemin pozitif bilimlerinin okutulduğu bir eğitim kurumu olarak kullanılmıştır. Ana eyvanın iki yanındaki odalar kışlık dershane olarak düzenlenmiştir. Cumhuriyet döneminde müze olarak kullanılmış, daha sonra hediyelik eşya satış yerleri ve kafelere ev sahipliği yapmıştır. 2015 yılında Sivas İl Müftülüğüne tahsis edilmiş, Kur’an-ı Kerim, Arapça, Osmanlıca, hat, ebru ve tezhip gibi alanlarda eğitimler verilmiştir.\n\nMedreseyi yaptıran Muzaffer Burucerdi’nin İran’ın Hemedan yakınlarındaki Burucird şehrinden geldiği kabul edilmektedir. Mezarı medresenin girişinin solundaki türbede bulunmaktadır. 1903 tarihli Sivas Salnamesi’nde (yıllık), medresenin Timur döneminde zarar gördüğü belirtilmiştir. Bu bilgi tarihî bir kayıtta yer alan anlatım olarak değerlendirilmiştir.\n\nUzun süre bakımsız kalan medrese onarılarak yeniden kullanılabilir hâle getirilmiştir. 1956 yılında ölçüm ve çizim çalışmalarıyla başlayan kapsamlı koruma çalışmaları 1960’lı yıllarda sürdürülmüştür. Bu süreçte Vakıflar Genel Müdürlüğü ve Millî Eğitim Bakanlığına bağlı birimler görev almıştır. Daha sonra 2005 yılında zemin güçlendirme, su tahliye sistemi, elektrik tesisatı, kubbe örtüsü ve duvar onarımları yapılmıştır.\n\nSivas İl Özel İdaresi tarafından “Buruciye’de Usta Sesleri Yükseliyor” projesi kapsamında yeni restorasyon çalışmaları başlatıldığı duyurulmuştur."
+      },
+      "bolum4_biliyorMuydun": {
+        "baslik": "Bunları Biliyor musun?",
+        "maddeler": [
+          "Medresenin simetrik planı ve dengeli ön cephesi dikkat çekmektedir. Taç kapının üst kısmı, bal peteğini andıran on bir sıra mukarnasla (kademeli taş süsleme) yapılmıştır. Kapı çevresindeki bitkisel ve geometrik desenler ile türbedeki çini işçiliği eserin belirgin özelliklerindendir.",
+          "Buruciye Medresesi, Anadolu Selçuklu döneminin önemli eğitim yapılarından biridir. Medresedeki yazılı madalyonlarda vakıf düzenine ilişkin bilgiler bulunmaktadır. Bu kayıtlarda bir öğretmen (müderris), üç yardımcı öğretmen, otuz fıkıh âlimi, dört hafız, imam, müezzin ve kütüphane görevlisinden söz edilmiştir. Yapının taş ve çini süslemeleri dönemin sanat anlayışını yansıtmaktadır."
+        ]
+      },
+      "bolum5_koruyalim": {
+        "baslik": "Mirasımızı Koruyalım",
+        "metin": "Sivas İl Kültür ve Turizm Müdürlüğünün kaydına göre 8 Temmuz 1977 tarihinde A-646 sayılı kararla tescil edilmiştir. Mülkiyeti Vakıflar Genel Müdürlüğüne aittir. Kültür envanterinde birinci derece anıtsal yapı olarak belirtilmiştir. 15 Nisan 2014 tarihinde “Anadolu Selçuklu Medreseleri” başlığı altında UNESCO Dünya Mirası Geçici Listesi’ne kültürel varlık olarak dahil edilmiştir."
+      }
+    },
+    "kisaTanitim": "Buruciye Medresesi, Hoca Mesut Medresesi adıyla da bilinmektedir. 13. yüzyılda, Anadolu Selçuklu Sultanı III. Gıyaseddin Keyhüsrev döneminde Muzaffer Burucerdi tarafından yaptırılmıştır. Yapım kitabesinde Hicri 670 yılı yer almaktadır.",
+    "hizliKesif": {
+      "tanitim": "Buruciye Medresesi, Hoca Mesut Medresesi adıyla da bilinmektedir. 13. yüzyılda, Anadolu Selçuklu Sultanı III. Gıyaseddin Keyhüsrev döneminde Muzaffer Burucerdi tarafından yaptırılmıştır. Yapım kitabesinde Hicri 670 yılı yer almaktadır.",
+      "ucOzellik": [],
+      "ilgincBilgi": "Medresenin simetrik planı ve dengeli ön cephesi dikkat çekmektedir. Taç kapının üst kısmı, bal peteğini andıran on bir sıra mukarnasla (kademeli taş süsleme) yapılmıştır. Kapı çevresindeki bitkisel ve geometrik desenler ile türbedeki.",
+      "gozlemGorevi": "",
+      "korumaMesaji": ""
+    },
+    "dikkatCekiciBilgiler": [
+      "Medresenin simetrik planı ve dengeli ön cephesi dikkat çekmektedir. Taç kapının üst kısmı, bal peteğini andıran on bir sıra mukarnasla (kademeli taş süsleme) yapılmıştır. Kapı çevresindeki bitkisel ve geometrik desenler ile türbedeki çini işçiliği eserin belirgin özelliklerindendir."
+    ],
+    "kulturelMirasMesajlari": [],
+    "gozlemGorevleri": [],
+    "kesifEtkinlikleri": [],
+    "sorular": [],
+    "kaynakca": [
+      {
+        "kaynakNo": 1,
+        "kunye": "Sivas İl Kültür ve Turizm Müdürlüğü. Buruciye Medresesi. Sivas Kültür Envanteri.",
+        "yazar": "",
+        "yil": "",
+        "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Kaynağı aç",
+            "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+            "relId": "rId34"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Eserin Kimlik Kartı",
+            "bilgi": "1271, Hicri 670; III. Gıyaseddin Keyhüsrev ve Muzaffer Burucerdi",
+            "bolumSayfa": "1. İl Kültür ve Turizm Müdürlüğü",
+            "aramaIfadesi": "Ayrıntılı tanım; 1271 yılında",
+            "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html"
+          },
+          {
+            "anaBaslik": "06. Sanatsal Özellikleri ve Süslemeleri",
+            "bilgi": "Bitkisel desenler, rozet ve kabartmalar",
+            "bolumSayfa": "1. İl Kültür ve Turizm Müdürlüğü",
+            "aramaIfadesi": "Ayrıntılı tanım; rozetler",
+            "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html"
+          },
+          {
+            "anaBaslik": "06. Sanatsal Özellikleri ve Süslemeleri",
+            "bilgi": "Türbenin mavi ve siyah çinileri, yıldızlar",
+            "bolumSayfa": "1. İl Kültür ve Turizm Müdürlüğü",
+            "aramaIfadesi": "Ayrıntılı tanım; mavi ve siyah",
+            "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html"
+          },
+          {
+            "anaBaslik": "07. Kitabeleri ve Tarihî Yazıtları",
+            "bilgi": "Sultan, yaptıran ve Hicri 670",
+            "bolumSayfa": "1. İl Kültür ve Turizm Müdürlüğü",
+            "aramaIfadesi": "Ayrıntılı tanım; Hibetullah",
+            "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html"
+          },
+          {
+            "anaBaslik": "10. Tarihsel Değişimleri ve Restorasyonları",
+            "bilgi": "2005 onarımları",
+            "bolumSayfa": "1. İl Kültür ve Turizm Müdürlüğü",
+            "aramaIfadesi": "Yapılan Onarımlar; 2005 yılında",
+            "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html"
+          },
+          {
+            "anaBaslik": "11. Kültürel Miras Statüsü ve Korunması",
+            "bilgi": "1977 tarihli A-646 tescili, mülkiyet",
+            "bolumSayfa": "1. İl Kültür ve Turizm Müdürlüğü",
+            "aramaIfadesi": "Tescil Tarihi; Bugünkü Sahibi",
+            "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 2,
+        "kunye": "Eyice, S. (1992). Burûciye Medresesi. TDV İslâm Ansiklopedisi.",
+        "yazar": "Eyice, S",
+        "yil": "1992",
+        "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Kaynağı aç",
+            "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+            "relId": "rId35"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Eserin Kimlik Kartı",
+            "bilgi": "1271–1272 tarih gösterimi",
+            "bolumSayfa": "2. TDV – Eyice (1992)",
+            "aramaIfadesi": "İlk paragraf; 670 (1271-72)",
+            "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi"
+          },
+          {
+            "anaBaslik": "04. Mimari Özellikleri",
+            "bilgi": "Asma kat bilgisi",
+            "bolumSayfa": "2. TDV – Eyice (1992)",
+            "aramaIfadesi": "Üçüncü paragraf; asma kat",
+            "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi"
+          },
+          {
+            "anaBaslik": "06. Sanatsal Özellikleri ve Süslemeleri",
+            "bilgi": "Türbenin mavi ve siyah çinileri, yıldızlar",
+            "bolumSayfa": "2. TDV – Eyice (1992)",
+            "aramaIfadesi": "Türbe açıklaması; yıldız biçiminde",
+            "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi"
+          },
+          {
+            "anaBaslik": "07. Kitabeleri ve Tarihî Yazıtları",
+            "bilgi": "Türbe çini yazı kuşağında kurucu adı",
+            "bolumSayfa": "2. TDV – Eyice (1992)",
+            "aramaIfadesi": "Türbe açıklaması; adı tekrarlanır",
+            "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi"
+          },
+          {
+            "anaBaslik": "08. Tarihsel Olaylar ve Kişiler",
+            "bilgi": "Kurucunun İran kökeni ve türbesi",
+            "bolumSayfa": "2. TDV – Eyice (1992)",
+            "aramaIfadesi": "İlk paragraf; Hemedan",
+            "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi"
+          },
+          {
+            "anaBaslik": "10. Tarihsel Değişimleri ve Restorasyonları",
+            "bilgi": "1956–1968 koruma çalışmaları ve kurumlar",
+            "bolumSayfa": "2. TDV – Eyice (1992)",
+            "aramaIfadesi": "İkinci paragraf; bakımsız",
+            "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 3,
+        "kunye": "UNESCO Dünya Mirası Merkezi. (2014). Anatolian Seljuks Madrasahs. Geçici Liste, kayıt no. 5907.",
+        "yazar": "UNESCO Dünya Mirası Merkezi",
+        "yil": "2014",
+        "url": "https://whc.unesco.org/en/tentativelists/5907/",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Kaynağı aç",
+            "url": "https://whc.unesco.org/en/tentativelists/5907/",
+            "relId": "rId13"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "03. Yapılış Amacı ve Kullanımı",
+            "bilgi": "Bilimsel eğitim amacı",
+            "bolumSayfa": "3. UNESCO – Geçici Liste",
+            "aramaIfadesi": "Buruciye Madrasah (Sivas); positive sciences",
+            "url": "https://whc.unesco.org/en/tentativelists/5907/"
+          },
+          {
+            "anaBaslik": "04. Mimari Özellikleri",
+            "bilgi": "Simetri, revaklar ve odaların örtüsü",
+            "bolumSayfa": "3. UNESCO – Geçici Liste",
+            "aramaIfadesi": "Buruciye Madrasah (Sivas); barrel vaults",
+            "url": "https://whc.unesco.org/en/tentativelists/5907/"
+          },
+          {
+            "anaBaslik": "09. Toplumsal ve Kültürel Önemi",
+            "bilgi": "Selçuklu mimarisi ve taş/çini sanatı",
+            "bolumSayfa": "3. UNESCO – Geçici Liste",
+            "aramaIfadesi": "Buruciye Madrasah (Sivas); stonework",
+            "url": "https://whc.unesco.org/en/tentativelists/5907/"
+          },
+          {
+            "anaBaslik": "11. Kültürel Miras Statüsü ve Korunması",
+            "bilgi": "15 Nisan 2014 UNESCO Geçici Liste",
+            "bolumSayfa": "3. UNESCO – Geçici Liste",
+            "aramaIfadesi": "Date of Submission; Buruciye Madrasah",
+            "url": "https://whc.unesco.org/en/tentativelists/5907/"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 4,
+        "kunye": "T.C. Kültür ve Turizm Bakanlığı. Buruciye Medresesi – Kültür Envanteri.",
+        "yazar": "",
+        "yil": "",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/burucye-medreses",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Kaynağı aç",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/burucye-medreses",
+            "relId": "rId36"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "02. Konumu ve Coğrafi Bilgileri",
+            "bilgi": "Eskikale Mahallesi ve kent meydanı",
+            "bolumSayfa": "4. Kültür Portalı – Envanter",
+            "aramaIfadesi": "Kimlik / Adres",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/burucye-medreses"
+          },
+          {
+            "anaBaslik": "11. Kültürel Miras Statüsü ve Korunması",
+            "bilgi": "Birinci derece anıtsal yapı",
+            "bolumSayfa": "4. Kültür Portalı – Envanter",
+            "aramaIfadesi": "Koruma Derecesi - Anıtsal",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/burucye-medreses"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 5,
+        "kunye": "Semerci, F. (2017). Anadolu Selçuklu Medreselerinin Cephesel ve Mekânsal Kalite Analizi: Sivas Kenti Örneği. İslam Medeniyeti Araştırmaları Dergisi.",
+        "yazar": "Semerci, F",
+        "yil": "2017",
+        "url": "",
+        "pdfUrl": "https://dergipark.org.tr/tr/download/article-file/388118",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Kaynağı aç",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118",
+            "relId": "rId18"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Eserin Kimlik Kartı",
+            "bilgi": "Mimarın bilinmemesi",
+            "bolumSayfa": "5. Semerci (2017) – PDF s. 15",
+            "aramaIfadesi": "s. 309; Yapı Kimliği",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=15"
+          },
+          {
+            "anaBaslik": "02. Konumu ve Coğrafi Bilgileri",
+            "bilgi": "Eskikale Mahallesi ve kent meydanı",
+            "bolumSayfa": "5. Semerci (2017) – PDF s. 15",
+            "aramaIfadesi": "s. 309; Kent Meydanı",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=15"
+          },
+          {
+            "anaBaslik": "03. Yapılış Amacı ve Kullanımı",
+            "bilgi": "Kışlık dershaneler",
+            "bolumSayfa": "5. Semerci (2017) – PDF s. 16",
+            "aramaIfadesi": "s. 310; kışlık dershane",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=16"
+          },
+          {
+            "anaBaslik": "03. Yapılış Amacı ve Kullanımı",
+            "bilgi": "Müze, satış yerleri ve kafeler",
+            "bolumSayfa": "5. Semerci (2017) – PDF s. 15",
+            "aramaIfadesi": "s. 309; hediyelik eşya",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=15"
+          },
+          {
+            "anaBaslik": "04. Mimari Özellikleri",
+            "bilgi": "Batı girişi, pencereler ve köşe kuleleri",
+            "bolumSayfa": "5. Semerci (2017) – PDF s. 16",
+            "aramaIfadesi": "s. 310; Ana giriş batı",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=16"
+          },
+          {
+            "anaBaslik": "04. Mimari Özellikleri",
+            "bilgi": "Kubbeli giriş ve türbe, mescit, merdivenler",
+            "bolumSayfa": "5. Semerci (2017) – PDF s. 17",
+            "aramaIfadesi": "s. 311; Resim 17",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=17"
+          },
+          {
+            "anaBaslik": "06. Sanatsal Özellikleri ve Süslemeleri",
+            "bilgi": "Yıldız, rumi ve geometrik süslemeler",
+            "bolumSayfa": "5. Semerci (2017) – PDF s. 16",
+            "aramaIfadesi": "s. 310; motifler",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=16"
+          },
+          {
+            "anaBaslik": "12. Eserin Özgün ve Dikkat Çekici Özellikleri",
+            "bilgi": "Simetrik plan, 11 sıra mukarnas, taş desenler",
+            "bolumSayfa": "5. Semerci (2017) – PDF s. 17",
+            "aramaIfadesi": "s. 311; simetrik",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=17"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 6,
+        "kunye": "Şaman Doğan, N. ve Metin Kuşçu, H. (2020). Sivas Buruciye Medresesi (1271) Ön Yüz Düzeninde Orantı ve Modüler Sistem Arayışı Üzerine Bir Deneme. USAD, 13, 27–78.",
+        "yazar": "Şaman Doğan, N. ve Metin Kuşçu, H",
+        "yil": "2020",
+        "url": "",
+        "pdfUrl": "https://dergipark.org.tr/tr/download/article-file/1511378",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Kaynağı aç",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1511378",
+            "relId": "rId37"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "04. Mimari Özellikleri",
+            "bilgi": "Kubbeli giriş ve türbe, mescit, merdivenler",
+            "bolumSayfa": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13",
+            "aramaIfadesi": "s. 39; merdivenler",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=13"
+          },
+          {
+            "anaBaslik": "05. Yapım Malzemeleri ve Teknikleri",
+            "bilgi": "Beş tür malzeme ve kullanıldığı bölümler",
+            "bolumSayfa": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13",
+            "aramaIfadesi": "s. 39; Yapının ön cephesinde",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=13"
+          },
+          {
+            "anaBaslik": "06. Sanatsal Özellikleri ve Süslemeleri",
+            "bilgi": "Bitkisel desenler, rozet ve kabartmalar",
+            "bolumSayfa": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13",
+            "aramaIfadesi": "s. 39; bitkisel ve geometrik",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=13"
+          },
+          {
+            "anaBaslik": "07. Kitabeleri ve Tarihî Yazıtları",
+            "bilgi": "İki satırlı sülüs yapım kitabesi",
+            "bolumSayfa": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 11",
+            "aramaIfadesi": "s. 37; iki satırlık inşa kitabesi",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=11"
+          },
+          {
+            "anaBaslik": "07. Kitabeleri ve Tarihî Yazıtları",
+            "bilgi": "Âl-i İmrân 18–19, yan yüz ve rozet yazıları",
+            "bolumSayfa": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 11",
+            "aramaIfadesi": "s. 37; Ali İmran Suresi",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=11"
+          },
+          {
+            "anaBaslik": "12. Eserin Özgün ve Dikkat Çekici Özellikleri",
+            "bilgi": "Simetrik plan, 11 sıra mukarnas, taş desenler",
+            "bolumSayfa": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13",
+            "aramaIfadesi": "s. 39; onbir sıralı",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=13"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 7,
+        "kunye": "İnan Ocak, Z. ve Tanyeli, G. (2019). Buruciye Medresesi’nin 1956–68 Restorasyonu Üzerinden Türkiye Koruma Tarihinin Kısa Bir Okuması. Restorasyon, 19.",
+        "yazar": "İnan Ocak, Z. ve Tanyeli, G",
+        "yil": "2019",
+        "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Kaynağı aç",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf",
+            "relId": "rId38"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Eserin Kimlik Kartı",
+            "bilgi": "Hoca Mesut Medresesi adı",
+            "bolumSayfa": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9",
+            "aramaIfadesi": "Dipnot 14; Hoca Mesud",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=9"
+          },
+          {
+            "anaBaslik": "02. Konumu ve Coğrafi Bilgileri",
+            "bilgi": "Tarihî kent merkezindeki konumu",
+            "bolumSayfa": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 8",
+            "aramaIfadesi": "s. 42; kent merkezinde",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=8"
+          },
+          {
+            "anaBaslik": "03. Yapılış Amacı ve Kullanımı",
+            "bilgi": "Müze, satış yerleri ve kafeler",
+            "bolumSayfa": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 16",
+            "aramaIfadesi": "s. 50; Taş Eserler Müzesi",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=16"
+          },
+          {
+            "anaBaslik": "04. Mimari Özellikleri",
+            "bilgi": "30 × 36 m, açık avlu ve dört eyvan",
+            "bolumSayfa": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 8",
+            "aramaIfadesi": "s. 42; yaklaşık 30x36",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=8"
+          },
+          {
+            "anaBaslik": "07. Kitabeleri ve Tarihî Yazıtları",
+            "bilgi": "Sultan, yaptıran ve Hicri 670",
+            "bolumSayfa": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9",
+            "aramaIfadesi": "s. 43; 670",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=9"
+          },
+          {
+            "anaBaslik": "08. Tarihsel Olaylar ve Kişiler",
+            "bilgi": "1903 salnamesinde Timur dönemindeki hasar",
+            "bolumSayfa": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9",
+            "aramaIfadesi": "s. 43; Timur döneminde",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=9"
+          },
+          {
+            "anaBaslik": "09. Toplumsal ve Kültürel Önemi",
+            "bilgi": "Eğitim kurumu, vakıf özeti ve görevliler",
+            "bolumSayfa": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9",
+            "aramaIfadesi": "s. 43; vakfiye özeti",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=9"
+          },
+          {
+            "anaBaslik": "10. Tarihsel Değişimleri ve Restorasyonları",
+            "bilgi": "1956–1968 koruma çalışmaları ve kurumlar",
+            "bolumSayfa": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 3",
+            "aramaIfadesi": "s. 37; 1956-68",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=3"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 8,
+        "kunye": "Sivas İl Müftülüğü. (6 Ekim 2016). Yeni eğitim-öğretim yılında da Buruciye Medresesinde eğitimler devam ediyor.",
+        "yazar": "Sivas İl Müftülüğü",
+        "yil": "",
+        "url": "https://sivas.diyanet.gov.tr/sayfalar/contentdetail.aspx?MenuCategory=kurumsal&contentid=243",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Kaynağı aç",
+            "url": "https://sivas.diyanet.gov.tr/sayfalar/contentdetail.aspx?MenuCategory=kurumsal&contentid=243",
+            "relId": "rId39"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "03. Yapılış Amacı ve Kullanımı",
+            "bilgi": "2015’te Müftülüğe tahsis ve kurslar",
+            "bolumSayfa": "8. Sivas İl Müftülüğü (2016)",
+            "aramaIfadesi": "2015 yılında; eğitimler verildi",
+            "url": "https://sivas.diyanet.gov.tr/sayfalar/contentdetail.aspx?MenuCategory=kurumsal&contentid=243"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 9,
+        "kunye": "Sivas İl Özel İdaresi. Buruciye Medresesi’nde Restorasyon Çalışmaları Başladı. (Kurumsal duyurunun arama dizinindeki metni.)",
+        "yazar": "Sivas İl Özel İdaresi. Buruciye Medresesi’nde Restorasyon Çalışmaları Başladı",
+        "yil": "",
+        "url": "https://www.sivasilozelidaresi.gov.tr/buruciye-medresesinde-restorasyon-calismalari-basladi",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Kaynağı aç",
+            "url": "https://www.sivasilozelidaresi.gov.tr/buruciye-medresesinde-restorasyon-calismalari-basladi",
+            "relId": "rId40"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "10. Tarihsel Değişimleri ve Restorasyonları",
+            "bilgi": "Yeni restorasyon projesi duyurusu",
+            "bolumSayfa": "9. Sivas İl Özel İdaresi",
+            "aramaIfadesi": "Buruciye’de Usta Sesleri Yükseliyor",
+            "url": "https://www.sivasilozelidaresi.gov.tr/buruciye-medresesinde-restorasyon-calismalari-basladi"
+          }
+        ]
+      }
+    ],
+    "kaynakEslestirmeleri": [
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Eserin Kimlik Kartı",
+        "bilgi": "Hoca Mesut Medresesi adı",
+        "kaynakMetni": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9Ara: Dipnot 14; Hoca Mesud",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 7,
+            "bolumSayfa": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9",
+            "sayfaNo": "9",
+            "pdfSayfaNo": "9",
+            "aramaIfadesi": "Dipnot 14; Hoca Mesud",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=9",
+            "linkText": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=9",
+            "relId": "rId41"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Eserin Kimlik Kartı",
+        "bilgi": "1271, Hicri 670; III. Gıyaseddin Keyhüsrev ve Muzaffer Burucerdi",
+        "kaynakMetni": "1. İl Kültür ve Turizm MüdürlüğüAra: Ayrıntılı tanım; 1271 yılında",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "1. İl Kültür ve Turizm Müdürlüğü",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Ayrıntılı tanım; 1271 yılında",
+            "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+            "linkText": "1. İl Kültür ve Turizm Müdürlüğü"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "1. İl Kültür ve Turizm Müdürlüğü",
+            "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+            "relId": "rId34"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Eserin Kimlik Kartı",
+        "bilgi": "1271–1272 tarih gösterimi",
+        "kaynakMetni": "2. TDV – Eyice (1992)Ara: İlk paragraf; 670 (1271-72)",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "2. TDV – Eyice (1992)",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "İlk paragraf; 670 (1271-72)",
+            "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+            "linkText": "2. TDV – Eyice (1992)"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "2. TDV – Eyice (1992)",
+            "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+            "relId": "rId35"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Eserin Kimlik Kartı",
+        "bilgi": "Mimarın bilinmemesi",
+        "kaynakMetni": "5. Semerci (2017) – PDF s. 15Ara: s. 309; Yapı Kimliği",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "5. Semerci (2017) – PDF s. 15",
+            "sayfaNo": "15",
+            "pdfSayfaNo": "15",
+            "aramaIfadesi": "s. 309; Yapı Kimliği",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=15",
+            "linkText": "5. Semerci (2017) – PDF s. 15"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "5. Semerci (2017) – PDF s. 15",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=15",
+            "relId": "rId42"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "02. Konumu ve Coğrafi Bilgileri",
+        "bilgi": "Eskikale Mahallesi ve kent meydanı",
+        "kaynakMetni": "4. Kültür Portalı – EnvanterAra: Kimlik / Adres\n5. Semerci (2017) – PDF s. 15Ara: s. 309; Kent Meydanı",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 4,
+            "bolumSayfa": "4. Kültür Portalı – Envanter",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Kimlik / Adres",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/burucye-medreses",
+            "linkText": "4. Kültür Portalı – Envanter"
+          },
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "5. Semerci (2017) – PDF s. 15",
+            "sayfaNo": "15",
+            "pdfSayfaNo": "15",
+            "aramaIfadesi": "s. 309; Kent Meydanı",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=15",
+            "linkText": "5. Semerci (2017) – PDF s. 15"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "4. Kültür Portalı – Envanter",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/burucye-medreses",
+            "relId": "rId36"
+          },
+          {
+            "text": "5. Semerci (2017) – PDF s. 15",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=15",
+            "relId": "rId42"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "02. Konumu ve Coğrafi Bilgileri",
+        "bilgi": "Tarihî kent merkezindeki konumu",
+        "kaynakMetni": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 8Ara: s. 42; kent merkezinde",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 7,
+            "bolumSayfa": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 8",
+            "sayfaNo": "8",
+            "pdfSayfaNo": "8",
+            "aramaIfadesi": "s. 42; kent merkezinde",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=8",
+            "linkText": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 8"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 8",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=8",
+            "relId": "rId43"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Yapılış Amacı ve Kullanımı",
+        "bilgi": "Bilimsel eğitim amacı",
+        "kaynakMetni": "3. UNESCO – Geçici ListeAra: Buruciye Madrasah (Sivas); positive sciences",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "3. UNESCO – Geçici Liste",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Buruciye Madrasah (Sivas); positive sciences",
+            "url": "https://whc.unesco.org/en/tentativelists/5907/",
+            "linkText": "3. UNESCO – Geçici Liste"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "3. UNESCO – Geçici Liste",
+            "url": "https://whc.unesco.org/en/tentativelists/5907/",
+            "relId": "rId13"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Yapılış Amacı ve Kullanımı",
+        "bilgi": "Kışlık dershaneler",
+        "kaynakMetni": "5. Semerci (2017) – PDF s. 16Ara: s. 310; kışlık dershane",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "5. Semerci (2017) – PDF s. 16",
+            "sayfaNo": "16",
+            "pdfSayfaNo": "16",
+            "aramaIfadesi": "s. 310; kışlık dershane",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=16",
+            "linkText": "5. Semerci (2017) – PDF s. 16"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "5. Semerci (2017) – PDF s. 16",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=16",
+            "relId": "rId44"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Yapılış Amacı ve Kullanımı",
+        "bilgi": "Müze, satış yerleri ve kafeler",
+        "kaynakMetni": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 16Ara: s. 50; Taş Eserler Müzesi\n5. Semerci (2017) – PDF s. 15Ara: s. 309; hediyelik eşya",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 7,
+            "bolumSayfa": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 16",
+            "sayfaNo": "16",
+            "pdfSayfaNo": "16",
+            "aramaIfadesi": "s. 50; Taş Eserler Müzesi",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=16",
+            "linkText": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 16"
+          },
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "5. Semerci (2017) – PDF s. 15",
+            "sayfaNo": "15",
+            "pdfSayfaNo": "15",
+            "aramaIfadesi": "s. 309; hediyelik eşya",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=15",
+            "linkText": "5. Semerci (2017) – PDF s. 15"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 16",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=16",
+            "relId": "rId45"
+          },
+          {
+            "text": "5. Semerci (2017) – PDF s. 15",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=15",
+            "relId": "rId42"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Yapılış Amacı ve Kullanımı",
+        "bilgi": "2015’te Müftülüğe tahsis ve kurslar",
+        "kaynakMetni": "8. Sivas İl Müftülüğü (2016)Ara: 2015 yılında; eğitimler verildi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 8,
+            "bolumSayfa": "8. Sivas İl Müftülüğü (2016)",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "2015 yılında; eğitimler verildi",
+            "url": "https://sivas.diyanet.gov.tr/sayfalar/contentdetail.aspx?MenuCategory=kurumsal&contentid=243",
+            "linkText": "8. Sivas İl Müftülüğü (2016)"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "8. Sivas İl Müftülüğü (2016)",
+            "url": "https://sivas.diyanet.gov.tr/sayfalar/contentdetail.aspx?MenuCategory=kurumsal&contentid=243",
+            "relId": "rId39"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "04. Mimari Özellikleri",
+        "bilgi": "30 × 36 m, açık avlu ve dört eyvan",
+        "kaynakMetni": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 8Ara: s. 42; yaklaşık 30x36",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 7,
+            "bolumSayfa": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 8",
+            "sayfaNo": "8",
+            "pdfSayfaNo": "8",
+            "aramaIfadesi": "s. 42; yaklaşık 30x36",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=8",
+            "linkText": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 8"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 8",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=8",
+            "relId": "rId43"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari Özellikleri",
+        "bilgi": "Simetri, revaklar ve odaların örtüsü",
+        "kaynakMetni": "3. UNESCO – Geçici ListeAra: Buruciye Madrasah (Sivas); barrel vaults",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "3. UNESCO – Geçici Liste",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Buruciye Madrasah (Sivas); barrel vaults",
+            "url": "https://whc.unesco.org/en/tentativelists/5907/",
+            "linkText": "3. UNESCO – Geçici Liste"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "3. UNESCO – Geçici Liste",
+            "url": "https://whc.unesco.org/en/tentativelists/5907/",
+            "relId": "rId13"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari Özellikleri",
+        "bilgi": "Batı girişi, pencereler ve köşe kuleleri",
+        "kaynakMetni": "5. Semerci (2017) – PDF s. 16Ara: s. 310; Ana giriş batı",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "5. Semerci (2017) – PDF s. 16",
+            "sayfaNo": "16",
+            "pdfSayfaNo": "16",
+            "aramaIfadesi": "s. 310; Ana giriş batı",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=16",
+            "linkText": "5. Semerci (2017) – PDF s. 16"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "5. Semerci (2017) – PDF s. 16",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=16",
+            "relId": "rId44"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari Özellikleri",
+        "bilgi": "Kubbeli giriş ve türbe, mescit, merdivenler",
+        "kaynakMetni": "5. Semerci (2017) – PDF s. 17Ara: s. 311; Resim 17\n6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13Ara: s. 39; merdivenler",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "5. Semerci (2017) – PDF s. 17",
+            "sayfaNo": "17",
+            "pdfSayfaNo": "17",
+            "aramaIfadesi": "s. 311; Resim 17",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=17",
+            "linkText": "5. Semerci (2017) – PDF s. 17"
+          },
+          {
+            "kaynakNo": 6,
+            "bolumSayfa": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13",
+            "sayfaNo": "13",
+            "pdfSayfaNo": "13",
+            "aramaIfadesi": "s. 39; merdivenler",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=13",
+            "linkText": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "5. Semerci (2017) – PDF s. 17",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=17",
+            "relId": "rId46"
+          },
+          {
+            "text": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=13",
+            "relId": "rId47"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari Özellikleri",
+        "bilgi": "Asma kat bilgisi",
+        "kaynakMetni": "2. TDV – Eyice (1992)Ara: Üçüncü paragraf; asma kat",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "2. TDV – Eyice (1992)",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Üçüncü paragraf; asma kat",
+            "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+            "linkText": "2. TDV – Eyice (1992)"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "2. TDV – Eyice (1992)",
+            "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+            "relId": "rId35"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "05. Yapım Malzemeleri ve Teknikleri",
+        "bilgi": "Beş tür malzeme ve kullanıldığı bölümler",
+        "kaynakMetni": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13Ara: s. 39; Yapının ön cephesinde",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 6,
+            "bolumSayfa": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13",
+            "sayfaNo": "13",
+            "pdfSayfaNo": "13",
+            "aramaIfadesi": "s. 39; Yapının ön cephesinde",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=13",
+            "linkText": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=13",
+            "relId": "rId47"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "06. Sanatsal Özellikleri ve Süslemeleri",
+        "bilgi": "Yıldız, rumi ve geometrik süslemeler",
+        "kaynakMetni": "5. Semerci (2017) – PDF s. 16Ara: s. 310; motifler",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "5. Semerci (2017) – PDF s. 16",
+            "sayfaNo": "16",
+            "pdfSayfaNo": "16",
+            "aramaIfadesi": "s. 310; motifler",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=16",
+            "linkText": "5. Semerci (2017) – PDF s. 16"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "5. Semerci (2017) – PDF s. 16",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=16",
+            "relId": "rId44"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "06. Sanatsal Özellikleri ve Süslemeleri",
+        "bilgi": "Bitkisel desenler, rozet ve kabartmalar",
+        "kaynakMetni": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13Ara: s. 39; bitkisel ve geometrik\n1. İl Kültür ve Turizm MüdürlüğüAra: Ayrıntılı tanım; rozetler",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 6,
+            "bolumSayfa": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13",
+            "sayfaNo": "13",
+            "pdfSayfaNo": "13",
+            "aramaIfadesi": "s. 39; bitkisel ve geometrik",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=13",
+            "linkText": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13"
+          },
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "1. İl Kültür ve Turizm Müdürlüğü",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Ayrıntılı tanım; rozetler",
+            "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+            "linkText": "1. İl Kültür ve Turizm Müdürlüğü"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=13",
+            "relId": "rId47"
+          },
+          {
+            "text": "1. İl Kültür ve Turizm Müdürlüğü",
+            "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+            "relId": "rId34"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "06. Sanatsal Özellikleri ve Süslemeleri",
+        "bilgi": "Türbenin mavi ve siyah çinileri, yıldızlar",
+        "kaynakMetni": "1. İl Kültür ve Turizm MüdürlüğüAra: Ayrıntılı tanım; mavi ve siyah\n2. TDV – Eyice (1992)Ara: Türbe açıklaması; yıldız biçiminde",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "1. İl Kültür ve Turizm Müdürlüğü",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Ayrıntılı tanım; mavi ve siyah",
+            "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+            "linkText": "1. İl Kültür ve Turizm Müdürlüğü"
+          },
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "2. TDV – Eyice (1992)",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Türbe açıklaması; yıldız biçiminde",
+            "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+            "linkText": "2. TDV – Eyice (1992)"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "1. İl Kültür ve Turizm Müdürlüğü",
+            "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+            "relId": "rId34"
+          },
+          {
+            "text": "2. TDV – Eyice (1992)",
+            "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+            "relId": "rId35"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "07. Kitabeleri ve Tarihî Yazıtları",
+        "bilgi": "İki satırlı sülüs yapım kitabesi",
+        "kaynakMetni": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 11Ara: s. 37; iki satırlık inşa kitabesi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 6,
+            "bolumSayfa": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 11",
+            "sayfaNo": "11",
+            "pdfSayfaNo": "11",
+            "aramaIfadesi": "s. 37; iki satırlık inşa kitabesi",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=11",
+            "linkText": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 11"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 11",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=11",
+            "relId": "rId48"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "07. Kitabeleri ve Tarihî Yazıtları",
+        "bilgi": "Sultan, yaptıran ve Hicri 670",
+        "kaynakMetni": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9Ara: s. 43; 670\n1. İl Kültür ve Turizm MüdürlüğüAra: Ayrıntılı tanım; Hibetullah",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 7,
+            "bolumSayfa": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9",
+            "sayfaNo": "9",
+            "pdfSayfaNo": "9",
+            "aramaIfadesi": "s. 43; 670",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=9",
+            "linkText": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9"
+          },
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "1. İl Kültür ve Turizm Müdürlüğü",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Ayrıntılı tanım; Hibetullah",
+            "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+            "linkText": "1. İl Kültür ve Turizm Müdürlüğü"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=9",
+            "relId": "rId41"
+          },
+          {
+            "text": "1. İl Kültür ve Turizm Müdürlüğü",
+            "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+            "relId": "rId34"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "07. Kitabeleri ve Tarihî Yazıtları",
+        "bilgi": "Âl-i İmrân 18–19, yan yüz ve rozet yazıları",
+        "kaynakMetni": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 11Ara: s. 37; Ali İmran Suresi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 6,
+            "bolumSayfa": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 11",
+            "sayfaNo": "11",
+            "pdfSayfaNo": "11",
+            "aramaIfadesi": "s. 37; Ali İmran Suresi",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=11",
+            "linkText": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 11"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 11",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=11",
+            "relId": "rId48"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "07. Kitabeleri ve Tarihî Yazıtları",
+        "bilgi": "Türbe çini yazı kuşağında kurucu adı",
+        "kaynakMetni": "2. TDV – Eyice (1992)Ara: Türbe açıklaması; adı tekrarlanır",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "2. TDV – Eyice (1992)",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Türbe açıklaması; adı tekrarlanır",
+            "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+            "linkText": "2. TDV – Eyice (1992)"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "2. TDV – Eyice (1992)",
+            "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+            "relId": "rId35"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "08. Tarihsel Olaylar ve Kişiler",
+        "bilgi": "Kurucunun İran kökeni ve türbesi",
+        "kaynakMetni": "2. TDV – Eyice (1992)Ara: İlk paragraf; Hemedan",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "2. TDV – Eyice (1992)",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "İlk paragraf; Hemedan",
+            "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+            "linkText": "2. TDV – Eyice (1992)"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "2. TDV – Eyice (1992)",
+            "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+            "relId": "rId35"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "08. Tarihsel Olaylar ve Kişiler",
+        "bilgi": "1903 salnamesinde Timur dönemindeki hasar",
+        "kaynakMetni": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9Ara: s. 43; Timur döneminde",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 7,
+            "bolumSayfa": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9",
+            "sayfaNo": "9",
+            "pdfSayfaNo": "9",
+            "aramaIfadesi": "s. 43; Timur döneminde",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=9",
+            "linkText": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=9",
+            "relId": "rId41"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "09. Toplumsal ve Kültürel Önemi",
+        "bilgi": "Eğitim kurumu, vakıf özeti ve görevliler",
+        "kaynakMetni": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9Ara: s. 43; vakfiye özeti",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 7,
+            "bolumSayfa": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9",
+            "sayfaNo": "9",
+            "pdfSayfaNo": "9",
+            "aramaIfadesi": "s. 43; vakfiye özeti",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=9",
+            "linkText": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=9",
+            "relId": "rId41"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "09. Toplumsal ve Kültürel Önemi",
+        "bilgi": "Selçuklu mimarisi ve taş/çini sanatı",
+        "kaynakMetni": "3. UNESCO – Geçici ListeAra: Buruciye Madrasah (Sivas); stonework",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "3. UNESCO – Geçici Liste",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Buruciye Madrasah (Sivas); stonework",
+            "url": "https://whc.unesco.org/en/tentativelists/5907/",
+            "linkText": "3. UNESCO – Geçici Liste"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "3. UNESCO – Geçici Liste",
+            "url": "https://whc.unesco.org/en/tentativelists/5907/",
+            "relId": "rId13"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Tarihsel Değişimleri ve Restorasyonları",
+        "bilgi": "1956–1968 koruma çalışmaları ve kurumlar",
+        "kaynakMetni": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 3Ara: s. 37; 1956-68\n2. TDV – Eyice (1992)Ara: İkinci paragraf; bakımsız",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 7,
+            "bolumSayfa": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 3",
+            "sayfaNo": "3",
+            "pdfSayfaNo": "3",
+            "aramaIfadesi": "s. 37; 1956-68",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=3",
+            "linkText": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 3"
+          },
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "2. TDV – Eyice (1992)",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "İkinci paragraf; bakımsız",
+            "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+            "linkText": "2. TDV – Eyice (1992)"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 3",
+            "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=3",
+            "relId": "rId49"
+          },
+          {
+            "text": "2. TDV – Eyice (1992)",
+            "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+            "relId": "rId35"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Tarihsel Değişimleri ve Restorasyonları",
+        "bilgi": "2005 onarımları",
+        "kaynakMetni": "1. İl Kültür ve Turizm MüdürlüğüAra: Yapılan Onarımlar; 2005 yılında",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "1. İl Kültür ve Turizm Müdürlüğü",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Yapılan Onarımlar; 2005 yılında",
+            "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+            "linkText": "1. İl Kültür ve Turizm Müdürlüğü"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "1. İl Kültür ve Turizm Müdürlüğü",
+            "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+            "relId": "rId34"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Tarihsel Değişimleri ve Restorasyonları",
+        "bilgi": "Yeni restorasyon projesi duyurusu",
+        "kaynakMetni": "9. Sivas İl Özel İdaresiAra: Buruciye’de Usta Sesleri Yükseliyor",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 9,
+            "bolumSayfa": "9. Sivas İl Özel İdaresi",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Buruciye’de Usta Sesleri Yükseliyor",
+            "url": "https://www.sivasilozelidaresi.gov.tr/buruciye-medresesinde-restorasyon-calismalari-basladi",
+            "linkText": "9. Sivas İl Özel İdaresi"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "9. Sivas İl Özel İdaresi",
+            "url": "https://www.sivasilozelidaresi.gov.tr/buruciye-medresesinde-restorasyon-calismalari-basladi",
+            "relId": "rId40"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "11. Kültürel Miras Statüsü ve Korunması",
+        "bilgi": "1977 tarihli A-646 tescili, mülkiyet",
+        "kaynakMetni": "1. İl Kültür ve Turizm MüdürlüğüAra: Tescil Tarihi; Bugünkü Sahibi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "1. İl Kültür ve Turizm Müdürlüğü",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Tescil Tarihi; Bugünkü Sahibi",
+            "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+            "linkText": "1. İl Kültür ve Turizm Müdürlüğü"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "1. İl Kültür ve Turizm Müdürlüğü",
+            "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+            "relId": "rId34"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "11. Kültürel Miras Statüsü ve Korunması",
+        "bilgi": "Birinci derece anıtsal yapı",
+        "kaynakMetni": "4. Kültür Portalı – EnvanterAra: Koruma Derecesi - Anıtsal",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 4,
+            "bolumSayfa": "4. Kültür Portalı – Envanter",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Koruma Derecesi - Anıtsal",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/burucye-medreses",
+            "linkText": "4. Kültür Portalı – Envanter"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "4. Kültür Portalı – Envanter",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/burucye-medreses",
+            "relId": "rId36"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "11. Kültürel Miras Statüsü ve Korunması",
+        "bilgi": "15 Nisan 2014 UNESCO Geçici Liste",
+        "kaynakMetni": "3. UNESCO – Geçici ListeAra: Date of Submission; Buruciye Madrasah",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "3. UNESCO – Geçici Liste",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Date of Submission; Buruciye Madrasah",
+            "url": "https://whc.unesco.org/en/tentativelists/5907/",
+            "linkText": "3. UNESCO – Geçici Liste"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "3. UNESCO – Geçici Liste",
+            "url": "https://whc.unesco.org/en/tentativelists/5907/",
+            "relId": "rId13"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "12. Eserin Özgün ve Dikkat Çekici Özellikleri",
+        "bilgi": "Simetrik plan, 11 sıra mukarnas, taş desenler",
+        "kaynakMetni": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13Ara: s. 39; onbir sıralı\n5. Semerci (2017) – PDF s. 17Ara: s. 311; simetrik",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 6,
+            "bolumSayfa": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13",
+            "sayfaNo": "13",
+            "pdfSayfaNo": "13",
+            "aramaIfadesi": "s. 39; onbir sıralı",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=13",
+            "linkText": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13"
+          },
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "5. Semerci (2017) – PDF s. 17",
+            "sayfaNo": "17",
+            "pdfSayfaNo": "17",
+            "aramaIfadesi": "s. 311; simetrik",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=17",
+            "linkText": "5. Semerci (2017) – PDF s. 17"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=13",
+            "relId": "rId47"
+          },
+          {
+            "text": "5. Semerci (2017) – PDF s. 17",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=17",
+            "relId": "rId46"
+          }
+        ]
+      }
+    ],
+    "kaynakKontrolNotlari": [
+      {
+        "text": "Öğrenci raporundaki tescil bağlantısı Çifte Minareli Medrese’ye ait olduğundan kullanılmamıştır. Buruciye’ye ait resmî kayıt A-646 kararını doğrulamaktadır. İnan Ocak ve Tanyeli (2019), PDF s. 16, dipnot 24’te 17.09.1977 tarihli 16030 sayılı farklı bir karar aktarılmıştır. Kat sayısı, vakfiye belgesinin varlığı ve kurucunun mesleği hakkında farklı kayıtlar bulunduğundan kesinleştirilmemiştir. Kültür Portalı’nın gezi sayfası, bazı tezlerin tam metinleri ve bazı PDF’ler erişilemediği için yalnızca desteklenen bilgiler alınmıştır. Yeni restorasyon duyurusunun tam sayfası açılamamış, kurumun arama dizinindeki duyuru metni esas alınmıştır; güncel ziyaret durumu kesinleştirilmemiştir.",
+        "links": []
+      }
+    ],
+    "tumBaglantilar": [
+      {
+        "text": "Kaynağı aç",
+        "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+        "relId": "rId34"
+      },
+      {
+        "text": "Kaynağı aç",
+        "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+        "relId": "rId35"
+      },
+      {
+        "text": "Kaynağı aç",
+        "url": "https://whc.unesco.org/en/tentativelists/5907/",
+        "relId": "rId13"
+      },
+      {
+        "text": "Kaynağı aç",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/burucye-medreses",
+        "relId": "rId36"
+      },
+      {
+        "text": "Kaynağı aç",
+        "url": "https://dergipark.org.tr/tr/download/article-file/388118",
+        "relId": "rId18"
+      },
+      {
+        "text": "Kaynağı aç",
+        "url": "https://dergipark.org.tr/tr/download/article-file/1511378",
+        "relId": "rId37"
+      },
+      {
+        "text": "Kaynağı aç",
+        "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf",
+        "relId": "rId38"
+      },
+      {
+        "text": "Kaynağı aç",
+        "url": "https://sivas.diyanet.gov.tr/sayfalar/contentdetail.aspx?MenuCategory=kurumsal&contentid=243",
+        "relId": "rId39"
+      },
+      {
+        "text": "Kaynağı aç",
+        "url": "https://www.sivasilozelidaresi.gov.tr/buruciye-medresesinde-restorasyon-calismalari-basladi",
+        "relId": "rId40"
+      },
+      {
+        "text": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9",
+        "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=9",
+        "relId": "rId41"
+      },
+      {
+        "text": "1. İl Kültür ve Turizm Müdürlüğü",
+        "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+        "relId": "rId34"
+      },
+      {
+        "text": "2. TDV – Eyice (1992)",
+        "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+        "relId": "rId35"
+      },
+      {
+        "text": "5. Semerci (2017) – PDF s. 15",
+        "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=15",
+        "relId": "rId42"
+      },
+      {
+        "text": "4. Kültür Portalı – Envanter",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/burucye-medreses",
+        "relId": "rId36"
+      },
+      {
+        "text": "5. Semerci (2017) – PDF s. 15",
+        "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=15",
+        "relId": "rId42"
+      },
+      {
+        "text": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 8",
+        "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=8",
+        "relId": "rId43"
+      },
+      {
+        "text": "3. UNESCO – Geçici Liste",
+        "url": "https://whc.unesco.org/en/tentativelists/5907/",
+        "relId": "rId13"
+      },
+      {
+        "text": "5. Semerci (2017) – PDF s. 16",
+        "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=16",
+        "relId": "rId44"
+      },
+      {
+        "text": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 16",
+        "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=16",
+        "relId": "rId45"
+      },
+      {
+        "text": "5. Semerci (2017) – PDF s. 15",
+        "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=15",
+        "relId": "rId42"
+      },
+      {
+        "text": "8. Sivas İl Müftülüğü (2016)",
+        "url": "https://sivas.diyanet.gov.tr/sayfalar/contentdetail.aspx?MenuCategory=kurumsal&contentid=243",
+        "relId": "rId39"
+      },
+      {
+        "text": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 8",
+        "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=8",
+        "relId": "rId43"
+      },
+      {
+        "text": "3. UNESCO – Geçici Liste",
+        "url": "https://whc.unesco.org/en/tentativelists/5907/",
+        "relId": "rId13"
+      },
+      {
+        "text": "5. Semerci (2017) – PDF s. 16",
+        "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=16",
+        "relId": "rId44"
+      },
+      {
+        "text": "5. Semerci (2017) – PDF s. 17",
+        "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=17",
+        "relId": "rId46"
+      },
+      {
+        "text": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13",
+        "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=13",
+        "relId": "rId47"
+      },
+      {
+        "text": "2. TDV – Eyice (1992)",
+        "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+        "relId": "rId35"
+      },
+      {
+        "text": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13",
+        "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=13",
+        "relId": "rId47"
+      },
+      {
+        "text": "5. Semerci (2017) – PDF s. 16",
+        "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=16",
+        "relId": "rId44"
+      },
+      {
+        "text": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13",
+        "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=13",
+        "relId": "rId47"
+      },
+      {
+        "text": "1. İl Kültür ve Turizm Müdürlüğü",
+        "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+        "relId": "rId34"
+      },
+      {
+        "text": "1. İl Kültür ve Turizm Müdürlüğü",
+        "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+        "relId": "rId34"
+      },
+      {
+        "text": "2. TDV – Eyice (1992)",
+        "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+        "relId": "rId35"
+      },
+      {
+        "text": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 11",
+        "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=11",
+        "relId": "rId48"
+      },
+      {
+        "text": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9",
+        "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=9",
+        "relId": "rId41"
+      },
+      {
+        "text": "1. İl Kültür ve Turizm Müdürlüğü",
+        "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+        "relId": "rId34"
+      },
+      {
+        "text": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 11",
+        "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=11",
+        "relId": "rId48"
+      },
+      {
+        "text": "2. TDV – Eyice (1992)",
+        "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+        "relId": "rId35"
+      },
+      {
+        "text": "2. TDV – Eyice (1992)",
+        "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+        "relId": "rId35"
+      },
+      {
+        "text": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9",
+        "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=9",
+        "relId": "rId41"
+      },
+      {
+        "text": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 9",
+        "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=9",
+        "relId": "rId41"
+      },
+      {
+        "text": "3. UNESCO – Geçici Liste",
+        "url": "https://whc.unesco.org/en/tentativelists/5907/",
+        "relId": "rId13"
+      },
+      {
+        "text": "7. İnan Ocak ve Tanyeli (2019) – PDF s. 3",
+        "url": "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=3",
+        "relId": "rId49"
+      },
+      {
+        "text": "2. TDV – Eyice (1992)",
+        "url": "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+        "relId": "rId35"
+      },
+      {
+        "text": "1. İl Kültür ve Turizm Müdürlüğü",
+        "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+        "relId": "rId34"
+      },
+      {
+        "text": "9. Sivas İl Özel İdaresi",
+        "url": "https://www.sivasilozelidaresi.gov.tr/buruciye-medresesinde-restorasyon-calismalari-basladi",
+        "relId": "rId40"
+      },
+      {
+        "text": "1. İl Kültür ve Turizm Müdürlüğü",
+        "url": "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+        "relId": "rId34"
+      },
+      {
+        "text": "4. Kültür Portalı – Envanter",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/burucye-medreses",
+        "relId": "rId36"
+      },
+      {
+        "text": "3. UNESCO – Geçici Liste",
+        "url": "https://whc.unesco.org/en/tentativelists/5907/",
+        "relId": "rId13"
+      },
+      {
+        "text": "6. Şaman Doğan ve Metin Kuşçu (2020) – PDF s. 13",
+        "url": "https://dergipark.org.tr/tr/download/article-file/1511378#page=13",
+        "relId": "rId47"
+      },
+      {
+        "text": "5. Semerci (2017) – PDF s. 17",
+        "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=17",
+        "relId": "rId46"
+      }
+    ],
+    "benzersizUrller": [
+      "https://dergipark.org.tr/tr/download/article-file/1511378",
+      "https://dergipark.org.tr/tr/download/article-file/1511378#page=11",
+      "https://dergipark.org.tr/tr/download/article-file/1511378#page=13",
+      "https://dergipark.org.tr/tr/download/article-file/388118",
+      "https://dergipark.org.tr/tr/download/article-file/388118#page=15",
+      "https://dergipark.org.tr/tr/download/article-file/388118#page=16",
+      "https://dergipark.org.tr/tr/download/article-file/388118#page=17",
+      "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf",
+      "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=16",
+      "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=3",
+      "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=8",
+      "https://isamveri.org/pdfdrg/D03505/2019_19/2019_19_OCAKI.pdf#page=9",
+      "https://islamansiklopedisi.org.tr/buruciye-medresesi",
+      "https://sivas.diyanet.gov.tr/sayfalar/contentdetail.aspx?MenuCategory=kurumsal&contentid=243",
+      "https://sivas.ktb.gov.tr/TR-272610/buruciye-medresesi.html",
+      "https://whc.unesco.org/en/tentativelists/5907/",
+      "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/burucye-medreses",
+      "https://www.sivasilozelidaresi.gov.tr/buruciye-medresesinde-restorasyon-calismalari-basladi"
+    ],
+    "kisaSesMetni": "",
+    "detayliSesMetni": "",
+    "kisaSesDosyasi": null,
+    "detayliSesDosyasi": null,
+    "kisaSesSuresi": null,
+    "detayliSesSuresi": null,
+    "sesUretimDurumu": "beklemede",
+    "modelBilgiNoktalari": [],
+    "kaynakDosyaAdi": "05_Buruciye_Medresesi.docx",
+    "kaynakDosyaSurumu": 1,
+    "sonGuncellemeTarihi": "2027-01-02T14:39:17",
+    "icerikKontrolDurumu": "dogrulandi_dokuman_aktarildi_ses_bekliyor"
+  },
+  "kursunlu-hamam": {
+    "id": "kursunlu-hamam",
+    "eserNo": "06",
+    "belgeSiraNo": "06",
+    "eserAdi": "Kurşunlu Hamam",
+    "belgeBasligi": "06. Kurşunlu Hamam",
+    "alternatifAdlar": [
+      "Behram Paşa Hamamı"
+    ],
+    "eserTuru": "Hamam",
+    "il": "Sivas",
+    "ilce": "Merkez",
+    "donem": "16. yüzyıl (Osmanlı Sultanı III. Murad dönemi)",
+    "yapimTarihi": "1576 (Hicri 984)",
+    "alternatifYapimTarihleri": [],
+    "yaptiranlar": [
+      {
+        "rol": "Banisi",
+        "ad": "Abdullah oğlu Behram Paşa"
+      }
+    ],
+    "mimarlar": [],
+    "ustalar": [],
+    "merkeziVeriEslesmesi": true,
+    "kimlikKarti": {
+      "tamAd": "Kurşunlu Hamam",
+      "alternatifAdlar": [
+        "Behram Paşa Hamamı"
+      ],
+      "eserTuru": "Hamam",
+      "donem": "16. yüzyıl (Osmanlı Sultanı III. Murad dönemi)",
+      "yapimTarihiGorusleri": "1576 (Hicri 984)",
+      "yaptiranlar": "Abdullah oğlu Behram Paşa",
+      "mimar": "",
+      "ozgunMetin": "Kurşunlu Hamam, Behram Paşa Hamamı adıyla da bilinmektedir. 16. yüzyılda, Osmanlı Sultanı III. Murad döneminde, 1576 yılında (Hicri 984) Abdullah oğlu Behram Paşa tarafından yaptırılmıştır. Kadınlar ve erkekler için ayrı bölümleri olan bir çifte hamam olarak inşa edilmiştir. Mimarı bilinmemektedir."
+    },
+    "konumBilgileri": {
+      "il": "Sivas",
+      "ilce": "Merkez",
+      "acikAdres": "Kepçeli semti, Arapşeyh Caddesi (MEB kaydı: Kurşunlu Caddesi, 58070 Merkez/Sivas)",
+      "ozgunMetin": "Sivas il merkezinde, Kepçeli semtindeki Arapşeyh Caddesi üzerinde bulunmaktadır. Millî Eğitim Bakanlığının adres kaydında Kurşunlu Caddesi, 58070 Merkez/Sivas olarak belirtilmiştir."
+    },
+    "yapilisAmaci": {
+      "ozgunMetin": "Halkın hamam ihtiyacını karşılamak amacıyla yaptırılmıştır. Erkekler bölümünün soyunma alanı 1806 yılında yakındaki kışlanın askerleri için camiye dönüştürülmüştür. 1928 yılında tuz deposu, 1947 yılında ise belediyenin benzin ve gaz deposu olarak kullanıldığı kaydedilmiştir. Daha sonra yeniden hamam olarak hizmete açılmıştır. Millî Eğitim Bakanlığının tanıtım kaydına göre hamam işlevini sürdürmektedir."
+    },
+    "mimariOzellikler": {
+      "ozgunMetin": "Osmanlı klasik hamam mimarisine uygun, dikdörtgen planlı bir yapı olarak inşa edilmiştir. Erkekler bölümü doğuda, kadınlar bölümü batıda yer almaktadır. Erkekler bölümüne güneyden, kadınlar bölümüne batıdan girilmektedir.\n\nBirbirine büyük ölçüde benzeyen iki bölümde soyunmalık, soğukluk, sıcaklık, su deposu ve külhan bulunmaktadır. Külhan, hamamın ısıtılmasını sağlayan ocak bölümüdür. İç mekân dört eyvanlı olarak düzenlenmiştir. Eyvan, bir tarafı açık ve üstü örtülü bölümdür. Soyunmalıkların ve soğukluk bölümünün üzeri kubbelerle örtülmüştür."
+    },
+    "yapimMalzemeleri": {
+      "ozgunMetin": "Hamamın ana duvarlarında kesme taş kullanılmıştır. Büyük soyunmalık kubbeleri tuğladan örülmüş ve üzerleri kurşunla kaplanmıştır. Duvarlardaki demir bağlantılara kurşun dökülerek yapım gerçekleştirilmiştir."
+    },
+    "sanatsalOzellikler": {
+      "ozgunMetin": "Erkekler bölümünün güney cephesindeki pencere kemerlerinin kilit taşlarına çarkıfelek adı verilen döner biçimli motifler işlenmiştir. Soyunmalık pencerelerinde gülbezek adı verilen çiçek biçimli süslemeler ve mukarnaslar bulunmaktadır. Mukarnas, küçük parçaların basamaklı biçimde düzenlenmesiyle oluşturulan mimari süslemedir."
+    },
+    "kitabeler": {
+      "ozgunMetin": "Hamamın Arapça yapım kitabesi erkekler bölümünün girişine yakın bir pencerede korunmuştur. Kitabenin anlamına göre yapı, Selim Han’ın oğlu Sultan Murad döneminde Rum Eyaleti yöneticisi Abdullah oğlu Behram Paşa tarafından Hicri 984 (1576) yılında yaptırılmıştır. Kitabede yapım tarihi ve yaptıran kişinin adı belirtilmiştir."
+    },
+    "tarihselOlaylar": {
+      "ozgunMetin": "Evliya Çelebi, Seyahatname’sinde hamamdan Taşhan Hamamı adıyla söz etmiştir. 1806 yılında camiye dönüştürülen soyunmalıkta Hamad Efendi’nin hatip olarak görevlendirilmesine karar verilmiştir. 1891 yılında hamamın bağlı olduğu vakfın yöneticisi olarak Alemdarzade Osman Ağa atanmıştır."
+    },
+    "kulturelOnemi": {
+      "ozgunMetin": "Kurşunlu Hamam, Osmanlı döneminin temizlik kültürünü ve günlük sosyal yaşamını yansıtan bir yapıdır. Geleneksel hamam mimarisinin Sivas’ta yaşatılmasına katkı sağlamaktadır. Hamamın yapım kitabesi, yakınındaki Behram Paşa Hanı’nın tarihinin belirlenmesinde de önemli bir belge olarak değerlendirilmiştir."
+    },
+    "restorasyonlar": {
+      "ozgunMetin": "1896 tarihli belgelerde su yolları, külhan ve duvarların onarılmasına ihtiyaç duyulduğu belirtilmiş, onarım için izin verilmiştir. 1946 tarihli ölçüm çizimlerinde erkekler bölümünün bazı kısımlarının yıkılmış olduğu ve soyunmalığın cami özelliğini koruduğu görülmüştür.\n\n1950’li yıllarda onarım geçirmiştir. 1964 yılında başlayan restorasyonda cami olarak kullanılan bölümdeki mihrap ve diğer eklemeler kaldırılarak soyunmalık yeniden eski işlevine kavuşturulmuştur. 2005 yılında tekrar onarılmıştır. 2006 yılında dış cephe, kurşun kaplamalar ve iç mekânın yenilendiği bildirilmiştir."
+    },
+    "korumaStatusu": {
+      "ozgunMetin": "Kültür envanterinde birinci derece anıtsal yapı olarak kayıtlıdır. 8 Temmuz 1977 tarihinde 646 sayılı kararla tescil edildiği envanter aktarımında belirtilmiştir. Bakımından sorumlu kurum Vakıflar Genel Müdürlüğü olarak gösterilmiştir.",
+      "tescilTarihi": "8 Temmuz 1977",
+      "tescilKararNo": "646",
+      "koruyucuKurumlar": [
+        "Vakıflar Genel Müdürlüğü (bakımından sorumlu kurum)"
+      ]
+    },
+    "ozgunOzellikler": {
+      "ozgunMetin": "Hamama adını veren özellik, taş duvarlardaki demir bağlantılarda kurşun kullanılmasıdır. 2013 tarihli akademik araştırmada yapım kitabesinin Sivas’ta günümüze ulaşan hamam kitabeleri arasında tek örnek olduğu belirtilmiştir. Bir bölümünün camiye dönüştürülmesi ve daha sonra yeniden hamam işlevine kavuşturulması, yapının dikkat çekici tarihsel özelliklerindendir."
+    },
+    "akademikIcerik": {
+      "baslik": "06. Kurşunlu Hamam",
+      "bolumler": {
+        "01": {
+          "num": "01",
+          "title": "Eserin Kimlik Kartı",
+          "text": "Kurşunlu Hamam, Behram Paşa Hamamı adıyla da bilinmektedir. 16. yüzyılda, Osmanlı Sultanı III. Murad döneminde, 1576 yılında (Hicri 984) Abdullah oğlu Behram Paşa tarafından yaptırılmıştır. Kadınlar ve erkekler için ayrı bölümleri olan bir çifte hamam olarak inşa edilmiştir. Mimarı bilinmemektedir.",
+          "paragraphs": [
+            {
+              "text": "Kurşunlu Hamam, Behram Paşa Hamamı adıyla da bilinmektedir. 16. yüzyılda, Osmanlı Sultanı III. Murad döneminde, 1576 yılında (Hicri 984) Abdullah oğlu Behram Paşa tarafından yaptırılmıştır. Kadınlar ve erkekler için ayrı bölümleri olan bir çifte hamam olarak inşa edilmiştir. Mimarı bilinmemektedir.",
+              "links": []
+            }
+          ]
+        },
+        "02": {
+          "num": "02",
+          "title": "Konumu ve Coğrafi Bilgileri",
+          "text": "Sivas il merkezinde, Kepçeli semtindeki Arapşeyh Caddesi üzerinde bulunmaktadır. Millî Eğitim Bakanlığının adres kaydında Kurşunlu Caddesi, 58070 Merkez/Sivas olarak belirtilmiştir.",
+          "paragraphs": [
+            {
+              "text": "Sivas il merkezinde, Kepçeli semtindeki Arapşeyh Caddesi üzerinde bulunmaktadır. Millî Eğitim Bakanlığının adres kaydında Kurşunlu Caddesi, 58070 Merkez/Sivas olarak belirtilmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "03": {
+          "num": "03",
+          "title": "Yapılış Amacı ve Kullanımı",
+          "text": "Halkın hamam ihtiyacını karşılamak amacıyla yaptırılmıştır. Erkekler bölümünün soyunma alanı 1806 yılında yakındaki kışlanın askerleri için camiye dönüştürülmüştür. 1928 yılında tuz deposu, 1947 yılında ise belediyenin benzin ve gaz deposu olarak kullanıldığı kaydedilmiştir. Daha sonra yeniden hamam olarak hizmete açılmıştır. Millî Eğitim Bakanlığının tanıtım kaydına göre hamam işlevini sürdürmektedir.",
+          "paragraphs": [
+            {
+              "text": "Halkın hamam ihtiyacını karşılamak amacıyla yaptırılmıştır. Erkekler bölümünün soyunma alanı 1806 yılında yakındaki kışlanın askerleri için camiye dönüştürülmüştür. 1928 yılında tuz deposu, 1947 yılında ise belediyenin benzin ve gaz deposu olarak kullanıldığı kaydedilmiştir. Daha sonra yeniden hamam olarak hizmete açılmıştır. Millî Eğitim Bakanlığının tanıtım kaydına göre hamam işlevini sürdürmektedir.",
+              "links": []
+            }
+          ]
+        },
+        "04": {
+          "num": "04",
+          "title": "Mimari Özellikleri",
+          "text": "Osmanlı klasik hamam mimarisine uygun, dikdörtgen planlı bir yapı olarak inşa edilmiştir. Erkekler bölümü doğuda, kadınlar bölümü batıda yer almaktadır. Erkekler bölümüne güneyden, kadınlar bölümüne batıdan girilmektedir.\n\nBirbirine büyük ölçüde benzeyen iki bölümde soyunmalık, soğukluk, sıcaklık, su deposu ve külhan bulunmaktadır. Külhan, hamamın ısıtılmasını sağlayan ocak bölümüdür. İç mekân dört eyvanlı olarak düzenlenmiştir. Eyvan, bir tarafı açık ve üstü örtülü bölümdür. Soyunmalıkların ve soğukluk bölümünün üzeri kubbelerle örtülmüştür.",
+          "paragraphs": [
+            {
+              "text": "Osmanlı klasik hamam mimarisine uygun, dikdörtgen planlı bir yapı olarak inşa edilmiştir. Erkekler bölümü doğuda, kadınlar bölümü batıda yer almaktadır. Erkekler bölümüne güneyden, kadınlar bölümüne batıdan girilmektedir.",
+              "links": []
+            },
+            {
+              "text": "Birbirine büyük ölçüde benzeyen iki bölümde soyunmalık, soğukluk, sıcaklık, su deposu ve külhan bulunmaktadır. Külhan, hamamın ısıtılmasını sağlayan ocak bölümüdür. İç mekân dört eyvanlı olarak düzenlenmiştir. Eyvan, bir tarafı açık ve üstü örtülü bölümdür. Soyunmalıkların ve soğukluk bölümünün üzeri kubbelerle örtülmüştür.",
+              "links": []
+            }
+          ]
+        },
+        "05": {
+          "num": "05",
+          "title": "Yapım Malzemeleri ve Teknikleri",
+          "text": "Hamamın ana duvarlarında kesme taş kullanılmıştır. Büyük soyunmalık kubbeleri tuğladan örülmüş ve üzerleri kurşunla kaplanmıştır. Duvarlardaki demir bağlantılara kurşun dökülerek yapım gerçekleştirilmiştir.",
+          "paragraphs": [
+            {
+              "text": "Hamamın ana duvarlarında kesme taş kullanılmıştır. Büyük soyunmalık kubbeleri tuğladan örülmüş ve üzerleri kurşunla kaplanmıştır. Duvarlardaki demir bağlantılara kurşun dökülerek yapım gerçekleştirilmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "06": {
+          "num": "06",
+          "title": "Sanatsal Özellikleri ve Süslemeleri",
+          "text": "Erkekler bölümünün güney cephesindeki pencere kemerlerinin kilit taşlarına çarkıfelek adı verilen döner biçimli motifler işlenmiştir. Soyunmalık pencerelerinde gülbezek adı verilen çiçek biçimli süslemeler ve mukarnaslar bulunmaktadır. Mukarnas, küçük parçaların basamaklı biçimde düzenlenmesiyle oluşturulan mimari süslemedir.",
+          "paragraphs": [
+            {
+              "text": "Erkekler bölümünün güney cephesindeki pencere kemerlerinin kilit taşlarına çarkıfelek adı verilen döner biçimli motifler işlenmiştir. Soyunmalık pencerelerinde gülbezek adı verilen çiçek biçimli süslemeler ve mukarnaslar bulunmaktadır. Mukarnas, küçük parçaların basamaklı biçimde düzenlenmesiyle oluşturulan mimari süslemedir.",
+              "links": []
+            }
+          ]
+        },
+        "07": {
+          "num": "07",
+          "title": "Kitabeleri ve Tarihî Yazıtları",
+          "text": "Hamamın Arapça yapım kitabesi erkekler bölümünün girişine yakın bir pencerede korunmuştur. Kitabenin anlamına göre yapı, Selim Han’ın oğlu Sultan Murad döneminde Rum Eyaleti yöneticisi Abdullah oğlu Behram Paşa tarafından Hicri 984 (1576) yılında yaptırılmıştır. Kitabede yapım tarihi ve yaptıran kişinin adı belirtilmiştir.",
+          "paragraphs": [
+            {
+              "text": "Hamamın Arapça yapım kitabesi erkekler bölümünün girişine yakın bir pencerede korunmuştur. Kitabenin anlamına göre yapı, Selim Han’ın oğlu Sultan Murad döneminde Rum Eyaleti yöneticisi Abdullah oğlu Behram Paşa tarafından Hicri 984 (1576) yılında yaptırılmıştır. Kitabede yapım tarihi ve yaptıran kişinin adı belirtilmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "08": {
+          "num": "08",
+          "title": "Tarihsel Olaylar ve Kişiler",
+          "text": "Evliya Çelebi, Seyahatname’sinde hamamdan Taşhan Hamamı adıyla söz etmiştir. 1806 yılında camiye dönüştürülen soyunmalıkta Hamad Efendi’nin hatip olarak görevlendirilmesine karar verilmiştir. 1891 yılında hamamın bağlı olduğu vakfın yöneticisi olarak Alemdarzade Osman Ağa atanmıştır.",
+          "paragraphs": [
+            {
+              "text": "Evliya Çelebi, Seyahatname’sinde hamamdan Taşhan Hamamı adıyla söz etmiştir. 1806 yılında camiye dönüştürülen soyunmalıkta Hamad Efendi’nin hatip olarak görevlendirilmesine karar verilmiştir. 1891 yılında hamamın bağlı olduğu vakfın yöneticisi olarak Alemdarzade Osman Ağa atanmıştır.",
+              "links": []
+            }
+          ]
+        },
+        "09": {
+          "num": "09",
+          "title": "Toplumsal ve Kültürel Önemi",
+          "text": "Kurşunlu Hamam, Osmanlı döneminin temizlik kültürünü ve günlük sosyal yaşamını yansıtan bir yapıdır. Geleneksel hamam mimarisinin Sivas’ta yaşatılmasına katkı sağlamaktadır. Hamamın yapım kitabesi, yakınındaki Behram Paşa Hanı’nın tarihinin belirlenmesinde de önemli bir belge olarak değerlendirilmiştir.",
+          "paragraphs": [
+            {
+              "text": "Kurşunlu Hamam, Osmanlı döneminin temizlik kültürünü ve günlük sosyal yaşamını yansıtan bir yapıdır. Geleneksel hamam mimarisinin Sivas’ta yaşatılmasına katkı sağlamaktadır. Hamamın yapım kitabesi, yakınındaki Behram Paşa Hanı’nın tarihinin belirlenmesinde de önemli bir belge olarak değerlendirilmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "10": {
+          "num": "10",
+          "title": "Tarihsel Değişimleri ve Restorasyonları",
+          "text": "1896 tarihli belgelerde su yolları, külhan ve duvarların onarılmasına ihtiyaç duyulduğu belirtilmiş, onarım için izin verilmiştir. 1946 tarihli ölçüm çizimlerinde erkekler bölümünün bazı kısımlarının yıkılmış olduğu ve soyunmalığın cami özelliğini koruduğu görülmüştür.\n\n1950’li yıllarda onarım geçirmiştir. 1964 yılında başlayan restorasyonda cami olarak kullanılan bölümdeki mihrap ve diğer eklemeler kaldırılarak soyunmalık yeniden eski işlevine kavuşturulmuştur. 2005 yılında tekrar onarılmıştır. 2006 yılında dış cephe, kurşun kaplamalar ve iç mekânın yenilendiği bildirilmiştir.",
+          "paragraphs": [
+            {
+              "text": "1896 tarihli belgelerde su yolları, külhan ve duvarların onarılmasına ihtiyaç duyulduğu belirtilmiş, onarım için izin verilmiştir. 1946 tarihli ölçüm çizimlerinde erkekler bölümünün bazı kısımlarının yıkılmış olduğu ve soyunmalığın cami özelliğini koruduğu görülmüştür.",
+              "links": []
+            },
+            {
+              "text": "1950’li yıllarda onarım geçirmiştir. 1964 yılında başlayan restorasyonda cami olarak kullanılan bölümdeki mihrap ve diğer eklemeler kaldırılarak soyunmalık yeniden eski işlevine kavuşturulmuştur. 2005 yılında tekrar onarılmıştır. 2006 yılında dış cephe, kurşun kaplamalar ve iç mekânın yenilendiği bildirilmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "11": {
+          "num": "11",
+          "title": "Kültürel Miras Statüsü ve Korunması",
+          "text": "Kültür envanterinde birinci derece anıtsal yapı olarak kayıtlıdır. 8 Temmuz 1977 tarihinde 646 sayılı kararla tescil edildiği envanter aktarımında belirtilmiştir. Bakımından sorumlu kurum Vakıflar Genel Müdürlüğü olarak gösterilmiştir.",
+          "paragraphs": [
+            {
+              "text": "Kültür envanterinde birinci derece anıtsal yapı olarak kayıtlıdır. 8 Temmuz 1977 tarihinde 646 sayılı kararla tescil edildiği envanter aktarımında belirtilmiştir. Bakımından sorumlu kurum Vakıflar Genel Müdürlüğü olarak gösterilmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "12": {
+          "num": "12",
+          "title": "Eserin Özgün ve Dikkat Çekici Özellikleri",
+          "text": "Hamama adını veren özellik, taş duvarlardaki demir bağlantılarda kurşun kullanılmasıdır. 2013 tarihli akademik araştırmada yapım kitabesinin Sivas’ta günümüze ulaşan hamam kitabeleri arasında tek örnek olduğu belirtilmiştir. Bir bölümünün camiye dönüştürülmesi ve daha sonra yeniden hamam işlevine kavuşturulması, yapının dikkat çekici tarihsel özelliklerindendir.",
+          "paragraphs": [
+            {
+              "text": "Hamama adını veren özellik, taş duvarlardaki demir bağlantılarda kurşun kullanılmasıdır. 2013 tarihli akademik araştırmada yapım kitabesinin Sivas’ta günümüze ulaşan hamam kitabeleri arasında tek örnek olduğu belirtilmiştir. Bir bölümünün camiye dönüştürülmesi ve daha sonra yeniden hamam işlevine kavuşturulması, yapının dikkat çekici tarihsel özelliklerindendir.",
+              "links": []
+            }
+          ]
+        },
+        "13": {
+          "num": "13",
+          "title": "Kaynakça ve Tarihsel Kanıtlar",
+          "text": "Yüklenen üç araştırma belgesindeki bilgiler erişilebilen kaynaklarla karşılaştırılmıştır. PDF sayfaları 1’den başlayan görüntüleyici sırasıdır. Bağlantılar tıklanabilir.\n\n1. Topçu, S. M. (2013). Osmanlılar Dönemi Mimari Anıtların Fonksiyon Değiştirmesine İki Örnek; Sivas Behram Paşa Hamamı (Kurşunlu) Soyunmalık Mekânı/Sivas-Gemerek Çepni Köyü I Nolu Hamam. NWSA-Social Sciences, 8(1), 50–61.\n\nMakalenin tam metni\n\n2. T.C. Kültür ve Turizm Bakanlığı. Kurşunlu Hamam – Kültür Envanteri, envanter no. 58.00.(1.0) 53.\n\nResmî envanter\n\n3. Millî Eğitim Bakanlığı. Okul Dışı Öğrenme Ortamları – Kurşunlu Hamam.\n\nEBA tanıtım kaydı\n\n4. Bilget, N. B. (2009). Sivas: Mimari. TDV İslâm Ansiklopedisi, c. 37, 282–284.\n\nHamamlar bölümü\n\n5. Demirel, Ö. (1992). Sivas Çeşmeleri. OTAM, 3(3), 169–178.\n\nMakalenin tam metni\n\n6. Şahankaya, E. (2014). Sivas Su Yapıları. Yüksek lisans tezi, Erciyes Üniversitesi, YÖK tez no. 367829.\n\nÜniversite tez kaydı (tam PDF bağlantısı değil)\n\n7. TRT Haber. (2018). Tarihi hamam 5 asırdır hizmet veriyor.\n\nOnarım açıklaması\n\n8. Sivas Belediyesi. Kurşunlu Hamamı – Sivas Kültür Rotası.\n\nBelediye tanıtımı\n\n9. Selçuk, Y. (5 Aralık 2026). Kurşunlu Hamam ve Sivas’ın tarihî hamamları. Gazete Sivas. Kültür Portalı envanterinden aktarım.\n\nEnvanter aktarımı (ikincil kaynak)\n\n10. Karataş, H. ve Şeker, İ. T. (2023). Tarihi Hamamların Hijyen ve Sanitasyon Açısından İncelenmesi: Sivas İli Örneği. Türk Turizm Araştırmaları Dergisi, 7(2), 297–315.\n\nMakale sayfası",
+          "paragraphs": [
+            {
+              "text": "Yüklenen üç araştırma belgesindeki bilgiler erişilebilen kaynaklarla karşılaştırılmıştır. PDF sayfaları 1’den başlayan görüntüleyici sırasıdır. Bağlantılar tıklanabilir.",
+              "links": []
+            },
+            {
+              "text": "1. Topçu, S. M. (2013). Osmanlılar Dönemi Mimari Anıtların Fonksiyon Değiştirmesine İki Örnek; Sivas Behram Paşa Hamamı (Kurşunlu) Soyunmalık Mekânı/Sivas-Gemerek Çepni Köyü I Nolu Hamam. NWSA-Social Sciences, 8(1), 50–61.",
+              "links": []
+            },
+            {
+              "text": "Makalenin tam metni",
+              "links": [
+                {
+                  "text": "Makalenin tam metni",
+                  "url": "https://dergipark.org.tr/tr/download/article-file/187067",
+                  "relId": "rId50"
+                }
+              ]
+            },
+            {
+              "text": "2. T.C. Kültür ve Turizm Bakanlığı. Kurşunlu Hamam – Kültür Envanteri, envanter no. 58.00.(1.0) 53.",
+              "links": []
+            },
+            {
+              "text": "Resmî envanter",
+              "links": [
+                {
+                  "text": "Resmî envanter",
+                  "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040",
+                  "relId": "rId51"
+                }
+              ]
+            },
+            {
+              "text": "3. Millî Eğitim Bakanlığı. Okul Dışı Öğrenme Ortamları – Kurşunlu Hamam.",
+              "links": []
+            },
+            {
+              "text": "EBA tanıtım kaydı",
+              "links": [
+                {
+                  "text": "EBA tanıtım kaydı",
+                  "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401",
+                  "relId": "rId52"
+                }
+              ]
+            },
+            {
+              "text": "4. Bilget, N. B. (2009). Sivas: Mimari. TDV İslâm Ansiklopedisi, c. 37, 282–284.",
+              "links": []
+            },
+            {
+              "text": "Hamamlar bölümü",
+              "links": [
+                {
+                  "text": "Hamamlar bölümü",
+                  "url": "https://islamansiklopedisi.org.tr/sivas#2",
+                  "relId": "rId69"
+                }
+              ]
+            },
+            {
+              "text": "5. Demirel, Ö. (1992). Sivas Çeşmeleri. OTAM, 3(3), 169–178.",
+              "links": []
+            },
+            {
+              "text": "Makalenin tam metni",
+              "links": [
+                {
+                  "text": "Makalenin tam metni",
+                  "url": "https://dergipark.org.tr/en/download/article-file/114411",
+                  "relId": "rId53"
+                }
+              ]
+            },
+            {
+              "text": "6. Şahankaya, E. (2014). Sivas Su Yapıları. Yüksek lisans tezi, Erciyes Üniversitesi, YÖK tez no. 367829.",
+              "links": []
+            },
+            {
+              "text": "Üniversite tez kaydı (tam PDF bağlantısı değil)",
+              "links": [
+                {
+                  "text": "Üniversite tez kaydı (tam PDF bağlantısı değil)",
+                  "url": "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari",
+                  "relId": "rId54"
+                }
+              ]
+            },
+            {
+              "text": "7. TRT Haber. (2018). Tarihi hamam 5 asırdır hizmet veriyor.",
+              "links": []
+            },
+            {
+              "text": "Onarım açıklaması",
+              "links": [
+                {
+                  "text": "Onarım açıklaması",
+                  "url": "https://www.trthaber.com/haber/yasam/tarihi-hamam-5-asirdir-hizmet-veriyor-352910.html",
+                  "relId": "rId55"
+                }
+              ]
+            },
+            {
+              "text": "8. Sivas Belediyesi. Kurşunlu Hamamı – Sivas Kültür Rotası.",
+              "links": []
+            },
+            {
+              "text": "Belediye tanıtımı",
+              "links": [
+                {
+                  "text": "Belediye tanıtımı",
+                  "url": "https://rota.sivas.bel.tr/Mekan/48/kursunlu-hamami",
+                  "relId": "rId56"
+                }
+              ]
+            },
+            {
+              "text": "9. Selçuk, Y. (5 Aralık 2026). Kurşunlu Hamam ve Sivas’ın tarihî hamamları. Gazete Sivas. Kültür Portalı envanterinden aktarım.",
+              "links": []
+            },
+            {
+              "text": "Envanter aktarımı (ikincil kaynak)",
+              "links": [
+                {
+                  "text": "Envanter aktarımı (ikincil kaynak)",
+                  "url": "https://www.gazetesivas.com/sivas-haberleri/kursunlu-hamam-ve-sivasin-tarihi-hamamlari/4900",
+                  "relId": "rId57"
+                }
+              ]
+            },
+            {
+              "text": "10. Karataş, H. ve Şeker, İ. T. (2023). Tarihi Hamamların Hijyen ve Sanitasyon Açısından İncelenmesi: Sivas İli Örneği. Türk Turizm Araştırmaları Dergisi, 7(2), 297–315.",
+              "links": []
+            },
+            {
+              "text": "Makale sayfası",
+              "links": [
+                {
+                  "text": "Makale sayfası",
+                  "url": "https://www.tutad.org/index.php/tutad/article/view/668",
+                  "relId": "rId58"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "ogrenciIcerigi": {
+      "bolum1_taniyalim": {
+        "baslik": "Eseri Tanıyalım",
+        "metin": "Kurşunlu Hamam, Behram Paşa Hamamı adıyla da bilinmektedir. 16. yüzyılda, Osmanlı Sultanı III. Murad döneminde, 1576 yılında (Hicri 984) Abdullah oğlu Behram Paşa tarafından yaptırılmıştır. Kadınlar ve erkekler için ayrı bölümleri olan bir çifte hamam olarak inşa edilmiştir. Mimarı bilinmemektedir.\n\nSivas il merkezinde, Kepçeli semtindeki Arapşeyh Caddesi üzerinde bulunmaktadır. Millî Eğitim Bakanlığının adres kaydında Kurşunlu Caddesi, 58070 Merkez/Sivas olarak belirtilmiştir."
+      },
+      "bolum2_mimari": {
+        "baslik": "Mimarisini Keşfedelim",
+        "metin": "Osmanlı klasik hamam mimarisine uygun, dikdörtgen planlı bir yapı olarak inşa edilmiştir. Erkekler bölümü doğuda, kadınlar bölümü batıda yer almaktadır. Erkekler bölümüne güneyden, kadınlar bölümüne batıdan girilmektedir.\n\nBirbirine büyük ölçüde benzeyen iki bölümde soyunmalık, soğukluk, sıcaklık, su deposu ve külhan bulunmaktadır. Külhan, hamamın ısıtılmasını sağlayan ocak bölümüdür. İç mekân dört eyvanlı olarak düzenlenmiştir. Eyvan, bir tarafı açık ve üstü örtülü bölümdür. Soyunmalıkların ve soğukluk bölümünün üzeri kubbelerle örtülmüştür.\n\nHamamın ana duvarlarında kesme taş kullanılmıştır. Büyük soyunmalık kubbeleri tuğladan örülmüş ve üzerleri kurşunla kaplanmıştır. Duvarlardaki demir bağlantılara kurşun dökülerek yapım gerçekleştirilmiştir.\n\nErkekler bölümünün güney cephesindeki pencere kemerlerinin kilit taşlarına çarkıfelek adı verilen döner biçimli motifler işlenmiştir. Soyunmalık pencerelerinde gülbezek adı verilen çiçek biçimli süslemeler ve mukarnaslar bulunmaktadır. Mukarnas, küçük parçaların basamaklı biçimde düzenlenmesiyle oluşturulan mimari süslemedir."
+      },
+      "bolum3_gecmis": {
+        "baslik": "Geçmişe Yolculuk",
+        "metin": "Halkın hamam ihtiyacını karşılamak amacıyla yaptırılmıştır. Erkekler bölümünün soyunma alanı 1806 yılında yakındaki kışlanın askerleri için camiye dönüştürülmüştür. 1928 yılında tuz deposu, 1947 yılında ise belediyenin benzin ve gaz deposu olarak kullanıldığı kaydedilmiştir. Daha sonra yeniden hamam olarak hizmete açılmıştır. Millî Eğitim Bakanlığının tanıtım kaydına göre hamam işlevini sürdürmektedir.\n\nEvliya Çelebi, Seyahatname’sinde hamamdan Taşhan Hamamı adıyla söz etmiştir. 1806 yılında camiye dönüştürülen soyunmalıkta Hamad Efendi’nin hatip olarak görevlendirilmesine karar verilmiştir. 1891 yılında hamamın bağlı olduğu vakfın yöneticisi olarak Alemdarzade Osman Ağa atanmıştır.\n\n1896 tarihli belgelerde su yolları, külhan ve duvarların onarılmasına ihtiyaç duyulduğu belirtilmiş, onarım için izin verilmiştir. 1946 tarihli ölçüm çizimlerinde erkekler bölümünün bazı kısımlarının yıkılmış olduğu ve soyunmalığın cami özelliğini koruduğu görülmüştür.\n\n1950’li yıllarda onarım geçirmiştir. 1964 yılında başlayan restorasyonda cami olarak kullanılan bölümdeki mihrap ve diğer eklemeler kaldırılarak soyunmalık yeniden eski işlevine kavuşturulmuştur. 2005 yılında tekrar onarılmıştır. 2006 yılında dış cephe, kurşun kaplamalar ve iç mekânın yenilendiği bildirilmiştir."
+      },
+      "bolum4_biliyorMuydun": {
+        "baslik": "Bunları Biliyor musun?",
+        "maddeler": [
+          "Hamama adını veren özellik, taş duvarlardaki demir bağlantılarda kurşun kullanılmasıdır. 2013 tarihli akademik araştırmada yapım kitabesinin Sivas’ta günümüze ulaşan hamam kitabeleri arasında tek örnek olduğu belirtilmiştir. Bir bölümünün camiye dönüştürülmesi ve daha sonra yeniden hamam işlevine kavuşturulması, yapının dikkat çekici tarihsel özelliklerindendir.",
+          "Kurşunlu Hamam, Osmanlı döneminin temizlik kültürünü ve günlük sosyal yaşamını yansıtan bir yapıdır. Geleneksel hamam mimarisinin Sivas’ta yaşatılmasına katkı sağlamaktadır. Hamamın yapım kitabesi, yakınındaki Behram Paşa Hanı’nın tarihinin belirlenmesinde de önemli bir belge olarak değerlendirilmiştir."
+        ]
+      },
+      "bolum5_koruyalim": {
+        "baslik": "Mirasımızı Koruyalım",
+        "metin": "Kültür envanterinde birinci derece anıtsal yapı olarak kayıtlıdır. 8 Temmuz 1977 tarihinde 646 sayılı kararla tescil edildiği envanter aktarımında belirtilmiştir. Bakımından sorumlu kurum Vakıflar Genel Müdürlüğü olarak gösterilmiştir."
+      }
+    },
+    "kisaTanitim": "Kurşunlu Hamam, Behram Paşa Hamamı adıyla da bilinmektedir. 16. yüzyılda, Osmanlı Sultanı III. Murad döneminde, 1576 yılında (Hicri 984) Abdullah oğlu Behram Paşa tarafından yaptırılmıştır. Kadınlar ve erkekler.",
+    "hizliKesif": {
+      "tanitim": "Kurşunlu Hamam, Behram Paşa Hamamı adıyla da bilinmektedir. 16. yüzyılda, Osmanlı Sultanı III. Murad döneminde, 1576 yılında (Hicri 984) Abdullah oğlu Behram Paşa tarafından yaptırılmıştır. Kadınlar ve erkekler.",
+      "ucOzellik": [],
+      "ilgincBilgi": "Hamama adını veren özellik, taş duvarlardaki demir bağlantılarda kurşun kullanılmasıdır. 2013 tarihli akademik araştırmada yapım kitabesinin Sivas’ta günümüze ulaşan hamam kitabeleri arasında tek örnek olduğu belirtilmiştir. Bir bölümünün camiye dönüştürülmesi ve daha.",
+      "gozlemGorevi": "",
+      "korumaMesaji": ""
+    },
+    "dikkatCekiciBilgiler": [
+      "Hamama adını veren özellik, taş duvarlardaki demir bağlantılarda kurşun kullanılmasıdır. 2013 tarihli akademik araştırmada yapım kitabesinin Sivas’ta günümüze ulaşan hamam kitabeleri arasında tek örnek olduğu belirtilmiştir. Bir bölümünün camiye dönüştürülmesi ve daha sonra yeniden hamam işlevine kavuşturulması, yapının dikkat çekici tarihsel özelliklerindendir."
+    ],
+    "kulturelMirasMesajlari": [],
+    "gozlemGorevleri": [],
+    "kesifEtkinlikleri": [],
+    "sorular": [],
+    "kaynakca": [
+      {
+        "kaynakNo": 1,
+        "kunye": "Topçu, S. M. (2013). Osmanlılar Dönemi Mimari Anıtların Fonksiyon Değiştirmesine İki Örnek; Sivas Behram Paşa Hamamı (Kurşunlu) Soyunmalık Mekânı/Sivas-Gemerek Çepni Köyü I Nolu Hamam. NWSA-Social Sciences, 8(1), 50–61.",
+        "yazar": "Topçu, S. M",
+        "yil": "2013",
+        "url": "",
+        "pdfUrl": "https://dergipark.org.tr/tr/download/article-file/187067",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Makalenin tam metni",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067",
+            "relId": "rId50"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "Diğer adı, 1576 tarihi, Behram Paşa ve mimarının bilinmemesi",
+            "bolumSayfa": "PDF s. 2",
+            "aramaIfadesi": "Behram Paşa Hamamı; mimarı",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=2"
+          },
+          {
+            "anaBaslik": "03. Kullanım",
+            "bilgi": "1806 yılında soyunmalığın camiye dönüşümü",
+            "bolumSayfa": "PDF s. 4",
+            "aramaIfadesi": "H. 1221-M.1806",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=4"
+          },
+          {
+            "anaBaslik": "03. Kullanım",
+            "bilgi": "1928’de tuz deposu; 1947’de benzin ve gaz deposu",
+            "bolumSayfa": "PDF s. 6",
+            "aramaIfadesi": "1928; 1947",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=6"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "Giriş yönleri ve hamam bölümleri",
+            "bolumSayfa": "PDF s. 4",
+            "aramaIfadesi": "soyunmalık; külhan",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=4"
+          },
+          {
+            "anaBaslik": "07. Kitabeler",
+            "bilgi": "Kitabenin erkekler girişi yakınında korunması",
+            "bolumSayfa": "PDF s. 2",
+            "aramaIfadesi": "dipnot 2",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=2"
+          },
+          {
+            "anaBaslik": "07. Kitabeler",
+            "bilgi": "Arapça metin, okunuş ve anlam; Hicri 984",
+            "bolumSayfa": "PDF s. 6",
+            "aramaIfadesi": "Kitabe Metni",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=6"
+          },
+          {
+            "anaBaslik": "08. Olaylar ve kişiler",
+            "bilgi": "Evliya Çelebi; Taşhan Hamamı",
+            "bolumSayfa": "PDF s. 2",
+            "aramaIfadesi": "Evliya Çelebi",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=2"
+          },
+          {
+            "anaBaslik": "08. Olaylar ve kişiler",
+            "bilgi": "Hamad Efendi’nin görevlendirilmesi",
+            "bolumSayfa": "PDF s. 4",
+            "aramaIfadesi": "Hamad Efendi",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=4"
+          },
+          {
+            "anaBaslik": "08. Olaylar ve kişiler",
+            "bilgi": "1891’de Alemdarzade Osman Ağa",
+            "bolumSayfa": "PDF s. 5",
+            "aramaIfadesi": "1891",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=5"
+          },
+          {
+            "anaBaslik": "09. Kültürel önem",
+            "bilgi": "Taşhan’ın tarihlendirilmesinde kitabenin önemi",
+            "bolumSayfa": "PDF s. 6",
+            "aramaIfadesi": "Taşhan",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=6"
+          },
+          {
+            "anaBaslik": "10. Restorasyon",
+            "bilgi": "1896 onarım izni ve ihtiyaçları",
+            "bolumSayfa": "PDF s. 5",
+            "aramaIfadesi": "1896",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=5"
+          },
+          {
+            "anaBaslik": "10. Restorasyon",
+            "bilgi": "1946 ölçüm çizimi ve yıkılan kısımlar",
+            "bolumSayfa": "PDF s. 6",
+            "aramaIfadesi": "1946",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=6"
+          },
+          {
+            "anaBaslik": "10. Restorasyon",
+            "bilgi": "1964’te eski işleve dönüş",
+            "bolumSayfa": "PDF s. 10",
+            "aramaIfadesi": "1964 yılında",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=10"
+          },
+          {
+            "anaBaslik": "12. Özgün özellikler",
+            "bilgi": "Yapım kitabesinin tek örnek olması (2013 araştırması)",
+            "bolumSayfa": "PDF s. 6",
+            "aramaIfadesi": "tek inşa kitabesi",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=6"
+          },
+          {
+            "anaBaslik": "12. Özgün özellikler",
+            "bilgi": "Camiye dönüşüm ve tekrar hamam işlevi",
+            "bolumSayfa": "PDF s. 10",
+            "aramaIfadesi": "asıl fonksiyonuna",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=10"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 2,
+        "kunye": "T.C. Kültür ve Turizm Bakanlığı. Kurşunlu Hamam – Kültür Envanteri, envanter no. 58.00.(1.0) 53.",
+        "yazar": "T.C. Kültür ve Turizm Bakanlığı. Kurşunlu Hamam – Kültür Envanteri, envanter no. 58.00",
+        "yil": "",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Resmî envanter",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040",
+            "relId": "rId51"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "Abdullah oğlu Behram Paşa; Osmanlı dönemi",
+            "bolumSayfa": "Kaynak 2",
+            "aramaIfadesi": "Yaptıran; Kültür Dönemi",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040"
+          },
+          {
+            "anaBaslik": "02. Konum",
+            "bilgi": "Kepçeli, Arapşeyh Caddesi",
+            "bolumSayfa": "Kaynak 2",
+            "aramaIfadesi": "Mah. Köy - Mevkii; Adres",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "Dört eyvanlı iç mekân",
+            "bolumSayfa": "Kaynak 2",
+            "aramaIfadesi": "Genel Tanım",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040"
+          },
+          {
+            "anaBaslik": "11. Koruma",
+            "bilgi": "Birinci derece anıtsal yapı; bakım kurumu",
+            "bolumSayfa": "Kaynak 2",
+            "aramaIfadesi": "Koruma Derecesi; Vakıflar",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 3,
+        "kunye": "Millî Eğitim Bakanlığı. Okul Dışı Öğrenme Ortamları – Kurşunlu Hamam.",
+        "yazar": "",
+        "yil": "",
+        "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "EBA tanıtım kaydı",
+            "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401",
+            "relId": "rId52"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "02. Konum",
+            "bilgi": "Kurşunlu Caddesi, 58070",
+            "bolumSayfa": "Kaynak 3",
+            "aramaIfadesi": "Konum",
+            "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401"
+          },
+          {
+            "anaBaslik": "03. Kullanım",
+            "bilgi": "Hamam işlevinin devam etmesi",
+            "bolumSayfa": "Kaynak 3",
+            "aramaIfadesi": "Kurşunlu Hamam",
+            "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401"
+          },
+          {
+            "anaBaslik": "05. Malzeme",
+            "bilgi": "Kesme taş ve demir bağlantılarda kurşun",
+            "bolumSayfa": "Kaynak 3",
+            "aramaIfadesi": "demir bağlantılara",
+            "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401"
+          },
+          {
+            "anaBaslik": "09. Kültürel önem",
+            "bilgi": "Sosyal yaşam ve mimari gelenek",
+            "bolumSayfa": "Kaynak 3",
+            "aramaIfadesi": "Öğretmenler için",
+            "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401"
+          },
+          {
+            "anaBaslik": "12. Özgün özellikler",
+            "bilgi": "Adının kaynağı olan kurşun bağlantıları",
+            "bolumSayfa": "Kaynak 3",
+            "aramaIfadesi": "kurşun dökülerek",
+            "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 4,
+        "kunye": "Bilget, N. B. (2009). Sivas: Mimari. TDV İslâm Ansiklopedisi, c. 37, 282–284.",
+        "yazar": "Bilget, N. B",
+        "yil": "2009",
+        "url": "https://islamansiklopedisi.org.tr/sivas#2",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Hamamlar bölümü",
+            "url": "https://islamansiklopedisi.org.tr/sivas#2",
+            "relId": "rId69"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "Sağır Behram Paşa ve çifte hamam",
+            "bolumSayfa": "Kaynak 4",
+            "aramaIfadesi": "Kurşunlu Hamam",
+            "url": "https://islamansiklopedisi.org.tr/sivas#2"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "Soğukluğun kubbelerle örtülmesi",
+            "bolumSayfa": "Kaynak 4",
+            "aramaIfadesi": "Soğukluk",
+            "url": "https://islamansiklopedisi.org.tr/sivas#2"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 5,
+        "kunye": "Demirel, Ö. (1992). Sivas Çeşmeleri. OTAM, 3(3), 169–178.",
+        "yazar": "Demirel, Ö",
+        "yil": "1992",
+        "url": "",
+        "pdfUrl": "https://dergipark.org.tr/en/download/article-file/114411",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Makalenin tam metni",
+            "url": "https://dergipark.org.tr/en/download/article-file/114411",
+            "relId": "rId53"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "Aynı adlı iki vali arasındaki ayrım",
+            "bolumSayfa": "PDF s. 3",
+            "aramaIfadesi": "Behram Paşa bin Abdullah",
+            "url": "https://dergipark.org.tr/en/download/article-file/114411#page=3"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 6,
+        "kunye": "Şahankaya, E. (2014). Sivas Su Yapıları. Yüksek lisans tezi, Erciyes Üniversitesi, YÖK tez no. 367829.",
+        "yazar": "Şahankaya, E",
+        "yil": "2014",
+        "url": "",
+        "pdfUrl": "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Üniversite tez kaydı (tam PDF bağlantısı değil)",
+            "url": "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari",
+            "relId": "rId54"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "Dikdörtgen plan, doğuda erkekler, batıda kadınlar",
+            "bolumSayfa": "tez kaydı",
+            "aramaIfadesi": "PDF s. 47 (tez s. 34); dikdörtgen",
+            "url": "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "Soyunmalık kubbeleri",
+            "bolumSayfa": "tez kaydı",
+            "aramaIfadesi": "PDF s. 47; sekizgen kasnak",
+            "url": "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari"
+          },
+          {
+            "anaBaslik": "06. Süslemeler",
+            "bilgi": "Pencere taşlarındaki çarkıfelek motifi",
+            "bolumSayfa": "tez kaydı",
+            "aramaIfadesi": "PDF s. 47; çarkıfelek",
+            "url": "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari"
+          },
+          {
+            "anaBaslik": "06. Süslemeler",
+            "bilgi": "Gülbezek ve mukarnas",
+            "bolumSayfa": "tez kaydı",
+            "aramaIfadesi": "PDF s. 105–106; gülbezek",
+            "url": "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 7,
+        "kunye": "TRT Haber. (2018). Tarihi hamam 5 asırdır hizmet veriyor.",
+        "yazar": "TRT Haber",
+        "yil": "2018",
+        "url": "https://www.trthaber.com/haber/yasam/tarihi-hamam-5-asirdir-hizmet-veriyor-352910.html",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Onarım açıklaması",
+            "url": "https://www.trthaber.com/haber/yasam/tarihi-hamam-5-asirdir-hizmet-veriyor-352910.html",
+            "relId": "rId55"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "10. Restorasyon",
+            "bilgi": "1950’li yıllarda, 2005 ve 2006’da onarım",
+            "bolumSayfa": "Kaynak 7",
+            "aramaIfadesi": "2006 yılında",
+            "url": "https://www.trthaber.com/haber/yasam/tarihi-hamam-5-asirdir-hizmet-veriyor-352910.html"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 8,
+        "kunye": "Sivas Belediyesi. Kurşunlu Hamamı – Sivas Kültür Rotası.",
+        "yazar": "",
+        "yil": "",
+        "url": "https://rota.sivas.bel.tr/Mekan/48/kursunlu-hamami",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Belediye tanıtımı",
+            "url": "https://rota.sivas.bel.tr/Mekan/48/kursunlu-hamami",
+            "relId": "rId56"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "03. Kullanım",
+            "bilgi": "Belediye kaydında bakım ve kullanım",
+            "bolumSayfa": "Kaynak 8",
+            "aramaIfadesi": "tuz deposu",
+            "url": "https://rota.sivas.bel.tr/Mekan/48/kursunlu-hamami"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 9,
+        "kunye": "Selçuk, Y. (5 Aralık 2026). Kurşunlu Hamam ve Sivas’ın tarihî hamamları. Gazete Sivas. Kültür Portalı envanterinden aktarım.",
+        "yazar": "Selçuk, Y",
+        "yil": "",
+        "url": "https://www.gazetesivas.com/sivas-haberleri/kursunlu-hamam-ve-sivasin-tarihi-hamamlari/4900",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Envanter aktarımı (ikincil kaynak)",
+            "url": "https://www.gazetesivas.com/sivas-haberleri/kursunlu-hamam-ve-sivasin-tarihi-hamamlari/4900",
+            "relId": "rId57"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "05. Malzeme",
+            "bilgi": "Tuğla kubbe ve kurşun kaplama",
+            "bolumSayfa": "Kaynak 9",
+            "aramaIfadesi": "kubbeler tuğladan",
+            "url": "https://www.gazetesivas.com/sivas-haberleri/kursunlu-hamam-ve-sivasin-tarihi-hamamlari/4900"
+          },
+          {
+            "anaBaslik": "11. Koruma",
+            "bilgi": "8 Temmuz 1977, 646 sayılı tescil kararı",
+            "bolumSayfa": "Kaynak 9",
+            "aramaIfadesi": "Tescil kararı",
+            "url": "https://www.gazetesivas.com/sivas-haberleri/kursunlu-hamam-ve-sivasin-tarihi-hamamlari/4900"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 10,
+        "kunye": "Karataş, H. ve Şeker, İ. T. (2023). Tarihi Hamamların Hijyen ve Sanitasyon Açısından İncelenmesi: Sivas İli Örneği. Türk Turizm Araştırmaları Dergisi, 7(2), 297–315.",
+        "yazar": "Karataş, H. ve Şeker, İ. T",
+        "yil": "2023",
+        "url": "https://www.tutad.org/index.php/tutad/article/view/668",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Makale sayfası",
+            "url": "https://www.tutad.org/index.php/tutad/article/view/668",
+            "relId": "rId58"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "03. Kullanım",
+            "bilgi": "2023 araştırmasında faal hamamlar arasında yer alması",
+            "bolumSayfa": "Kaynak 10",
+            "aramaIfadesi": "Kurşunlu Hamamı",
+            "url": "https://www.tutad.org/index.php/tutad/article/view/668"
+          }
+        ]
+      }
+    ],
+    "kaynakEslestirmeleri": [
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "Diğer adı, 1576 tarihi, Behram Paşa ve mimarının bilinmemesi",
+        "kaynakMetni": "Kaynak 1 • PDF s. 2Ara: Behram Paşa Hamamı; mimarı",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 2",
+            "sayfaNo": "2",
+            "pdfSayfaNo": "2",
+            "aramaIfadesi": "Behram Paşa Hamamı; mimarı",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=2",
+            "linkText": "Kaynak 1 • PDF s. 2"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 2",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=2",
+            "relId": "rId59"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "Abdullah oğlu Behram Paşa; Osmanlı dönemi",
+        "kaynakMetni": "Kaynak 2Ara: Yaptıran; Kültür Dönemi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "Kaynak 2",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Yaptıran; Kültür Dönemi",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040",
+            "linkText": "Kaynak 2"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040",
+            "relId": "rId51"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "Sağır Behram Paşa ve çifte hamam",
+        "kaynakMetni": "Kaynak 4Ara: Kurşunlu Hamam",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 4,
+            "bolumSayfa": "Kaynak 4",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Kurşunlu Hamam",
+            "url": "https://islamansiklopedisi.org.tr/sivas#2",
+            "linkText": "Kaynak 4"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 4",
+            "url": "https://islamansiklopedisi.org.tr/sivas#2",
+            "relId": "rId69"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "Aynı adlı iki vali arasındaki ayrım",
+        "kaynakMetni": "Kaynak 5 • PDF s. 3Ara: Behram Paşa bin Abdullah",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "PDF s. 3",
+            "sayfaNo": "3",
+            "pdfSayfaNo": "3",
+            "aramaIfadesi": "Behram Paşa bin Abdullah",
+            "url": "https://dergipark.org.tr/en/download/article-file/114411#page=3",
+            "linkText": "Kaynak 5 • PDF s. 3"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 5 • PDF s. 3",
+            "url": "https://dergipark.org.tr/en/download/article-file/114411#page=3",
+            "relId": "rId60"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "02. Konum",
+        "bilgi": "Kepçeli, Arapşeyh Caddesi",
+        "kaynakMetni": "Kaynak 2Ara: Mah. Köy - Mevkii; Adres",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "Kaynak 2",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Mah. Köy - Mevkii; Adres",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040",
+            "linkText": "Kaynak 2"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040",
+            "relId": "rId51"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "02. Konum",
+        "bilgi": "Kurşunlu Caddesi, 58070",
+        "kaynakMetni": "Kaynak 3Ara: Konum",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "Kaynak 3",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Konum",
+            "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401",
+            "linkText": "Kaynak 3"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3",
+            "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401",
+            "relId": "rId52"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Kullanım",
+        "bilgi": "1806 yılında soyunmalığın camiye dönüşümü",
+        "kaynakMetni": "Kaynak 1 • PDF s. 4Ara: H. 1221-M.1806",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 4",
+            "sayfaNo": "4",
+            "pdfSayfaNo": "4",
+            "aramaIfadesi": "H. 1221-M.1806",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=4",
+            "linkText": "Kaynak 1 • PDF s. 4"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 4",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=4",
+            "relId": "rId61"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Kullanım",
+        "bilgi": "1928’de tuz deposu; 1947’de benzin ve gaz deposu",
+        "kaynakMetni": "Kaynak 1 • PDF s. 6Ara: 1928; 1947",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 6",
+            "sayfaNo": "6",
+            "pdfSayfaNo": "6",
+            "aramaIfadesi": "1928; 1947",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=6",
+            "linkText": "Kaynak 1 • PDF s. 6"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 6",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=6",
+            "relId": "rId62"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Kullanım",
+        "bilgi": "Hamam işlevinin devam etmesi",
+        "kaynakMetni": "Kaynak 3Ara: Kurşunlu Hamam",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "Kaynak 3",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Kurşunlu Hamam",
+            "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401",
+            "linkText": "Kaynak 3"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3",
+            "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401",
+            "relId": "rId52"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Kullanım",
+        "bilgi": "2023 araştırmasında faal hamamlar arasında yer alması",
+        "kaynakMetni": "Kaynak 10Ara: Kurşunlu Hamamı",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 10,
+            "bolumSayfa": "Kaynak 10",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Kurşunlu Hamamı",
+            "url": "https://www.tutad.org/index.php/tutad/article/view/668",
+            "linkText": "Kaynak 10"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 10",
+            "url": "https://www.tutad.org/index.php/tutad/article/view/668",
+            "relId": "rId58"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Kullanım",
+        "bilgi": "Belediye kaydında bakım ve kullanım",
+        "kaynakMetni": "Kaynak 8Ara: tuz deposu",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 8,
+            "bolumSayfa": "Kaynak 8",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "tuz deposu",
+            "url": "https://rota.sivas.bel.tr/Mekan/48/kursunlu-hamami",
+            "linkText": "Kaynak 8"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 8",
+            "url": "https://rota.sivas.bel.tr/Mekan/48/kursunlu-hamami",
+            "relId": "rId56"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "Dikdörtgen plan, doğuda erkekler, batıda kadınlar",
+        "kaynakMetni": "Kaynak 6 • tez kaydıAra: PDF s. 47 (tez s. 34); dikdörtgen",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 6,
+            "bolumSayfa": "tez kaydı",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "PDF s. 47 (tez s. 34); dikdörtgen",
+            "url": "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari",
+            "linkText": "Kaynak 6 • tez kaydı"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 6 • tez kaydı",
+            "url": "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari",
+            "relId": "rId54"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "Giriş yönleri ve hamam bölümleri",
+        "kaynakMetni": "Kaynak 1 • PDF s. 4Ara: soyunmalık; külhan",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 4",
+            "sayfaNo": "4",
+            "pdfSayfaNo": "4",
+            "aramaIfadesi": "soyunmalık; külhan",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=4",
+            "linkText": "Kaynak 1 • PDF s. 4"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 4",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=4",
+            "relId": "rId61"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "Dört eyvanlı iç mekân",
+        "kaynakMetni": "Kaynak 2Ara: Genel Tanım",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "Kaynak 2",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Genel Tanım",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040",
+            "linkText": "Kaynak 2"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040",
+            "relId": "rId51"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "Soğukluğun kubbelerle örtülmesi",
+        "kaynakMetni": "Kaynak 4Ara: Soğukluk",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 4,
+            "bolumSayfa": "Kaynak 4",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Soğukluk",
+            "url": "https://islamansiklopedisi.org.tr/sivas#2",
+            "linkText": "Kaynak 4"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 4",
+            "url": "https://islamansiklopedisi.org.tr/sivas#2",
+            "relId": "rId69"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "Soyunmalık kubbeleri",
+        "kaynakMetni": "Kaynak 6 • tez kaydıAra: PDF s. 47; sekizgen kasnak",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 6,
+            "bolumSayfa": "tez kaydı",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "PDF s. 47; sekizgen kasnak",
+            "url": "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari",
+            "linkText": "Kaynak 6 • tez kaydı"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 6 • tez kaydı",
+            "url": "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari",
+            "relId": "rId54"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "05. Malzeme",
+        "bilgi": "Kesme taş ve demir bağlantılarda kurşun",
+        "kaynakMetni": "Kaynak 3Ara: demir bağlantılara",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "Kaynak 3",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "demir bağlantılara",
+            "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401",
+            "linkText": "Kaynak 3"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3",
+            "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401",
+            "relId": "rId52"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "05. Malzeme",
+        "bilgi": "Tuğla kubbe ve kurşun kaplama",
+        "kaynakMetni": "Kaynak 9Ara: kubbeler tuğladan",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 9,
+            "bolumSayfa": "Kaynak 9",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "kubbeler tuğladan",
+            "url": "https://www.gazetesivas.com/sivas-haberleri/kursunlu-hamam-ve-sivasin-tarihi-hamamlari/4900",
+            "linkText": "Kaynak 9"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 9",
+            "url": "https://www.gazetesivas.com/sivas-haberleri/kursunlu-hamam-ve-sivasin-tarihi-hamamlari/4900",
+            "relId": "rId57"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "06. Süslemeler",
+        "bilgi": "Pencere taşlarındaki çarkıfelek motifi",
+        "kaynakMetni": "Kaynak 6 • tez kaydıAra: PDF s. 47; çarkıfelek",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 6,
+            "bolumSayfa": "tez kaydı",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "PDF s. 47; çarkıfelek",
+            "url": "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari",
+            "linkText": "Kaynak 6 • tez kaydı"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 6 • tez kaydı",
+            "url": "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari",
+            "relId": "rId54"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "06. Süslemeler",
+        "bilgi": "Gülbezek ve mukarnas",
+        "kaynakMetni": "Kaynak 6 • tez kaydıAra: PDF s. 105–106; gülbezek",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 6,
+            "bolumSayfa": "tez kaydı",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "PDF s. 105–106; gülbezek",
+            "url": "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari",
+            "linkText": "Kaynak 6 • tez kaydı"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 6 • tez kaydı",
+            "url": "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari",
+            "relId": "rId54"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "07. Kitabeler",
+        "bilgi": "Kitabenin erkekler girişi yakınında korunması",
+        "kaynakMetni": "Kaynak 1 • PDF s. 2Ara: dipnot 2",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 2",
+            "sayfaNo": "2",
+            "pdfSayfaNo": "2",
+            "aramaIfadesi": "dipnot 2",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=2",
+            "linkText": "Kaynak 1 • PDF s. 2"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 2",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=2",
+            "relId": "rId59"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "07. Kitabeler",
+        "bilgi": "Arapça metin, okunuş ve anlam; Hicri 984",
+        "kaynakMetni": "Kaynak 1 • PDF s. 6Ara: Kitabe Metni",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 6",
+            "sayfaNo": "6",
+            "pdfSayfaNo": "6",
+            "aramaIfadesi": "Kitabe Metni",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=6",
+            "linkText": "Kaynak 1 • PDF s. 6"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 6",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=6",
+            "relId": "rId62"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "08. Olaylar ve kişiler",
+        "bilgi": "Evliya Çelebi; Taşhan Hamamı",
+        "kaynakMetni": "Kaynak 1 • PDF s. 2Ara: Evliya Çelebi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 2",
+            "sayfaNo": "2",
+            "pdfSayfaNo": "2",
+            "aramaIfadesi": "Evliya Çelebi",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=2",
+            "linkText": "Kaynak 1 • PDF s. 2"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 2",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=2",
+            "relId": "rId59"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "08. Olaylar ve kişiler",
+        "bilgi": "Hamad Efendi’nin görevlendirilmesi",
+        "kaynakMetni": "Kaynak 1 • PDF s. 4Ara: Hamad Efendi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 4",
+            "sayfaNo": "4",
+            "pdfSayfaNo": "4",
+            "aramaIfadesi": "Hamad Efendi",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=4",
+            "linkText": "Kaynak 1 • PDF s. 4"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 4",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=4",
+            "relId": "rId61"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "08. Olaylar ve kişiler",
+        "bilgi": "1891’de Alemdarzade Osman Ağa",
+        "kaynakMetni": "Kaynak 1 • PDF s. 5Ara: 1891",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 5",
+            "sayfaNo": "5",
+            "pdfSayfaNo": "5",
+            "aramaIfadesi": "1891",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=5",
+            "linkText": "Kaynak 1 • PDF s. 5"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 5",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=5",
+            "relId": "rId63"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "09. Kültürel önem",
+        "bilgi": "Sosyal yaşam ve mimari gelenek",
+        "kaynakMetni": "Kaynak 3Ara: Öğretmenler için",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "Kaynak 3",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Öğretmenler için",
+            "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401",
+            "linkText": "Kaynak 3"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3",
+            "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401",
+            "relId": "rId52"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "09. Kültürel önem",
+        "bilgi": "Taşhan’ın tarihlendirilmesinde kitabenin önemi",
+        "kaynakMetni": "Kaynak 1 • PDF s. 6Ara: Taşhan",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 6",
+            "sayfaNo": "6",
+            "pdfSayfaNo": "6",
+            "aramaIfadesi": "Taşhan",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=6",
+            "linkText": "Kaynak 1 • PDF s. 6"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 6",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=6",
+            "relId": "rId62"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Restorasyon",
+        "bilgi": "1896 onarım izni ve ihtiyaçları",
+        "kaynakMetni": "Kaynak 1 • PDF s. 5Ara: 1896",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 5",
+            "sayfaNo": "5",
+            "pdfSayfaNo": "5",
+            "aramaIfadesi": "1896",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=5",
+            "linkText": "Kaynak 1 • PDF s. 5"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 5",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=5",
+            "relId": "rId63"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Restorasyon",
+        "bilgi": "1946 ölçüm çizimi ve yıkılan kısımlar",
+        "kaynakMetni": "Kaynak 1 • PDF s. 6Ara: 1946",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 6",
+            "sayfaNo": "6",
+            "pdfSayfaNo": "6",
+            "aramaIfadesi": "1946",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=6",
+            "linkText": "Kaynak 1 • PDF s. 6"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 6",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=6",
+            "relId": "rId62"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Restorasyon",
+        "bilgi": "1950’li yıllarda, 2005 ve 2006’da onarım",
+        "kaynakMetni": "Kaynak 7Ara: 2006 yılında",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 7,
+            "bolumSayfa": "Kaynak 7",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "2006 yılında",
+            "url": "https://www.trthaber.com/haber/yasam/tarihi-hamam-5-asirdir-hizmet-veriyor-352910.html",
+            "linkText": "Kaynak 7"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 7",
+            "url": "https://www.trthaber.com/haber/yasam/tarihi-hamam-5-asirdir-hizmet-veriyor-352910.html",
+            "relId": "rId55"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Restorasyon",
+        "bilgi": "1964’te eski işleve dönüş",
+        "kaynakMetni": "Kaynak 1 • PDF s. 10Ara: 1964 yılında",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 10",
+            "sayfaNo": "10",
+            "pdfSayfaNo": "10",
+            "aramaIfadesi": "1964 yılında",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=10",
+            "linkText": "Kaynak 1 • PDF s. 10"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 10",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=10",
+            "relId": "rId64"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "11. Koruma",
+        "bilgi": "Birinci derece anıtsal yapı; bakım kurumu",
+        "kaynakMetni": "Kaynak 2Ara: Koruma Derecesi; Vakıflar",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "Kaynak 2",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Koruma Derecesi; Vakıflar",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040",
+            "linkText": "Kaynak 2"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040",
+            "relId": "rId51"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "11. Koruma",
+        "bilgi": "8 Temmuz 1977, 646 sayılı tescil kararı",
+        "kaynakMetni": "Kaynak 9Ara: Tescil kararı",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 9,
+            "bolumSayfa": "Kaynak 9",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Tescil kararı",
+            "url": "https://www.gazetesivas.com/sivas-haberleri/kursunlu-hamam-ve-sivasin-tarihi-hamamlari/4900",
+            "linkText": "Kaynak 9"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 9",
+            "url": "https://www.gazetesivas.com/sivas-haberleri/kursunlu-hamam-ve-sivasin-tarihi-hamamlari/4900",
+            "relId": "rId57"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "12. Özgün özellikler",
+        "bilgi": "Adının kaynağı olan kurşun bağlantıları",
+        "kaynakMetni": "Kaynak 3Ara: kurşun dökülerek",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "Kaynak 3",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "kurşun dökülerek",
+            "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401",
+            "linkText": "Kaynak 3"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3",
+            "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401",
+            "relId": "rId52"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "12. Özgün özellikler",
+        "bilgi": "Yapım kitabesinin tek örnek olması (2013 araştırması)",
+        "kaynakMetni": "Kaynak 1 • PDF s. 6Ara: tek inşa kitabesi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 6",
+            "sayfaNo": "6",
+            "pdfSayfaNo": "6",
+            "aramaIfadesi": "tek inşa kitabesi",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=6",
+            "linkText": "Kaynak 1 • PDF s. 6"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 6",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=6",
+            "relId": "rId62"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "12. Özgün özellikler",
+        "bilgi": "Camiye dönüşüm ve tekrar hamam işlevi",
+        "kaynakMetni": "Kaynak 1 • PDF s. 10Ara: asıl fonksiyonuna",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 10",
+            "sayfaNo": "10",
+            "pdfSayfaNo": "10",
+            "aramaIfadesi": "asıl fonksiyonuna",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=10",
+            "linkText": "Kaynak 1 • PDF s. 10"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 10",
+            "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=10",
+            "relId": "rId64"
+          }
+        ]
+      }
+    ],
+    "kaynakKontrolNotlari": [
+      {
+        "text": "Kitabenin doğu veya batı penceresinde bulunduğu konusunda kaynaklar farklıdır; bu nedenle yön belirtilmemiştir. Şahankaya tezinin ilgili sayfaları üniversitenin indekslenmiş metninden kontrol edilmiş, tam PDF açılmamıştır. Tez kaydı ve sayfa numaraları verilmiştir. Tescil tarihi, yüklenen envanter alıntısı ve Gazete Sivas’ın envanter aktarımıyla eşleşmiştir; resmî sayfanın tescil satırı yeniden açılamamıştır. Kesinleştirilemeyen ölçüler ve yalnızca erişilemeyen kaynaklarda bulunan ayrıntılar kullanılmamıştır.",
+        "links": []
+      }
+    ],
+    "tumBaglantilar": [
+      {
+        "text": "Makalenin tam metni",
+        "url": "https://dergipark.org.tr/tr/download/article-file/187067",
+        "relId": "rId50"
+      },
+      {
+        "text": "Resmî envanter",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040",
+        "relId": "rId51"
+      },
+      {
+        "text": "EBA tanıtım kaydı",
+        "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401",
+        "relId": "rId52"
+      },
+      {
+        "text": "Hamamlar bölümü",
+        "url": "https://islamansiklopedisi.org.tr/sivas#2",
+        "relId": "rId69"
+      },
+      {
+        "text": "Makalenin tam metni",
+        "url": "https://dergipark.org.tr/en/download/article-file/114411",
+        "relId": "rId53"
+      },
+      {
+        "text": "Üniversite tez kaydı (tam PDF bağlantısı değil)",
+        "url": "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari",
+        "relId": "rId54"
+      },
+      {
+        "text": "Onarım açıklaması",
+        "url": "https://www.trthaber.com/haber/yasam/tarihi-hamam-5-asirdir-hizmet-veriyor-352910.html",
+        "relId": "rId55"
+      },
+      {
+        "text": "Belediye tanıtımı",
+        "url": "https://rota.sivas.bel.tr/Mekan/48/kursunlu-hamami",
+        "relId": "rId56"
+      },
+      {
+        "text": "Envanter aktarımı (ikincil kaynak)",
+        "url": "https://www.gazetesivas.com/sivas-haberleri/kursunlu-hamam-ve-sivasin-tarihi-hamamlari/4900",
+        "relId": "rId57"
+      },
+      {
+        "text": "Makale sayfası",
+        "url": "https://www.tutad.org/index.php/tutad/article/view/668",
+        "relId": "rId58"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 2",
+        "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=2",
+        "relId": "rId59"
+      },
+      {
+        "text": "Kaynak 2",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040",
+        "relId": "rId51"
+      },
+      {
+        "text": "Kaynak 4",
+        "url": "https://islamansiklopedisi.org.tr/sivas#2",
+        "relId": "rId69"
+      },
+      {
+        "text": "Kaynak 5 • PDF s. 3",
+        "url": "https://dergipark.org.tr/en/download/article-file/114411#page=3",
+        "relId": "rId60"
+      },
+      {
+        "text": "Kaynak 2",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040",
+        "relId": "rId51"
+      },
+      {
+        "text": "Kaynak 3",
+        "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401",
+        "relId": "rId52"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 4",
+        "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=4",
+        "relId": "rId61"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 6",
+        "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=6",
+        "relId": "rId62"
+      },
+      {
+        "text": "Kaynak 3",
+        "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401",
+        "relId": "rId52"
+      },
+      {
+        "text": "Kaynak 10",
+        "url": "https://www.tutad.org/index.php/tutad/article/view/668",
+        "relId": "rId58"
+      },
+      {
+        "text": "Kaynak 8",
+        "url": "https://rota.sivas.bel.tr/Mekan/48/kursunlu-hamami",
+        "relId": "rId56"
+      },
+      {
+        "text": "Kaynak 6 • tez kaydı",
+        "url": "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari",
+        "relId": "rId54"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 4",
+        "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=4",
+        "relId": "rId61"
+      },
+      {
+        "text": "Kaynak 2",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040",
+        "relId": "rId51"
+      },
+      {
+        "text": "Kaynak 4",
+        "url": "https://islamansiklopedisi.org.tr/sivas#2",
+        "relId": "rId69"
+      },
+      {
+        "text": "Kaynak 6 • tez kaydı",
+        "url": "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari",
+        "relId": "rId54"
+      },
+      {
+        "text": "Kaynak 3",
+        "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401",
+        "relId": "rId52"
+      },
+      {
+        "text": "Kaynak 9",
+        "url": "https://www.gazetesivas.com/sivas-haberleri/kursunlu-hamam-ve-sivasin-tarihi-hamamlari/4900",
+        "relId": "rId57"
+      },
+      {
+        "text": "Kaynak 6 • tez kaydı",
+        "url": "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari",
+        "relId": "rId54"
+      },
+      {
+        "text": "Kaynak 6 • tez kaydı",
+        "url": "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari",
+        "relId": "rId54"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 2",
+        "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=2",
+        "relId": "rId59"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 6",
+        "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=6",
+        "relId": "rId62"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 2",
+        "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=2",
+        "relId": "rId59"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 4",
+        "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=4",
+        "relId": "rId61"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 5",
+        "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=5",
+        "relId": "rId63"
+      },
+      {
+        "text": "Kaynak 3",
+        "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401",
+        "relId": "rId52"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 6",
+        "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=6",
+        "relId": "rId62"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 5",
+        "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=5",
+        "relId": "rId63"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 6",
+        "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=6",
+        "relId": "rId62"
+      },
+      {
+        "text": "Kaynak 7",
+        "url": "https://www.trthaber.com/haber/yasam/tarihi-hamam-5-asirdir-hizmet-veriyor-352910.html",
+        "relId": "rId55"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 10",
+        "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=10",
+        "relId": "rId64"
+      },
+      {
+        "text": "Kaynak 2",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040",
+        "relId": "rId51"
+      },
+      {
+        "text": "Kaynak 9",
+        "url": "https://www.gazetesivas.com/sivas-haberleri/kursunlu-hamam-ve-sivasin-tarihi-hamamlari/4900",
+        "relId": "rId57"
+      },
+      {
+        "text": "Kaynak 3",
+        "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401",
+        "relId": "rId52"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 6",
+        "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=6",
+        "relId": "rId62"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 10",
+        "url": "https://dergipark.org.tr/tr/download/article-file/187067#page=10",
+        "relId": "rId64"
+      }
+    ],
+    "benzersizUrller": [
+      "https://avesis.erciyes.edu.tr/yonetilen-tez/3cbcc776-2ed2-4c5e-a5a7-435093ba928e/sivas-su-yapilari",
+      "https://dergipark.org.tr/en/download/article-file/114411",
+      "https://dergipark.org.tr/en/download/article-file/114411#page=3",
+      "https://dergipark.org.tr/tr/download/article-file/187067",
+      "https://dergipark.org.tr/tr/download/article-file/187067#page=10",
+      "https://dergipark.org.tr/tr/download/article-file/187067#page=2",
+      "https://dergipark.org.tr/tr/download/article-file/187067#page=4",
+      "https://dergipark.org.tr/tr/download/article-file/187067#page=5",
+      "https://dergipark.org.tr/tr/download/article-file/187067#page=6",
+      "https://islamansiklopedisi.org.tr/sivas#2",
+      "https://okuldisiogrenme.eba.gov.tr/mekan-detay/kursunlu-hamam-401",
+      "https://rota.sivas.bel.tr/Mekan/48/kursunlu-hamami",
+      "https://www.gazetesivas.com/sivas-haberleri/kursunlu-hamam-ve-sivasin-tarihi-hamamlari/4900",
+      "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/kursunlu-hamam232040",
+      "https://www.trthaber.com/haber/yasam/tarihi-hamam-5-asirdir-hizmet-veriyor-352910.html",
+      "https://www.tutad.org/index.php/tutad/article/view/668"
+    ],
+    "kisaSesMetni": "",
+    "detayliSesMetni": "",
+    "kisaSesDosyasi": null,
+    "detayliSesDosyasi": null,
+    "kisaSesSuresi": null,
+    "detayliSesSuresi": null,
+    "sesUretimDurumu": "beklemede",
+    "modelBilgiNoktalari": [],
+    "kaynakDosyaAdi": "06_Kursunlu_Hamam.docx",
+    "kaynakDosyaSurumu": 1,
+    "sonGuncellemeTarihi": "2027-01-02T14:39:17",
+    "icerikKontrolDurumu": "dogrulandi_dokuman_aktarildi_ses_bekliyor"
+  },
+  "ataturk-kongre-muzesi": {
+    "id": "ataturk-kongre-muzesi",
+    "eserNo": "07",
+    "belgeSiraNo": "07",
+    "eserAdi": "Sivas Atatürk ve Kongre Müzesi",
+    "belgeBasligi": "07. Sivas Atatürk ve Kongre Müzesi",
+    "alternatifAdlar": [
+      "Kongre Binası",
+      "Eski Sivas Lisesi"
+    ],
+    "eserTuru": "Müze",
+    "il": "Sivas",
+    "ilce": "Merkez",
+    "donem": "19. yüzyıl (Osmanlı Sultanı II. Abdülhamid dönemi)",
+    "yapimTarihi": "1892 (temel: 1890; farklı görüş: 19 Haziran 1894)",
+    "alternatifYapimTarihleri": [
+      "1892 (resmî kayıtlar ve kitabeye dayanan araştırmalar; temel 1890)",
+      "19 Haziran 1894 (Birol, 2004 tamamlanma tarihi görüşü)"
+    ],
+    "yaptiranlar": [
+      {
+        "rol": "Yaptıran",
+        "ad": "Sivas Valisi Mazlum Paşazade Mehmet Memduh Bey"
+      }
+    ],
+    "mimarlar": [],
+    "ustalar": [],
+    "merkeziVeriEslesmesi": true,
+    "kimlikKarti": {
+      "tamAd": "Sivas Atatürk ve Kongre Müzesi",
+      "alternatifAdlar": [
+        "Kongre Binası",
+        "Eski Sivas Lisesi"
+      ],
+      "eserTuru": "Müze",
+      "donem": "19. yüzyıl (Osmanlı Sultanı II. Abdülhamid dönemi)",
+      "yapimTarihiGorusleri": "1892 (temel: 1890; farklı görüş: 19 Haziran 1894)",
+      "yaptiranlar": "Sivas Valisi Mazlum Paşazade Mehmet Memduh Bey",
+      "mimar": "",
+      "ozgunMetin": "Sivas Atatürk ve Kongre Müzesi, Kongre Binası ve Eski Sivas Lisesi adlarıyla da bilinmektedir. 19. yüzyılda, Osmanlı Sultanı II. Abdülhamid döneminde Sivas Valisi Mazlum Paşazade Mehmet Memduh Bey tarafından okul olarak yaptırılmıştır. Temeli 1890 yılında atılmıştır. Yapım yılı resmî kayıtlarda ve kitabeye dayanan araştırmalarda 1892 olarak verilmiştir. Bir başka akademik araştırmada tamamlanma tarihi 19 Haziran 1894 olarak belirtilmiştir.\n\nBinanın planı Paris’te çizdirilmiş, yapım sırasında yerel mimari özellikler de kullanılmıştır. Yapının mimarı araştırma belgelerinde kesin olarak belirlenememiştir. İnşaatı yürüten ustaların kimliklerine de incelenen arşiv belgelerinde rastlanmamıştır. İnşaat komisyonunda başmühendis Şahin Agopyan görev almıştır."
+    },
+    "konumBilgileri": {
+      "il": "Sivas",
+      "ilce": "Merkez",
+      "acikAdres": "Örtülü Pınar Mahallesi, İnönü Bulvarı, Merkez/Sivas",
+      "ozgunMetin": "Sivas il merkezinde, Örtülü Pınar Mahallesi, İnönü Bulvarı üzerinde bulunmaktadır."
+    },
+    "yapilisAmaci": {
+      "ozgunMetin": "Mülki İdadi adı verilen bir ortaöğretim okulu olarak inşa edilmiştir. II. Meşrutiyet sonrasında sultani adı verilen bir okula dönüştürülmüştür. Millî Mücadele döneminde karargâh olarak kullanılmıştır. Daha sonra kısa süre astsubay okulu ve yetimhane olarak hizmet vermiştir.\n\n1924 yılında Sivas Lisesi adıyla eğitim vermeye başlamıştır. Daha sonraki yıllarda Kongre Lisesi olarak kullanılmıştır. Günümüzde Atatürk ve Kongre Müzesi olarak hizmet vermektedir."
+    },
+    "mimariOzellikler": {
+      "ozgunMetin": "Geç Osmanlı döneminin mimari özelliklerini taşıyan yapı, bodrum katıyla birlikte üç katlı olarak inşa edilmiştir. Doğu cephesinden üç, batı cephesinden iki katlı görünmektedir. Bakanlığın tanıtımında Barok-Ampir tarzında bir yapı olarak tanımlanmıştır. Akademik araştırmada ise simetrik planı ve Fransız okul binalarına benzeyen neoklasik özellikleri belirtilmiştir.\n\nKareye yakın dikdörtgen planlı yapı 33,50 × 39,50 metre ölçülerindedir. Ortasında 7 × 14 metre boyutlarında, 16 metre yüksekliğinde bir iç avlu bulunmaktadır. Zemin katta 15 oda bulunmaktadır. Avlu ile odalar arasında geniş koridorlar oluşturulmuştur. Yapıda dört giriş kapısı bulunmaktadır. Ana girişte yarım daire kemerli, 1,45 × 3 metre ölçülerinde iki kanatlı ahşap kapı kullanılmıştır. Zemin kat pencereleri yuvarlak kemerlidir. Yapının üzeri kırma çatı ile örtülmüştür."
+    },
+    "yapimMalzemeleri": {
+      "ozgunMetin": "Dış duvarlarda kesme taş ve moloz taş kullanılmıştır. İç duvarlar dolmagöz tekniğiyle, ahşap bölmelerin arası taşla doldurularak yapılmıştır. İç mekânların tavan ve tabanlarında ahşap kullanılmış, çatı kiremitle kaplanmıştır."
+    },
+    "sanatsalOzellikler": {
+      "ozgunMetin": "Merdivenlerin tavanlarında ahşap çarkıfelek motifleri ve daire biçimli süslemeler bulunmaktadır. Üst kat pencerelerinin üzerinde üçgen taş süslemeler kullanılmıştır. Giriş cephesinde baklava dilimi biçiminde süslemeler ve yatay taş şeritler yer almaktadır. Yapının ilk döneminde padişah tuğrası ve hilal gibi semboller kullanılmıştır."
+    },
+    "kitabeler": {
+      "ozgunMetin": "Yapım kitabesi, Sivaslı hattat Mahmud Edib tarafından mermer üzerine ta’lik adı verilen yazı biçimiyle yazılmıştır. Kitabede Hicri 12 Rebiülevvel 1310 tarihi bulunmaktadır. Kitabe, okulun Sultan II. Abdülhamid döneminde Vali Mehmet Memduh Bey tarafından yaptırıldığını belgelemektedir.\n\nKitabenin Latin harfleriyle okunuşu: “Şevketlü Gazi Abdülhamid Han-ı Sânî hazretlerinin zaman-ı saltanatlarında rütbe-i bâlâ ricalinden Mazlum Paşa-zâde Mehmed Memduh Beyefendi’nin Sivas vilayeti valiliğinde işbu mekteb-i idadî-i mülkî inşa olundu. 12 Rebîulevvel sene 1310. Mahmud Edib-i Sivasî.”\n\nKitabe 1927 yılında yerinden kaldırılmış, bir süre Buruciye Medresesi ve Sivas Arkeoloji Müzesi’nde korunmuştur. Daha sonra Kongre Müzesi’nde sergilenmeye başlanmıştır. Sivas Valiliğinin 2 Mayıs 2026 tarihli açıklamasına göre kitabeye uygun bir kopya hazırlanarak binanın kuzey kapısı üzerine yerleştirilmiştir. Asıl kitabe müze içerisinde korunmaktadır."
+    },
+    "tarihselOlaylar": {
+      "ozgunMetin": "Sivas Kongresi 4 Eylül 1919 tarihinde bu binada başlamıştır. Müze tanıtımında toplantıların 4–11 Eylül, bazı akademik kaynaklarda ise 4–12 Eylül tarihleri arasında yapıldığı belirtilmiştir. Mustafa Kemal Atatürk ve arkadaşları 2 Eylül–18 Aralık 1919 tarihleri arasında 108 gün boyunca binayı Millî Mücadele karargâhı olarak kullanmıştır.\n\nAmerikalı General Harbord, Sivas’a gelerek Atatürk ile manda meselesini görüşmüştür. Atatürk, daha sonraki Sivas ziyaretlerinde binayı yeniden gezmiştir. 13 Kasım 1937 tarihinde bir geometri dersine katılmış ve bazı matematik terimlerinin Türkçe karşılıkları olan açı, kenar ve üçgen kelimelerini kullanmıştır."
+    },
+    "kulturelOnemi": {
+      "ozgunMetin": "Sivas Kongresi’nde Millî Mücadele’nin örgütlenmesine yönelik önemli kararlar alınmıştır. Başka bir devletin yönetimi altına girilmesi anlamındaki manda yönetimi kabul edilmemiştir. Bu nedenle yapı, Türkiye Cumhuriyeti’nin kuruluş sürecinde önemli bir yere sahiptir. Müze, bağımsızlık mücadelesinin ve millî birlik anlayışının gelecek nesillere aktarılmasına katkı sağlamaktadır."
+    },
+    "restorasyonlar": {
+      "ozgunMetin": "Bina, yapımından yaklaşık on yıl sonra onarım geçirmiştir. 1930 yılında İstasyon Caddesi’nin açılmasıyla giriş yönü değiştirilmiş, yeni girişte dört sütunla taşınan balkon yapılmıştır. Sonradan eklenen mutfak, kiler ve hamam bölümleri kaldırılmıştır. Başlangıçta açık olan iç avlunun üzeri daha sonraki onarımlarda camla kapatılmış, düz damın yerine zamanla çatı yapılmıştır.\n\n1983 yılında müzeye dönüştürüldüğü belirtilen bina 1984 yılında Kültür Bakanlığına devredilmiş ve onarılmıştır. 19 Aralık 1990 tarihinde Atatürk Kongre ve Etnografya Müzesi adıyla açılmıştır. 2009 yılında yeniden düzenlenmek üzere Türkiye Büyük Millet Meclisine devredilmiştir. Müze adının 2016 yılında değiştirildiği, 2018 yılında ise Kültür ve Turizm Bakanlığına tahsis edildiği kaynaklarda belirtilmiştir."
+    },
+    "korumaStatusu": {
+      "ozgunMetin": "22 Temmuz 1983 tarihinde A-4468 sayılı kararla tescil edilmiştir. 2018 yılında Kültür ve Turizm Bakanlığına tahsis edilen yapı, Sivas Müze Müdürlüğüne bağlı olarak hizmet vermektedir.",
+      "tescilTarihi": "22 Temmuz 1983",
+      "tescilKararNo": "A-4468",
+      "koruyucuKurumlar": [
+        "Kültür ve Turizm Bakanlığı (Sivas Müze Müdürlüğü)"
+      ]
+    },
+    "ozgunOzellikler": {
+      "ozgunMetin": "Kongrenin gerçekleştirildiği salon ve Atatürk’ün kaldığı oda tarihî özellikleriyle korunmuştur. Kongre salonunun iç ölçüleri 6,20 × 15,50 metredir."
+    },
+    "akademikIcerik": {
+      "baslik": "07. Sivas Atatürk ve Kongre Müzesi",
+      "bolumler": {
+        "01": {
+          "num": "01",
+          "title": "Eserin Kimlik Kartı",
+          "text": "Sivas Atatürk ve Kongre Müzesi, Kongre Binası ve Eski Sivas Lisesi adlarıyla da bilinmektedir. 19. yüzyılda, Osmanlı Sultanı II. Abdülhamid döneminde Sivas Valisi Mazlum Paşazade Mehmet Memduh Bey tarafından okul olarak yaptırılmıştır. Temeli 1890 yılında atılmıştır. Yapım yılı resmî kayıtlarda ve kitabeye dayanan araştırmalarda 1892 olarak verilmiştir. Bir başka akademik araştırmada tamamlanma tarihi 19 Haziran 1894 olarak belirtilmiştir.\n\nBinanın planı Paris’te çizdirilmiş, yapım sırasında yerel mimari özellikler de kullanılmıştır. Yapının mimarı araştırma belgelerinde kesin olarak belirlenememiştir. İnşaatı yürüten ustaların kimliklerine de incelenen arşiv belgelerinde rastlanmamıştır. İnşaat komisyonunda başmühendis Şahin Agopyan görev almıştır.",
+          "paragraphs": [
+            {
+              "text": "Sivas Atatürk ve Kongre Müzesi, Kongre Binası ve Eski Sivas Lisesi adlarıyla da bilinmektedir. 19. yüzyılda, Osmanlı Sultanı II. Abdülhamid döneminde Sivas Valisi Mazlum Paşazade Mehmet Memduh Bey tarafından okul olarak yaptırılmıştır. Temeli 1890 yılında atılmıştır. Yapım yılı resmî kayıtlarda ve kitabeye dayanan araştırmalarda 1892 olarak verilmiştir. Bir başka akademik araştırmada tamamlanma tarihi 19 Haziran 1894 olarak belirtilmiştir.",
+              "links": []
+            },
+            {
+              "text": "Binanın planı Paris’te çizdirilmiş, yapım sırasında yerel mimari özellikler de kullanılmıştır. Yapının mimarı araştırma belgelerinde kesin olarak belirlenememiştir. İnşaatı yürüten ustaların kimliklerine de incelenen arşiv belgelerinde rastlanmamıştır. İnşaat komisyonunda başmühendis Şahin Agopyan görev almıştır.",
+              "links": []
+            }
+          ]
+        },
+        "02": {
+          "num": "02",
+          "title": "Konumu ve Coğrafi Bilgileri",
+          "text": "Sivas il merkezinde, Örtülü Pınar Mahallesi, İnönü Bulvarı üzerinde bulunmaktadır.",
+          "paragraphs": [
+            {
+              "text": "Sivas il merkezinde, Örtülü Pınar Mahallesi, İnönü Bulvarı üzerinde bulunmaktadır.",
+              "links": []
+            }
+          ]
+        },
+        "03": {
+          "num": "03",
+          "title": "Yapılış Amacı ve Kullanımı",
+          "text": "Mülki İdadi adı verilen bir ortaöğretim okulu olarak inşa edilmiştir. II. Meşrutiyet sonrasında sultani adı verilen bir okula dönüştürülmüştür. Millî Mücadele döneminde karargâh olarak kullanılmıştır. Daha sonra kısa süre astsubay okulu ve yetimhane olarak hizmet vermiştir.\n\n1924 yılında Sivas Lisesi adıyla eğitim vermeye başlamıştır. Daha sonraki yıllarda Kongre Lisesi olarak kullanılmıştır. Günümüzde Atatürk ve Kongre Müzesi olarak hizmet vermektedir.",
+          "paragraphs": [
+            {
+              "text": "Mülki İdadi adı verilen bir ortaöğretim okulu olarak inşa edilmiştir. II. Meşrutiyet sonrasında sultani adı verilen bir okula dönüştürülmüştür. Millî Mücadele döneminde karargâh olarak kullanılmıştır. Daha sonra kısa süre astsubay okulu ve yetimhane olarak hizmet vermiştir.",
+              "links": []
+            },
+            {
+              "text": "1924 yılında Sivas Lisesi adıyla eğitim vermeye başlamıştır. Daha sonraki yıllarda Kongre Lisesi olarak kullanılmıştır. Günümüzde Atatürk ve Kongre Müzesi olarak hizmet vermektedir.",
+              "links": []
+            }
+          ]
+        },
+        "04": {
+          "num": "04",
+          "title": "Mimari Özellikleri",
+          "text": "Geç Osmanlı döneminin mimari özelliklerini taşıyan yapı, bodrum katıyla birlikte üç katlı olarak inşa edilmiştir. Doğu cephesinden üç, batı cephesinden iki katlı görünmektedir. Bakanlığın tanıtımında Barok-Ampir tarzında bir yapı olarak tanımlanmıştır. Akademik araştırmada ise simetrik planı ve Fransız okul binalarına benzeyen neoklasik özellikleri belirtilmiştir.\n\nKareye yakın dikdörtgen planlı yapı 33,50 × 39,50 metre ölçülerindedir. Ortasında 7 × 14 metre boyutlarında, 16 metre yüksekliğinde bir iç avlu bulunmaktadır. Zemin katta 15 oda bulunmaktadır. Avlu ile odalar arasında geniş koridorlar oluşturulmuştur. Yapıda dört giriş kapısı bulunmaktadır. Ana girişte yarım daire kemerli, 1,45 × 3 metre ölçülerinde iki kanatlı ahşap kapı kullanılmıştır. Zemin kat pencereleri yuvarlak kemerlidir. Yapının üzeri kırma çatı ile örtülmüştür.",
+          "paragraphs": [
+            {
+              "text": "Geç Osmanlı döneminin mimari özelliklerini taşıyan yapı, bodrum katıyla birlikte üç katlı olarak inşa edilmiştir. Doğu cephesinden üç, batı cephesinden iki katlı görünmektedir. Bakanlığın tanıtımında Barok-Ampir tarzında bir yapı olarak tanımlanmıştır. Akademik araştırmada ise simetrik planı ve Fransız okul binalarına benzeyen neoklasik özellikleri belirtilmiştir.",
+              "links": []
+            },
+            {
+              "text": "Kareye yakın dikdörtgen planlı yapı 33,50 × 39,50 metre ölçülerindedir. Ortasında 7 × 14 metre boyutlarında, 16 metre yüksekliğinde bir iç avlu bulunmaktadır. Zemin katta 15 oda bulunmaktadır. Avlu ile odalar arasında geniş koridorlar oluşturulmuştur. Yapıda dört giriş kapısı bulunmaktadır. Ana girişte yarım daire kemerli, 1,45 × 3 metre ölçülerinde iki kanatlı ahşap kapı kullanılmıştır. Zemin kat pencereleri yuvarlak kemerlidir. Yapının üzeri kırma çatı ile örtülmüştür.",
+              "links": []
+            }
+          ]
+        },
+        "05": {
+          "num": "05",
+          "title": "Yapım Malzemeleri ve Teknikleri",
+          "text": "Dış duvarlarda kesme taş ve moloz taş kullanılmıştır. İç duvarlar dolmagöz tekniğiyle, ahşap bölmelerin arası taşla doldurularak yapılmıştır. İç mekânların tavan ve tabanlarında ahşap kullanılmış, çatı kiremitle kaplanmıştır.",
+          "paragraphs": [
+            {
+              "text": "Dış duvarlarda kesme taş ve moloz taş kullanılmıştır. İç duvarlar dolmagöz tekniğiyle, ahşap bölmelerin arası taşla doldurularak yapılmıştır. İç mekânların tavan ve tabanlarında ahşap kullanılmış, çatı kiremitle kaplanmıştır.",
+              "links": []
+            }
+          ]
+        },
+        "06": {
+          "num": "06",
+          "title": "Sanatsal Özellikleri ve Süslemeleri",
+          "text": "Merdivenlerin tavanlarında ahşap çarkıfelek motifleri ve daire biçimli süslemeler bulunmaktadır. Üst kat pencerelerinin üzerinde üçgen taş süslemeler kullanılmıştır. Giriş cephesinde baklava dilimi biçiminde süslemeler ve yatay taş şeritler yer almaktadır. Yapının ilk döneminde padişah tuğrası ve hilal gibi semboller kullanılmıştır.",
+          "paragraphs": [
+            {
+              "text": "Merdivenlerin tavanlarında ahşap çarkıfelek motifleri ve daire biçimli süslemeler bulunmaktadır. Üst kat pencerelerinin üzerinde üçgen taş süslemeler kullanılmıştır. Giriş cephesinde baklava dilimi biçiminde süslemeler ve yatay taş şeritler yer almaktadır. Yapının ilk döneminde padişah tuğrası ve hilal gibi semboller kullanılmıştır.",
+              "links": []
+            }
+          ]
+        },
+        "07": {
+          "num": "07",
+          "title": "Kitabeleri ve Tarihî Yazıtları",
+          "text": "Yapım kitabesi, Sivaslı hattat Mahmud Edib tarafından mermer üzerine ta’lik adı verilen yazı biçimiyle yazılmıştır. Kitabede Hicri 12 Rebiülevvel 1310 tarihi bulunmaktadır. Kitabe, okulun Sultan II. Abdülhamid döneminde Vali Mehmet Memduh Bey tarafından yaptırıldığını belgelemektedir.\n\nKitabenin Latin harfleriyle okunuşu: “Şevketlü Gazi Abdülhamid Han-ı Sânî hazretlerinin zaman-ı saltanatlarında rütbe-i bâlâ ricalinden Mazlum Paşa-zâde Mehmed Memduh Beyefendi’nin Sivas vilayeti valiliğinde işbu mekteb-i idadî-i mülkî inşa olundu. 12 Rebîulevvel sene 1310. Mahmud Edib-i Sivasî.”\n\nKitabe 1927 yılında yerinden kaldırılmış, bir süre Buruciye Medresesi ve Sivas Arkeoloji Müzesi’nde korunmuştur. Daha sonra Kongre Müzesi’nde sergilenmeye başlanmıştır. Sivas Valiliğinin 2 Mayıs 2026 tarihli açıklamasına göre kitabeye uygun bir kopya hazırlanarak binanın kuzey kapısı üzerine yerleştirilmiştir. Asıl kitabe müze içerisinde korunmaktadır.",
+          "paragraphs": [
+            {
+              "text": "Yapım kitabesi, Sivaslı hattat Mahmud Edib tarafından mermer üzerine ta’lik adı verilen yazı biçimiyle yazılmıştır. Kitabede Hicri 12 Rebiülevvel 1310 tarihi bulunmaktadır. Kitabe, okulun Sultan II. Abdülhamid döneminde Vali Mehmet Memduh Bey tarafından yaptırıldığını belgelemektedir.",
+              "links": []
+            },
+            {
+              "text": "Kitabenin Latin harfleriyle okunuşu: “Şevketlü Gazi Abdülhamid Han-ı Sânî hazretlerinin zaman-ı saltanatlarında rütbe-i bâlâ ricalinden Mazlum Paşa-zâde Mehmed Memduh Beyefendi’nin Sivas vilayeti valiliğinde işbu mekteb-i idadî-i mülkî inşa olundu. 12 Rebîulevvel sene 1310. Mahmud Edib-i Sivasî.”",
+              "links": []
+            },
+            {
+              "text": "Kitabe 1927 yılında yerinden kaldırılmış, bir süre Buruciye Medresesi ve Sivas Arkeoloji Müzesi’nde korunmuştur. Daha sonra Kongre Müzesi’nde sergilenmeye başlanmıştır. Sivas Valiliğinin 2 Mayıs 2026 tarihli açıklamasına göre kitabeye uygun bir kopya hazırlanarak binanın kuzey kapısı üzerine yerleştirilmiştir. Asıl kitabe müze içerisinde korunmaktadır.",
+              "links": []
+            }
+          ]
+        },
+        "08": {
+          "num": "08",
+          "title": "Tarihsel Olaylar ve Kişiler",
+          "text": "Sivas Kongresi 4 Eylül 1919 tarihinde bu binada başlamıştır. Müze tanıtımında toplantıların 4–11 Eylül, bazı akademik kaynaklarda ise 4–12 Eylül tarihleri arasında yapıldığı belirtilmiştir. Mustafa Kemal Atatürk ve arkadaşları 2 Eylül–18 Aralık 1919 tarihleri arasında 108 gün boyunca binayı Millî Mücadele karargâhı olarak kullanmıştır.\n\nAmerikalı General Harbord, Sivas’a gelerek Atatürk ile manda meselesini görüşmüştür. Atatürk, daha sonraki Sivas ziyaretlerinde binayı yeniden gezmiştir. 13 Kasım 1937 tarihinde bir geometri dersine katılmış ve bazı matematik terimlerinin Türkçe karşılıkları olan açı, kenar ve üçgen kelimelerini kullanmıştır.",
+          "paragraphs": [
+            {
+              "text": "Sivas Kongresi 4 Eylül 1919 tarihinde bu binada başlamıştır. Müze tanıtımında toplantıların 4–11 Eylül, bazı akademik kaynaklarda ise 4–12 Eylül tarihleri arasında yapıldığı belirtilmiştir. Mustafa Kemal Atatürk ve arkadaşları 2 Eylül–18 Aralık 1919 tarihleri arasında 108 gün boyunca binayı Millî Mücadele karargâhı olarak kullanmıştır.",
+              "links": []
+            },
+            {
+              "text": "Amerikalı General Harbord, Sivas’a gelerek Atatürk ile manda meselesini görüşmüştür. Atatürk, daha sonraki Sivas ziyaretlerinde binayı yeniden gezmiştir. 13 Kasım 1937 tarihinde bir geometri dersine katılmış ve bazı matematik terimlerinin Türkçe karşılıkları olan açı, kenar ve üçgen kelimelerini kullanmıştır.",
+              "links": []
+            }
+          ]
+        },
+        "09": {
+          "num": "09",
+          "title": "Toplumsal ve Kültürel Önemi",
+          "text": "Sivas Kongresi’nde Millî Mücadele’nin örgütlenmesine yönelik önemli kararlar alınmıştır. Başka bir devletin yönetimi altına girilmesi anlamındaki manda yönetimi kabul edilmemiştir. Bu nedenle yapı, Türkiye Cumhuriyeti’nin kuruluş sürecinde önemli bir yere sahiptir. Müze, bağımsızlık mücadelesinin ve millî birlik anlayışının gelecek nesillere aktarılmasına katkı sağlamaktadır.",
+          "paragraphs": [
+            {
+              "text": "Sivas Kongresi’nde Millî Mücadele’nin örgütlenmesine yönelik önemli kararlar alınmıştır. Başka bir devletin yönetimi altına girilmesi anlamındaki manda yönetimi kabul edilmemiştir. Bu nedenle yapı, Türkiye Cumhuriyeti’nin kuruluş sürecinde önemli bir yere sahiptir. Müze, bağımsızlık mücadelesinin ve millî birlik anlayışının gelecek nesillere aktarılmasına katkı sağlamaktadır.",
+              "links": []
+            }
+          ]
+        },
+        "10": {
+          "num": "10",
+          "title": "Tarihsel Değişimleri ve Restorasyonları",
+          "text": "Bina, yapımından yaklaşık on yıl sonra onarım geçirmiştir. 1930 yılında İstasyon Caddesi’nin açılmasıyla giriş yönü değiştirilmiş, yeni girişte dört sütunla taşınan balkon yapılmıştır. Sonradan eklenen mutfak, kiler ve hamam bölümleri kaldırılmıştır. Başlangıçta açık olan iç avlunun üzeri daha sonraki onarımlarda camla kapatılmış, düz damın yerine zamanla çatı yapılmıştır.\n\n1983 yılında müzeye dönüştürüldüğü belirtilen bina 1984 yılında Kültür Bakanlığına devredilmiş ve onarılmıştır. 19 Aralık 1990 tarihinde Atatürk Kongre ve Etnografya Müzesi adıyla açılmıştır. 2009 yılında yeniden düzenlenmek üzere Türkiye Büyük Millet Meclisine devredilmiştir. Müze adının 2016 yılında değiştirildiği, 2018 yılında ise Kültür ve Turizm Bakanlığına tahsis edildiği kaynaklarda belirtilmiştir.",
+          "paragraphs": [
+            {
+              "text": "Bina, yapımından yaklaşık on yıl sonra onarım geçirmiştir. 1930 yılında İstasyon Caddesi’nin açılmasıyla giriş yönü değiştirilmiş, yeni girişte dört sütunla taşınan balkon yapılmıştır. Sonradan eklenen mutfak, kiler ve hamam bölümleri kaldırılmıştır. Başlangıçta açık olan iç avlunun üzeri daha sonraki onarımlarda camla kapatılmış, düz damın yerine zamanla çatı yapılmıştır.",
+              "links": []
+            },
+            {
+              "text": "1983 yılında müzeye dönüştürüldüğü belirtilen bina 1984 yılında Kültür Bakanlığına devredilmiş ve onarılmıştır. 19 Aralık 1990 tarihinde Atatürk Kongre ve Etnografya Müzesi adıyla açılmıştır. 2009 yılında yeniden düzenlenmek üzere Türkiye Büyük Millet Meclisine devredilmiştir. Müze adının 2016 yılında değiştirildiği, 2018 yılında ise Kültür ve Turizm Bakanlığına tahsis edildiği kaynaklarda belirtilmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "11": {
+          "num": "11",
+          "title": "Kültürel Miras Statüsü ve Korunması",
+          "text": "22 Temmuz 1983 tarihinde A-4468 sayılı kararla tescil edilmiştir. 2018 yılında Kültür ve Turizm Bakanlığına tahsis edilen yapı, Sivas Müze Müdürlüğüne bağlı olarak hizmet vermektedir.",
+          "paragraphs": [
+            {
+              "text": "22 Temmuz 1983 tarihinde A-4468 sayılı kararla tescil edilmiştir. 2018 yılında Kültür ve Turizm Bakanlığına tahsis edilen yapı, Sivas Müze Müdürlüğüne bağlı olarak hizmet vermektedir.",
+              "links": []
+            }
+          ]
+        },
+        "12": {
+          "num": "12",
+          "title": "Eserin Özgün ve Dikkat Çekici Özellikleri",
+          "text": "Kongrenin gerçekleştirildiği salon ve Atatürk’ün kaldığı oda tarihî özellikleriyle korunmuştur. Kongre salonunun iç ölçüleri 6,20 × 15,50 metredir.",
+          "paragraphs": [
+            {
+              "text": "Kongrenin gerçekleştirildiği salon ve Atatürk’ün kaldığı oda tarihî özellikleriyle korunmuştur. Kongre salonunun iç ölçüleri 6,20 × 15,50 metredir.",
+              "links": []
+            }
+          ]
+        },
+        "13": {
+          "num": "13",
+          "title": "Kaynakça ve Tarihsel Kanıtlar",
+          "text": "Yüklenen araştırma belgelerindeki bilgiler erişilebilen asıl yayınlarla karşılaştırılmıştır. PDF sayfaları, görüntüleyicide 1’den başlayan sayfa sırasıdır. Bağlantılar tıklanabilir.\n\n1. Kuzucu, K. (2006). Osmanlı’dan Cumhuriyete Şehircilik, Mimarî ve Eğitim Anlayışındaki Değişmeler Bağlamında Sivas Kongresi Binasının Tarihçesi. Atatürk Yolu Dergisi, 37–38, 103–125.\n\nMakalenin tam metni\n\n2. Birol, N. (2004). XIX. Yüzyıl Sonlarında Sivas Vilayeti’nde Müslüman Eğitim-Öğretim Kurumları ve Faaliyetleri. Atatürk Üniversitesi Türkiyat Araştırmaları Enstitüsü Dergisi, 24, 209–232.\n\nMakalenin tam metni\n\n3. Sivas İl Kültür ve Turizm Müdürlüğü. Atatürk ve Kongre Müzesi.\n\nMüzenin resmî tanıtımı\n\n4. Kültür Varlıkları ve Müzeler Genel Müdürlüğü. Sivas Müze Müdürlüğü – Sivas Atatürk ve Kongre Müzesi bölümü.\n\nKurumsal müze kaydı\n\n5. Alkan, M. (2009). Sivas Müzesi. TDV İslâm Ansiklopedisi, c. 37.\n\nAnsiklopedi maddesi\n\n6. Kültür ve Turizm Bakanlığı. Sivas Atatürk ve Kongre Müzesi – Müze tanıtım sayfası.\n\nGüncel müze tanıtımı\n\n7. Sivas Valiliği. (2 Mayıs 2026). Tarihe Vefa.\n\nKitabe ve kopyasının yerleştirilmesi\n\n8. Sivas İl Kültür ve Turizm Müdürlüğü. Sivas Kültür Envanteri – Kongre Binası.\n\nResmî tescil kaydı\n\n9. Çiçek, A. ve Acungil, Y. (2024). Kentsel mekân algısında toplumsal bellek ve ayrışma: Madımak Oteli örneği. Ordu Üniversitesi Sosyal Bilimler Araştırmaları Dergisi, 14(3), 862–885.\n\nMakalenin tam metni (ilgili bölüm PDF s. 5–6)",
+          "paragraphs": [
+            {
+              "text": "Yüklenen araştırma belgelerindeki bilgiler erişilebilen asıl yayınlarla karşılaştırılmıştır. PDF sayfaları, görüntüleyicide 1’den başlayan sayfa sırasıdır. Bağlantılar tıklanabilir.",
+              "links": []
+            },
+            {
+              "text": "1. Kuzucu, K. (2006). Osmanlı’dan Cumhuriyete Şehircilik, Mimarî ve Eğitim Anlayışındaki Değişmeler Bağlamında Sivas Kongresi Binasının Tarihçesi. Atatürk Yolu Dergisi, 37–38, 103–125.",
+              "links": []
+            },
+            {
+              "text": "Makalenin tam metni",
+              "links": [
+                {
+                  "text": "Makalenin tam metni",
+                  "url": "https://dergipark.org.tr/tr/download/article-file/20588",
+                  "relId": "rId11"
+                }
+              ]
+            },
+            {
+              "text": "2. Birol, N. (2004). XIX. Yüzyıl Sonlarında Sivas Vilayeti’nde Müslüman Eğitim-Öğretim Kurumları ve Faaliyetleri. Atatürk Üniversitesi Türkiyat Araştırmaları Enstitüsü Dergisi, 24, 209–232.",
+              "links": []
+            },
+            {
+              "text": "Makalenin tam metni",
+              "links": [
+                {
+                  "text": "Makalenin tam metni",
+                  "url": "https://dergipark.org.tr/tr/download/article-file/32863",
+                  "relId": "rId12"
+                }
+              ]
+            },
+            {
+              "text": "3. Sivas İl Kültür ve Turizm Müdürlüğü. Atatürk ve Kongre Müzesi.",
+              "links": []
+            },
+            {
+              "text": "Müzenin resmî tanıtımı",
+              "links": [
+                {
+                  "text": "Müzenin resmî tanıtımı",
+                  "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+                  "relId": "rId13"
+                }
+              ]
+            },
+            {
+              "text": "4. Kültür Varlıkları ve Müzeler Genel Müdürlüğü. Sivas Müze Müdürlüğü – Sivas Atatürk ve Kongre Müzesi bölümü.",
+              "links": []
+            },
+            {
+              "text": "Kurumsal müze kaydı",
+              "links": [
+                {
+                  "text": "Kurumsal müze kaydı",
+                  "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html",
+                  "relId": "rId14"
+                }
+              ]
+            },
+            {
+              "text": "5. Alkan, M. (2009). Sivas Müzesi. TDV İslâm Ansiklopedisi, c. 37.",
+              "links": []
+            },
+            {
+              "text": "Ansiklopedi maddesi",
+              "links": [
+                {
+                  "text": "Ansiklopedi maddesi",
+                  "url": "https://islamansiklopedisi.org.tr/sivas-muzesi",
+                  "relId": "rId15"
+                }
+              ]
+            },
+            {
+              "text": "6. Kültür ve Turizm Bakanlığı. Sivas Atatürk ve Kongre Müzesi – Müze tanıtım sayfası.",
+              "links": []
+            },
+            {
+              "text": "Güncel müze tanıtımı",
+              "links": [
+                {
+                  "text": "Güncel müze tanıtımı",
+                  "url": "https://muze.gov.tr/muzeler/sivas-ataturk-ve-kongre-muzesi",
+                  "relId": "rId16"
+                }
+              ]
+            },
+            {
+              "text": "7. Sivas Valiliği. (2 Mayıs 2026). Tarihe Vefa.",
+              "links": []
+            },
+            {
+              "text": "Kitabe ve kopyasının yerleştirilmesi",
+              "links": [
+                {
+                  "text": "Kitabe ve kopyasının yerleştirilmesi",
+                  "url": "https://www.sivas.gov.tr/tarihe-vefa",
+                  "relId": "rId17"
+                }
+              ]
+            },
+            {
+              "text": "8. Sivas İl Kültür ve Turizm Müdürlüğü. Sivas Kültür Envanteri – Kongre Binası.",
+              "links": []
+            },
+            {
+              "text": "Resmî tescil kaydı",
+              "links": [
+                {
+                  "text": "Resmî tescil kaydı",
+                  "url": "https://sivas.ktb.gov.tr/TR-272594/kongre-binasi.html",
+                  "relId": "rId18"
+                }
+              ]
+            },
+            {
+              "text": "9. Çiçek, A. ve Acungil, Y. (2024). Kentsel mekân algısında toplumsal bellek ve ayrışma: Madımak Oteli örneği. Ordu Üniversitesi Sosyal Bilimler Araştırmaları Dergisi, 14(3), 862–885.",
+              "links": []
+            },
+            {
+              "text": "Makalenin tam metni (ilgili bölüm PDF s. 5–6)",
+              "links": [
+                {
+                  "text": "Makalenin tam metni (ilgili bölüm PDF s. 5–6)",
+                  "url": "https://dergipark.org.tr/tr/download/article-file/3253674",
+                  "relId": "rId19"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "ogrenciIcerigi": {
+      "bolum1_taniyalim": {
+        "baslik": "Eseri Tanıyalım",
+        "metin": "Sivas Atatürk ve Kongre Müzesi, Kongre Binası ve Eski Sivas Lisesi adlarıyla da bilinmektedir. 19. yüzyılda, Osmanlı Sultanı II. Abdülhamid döneminde Sivas Valisi Mazlum Paşazade Mehmet Memduh Bey tarafından okul olarak yaptırılmıştır. Temeli 1890 yılında atılmıştır. Yapım yılı resmî kayıtlarda ve kitabeye dayanan araştırmalarda 1892 olarak verilmiştir. Bir başka akademik araştırmada tamamlanma tarihi 19 Haziran 1894 olarak belirtilmiştir.\n\nBinanın planı Paris’te çizdirilmiş, yapım sırasında yerel mimari özellikler de kullanılmıştır. Yapının mimarı araştırma belgelerinde kesin olarak belirlenememiştir. İnşaatı yürüten ustaların kimliklerine de incelenen arşiv belgelerinde rastlanmamıştır. İnşaat komisyonunda başmühendis Şahin Agopyan görev almıştır.\n\nSivas il merkezinde, Örtülü Pınar Mahallesi, İnönü Bulvarı üzerinde bulunmaktadır."
+      },
+      "bolum2_mimari": {
+        "baslik": "Mimarisini Keşfedelim",
+        "metin": "Geç Osmanlı döneminin mimari özelliklerini taşıyan yapı, bodrum katıyla birlikte üç katlı olarak inşa edilmiştir. Doğu cephesinden üç, batı cephesinden iki katlı görünmektedir. Bakanlığın tanıtımında Barok-Ampir tarzında bir yapı olarak tanımlanmıştır. Akademik araştırmada ise simetrik planı ve Fransız okul binalarına benzeyen neoklasik özellikleri belirtilmiştir.\n\nKareye yakın dikdörtgen planlı yapı 33,50 × 39,50 metre ölçülerindedir. Ortasında 7 × 14 metre boyutlarında, 16 metre yüksekliğinde bir iç avlu bulunmaktadır. Zemin katta 15 oda bulunmaktadır. Avlu ile odalar arasında geniş koridorlar oluşturulmuştur. Yapıda dört giriş kapısı bulunmaktadır. Ana girişte yarım daire kemerli, 1,45 × 3 metre ölçülerinde iki kanatlı ahşap kapı kullanılmıştır. Zemin kat pencereleri yuvarlak kemerlidir. Yapının üzeri kırma çatı ile örtülmüştür.\n\nDış duvarlarda kesme taş ve moloz taş kullanılmıştır. İç duvarlar dolmagöz tekniğiyle, ahşap bölmelerin arası taşla doldurularak yapılmıştır. İç mekânların tavan ve tabanlarında ahşap kullanılmış, çatı kiremitle kaplanmıştır.\n\nMerdivenlerin tavanlarında ahşap çarkıfelek motifleri ve daire biçimli süslemeler bulunmaktadır. Üst kat pencerelerinin üzerinde üçgen taş süslemeler kullanılmıştır. Giriş cephesinde baklava dilimi biçiminde süslemeler ve yatay taş şeritler yer almaktadır. Yapının ilk döneminde padişah tuğrası ve hilal gibi semboller kullanılmıştır."
+      },
+      "bolum3_gecmis": {
+        "baslik": "Geçmişe Yolculuk",
+        "metin": "Mülki İdadi adı verilen bir ortaöğretim okulu olarak inşa edilmiştir. II. Meşrutiyet sonrasında sultani adı verilen bir okula dönüştürülmüştür. Millî Mücadele döneminde karargâh olarak kullanılmıştır. Daha sonra kısa süre astsubay okulu ve yetimhane olarak hizmet vermiştir.\n\n1924 yılında Sivas Lisesi adıyla eğitim vermeye başlamıştır. Daha sonraki yıllarda Kongre Lisesi olarak kullanılmıştır. Günümüzde Atatürk ve Kongre Müzesi olarak hizmet vermektedir.\n\nSivas Kongresi 4 Eylül 1919 tarihinde bu binada başlamıştır. Müze tanıtımında toplantıların 4–11 Eylül, bazı akademik kaynaklarda ise 4–12 Eylül tarihleri arasında yapıldığı belirtilmiştir. Mustafa Kemal Atatürk ve arkadaşları 2 Eylül–18 Aralık 1919 tarihleri arasında 108 gün boyunca binayı Millî Mücadele karargâhı olarak kullanmıştır.\n\nAmerikalı General Harbord, Sivas’a gelerek Atatürk ile manda meselesini görüşmüştür. Atatürk, daha sonraki Sivas ziyaretlerinde binayı yeniden gezmiştir. 13 Kasım 1937 tarihinde bir geometri dersine katılmış ve bazı matematik terimlerinin Türkçe karşılıkları olan açı, kenar ve üçgen kelimelerini kullanmıştır.\n\nBina, yapımından yaklaşık on yıl sonra onarım geçirmiştir. 1930 yılında İstasyon Caddesi’nin açılmasıyla giriş yönü değiştirilmiş, yeni girişte dört sütunla taşınan balkon yapılmıştır. Sonradan eklenen mutfak, kiler ve hamam bölümleri kaldırılmıştır. Başlangıçta açık olan iç avlunun üzeri daha sonraki onarımlarda camla kapatılmış, düz damın yerine zamanla çatı yapılmıştır.\n\n1983 yılında müzeye dönüştürüldüğü belirtilen bina 1984 yılında Kültür Bakanlığına devredilmiş ve onarılmıştır. 19 Aralık 1990 tarihinde Atatürk Kongre ve Etnografya Müzesi adıyla açılmıştır. 2009 yılında yeniden düzenlenmek üzere Türkiye Büyük Millet Meclisine devredilmiştir. Müze adının 2016 yılında değiştirildiği, 2018 yılında ise Kültür ve Turizm Bakanlığına tahsis edildiği kaynaklarda belirtilmiştir."
+      },
+      "bolum4_biliyorMuydun": {
+        "baslik": "Bunları Biliyor musun?",
+        "maddeler": [
+          "Kongrenin gerçekleştirildiği salon ve Atatürk’ün kaldığı oda tarihî özellikleriyle korunmuştur. Kongre salonunun iç ölçüleri 6,20 × 15,50 metredir.",
+          "Sivas Kongresi’nde Millî Mücadele’nin örgütlenmesine yönelik önemli kararlar alınmıştır. Başka bir devletin yönetimi altına girilmesi anlamındaki manda yönetimi kabul edilmemiştir. Bu nedenle yapı, Türkiye Cumhuriyeti’nin kuruluş sürecinde önemli bir yere sahiptir. Müze, bağımsızlık mücadelesinin ve millî birlik anlayışının gelecek nesillere aktarılmasına katkı sağlamaktadır."
+        ]
+      },
+      "bolum5_koruyalim": {
+        "baslik": "Mirasımızı Koruyalım",
+        "metin": "22 Temmuz 1983 tarihinde A-4468 sayılı kararla tescil edilmiştir. 2018 yılında Kültür ve Turizm Bakanlığına tahsis edilen yapı, Sivas Müze Müdürlüğüne bağlı olarak hizmet vermektedir."
+      }
+    },
+    "kisaTanitim": "Sivas Atatürk ve Kongre Müzesi, Kongre Binası ve Eski Sivas Lisesi adlarıyla da bilinmektedir. 19. yüzyılda, Osmanlı Sultanı II. Abdülhamid döneminde Sivas Valisi Mazlum Paşazade Mehmet Memduh Bey.",
+    "hizliKesif": {
+      "tanitim": "Sivas Atatürk ve Kongre Müzesi, Kongre Binası ve Eski Sivas Lisesi adlarıyla da bilinmektedir. 19. yüzyılda, Osmanlı Sultanı II. Abdülhamid döneminde Sivas Valisi Mazlum Paşazade Mehmet Memduh Bey.",
+      "ucOzellik": [],
+      "ilgincBilgi": "Kongrenin gerçekleştirildiği salon ve Atatürk’ün kaldığı oda tarihî özellikleriyle korunmuştur. Kongre salonunun iç ölçüleri 6,20 × 15,50 metredir.",
+      "gozlemGorevi": "",
+      "korumaMesaji": ""
+    },
+    "dikkatCekiciBilgiler": [
+      "Kongrenin gerçekleştirildiği salon ve Atatürk’ün kaldığı oda tarihî özellikleriyle korunmuştur. Kongre salonunun iç ölçüleri 6,20 × 15,50 metredir."
+    ],
+    "kulturelMirasMesajlari": [],
+    "gozlemGorevleri": [],
+    "kesifEtkinlikleri": [],
+    "sorular": [],
+    "kaynakca": [
+      {
+        "kaynakNo": 1,
+        "kunye": "Kuzucu, K. (2006). Osmanlı’dan Cumhuriyete Şehircilik, Mimarî ve Eğitim Anlayışındaki Değişmeler Bağlamında Sivas Kongresi Binasının Tarihçesi. Atatürk Yolu Dergisi, 37–38, 103–125.",
+        "yazar": "Kuzucu, K",
+        "yil": "2006",
+        "url": "",
+        "pdfUrl": "https://dergipark.org.tr/tr/download/article-file/20588",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Makalenin tam metni",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588",
+            "relId": "rId11"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "Kongre Binası adı; 1892, Mehmet Memduh Bey; okul türü",
+            "bolumSayfa": "PDF s. 1",
+            "aramaIfadesi": "1892 yılında",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=1"
+          },
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "1890 yılında temelin atılması",
+            "bolumSayfa": "PDF s. 6",
+            "aramaIfadesi": "Binanın temeli",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=6"
+          },
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "3 Ekim 1892 olarak verilen tamamlanma tarihi",
+            "bolumSayfa": "PDF s. 7",
+            "aramaIfadesi": "Sivas idadîsinin inşaatı",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=7"
+          },
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "Paris’te çizilen plan ve yerel mimari uyarlama",
+            "bolumSayfa": "PDF s. 1",
+            "aramaIfadesi": "Paris",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=1"
+          },
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "Ustaların kimliğinin arşivden belirlenememesi",
+            "bolumSayfa": "PDF s. 8",
+            "aramaIfadesi": "ustalarla ilgili",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=8"
+          },
+          {
+            "anaBaslik": "03. Kullanım",
+            "bilgi": "İdadi, II. Meşrutiyet sonrası sultani; yetimhane",
+            "bolumSayfa": "PDF s. 1",
+            "aramaIfadesi": "yetimhane",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=1"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "Fransız okullarına benzer neoklasik özellikler; avlu yüksekliği ve 15 oda",
+            "bolumSayfa": "PDF s. 9",
+            "aramaIfadesi": "Zemin katta 15 oda",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=9"
+          },
+          {
+            "anaBaslik": "05. Malzeme",
+            "bilgi": "Ahşap tavan, taban ve kiremit",
+            "bolumSayfa": "PDF s. 9",
+            "aramaIfadesi": "kiremitle",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=9"
+          },
+          {
+            "anaBaslik": "06. Süslemeler",
+            "bilgi": "Ahşap çarkıfelek, daireler, üçgen pencere alınlıkları",
+            "bolumSayfa": "PDF s. 9",
+            "aramaIfadesi": "çarkıfelek",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=9"
+          },
+          {
+            "anaBaslik": "06. Süslemeler",
+            "bilgi": "Padişah tuğrası, hilal",
+            "bolumSayfa": "PDF s. 11",
+            "aramaIfadesi": "padişahın tuğrası",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=11"
+          },
+          {
+            "anaBaslik": "07. Kitabeler",
+            "bilgi": "Mahmud Edib, mermer, ta’lik, 12 Rebiülevvel 1310",
+            "bolumSayfa": "PDF s. 7",
+            "aramaIfadesi": "Mahmud Edib",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=7"
+          },
+          {
+            "anaBaslik": "07. Kitabeler",
+            "bilgi": "Kitabenin Latin harfleriyle okunuşu, II. Abdülhamid ve Mehmet Memduh Bey",
+            "bolumSayfa": "PDF s. 7",
+            "aramaIfadesi": "Kitabe metni",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=7"
+          },
+          {
+            "anaBaslik": "08. Olaylar",
+            "bilgi": "4–12 Eylül tarihini veren akademik görüş",
+            "bolumSayfa": "PDF s. 1",
+            "aramaIfadesi": "4-12 Eylül",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=1"
+          },
+          {
+            "anaBaslik": "08. Olaylar",
+            "bilgi": "General Harbord ile manda görüşmesi",
+            "bolumSayfa": "PDF s. 15",
+            "aramaIfadesi": "Harbord",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=15"
+          },
+          {
+            "anaBaslik": "08. Olaylar",
+            "bilgi": "13 Kasım 1937 geometri dersi",
+            "bolumSayfa": "PDF s. 18",
+            "aramaIfadesi": "geometri dersinin",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=18"
+          },
+          {
+            "anaBaslik": "09. Kültürel önem",
+            "bilgi": "Millî Mücadele’nin örgütlenmesi ve manda karşıtlığı",
+            "bolumSayfa": "PDF s. 1",
+            "aramaIfadesi": "manda yönetiminin",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=1"
+          },
+          {
+            "anaBaslik": "10. Restorasyon",
+            "bilgi": "İnşaatın onuncu yılında onarım",
+            "bolumSayfa": "PDF s. 13",
+            "aramaIfadesi": "onuncu yılında",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=13"
+          },
+          {
+            "anaBaslik": "10. Restorasyon",
+            "bilgi": "1930 giriş değişikliği; mutfak, kiler, hamamın kaldırılması",
+            "bolumSayfa": "PDF s. 17",
+            "aramaIfadesi": "1930 yılında",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=17"
+          },
+          {
+            "anaBaslik": "12. Özgün özellik",
+            "bilgi": "Kongre salonu 6,20 × 15,50 m; korunan odalar",
+            "bolumSayfa": "PDF s. 9",
+            "aramaIfadesi": "Kongrenin yapıldığı",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=9"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 2,
+        "kunye": "Birol, N. (2004). XIX. Yüzyıl Sonlarında Sivas Vilayeti’nde Müslüman Eğitim-Öğretim Kurumları ve Faaliyetleri. Atatürk Üniversitesi Türkiyat Araştırmaları Enstitüsü Dergisi, 24, 209–232.",
+        "yazar": "Birol, N",
+        "yil": "2004",
+        "url": "",
+        "pdfUrl": "https://dergipark.org.tr/tr/download/article-file/32863",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Makalenin tam metni",
+            "url": "https://dergipark.org.tr/tr/download/article-file/32863",
+            "relId": "rId12"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "19 Haziran 1894 tamamlanma görüşü; Şahin Agopyan",
+            "bolumSayfa": "PDF s. 19",
+            "aramaIfadesi": "19. Haziran. 1894",
+            "url": "https://dergipark.org.tr/tr/download/article-file/32863#page=19"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 3,
+        "kunye": "Sivas İl Kültür ve Turizm Müdürlüğü. Atatürk ve Kongre Müzesi.",
+        "yazar": "",
+        "yil": "",
+        "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Müzenin resmî tanıtımı",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+            "relId": "rId13"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "02. Konum",
+            "bilgi": "Örtülü Pınar Mahallesi, İnönü Bulvarı",
+            "bolumSayfa": "Kaynak 3",
+            "aramaIfadesi": "ATATÜRK VE KONGRE MÜZESİ İLETİŞİM",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "Bodrumla üç kat; simetrik plan; 33,50 × 39,50 m",
+            "bolumSayfa": "Kaynak 3",
+            "aramaIfadesi": "simetrik bir planlamaya",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "Barok-Ampir tarzı; 7 × 14 m avlu",
+            "bolumSayfa": "Kaynak 3",
+            "aramaIfadesi": "Barok-Ampir",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "Dört kapı; ahşap giriş, kemerli pencere ve kırma çatı",
+            "bolumSayfa": "Kaynak 3",
+            "aramaIfadesi": "Dört kapısı",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "Avlu çevresindeki koridor",
+            "bolumSayfa": "Kaynak 3",
+            "aramaIfadesi": "geniş bir koridor",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html"
+          },
+          {
+            "anaBaslik": "05. Malzeme",
+            "bilgi": "Kesme taş, moloz taş ve dolmagöz duvar",
+            "bolumSayfa": "Kaynak 3",
+            "aramaIfadesi": "dolmagöz duvar",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html"
+          },
+          {
+            "anaBaslik": "06. Süslemeler",
+            "bilgi": "Baklava dilimi ve silmeler",
+            "bolumSayfa": "Kaynak 3",
+            "aramaIfadesi": "baklava dilimi",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html"
+          },
+          {
+            "anaBaslik": "10. Restorasyon",
+            "bilgi": "Dört sütunlu balkon, kapatılan avlu, kırma çatı",
+            "bolumSayfa": "Kaynak 3",
+            "aramaIfadesi": "dört sütunun taşıdığı",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 4,
+        "kunye": "Kültür Varlıkları ve Müzeler Genel Müdürlüğü. Sivas Müze Müdürlüğü – Sivas Atatürk ve Kongre Müzesi bölümü.",
+        "yazar": "",
+        "yil": "",
+        "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Kurumsal müze kaydı",
+            "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html",
+            "relId": "rId14"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "03. Kullanım",
+            "bilgi": "Astsubay okulu, lise ve Kongre Lisesi",
+            "bolumSayfa": "Kaynak 4",
+            "aramaIfadesi": "Astsubay Okulu",
+            "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html"
+          },
+          {
+            "anaBaslik": "08. Olaylar",
+            "bilgi": "2 Eylül–18 Aralık 1919, 108 gün",
+            "bolumSayfa": "Kaynak 4",
+            "aramaIfadesi": "108 gün",
+            "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html"
+          },
+          {
+            "anaBaslik": "10. Restorasyon",
+            "bilgi": "1984 devir; 19 Aralık 1990 açılışı",
+            "bolumSayfa": "Kaynak 4",
+            "aramaIfadesi": "19 Aralık 1990",
+            "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html"
+          },
+          {
+            "anaBaslik": "10. Restorasyon",
+            "bilgi": "2009 TBMM devri, 2018 Bakanlığa tahsis",
+            "bolumSayfa": "Kaynak 4",
+            "aramaIfadesi": "2018 yılında",
+            "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html"
+          },
+          {
+            "anaBaslik": "11. Korunma",
+            "bilgi": "Sivas Müze Müdürlüğü bağlı birimi",
+            "bolumSayfa": "Kaynak 4",
+            "aramaIfadesi": "bağlı birimi",
+            "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 5,
+        "kunye": "Alkan, M. (2009). Sivas Müzesi. TDV İslâm Ansiklopedisi, c. 37.",
+        "yazar": "Alkan, M",
+        "yil": "2009",
+        "url": "https://islamansiklopedisi.org.tr/sivas-muzesi",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Ansiklopedi maddesi",
+            "url": "https://islamansiklopedisi.org.tr/sivas-muzesi",
+            "relId": "rId15"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "Geç Osmanlı; doğuda üç, batıda iki kat",
+            "bolumSayfa": "Kaynak 5",
+            "aramaIfadesi": "doğu yönünde üç",
+            "url": "https://islamansiklopedisi.org.tr/sivas-muzesi"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 6,
+        "kunye": "Kültür ve Turizm Bakanlığı. Sivas Atatürk ve Kongre Müzesi – Müze tanıtım sayfası.",
+        "yazar": "",
+        "yil": "",
+        "url": "https://muze.gov.tr/muzeler/sivas-ataturk-ve-kongre-muzesi",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Güncel müze tanıtımı",
+            "url": "https://muze.gov.tr/muzeler/sivas-ataturk-ve-kongre-muzesi",
+            "relId": "rId16"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "03. Kullanım",
+            "bilgi": "1924 Sivas Lisesi; müze olarak kullanım",
+            "bolumSayfa": "Kaynak 6",
+            "aramaIfadesi": "1924 yılında",
+            "url": "https://muze.gov.tr/muzeler/sivas-ataturk-ve-kongre-muzesi"
+          },
+          {
+            "anaBaslik": "08. Olaylar",
+            "bilgi": "4–11 Eylül 1919 toplantı tarihleri ve 108 günlük dönem",
+            "bolumSayfa": "Kaynak 6",
+            "aramaIfadesi": "4–11 Eylül",
+            "url": "https://muze.gov.tr/muzeler/sivas-ataturk-ve-kongre-muzesi"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 7,
+        "kunye": "Sivas Valiliği. (2 Mayıs 2026). Tarihe Vefa.",
+        "yazar": "Sivas Valiliği",
+        "yil": "",
+        "url": "https://www.sivas.gov.tr/tarihe-vefa",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Kitabe ve kopyasının yerleştirilmesi",
+            "url": "https://www.sivas.gov.tr/tarihe-vefa",
+            "relId": "rId17"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "07. Kitabeler",
+            "bilgi": "1927 sökülme; asıl kitabenin müzede korunması; 2026 kopyası",
+            "bolumSayfa": "Kaynak 7",
+            "aramaIfadesi": "1927 yılında",
+            "url": "https://www.sivas.gov.tr/tarihe-vefa"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 8,
+        "kunye": "Sivas İl Kültür ve Turizm Müdürlüğü. Sivas Kültür Envanteri – Kongre Binası.",
+        "yazar": "",
+        "yil": "",
+        "url": "https://sivas.ktb.gov.tr/TR-272594/kongre-binasi.html",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Resmî tescil kaydı",
+            "url": "https://sivas.ktb.gov.tr/TR-272594/kongre-binasi.html",
+            "relId": "rId18"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "11. Korunma",
+            "bilgi": "22.07.1983 tarihli A-4468 sayılı tescil",
+            "bolumSayfa": "Kaynak 8",
+            "aramaIfadesi": "TESCİL TARİHİ",
+            "url": "https://sivas.ktb.gov.tr/TR-272594/kongre-binasi.html"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 9,
+        "kunye": "Çiçek, A. ve Acungil, Y. (2024). Kentsel mekân algısında toplumsal bellek ve ayrışma: Madımak Oteli örneği. Ordu Üniversitesi Sosyal Bilimler Araştırmaları Dergisi, 14(3), 862–885.",
+        "yazar": "Çiçek, A. ve Acungil, Y",
+        "yil": "2024",
+        "url": "",
+        "pdfUrl": "https://dergipark.org.tr/tr/download/article-file/3253674",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Makalenin tam metni (ilgili bölüm PDF s. 5–6)",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3253674",
+            "relId": "rId19"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "09. Kültürel önem",
+            "bilgi": "Millî birlik ve bağımsızlık belleği",
+            "bolumSayfa": "PDF s. 6",
+            "aramaIfadesi": "milli mücadele ruhunu",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3253674#page=6"
+          },
+          {
+            "anaBaslik": "10. Restorasyon",
+            "bilgi": "1983 müze ve 2016 ad değişimi",
+            "bolumSayfa": "PDF s. 5",
+            "aramaIfadesi": "1983 yılında",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3253674#page=5"
+          }
+        ]
+      }
+    ],
+    "kaynakEslestirmeleri": [
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "Kongre Binası adı; 1892, Mehmet Memduh Bey; okul türü",
+        "kaynakMetni": "Kaynak 1 • PDF s. 1Ara: 1892 yılında",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 1",
+            "sayfaNo": "1",
+            "pdfSayfaNo": "1",
+            "aramaIfadesi": "1892 yılında",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=1",
+            "linkText": "Kaynak 1 • PDF s. 1"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 1",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=1",
+            "relId": "rId20"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "1890 yılında temelin atılması",
+        "kaynakMetni": "Kaynak 1 • PDF s. 6Ara: Binanın temeli",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 6",
+            "sayfaNo": "6",
+            "pdfSayfaNo": "6",
+            "aramaIfadesi": "Binanın temeli",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=6",
+            "linkText": "Kaynak 1 • PDF s. 6"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 6",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=6",
+            "relId": "rId21"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "3 Ekim 1892 olarak verilen tamamlanma tarihi",
+        "kaynakMetni": "Kaynak 1 • PDF s. 7Ara: Sivas idadîsinin inşaatı",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 7",
+            "sayfaNo": "7",
+            "pdfSayfaNo": "7",
+            "aramaIfadesi": "Sivas idadîsinin inşaatı",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=7",
+            "linkText": "Kaynak 1 • PDF s. 7"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 7",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=7",
+            "relId": "rId22"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "19 Haziran 1894 tamamlanma görüşü; Şahin Agopyan",
+        "kaynakMetni": "Kaynak 2 • PDF s. 19Ara: 19. Haziran. 1894",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 19",
+            "sayfaNo": "19",
+            "pdfSayfaNo": "19",
+            "aramaIfadesi": "19. Haziran. 1894",
+            "url": "https://dergipark.org.tr/tr/download/article-file/32863#page=19",
+            "linkText": "Kaynak 2 • PDF s. 19"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 19",
+            "url": "https://dergipark.org.tr/tr/download/article-file/32863#page=19",
+            "relId": "rId23"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "Paris’te çizilen plan ve yerel mimari uyarlama",
+        "kaynakMetni": "Kaynak 1 • PDF s. 1Ara: Paris",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 1",
+            "sayfaNo": "1",
+            "pdfSayfaNo": "1",
+            "aramaIfadesi": "Paris",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=1",
+            "linkText": "Kaynak 1 • PDF s. 1"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 1",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=1",
+            "relId": "rId20"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "Ustaların kimliğinin arşivden belirlenememesi",
+        "kaynakMetni": "Kaynak 1 • PDF s. 8Ara: ustalarla ilgili",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 8",
+            "sayfaNo": "8",
+            "pdfSayfaNo": "8",
+            "aramaIfadesi": "ustalarla ilgili",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=8",
+            "linkText": "Kaynak 1 • PDF s. 8"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 8",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=8",
+            "relId": "rId24"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "02. Konum",
+        "bilgi": "Örtülü Pınar Mahallesi, İnönü Bulvarı",
+        "kaynakMetni": "Kaynak 3Ara: ATATÜRK VE KONGRE MÜZESİ İLETİŞİM",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "Kaynak 3",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "ATATÜRK VE KONGRE MÜZESİ İLETİŞİM",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+            "linkText": "Kaynak 3"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+            "relId": "rId13"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Kullanım",
+        "bilgi": "İdadi, II. Meşrutiyet sonrası sultani; yetimhane",
+        "kaynakMetni": "Kaynak 1 • PDF s. 1Ara: yetimhane",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 1",
+            "sayfaNo": "1",
+            "pdfSayfaNo": "1",
+            "aramaIfadesi": "yetimhane",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=1",
+            "linkText": "Kaynak 1 • PDF s. 1"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 1",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=1",
+            "relId": "rId20"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Kullanım",
+        "bilgi": "Astsubay okulu, lise ve Kongre Lisesi",
+        "kaynakMetni": "Kaynak 4Ara: Astsubay Okulu",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 4,
+            "bolumSayfa": "Kaynak 4",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Astsubay Okulu",
+            "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html",
+            "linkText": "Kaynak 4"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 4",
+            "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html",
+            "relId": "rId14"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Kullanım",
+        "bilgi": "1924 Sivas Lisesi; müze olarak kullanım",
+        "kaynakMetni": "Kaynak 6Ara: 1924 yılında",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 6,
+            "bolumSayfa": "Kaynak 6",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "1924 yılında",
+            "url": "https://muze.gov.tr/muzeler/sivas-ataturk-ve-kongre-muzesi",
+            "linkText": "Kaynak 6"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 6",
+            "url": "https://muze.gov.tr/muzeler/sivas-ataturk-ve-kongre-muzesi",
+            "relId": "rId16"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "Geç Osmanlı; doğuda üç, batıda iki kat",
+        "kaynakMetni": "Kaynak 5Ara: doğu yönünde üç",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "Kaynak 5",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "doğu yönünde üç",
+            "url": "https://islamansiklopedisi.org.tr/sivas-muzesi",
+            "linkText": "Kaynak 5"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 5",
+            "url": "https://islamansiklopedisi.org.tr/sivas-muzesi",
+            "relId": "rId15"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "Bodrumla üç kat; simetrik plan; 33,50 × 39,50 m",
+        "kaynakMetni": "Kaynak 3Ara: simetrik bir planlamaya",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "Kaynak 3",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "simetrik bir planlamaya",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+            "linkText": "Kaynak 3"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+            "relId": "rId13"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "Barok-Ampir tarzı; 7 × 14 m avlu",
+        "kaynakMetni": "Kaynak 3Ara: Barok-Ampir",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "Kaynak 3",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Barok-Ampir",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+            "linkText": "Kaynak 3"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+            "relId": "rId13"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "Fransız okullarına benzer neoklasik özellikler; avlu yüksekliği ve 15 oda",
+        "kaynakMetni": "Kaynak 1 • PDF s. 9Ara: Zemin katta 15 oda",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 9",
+            "sayfaNo": "9",
+            "pdfSayfaNo": "9",
+            "aramaIfadesi": "Zemin katta 15 oda",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=9",
+            "linkText": "Kaynak 1 • PDF s. 9"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 9",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=9",
+            "relId": "rId25"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "Dört kapı; ahşap giriş, kemerli pencere ve kırma çatı",
+        "kaynakMetni": "Kaynak 3Ara: Dört kapısı",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "Kaynak 3",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Dört kapısı",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+            "linkText": "Kaynak 3"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+            "relId": "rId13"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "Avlu çevresindeki koridor",
+        "kaynakMetni": "Kaynak 3Ara: geniş bir koridor",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "Kaynak 3",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "geniş bir koridor",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+            "linkText": "Kaynak 3"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+            "relId": "rId13"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "05. Malzeme",
+        "bilgi": "Kesme taş, moloz taş ve dolmagöz duvar",
+        "kaynakMetni": "Kaynak 3Ara: dolmagöz duvar",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "Kaynak 3",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "dolmagöz duvar",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+            "linkText": "Kaynak 3"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+            "relId": "rId13"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "05. Malzeme",
+        "bilgi": "Ahşap tavan, taban ve kiremit",
+        "kaynakMetni": "Kaynak 1 • PDF s. 9Ara: kiremitle",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 9",
+            "sayfaNo": "9",
+            "pdfSayfaNo": "9",
+            "aramaIfadesi": "kiremitle",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=9",
+            "linkText": "Kaynak 1 • PDF s. 9"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 9",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=9",
+            "relId": "rId25"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "06. Süslemeler",
+        "bilgi": "Ahşap çarkıfelek, daireler, üçgen pencere alınlıkları",
+        "kaynakMetni": "Kaynak 1 • PDF s. 9Ara: çarkıfelek",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 9",
+            "sayfaNo": "9",
+            "pdfSayfaNo": "9",
+            "aramaIfadesi": "çarkıfelek",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=9",
+            "linkText": "Kaynak 1 • PDF s. 9"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 9",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=9",
+            "relId": "rId25"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "06. Süslemeler",
+        "bilgi": "Baklava dilimi ve silmeler",
+        "kaynakMetni": "Kaynak 3Ara: baklava dilimi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "Kaynak 3",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "baklava dilimi",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+            "linkText": "Kaynak 3"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+            "relId": "rId13"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "06. Süslemeler",
+        "bilgi": "Padişah tuğrası, hilal",
+        "kaynakMetni": "Kaynak 1 • PDF s. 11Ara: padişahın tuğrası",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 11",
+            "sayfaNo": "11",
+            "pdfSayfaNo": "11",
+            "aramaIfadesi": "padişahın tuğrası",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=11",
+            "linkText": "Kaynak 1 • PDF s. 11"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 11",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=11",
+            "relId": "rId26"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "07. Kitabeler",
+        "bilgi": "Mahmud Edib, mermer, ta’lik, 12 Rebiülevvel 1310",
+        "kaynakMetni": "Kaynak 1 • PDF s. 7Ara: Mahmud Edib",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 7",
+            "sayfaNo": "7",
+            "pdfSayfaNo": "7",
+            "aramaIfadesi": "Mahmud Edib",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=7",
+            "linkText": "Kaynak 1 • PDF s. 7"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 7",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=7",
+            "relId": "rId22"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "07. Kitabeler",
+        "bilgi": "Kitabenin Latin harfleriyle okunuşu, II. Abdülhamid ve Mehmet Memduh Bey",
+        "kaynakMetni": "Kaynak 1 • PDF s. 7Ara: Kitabe metni",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 7",
+            "sayfaNo": "7",
+            "pdfSayfaNo": "7",
+            "aramaIfadesi": "Kitabe metni",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=7",
+            "linkText": "Kaynak 1 • PDF s. 7"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 7",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=7",
+            "relId": "rId22"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "07. Kitabeler",
+        "bilgi": "1927 sökülme; asıl kitabenin müzede korunması; 2026 kopyası",
+        "kaynakMetni": "Kaynak 7Ara: 1927 yılında",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 7,
+            "bolumSayfa": "Kaynak 7",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "1927 yılında",
+            "url": "https://www.sivas.gov.tr/tarihe-vefa",
+            "linkText": "Kaynak 7"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 7",
+            "url": "https://www.sivas.gov.tr/tarihe-vefa",
+            "relId": "rId17"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "08. Olaylar",
+        "bilgi": "4–11 Eylül 1919 toplantı tarihleri ve 108 günlük dönem",
+        "kaynakMetni": "Kaynak 6Ara: 4–11 Eylül",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 6,
+            "bolumSayfa": "Kaynak 6",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "4–11 Eylül",
+            "url": "https://muze.gov.tr/muzeler/sivas-ataturk-ve-kongre-muzesi",
+            "linkText": "Kaynak 6"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 6",
+            "url": "https://muze.gov.tr/muzeler/sivas-ataturk-ve-kongre-muzesi",
+            "relId": "rId16"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "08. Olaylar",
+        "bilgi": "4–12 Eylül tarihini veren akademik görüş",
+        "kaynakMetni": "Kaynak 1 • PDF s. 1Ara: 4-12 Eylül",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 1",
+            "sayfaNo": "1",
+            "pdfSayfaNo": "1",
+            "aramaIfadesi": "4-12 Eylül",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=1",
+            "linkText": "Kaynak 1 • PDF s. 1"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 1",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=1",
+            "relId": "rId20"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "08. Olaylar",
+        "bilgi": "2 Eylül–18 Aralık 1919, 108 gün",
+        "kaynakMetni": "Kaynak 4Ara: 108 gün",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 4,
+            "bolumSayfa": "Kaynak 4",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "108 gün",
+            "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html",
+            "linkText": "Kaynak 4"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 4",
+            "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html",
+            "relId": "rId14"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "08. Olaylar",
+        "bilgi": "General Harbord ile manda görüşmesi",
+        "kaynakMetni": "Kaynak 1 • PDF s. 15Ara: Harbord",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 15",
+            "sayfaNo": "15",
+            "pdfSayfaNo": "15",
+            "aramaIfadesi": "Harbord",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=15",
+            "linkText": "Kaynak 1 • PDF s. 15"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 15",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=15",
+            "relId": "rId27"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "08. Olaylar",
+        "bilgi": "13 Kasım 1937 geometri dersi",
+        "kaynakMetni": "Kaynak 1 • PDF s. 18Ara: geometri dersinin",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 18",
+            "sayfaNo": "18",
+            "pdfSayfaNo": "18",
+            "aramaIfadesi": "geometri dersinin",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=18",
+            "linkText": "Kaynak 1 • PDF s. 18"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 18",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=18",
+            "relId": "rId28"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "09. Kültürel önem",
+        "bilgi": "Millî Mücadele’nin örgütlenmesi ve manda karşıtlığı",
+        "kaynakMetni": "Kaynak 1 • PDF s. 1Ara: manda yönetiminin",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 1",
+            "sayfaNo": "1",
+            "pdfSayfaNo": "1",
+            "aramaIfadesi": "manda yönetiminin",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=1",
+            "linkText": "Kaynak 1 • PDF s. 1"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 1",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=1",
+            "relId": "rId20"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "09. Kültürel önem",
+        "bilgi": "Millî birlik ve bağımsızlık belleği",
+        "kaynakMetni": "Kaynak 9 • PDF s. 6Ara: milli mücadele ruhunu",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 9,
+            "bolumSayfa": "PDF s. 6",
+            "sayfaNo": "6",
+            "pdfSayfaNo": "6",
+            "aramaIfadesi": "milli mücadele ruhunu",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3253674#page=6",
+            "linkText": "Kaynak 9 • PDF s. 6"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 9 • PDF s. 6",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3253674#page=6",
+            "relId": "rId29"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Restorasyon",
+        "bilgi": "İnşaatın onuncu yılında onarım",
+        "kaynakMetni": "Kaynak 1 • PDF s. 13Ara: onuncu yılında",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 13",
+            "sayfaNo": "13",
+            "pdfSayfaNo": "13",
+            "aramaIfadesi": "onuncu yılında",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=13",
+            "linkText": "Kaynak 1 • PDF s. 13"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 13",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=13",
+            "relId": "rId30"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Restorasyon",
+        "bilgi": "1930 giriş değişikliği; mutfak, kiler, hamamın kaldırılması",
+        "kaynakMetni": "Kaynak 1 • PDF s. 17Ara: 1930 yılında",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 17",
+            "sayfaNo": "17",
+            "pdfSayfaNo": "17",
+            "aramaIfadesi": "1930 yılında",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=17",
+            "linkText": "Kaynak 1 • PDF s. 17"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 17",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=17",
+            "relId": "rId31"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Restorasyon",
+        "bilgi": "Dört sütunlu balkon, kapatılan avlu, kırma çatı",
+        "kaynakMetni": "Kaynak 3Ara: dört sütunun taşıdığı",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "Kaynak 3",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "dört sütunun taşıdığı",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+            "linkText": "Kaynak 3"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3",
+            "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+            "relId": "rId13"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Restorasyon",
+        "bilgi": "1984 devir; 19 Aralık 1990 açılışı",
+        "kaynakMetni": "Kaynak 4Ara: 19 Aralık 1990",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 4,
+            "bolumSayfa": "Kaynak 4",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "19 Aralık 1990",
+            "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html",
+            "linkText": "Kaynak 4"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 4",
+            "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html",
+            "relId": "rId14"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Restorasyon",
+        "bilgi": "1983 müze ve 2016 ad değişimi",
+        "kaynakMetni": "Kaynak 9 • PDF s. 5Ara: 1983 yılında",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 9,
+            "bolumSayfa": "PDF s. 5",
+            "sayfaNo": "5",
+            "pdfSayfaNo": "5",
+            "aramaIfadesi": "1983 yılında",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3253674#page=5",
+            "linkText": "Kaynak 9 • PDF s. 5"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 9 • PDF s. 5",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3253674#page=5",
+            "relId": "rId32"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Restorasyon",
+        "bilgi": "2009 TBMM devri, 2018 Bakanlığa tahsis",
+        "kaynakMetni": "Kaynak 4Ara: 2018 yılında",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 4,
+            "bolumSayfa": "Kaynak 4",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "2018 yılında",
+            "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html",
+            "linkText": "Kaynak 4"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 4",
+            "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html",
+            "relId": "rId14"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "11. Korunma",
+        "bilgi": "22.07.1983 tarihli A-4468 sayılı tescil",
+        "kaynakMetni": "Kaynak 8Ara: TESCİL TARİHİ",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 8,
+            "bolumSayfa": "Kaynak 8",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "TESCİL TARİHİ",
+            "url": "https://sivas.ktb.gov.tr/TR-272594/kongre-binasi.html",
+            "linkText": "Kaynak 8"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 8",
+            "url": "https://sivas.ktb.gov.tr/TR-272594/kongre-binasi.html",
+            "relId": "rId18"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "11. Korunma",
+        "bilgi": "Sivas Müze Müdürlüğü bağlı birimi",
+        "kaynakMetni": "Kaynak 4Ara: bağlı birimi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 4,
+            "bolumSayfa": "Kaynak 4",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "bağlı birimi",
+            "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html",
+            "linkText": "Kaynak 4"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 4",
+            "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html",
+            "relId": "rId14"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "12. Özgün özellik",
+        "bilgi": "Kongre salonu 6,20 × 15,50 m; korunan odalar",
+        "kaynakMetni": "Kaynak 1 • PDF s. 9Ara: Kongrenin yapıldığı",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "PDF s. 9",
+            "sayfaNo": "9",
+            "pdfSayfaNo": "9",
+            "aramaIfadesi": "Kongrenin yapıldığı",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=9",
+            "linkText": "Kaynak 1 • PDF s. 9"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • PDF s. 9",
+            "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=9",
+            "relId": "rId25"
+          }
+        ]
+      }
+    ],
+    "kaynakKontrolNotlari": [
+      {
+        "text": "Akademik dosyanın iki yüklemesi aynı içeriği taşıdığı için tek çalışma olarak ele alınmıştır. Kitabenin miladi karşılığı kaynaklarda 3, 4 ve 5 Ekim 1892 olarak farklı verildiğinden ana metinde yıl kullanılmıştır; Kültür Portalı sayfası açılmadığı için 5 Ekim bilgisi bağımsız doğrulanamamıştır. Kongre bitiş tarihi ve müze açılış/ad değişikliği tarihlerindeki farklı kayıtlar korunmuştur. 1983 müzeye dönüşüm kaydı, 1990 onarım sonrası açılışıyla aynı olay olarak verilmemiştir. Adres için İl Kültür ve Turizm Müdürlüğünün kaydı kullanılmıştır. Acun.pdf ve kongre kitabının tam metnine ulaşılamadığından yalnızca diğer kaynaklarda da doğrulanan ayrıntılar kullanılmıştır. Tescil bilgisi, erişilemeyen yerel envanter yerine Bakanlığın aynı eser için yayımladığı resmî kayıtla teyit edilmiştir. Bazı kaynaklarda yönler farklı olduğundan kapıların yönleri kesinleştirilmemiştir. UNESCO statüsü hakkında doğrulanmış veri bulunmadığı için eklenmemiştir.",
+        "links": []
+      }
+    ],
+    "tumBaglantilar": [
+      {
+        "text": "Makalenin tam metni",
+        "url": "https://dergipark.org.tr/tr/download/article-file/20588",
+        "relId": "rId11"
+      },
+      {
+        "text": "Makalenin tam metni",
+        "url": "https://dergipark.org.tr/tr/download/article-file/32863",
+        "relId": "rId12"
+      },
+      {
+        "text": "Müzenin resmî tanıtımı",
+        "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+        "relId": "rId13"
+      },
+      {
+        "text": "Kurumsal müze kaydı",
+        "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html",
+        "relId": "rId14"
+      },
+      {
+        "text": "Ansiklopedi maddesi",
+        "url": "https://islamansiklopedisi.org.tr/sivas-muzesi",
+        "relId": "rId15"
+      },
+      {
+        "text": "Güncel müze tanıtımı",
+        "url": "https://muze.gov.tr/muzeler/sivas-ataturk-ve-kongre-muzesi",
+        "relId": "rId16"
+      },
+      {
+        "text": "Kitabe ve kopyasının yerleştirilmesi",
+        "url": "https://www.sivas.gov.tr/tarihe-vefa",
+        "relId": "rId17"
+      },
+      {
+        "text": "Resmî tescil kaydı",
+        "url": "https://sivas.ktb.gov.tr/TR-272594/kongre-binasi.html",
+        "relId": "rId18"
+      },
+      {
+        "text": "Makalenin tam metni (ilgili bölüm PDF s. 5–6)",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3253674",
+        "relId": "rId19"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 1",
+        "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=1",
+        "relId": "rId20"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 6",
+        "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=6",
+        "relId": "rId21"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 7",
+        "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=7",
+        "relId": "rId22"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 19",
+        "url": "https://dergipark.org.tr/tr/download/article-file/32863#page=19",
+        "relId": "rId23"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 1",
+        "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=1",
+        "relId": "rId20"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 8",
+        "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=8",
+        "relId": "rId24"
+      },
+      {
+        "text": "Kaynak 3",
+        "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+        "relId": "rId13"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 1",
+        "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=1",
+        "relId": "rId20"
+      },
+      {
+        "text": "Kaynak 4",
+        "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html",
+        "relId": "rId14"
+      },
+      {
+        "text": "Kaynak 6",
+        "url": "https://muze.gov.tr/muzeler/sivas-ataturk-ve-kongre-muzesi",
+        "relId": "rId16"
+      },
+      {
+        "text": "Kaynak 5",
+        "url": "https://islamansiklopedisi.org.tr/sivas-muzesi",
+        "relId": "rId15"
+      },
+      {
+        "text": "Kaynak 3",
+        "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+        "relId": "rId13"
+      },
+      {
+        "text": "Kaynak 3",
+        "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+        "relId": "rId13"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 9",
+        "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=9",
+        "relId": "rId25"
+      },
+      {
+        "text": "Kaynak 3",
+        "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+        "relId": "rId13"
+      },
+      {
+        "text": "Kaynak 3",
+        "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+        "relId": "rId13"
+      },
+      {
+        "text": "Kaynak 3",
+        "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+        "relId": "rId13"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 9",
+        "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=9",
+        "relId": "rId25"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 9",
+        "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=9",
+        "relId": "rId25"
+      },
+      {
+        "text": "Kaynak 3",
+        "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+        "relId": "rId13"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 11",
+        "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=11",
+        "relId": "rId26"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 7",
+        "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=7",
+        "relId": "rId22"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 7",
+        "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=7",
+        "relId": "rId22"
+      },
+      {
+        "text": "Kaynak 7",
+        "url": "https://www.sivas.gov.tr/tarihe-vefa",
+        "relId": "rId17"
+      },
+      {
+        "text": "Kaynak 6",
+        "url": "https://muze.gov.tr/muzeler/sivas-ataturk-ve-kongre-muzesi",
+        "relId": "rId16"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 1",
+        "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=1",
+        "relId": "rId20"
+      },
+      {
+        "text": "Kaynak 4",
+        "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html",
+        "relId": "rId14"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 15",
+        "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=15",
+        "relId": "rId27"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 18",
+        "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=18",
+        "relId": "rId28"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 1",
+        "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=1",
+        "relId": "rId20"
+      },
+      {
+        "text": "Kaynak 9 • PDF s. 6",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3253674#page=6",
+        "relId": "rId29"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 13",
+        "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=13",
+        "relId": "rId30"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 17",
+        "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=17",
+        "relId": "rId31"
+      },
+      {
+        "text": "Kaynak 3",
+        "url": "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+        "relId": "rId13"
+      },
+      {
+        "text": "Kaynak 4",
+        "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html",
+        "relId": "rId14"
+      },
+      {
+        "text": "Kaynak 9 • PDF s. 5",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3253674#page=5",
+        "relId": "rId32"
+      },
+      {
+        "text": "Kaynak 4",
+        "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html",
+        "relId": "rId14"
+      },
+      {
+        "text": "Kaynak 8",
+        "url": "https://sivas.ktb.gov.tr/TR-272594/kongre-binasi.html",
+        "relId": "rId18"
+      },
+      {
+        "text": "Kaynak 4",
+        "url": "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html",
+        "relId": "rId14"
+      },
+      {
+        "text": "Kaynak 1 • PDF s. 9",
+        "url": "https://dergipark.org.tr/tr/download/article-file/20588#page=9",
+        "relId": "rId25"
+      }
+    ],
+    "benzersizUrller": [
+      "https://dergipark.org.tr/tr/download/article-file/20588",
+      "https://dergipark.org.tr/tr/download/article-file/20588#page=1",
+      "https://dergipark.org.tr/tr/download/article-file/20588#page=11",
+      "https://dergipark.org.tr/tr/download/article-file/20588#page=13",
+      "https://dergipark.org.tr/tr/download/article-file/20588#page=15",
+      "https://dergipark.org.tr/tr/download/article-file/20588#page=17",
+      "https://dergipark.org.tr/tr/download/article-file/20588#page=18",
+      "https://dergipark.org.tr/tr/download/article-file/20588#page=6",
+      "https://dergipark.org.tr/tr/download/article-file/20588#page=7",
+      "https://dergipark.org.tr/tr/download/article-file/20588#page=8",
+      "https://dergipark.org.tr/tr/download/article-file/20588#page=9",
+      "https://dergipark.org.tr/tr/download/article-file/3253674",
+      "https://dergipark.org.tr/tr/download/article-file/3253674#page=5",
+      "https://dergipark.org.tr/tr/download/article-file/3253674#page=6",
+      "https://dergipark.org.tr/tr/download/article-file/32863",
+      "https://dergipark.org.tr/tr/download/article-file/32863#page=19",
+      "https://islamansiklopedisi.org.tr/sivas-muzesi",
+      "https://kvmgm.ktb.gov.tr/TR-44139/sivas-muze-mudurlugu.html",
+      "https://muze.gov.tr/muzeler/sivas-ataturk-ve-kongre-muzesi",
+      "https://sivas.ktb.gov.tr/TR-272594/kongre-binasi.html",
+      "https://sivas.ktb.gov.tr/TR-278741/ataturk-ve-kongre-muzesi.html",
+      "https://www.sivas.gov.tr/tarihe-vefa"
+    ],
+    "kisaSesMetni": "",
+    "detayliSesMetni": "",
+    "kisaSesDosyasi": null,
+    "detayliSesDosyasi": null,
+    "kisaSesSuresi": null,
+    "detayliSesSuresi": null,
+    "sesUretimDurumu": "beklemede",
+    "modelBilgiNoktalari": [],
+    "kaynakDosyaAdi": "07_Sivas_Ataturk_ve_Kongre_Muzesi.docx",
+    "kaynakDosyaSurumu": 1,
+    "sonGuncellemeTarihi": "2027-01-02T14:39:17",
+    "icerikKontrolDurumu": "dogrulandi_dokuman_aktarildi_ses_bekliyor"
+  },
+  "sifaiye-medresesi": {
+    "id": "sifaiye-medresesi",
+    "eserNo": "08",
+    "belgeSiraNo": "08",
+    "eserAdi": "Şifaiye Medresesi",
+    "belgeBasligi": "08. Şifaiye Medresesi",
+    "alternatifAdlar": [
+      "I. İzzeddin Keykâvus Darüşşifası",
+      "Sivas Dârüssıhhası"
+    ],
+    "eserTuru": "Medrese",
+    "il": "Sivas",
+    "ilce": "Merkez",
+    "donem": "13. yüzyıl (Anadolu Selçuklu Devleti)",
+    "yapimTarihi": "1217 / 1218 / 1217–1218 (Hicri 614)",
+    "alternatifYapimTarihleri": [
+      "1217 (Hicri 614 — yapım kitabesi)",
+      "1218 veya 1217–1218 (bazı kaynaklarda)"
+    ],
+    "yaptiranlar": [
+      {
+        "rol": "Banisi",
+        "ad": "Anadolu Selçuklu Sultanı I. İzzeddin Keykâvus"
+      }
+    ],
+    "mimarlar": [],
+    "ustalar": [],
+    "merkeziVeriEslesmesi": true,
+    "kimlikKarti": {
+      "tamAd": "Şifaiye Medresesi",
+      "alternatifAdlar": [
+        "I. İzzeddin Keykâvus Darüşşifası",
+        "Sivas Dârüssıhhası"
+      ],
+      "eserTuru": "Medrese",
+      "donem": "13. yüzyıl (Anadolu Selçuklu Devleti)",
+      "yapimTarihiGorusleri": "1217 / 1218 / 1217–1218 (Hicri 614)",
+      "yaptiranlar": "Anadolu Selçuklu Sultanı I. İzzeddin Keykâvus",
+      "mimar": "",
+      "ozgunMetin": "Şifaiye Medresesi, I. İzzeddin Keykâvus Darüşşifası ve Sivas Dârüssıhhası adlarıyla da bilinmektedir. Anadolu Selçuklu Sultanı I. İzzeddin Keykâvus tarafından 13. yüzyılda hastane olarak yaptırılmıştır. Yapım kitabesinde Hicri 614 (Miladi 1217) tarihi yer almaktadır. Bazı kaynaklarda yapım tarihi 1218 veya 1217–1218 olarak belirtilmiştir.\n\nYapının mimarı kesin olarak belirlenememiştir. Bir araştırmada Ahmed b. Ebû Bekir el-Marendî ve Mimar Bedreddin mimar olarak gösterilmiştir. Başka bir araştırmada Ahmed’in türbenin çini ustası olduğu, Bedreddin Ali’nin ise mimar olabileceği belirtilmiştir."
+    },
+    "konumBilgileri": {
+      "il": "Sivas",
+      "ilce": "Merkez",
+      "acikAdres": "Eskikale Mahallesi, Çifte Minare Sokak, Tarihî Kent Meydanı (Çifte Minareli Medrese karşısı), Merkez/Sivas",
+      "ozgunMetin": "Sivas’ın Merkez ilçesinde, Eskikale Mahallesi, Çifte Minare Sokak üzerinde, Tarihî Kent Meydanı’nda ve Çifte Minareli Medrese’nin karşısında bulunmaktadır."
+    },
+    "yapilisAmaci": {
+      "ozgunMetin": "Hastaların tedavi edilmesi için darüşşifa (hastane) olarak inşa edilmiştir. Tıp eğitimi de verilmiştir. Göz, cilt, iç hastalıkları ve ruh hastalıklarının tedavi edildiği, hastaların başında ders yapıldığı ve müzikle tedaviden yararlanıldığı araştırmalarda aktarılmıştır. Ana eyvanın hekimlerin muayene alanı olarak kullanıldığı düşünülmektedir.\n\nOsmanlı döneminde medreseye dönüştürülmüştür. I. Dünya Savaşı sırasında askerî malzeme deposu olarak kullanılmıştır. Bir süre el sanatları sergi ve satış merkezi olarak hizmet vermiştir. 2022 tarihli bir araştırmada ticaret alanı ve kafe olarak kullanıldığı belirtilmiştir."
+    },
+    "mimariOzellikler": {
+      "ozgunMetin": "Tek katlı, dikdörtgen planlı ve açık avlulu olarak inşa edilmiştir. Resmî envanterde dört eyvanlı olarak tanımlanan yapı, TDV İslâm Ansiklopedisi’nde giriş bölümü dışında üç eyvanlı olarak anlatılmıştır. Eyvan, bir tarafı avluya açılan üstü örtülü mekândır. Avlunun çevresinde revak adı verilen kemerli geçitler ile yaklaşık 30 oda bulunmaktadır. Avlunun ortasında bir havuz yer almaktadır.\n\nYapının ölçüleri resmî envanterde 48 × 68 metre, Refet Yinanç’ın çalışmasında 48 × 69 metre, Türkiye Turizm Ansiklopedisi’nde ise 54,65 × 61,91 metre olarak verilmiştir. Avlu alanı bazı kaynaklarda 690, bazılarında 704 metrekare olarak belirtilmiştir. Batıdaki büyük giriş kapısından koridor yoluyla avluya ulaşılmaktadır. Ana eyvanın iki yanında büyük salonlar bulunmaktadır. Odaların üstü beşik tonozlarla örtülmüştür. Güney eyvandaki türbe, ongen kasnaklı kubbeye ve dıştan sivri külaha sahiptir."
+    },
+    "yapimMalzemeleri": {
+      "ozgunMetin": "Yapıda kesme taş ve tuğla kullanılmıştır. Ana duvarlar ve revaklar kesme taşla, revakların üst örtüleri, oda duvarları ve türbe tuğlayla yapılmıştır. Türbenin süslemelerinde mozaik çini tekniği uygulanmıştır. Güney revakta tuğlayla yapılan üç kenarlı bir tonoz bulunmaktadır."
+    },
+    "sanatsalOzellikler": {
+      "ozgunMetin": "Taç kapıda dokuz sıra mukarnas (basamaklı taş süsleme), geometrik geçmeler ve yıldız desenleri kullanılmıştır. Kapı kemerindeki iki yıpranmış hayvan kabartması bazı kaynaklarda gücü temsil eden aslan ve sağlığı temsil eden boğa, bazı kaynaklarda ise iki aslan olarak açıklanmıştır. Ana eyvanın sağında hilal içindeki örgülü saçlı kadın başı, solunda güneş ışınlarıyla çevrili sakallı erkek başı kabartması bulunmaktadır. Yapıda çift başlı kartal ve kuş motifleri de tespit edilmiştir.\n\nTürbenin avluya bakan yüzünde mavi, lacivert, firuze ve beyaz renkli çinilerle yıldızlar, geometrik desenler ve kûfi yazılar oluşturulmuştur. Türbe içinde üzerleri çinilerle kaplanmış 13 sanduka bulunmaktadır."
+    },
+    "kitabeler": {
+      "ozgunMetin": "Taç kapıdaki yapım kitabesi Selçuklu sülüsü adı verilen yazı biçimiyle yazılmıştır. Kitabede I. İzzeddin Keykâvus’un hastanenin yapımını Hicri 614 yılında emrettiği belirtilmiştir. Türbenin çini kitabesi Hicri 4 Şevval 617 (2 Aralık 1220) tarihini taşımaktadır. Refet Yinanç bu tarihin sultanın ölüm tarihini değil, kitabenin yazıldığı tarihi gösterdiğini belirtmiştir.\n\nBüyük eyvandaki kadın ve erkek kabartmalarının çevresinde kelime-i tevhid, altlarında “Sûret-i Kamer” ve “Sûret-i Şems” ifadeleri yer almaktadır. Bu ifadeler ay ve güneş tasvirlerini belirtmektedir. Türbe kapısının üstünde Farsça dizeler, kapı ve pencere kemerlerinde Rahman suresinden bir ayet bulunmaktadır. Mihrap kemerine Tevbe suresinin 18. ayeti işlenmiştir. Türbenin pencere üstündeki sanatçı kitabesinde Merendli Ahmed’in adı yer almaktadır."
+    },
+    "tarihselOlaylar": {
+      "ozgunMetin": "I. İzzeddin Keykâvus, vasiyeti üzerine 1220 yılında yaptırdığı darüşşifanın içindeki türbeye defnedilmiştir. Sultanın sandukası mihrap önünde bulunmaktadır. Hanedanına ait 12 sanduka daha yer almaktadır.\n\nOsmanlı arşiv kayıtlarına göre 1900 yılında türbenin çini kitabesi yerinden sökülmüştür. Müze-i Hümayun Müdürü Osman Hamdi Bey, 3 Haziran 1901 tarihli yazısında kitabenin tarihî değerine ve korunmasına dikkat çekmiştir."
+    },
+    "kulturelOnemi": {
+      "ozgunMetin": "Şifaiye Medresesi, Anadolu Selçuklularının önemli tıp merkezlerinden biridir. Hastalıkların tedavisi ve tıp eğitimi açısından hizmet vermiştir. Günümüze ulaşan Selçuklu hastaneleri arasında büyüklüğüyle dikkat çekmektedir. 1220 tarihli vakfiyesi, yapının tarihine ve vakıf düzenine ilişkin bilgi veren önemli bir belgedir."
+    },
+    "restorasyonlar": {
+      "ozgunMetin": "1220 yılında güney eyvan türbe haline getirilmiştir. Medreseye dönüşüm bazı araştırmalarda 16. yüzyıla, bazı kaynaklarda 1768 tarihli fermana bağlanmıştır. 1779 tarihli onarım belgesinde yapının işlev değişikliği de kaydedilmiştir.\n\n1938 yılında kazı çalışmaları yapılmıştır. Resmî envanterde 1939, 1962 ve 2008–2011 yıllarında onarım gördüğü belirtilmiştir. 2023 tarihli restorasyon araştırmasına göre 1960–1970 yıllarında sağlamlaştırma ve eksik bölümleri tamamlama çalışmaları yapılmış, yapı 2009–2012 yıllarındaki restorasyonlarla bugünkü görünümünü kazanmıştır. Bir başka araştırmada son restorasyon dönemi 2006–2012 olarak verilmiştir."
+    },
+    "korumaStatusu": {
+      "ozgunMetin": "8 Temmuz 1977 tarihinde A-646 sayılı kararla tescil edilmiştir. Mülkiyeti Vakıflar Genel Müdürlüğüne aittir. Kültür ve Turizm Bakanlığının 2014 tarihli “Anadolu Selçuklu Medreseleri” UNESCO Dünya Mirası Geçici Liste adaylık dosyasında Şifaiye Medresesi yer almamaktadır.",
+      "unescoNotu": "2014 UNESCO Geçici Liste adaylık dosyasında yer almamaktadır",
+      "tescilTarihi": "8 Temmuz 1977",
+      "tescilKararNo": "A-646",
+      "koruyucuKurumlar": [
+        "Vakıflar Genel Müdürlüğü (mülkiyet)"
+      ]
+    },
+    "ozgunOzellikler": {
+      "ozgunMetin": "Hastane ve hükümdar türbesi aynı yapı içinde bir araya getirilmiştir. Güney revaktaki üç kenarlı tuğla tonozun ortasında dört kollu yıldız biçimi oluşturulmuştur. Türbenin mozaik çini işçiliği ve ana eyvandaki ay ve güneşle ilişkilendirilen insan başı kabartmaları, yapının dikkat çekici sanat özelliklerindendir."
+    },
+    "akademikIcerik": {
+      "baslik": "08. Şifaiye Medresesi",
+      "bolumler": {
+        "01": {
+          "num": "01",
+          "title": "Eserin Kimlik Kartı",
+          "text": "Şifaiye Medresesi, I. İzzeddin Keykâvus Darüşşifası ve Sivas Dârüssıhhası adlarıyla da bilinmektedir. Anadolu Selçuklu Sultanı I. İzzeddin Keykâvus tarafından 13. yüzyılda hastane olarak yaptırılmıştır. Yapım kitabesinde Hicri 614 (Miladi 1217) tarihi yer almaktadır. Bazı kaynaklarda yapım tarihi 1218 veya 1217–1218 olarak belirtilmiştir.\n\nYapının mimarı kesin olarak belirlenememiştir. Bir araştırmada Ahmed b. Ebû Bekir el-Marendî ve Mimar Bedreddin mimar olarak gösterilmiştir. Başka bir araştırmada Ahmed’in türbenin çini ustası olduğu, Bedreddin Ali’nin ise mimar olabileceği belirtilmiştir.",
+          "paragraphs": [
+            {
+              "text": "Şifaiye Medresesi, I. İzzeddin Keykâvus Darüşşifası ve Sivas Dârüssıhhası adlarıyla da bilinmektedir. Anadolu Selçuklu Sultanı I. İzzeddin Keykâvus tarafından 13. yüzyılda hastane olarak yaptırılmıştır. Yapım kitabesinde Hicri 614 (Miladi 1217) tarihi yer almaktadır. Bazı kaynaklarda yapım tarihi 1218 veya 1217–1218 olarak belirtilmiştir.",
+              "links": []
+            },
+            {
+              "text": "Yapının mimarı kesin olarak belirlenememiştir. Bir araştırmada Ahmed b. Ebû Bekir el-Marendî ve Mimar Bedreddin mimar olarak gösterilmiştir. Başka bir araştırmada Ahmed’in türbenin çini ustası olduğu, Bedreddin Ali’nin ise mimar olabileceği belirtilmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "02": {
+          "num": "02",
+          "title": "Konumu ve Coğrafi Bilgileri",
+          "text": "Sivas’ın Merkez ilçesinde, Eskikale Mahallesi, Çifte Minare Sokak üzerinde, Tarihî Kent Meydanı’nda ve Çifte Minareli Medrese’nin karşısında bulunmaktadır.",
+          "paragraphs": [
+            {
+              "text": "Sivas’ın Merkez ilçesinde, Eskikale Mahallesi, Çifte Minare Sokak üzerinde, Tarihî Kent Meydanı’nda ve Çifte Minareli Medrese’nin karşısında bulunmaktadır.",
+              "links": []
+            }
+          ]
+        },
+        "03": {
+          "num": "03",
+          "title": "Yapılış Amacı ve Kullanımı",
+          "text": "Hastaların tedavi edilmesi için darüşşifa (hastane) olarak inşa edilmiştir. Tıp eğitimi de verilmiştir. Göz, cilt, iç hastalıkları ve ruh hastalıklarının tedavi edildiği, hastaların başında ders yapıldığı ve müzikle tedaviden yararlanıldığı araştırmalarda aktarılmıştır. Ana eyvanın hekimlerin muayene alanı olarak kullanıldığı düşünülmektedir.\n\nOsmanlı döneminde medreseye dönüştürülmüştür. I. Dünya Savaşı sırasında askerî malzeme deposu olarak kullanılmıştır. Bir süre el sanatları sergi ve satış merkezi olarak hizmet vermiştir. 2022 tarihli bir araştırmada ticaret alanı ve kafe olarak kullanıldığı belirtilmiştir.",
+          "paragraphs": [
+            {
+              "text": "Hastaların tedavi edilmesi için darüşşifa (hastane) olarak inşa edilmiştir. Tıp eğitimi de verilmiştir. Göz, cilt, iç hastalıkları ve ruh hastalıklarının tedavi edildiği, hastaların başında ders yapıldığı ve müzikle tedaviden yararlanıldığı araştırmalarda aktarılmıştır. Ana eyvanın hekimlerin muayene alanı olarak kullanıldığı düşünülmektedir.",
+              "links": []
+            },
+            {
+              "text": "Osmanlı döneminde medreseye dönüştürülmüştür. I. Dünya Savaşı sırasında askerî malzeme deposu olarak kullanılmıştır. Bir süre el sanatları sergi ve satış merkezi olarak hizmet vermiştir. 2022 tarihli bir araştırmada ticaret alanı ve kafe olarak kullanıldığı belirtilmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "04": {
+          "num": "04",
+          "title": "Mimari Özellikleri",
+          "text": "Tek katlı, dikdörtgen planlı ve açık avlulu olarak inşa edilmiştir. Resmî envanterde dört eyvanlı olarak tanımlanan yapı, TDV İslâm Ansiklopedisi’nde giriş bölümü dışında üç eyvanlı olarak anlatılmıştır. Eyvan, bir tarafı avluya açılan üstü örtülü mekândır. Avlunun çevresinde revak adı verilen kemerli geçitler ile yaklaşık 30 oda bulunmaktadır. Avlunun ortasında bir havuz yer almaktadır.\n\nYapının ölçüleri resmî envanterde 48 × 68 metre, Refet Yinanç’ın çalışmasında 48 × 69 metre, Türkiye Turizm Ansiklopedisi’nde ise 54,65 × 61,91 metre olarak verilmiştir. Avlu alanı bazı kaynaklarda 690, bazılarında 704 metrekare olarak belirtilmiştir. Batıdaki büyük giriş kapısından koridor yoluyla avluya ulaşılmaktadır. Ana eyvanın iki yanında büyük salonlar bulunmaktadır. Odaların üstü beşik tonozlarla örtülmüştür. Güney eyvandaki türbe, ongen kasnaklı kubbeye ve dıştan sivri külaha sahiptir.",
+          "paragraphs": [
+            {
+              "text": "Tek katlı, dikdörtgen planlı ve açık avlulu olarak inşa edilmiştir. Resmî envanterde dört eyvanlı olarak tanımlanan yapı, TDV İslâm Ansiklopedisi’nde giriş bölümü dışında üç eyvanlı olarak anlatılmıştır. Eyvan, bir tarafı avluya açılan üstü örtülü mekândır. Avlunun çevresinde revak adı verilen kemerli geçitler ile yaklaşık 30 oda bulunmaktadır. Avlunun ortasında bir havuz yer almaktadır.",
+              "links": []
+            },
+            {
+              "text": "Yapının ölçüleri resmî envanterde 48 × 68 metre, Refet Yinanç’ın çalışmasında 48 × 69 metre, Türkiye Turizm Ansiklopedisi’nde ise 54,65 × 61,91 metre olarak verilmiştir. Avlu alanı bazı kaynaklarda 690, bazılarında 704 metrekare olarak belirtilmiştir. Batıdaki büyük giriş kapısından koridor yoluyla avluya ulaşılmaktadır. Ana eyvanın iki yanında büyük salonlar bulunmaktadır. Odaların üstü beşik tonozlarla örtülmüştür. Güney eyvandaki türbe, ongen kasnaklı kubbeye ve dıştan sivri külaha sahiptir.",
+              "links": []
+            }
+          ]
+        },
+        "05": {
+          "num": "05",
+          "title": "Yapım Malzemeleri ve Teknikleri",
+          "text": "Yapıda kesme taş ve tuğla kullanılmıştır. Ana duvarlar ve revaklar kesme taşla, revakların üst örtüleri, oda duvarları ve türbe tuğlayla yapılmıştır. Türbenin süslemelerinde mozaik çini tekniği uygulanmıştır. Güney revakta tuğlayla yapılan üç kenarlı bir tonoz bulunmaktadır.",
+          "paragraphs": [
+            {
+              "text": "Yapıda kesme taş ve tuğla kullanılmıştır. Ana duvarlar ve revaklar kesme taşla, revakların üst örtüleri, oda duvarları ve türbe tuğlayla yapılmıştır. Türbenin süslemelerinde mozaik çini tekniği uygulanmıştır. Güney revakta tuğlayla yapılan üç kenarlı bir tonoz bulunmaktadır.",
+              "links": []
+            }
+          ]
+        },
+        "06": {
+          "num": "06",
+          "title": "Sanatsal Özellikleri ve Süslemeleri",
+          "text": "Taç kapıda dokuz sıra mukarnas (basamaklı taş süsleme), geometrik geçmeler ve yıldız desenleri kullanılmıştır. Kapı kemerindeki iki yıpranmış hayvan kabartması bazı kaynaklarda gücü temsil eden aslan ve sağlığı temsil eden boğa, bazı kaynaklarda ise iki aslan olarak açıklanmıştır. Ana eyvanın sağında hilal içindeki örgülü saçlı kadın başı, solunda güneş ışınlarıyla çevrili sakallı erkek başı kabartması bulunmaktadır. Yapıda çift başlı kartal ve kuş motifleri de tespit edilmiştir.\n\nTürbenin avluya bakan yüzünde mavi, lacivert, firuze ve beyaz renkli çinilerle yıldızlar, geometrik desenler ve kûfi yazılar oluşturulmuştur. Türbe içinde üzerleri çinilerle kaplanmış 13 sanduka bulunmaktadır.",
+          "paragraphs": [
+            {
+              "text": "Taç kapıda dokuz sıra mukarnas (basamaklı taş süsleme), geometrik geçmeler ve yıldız desenleri kullanılmıştır. Kapı kemerindeki iki yıpranmış hayvan kabartması bazı kaynaklarda gücü temsil eden aslan ve sağlığı temsil eden boğa, bazı kaynaklarda ise iki aslan olarak açıklanmıştır. Ana eyvanın sağında hilal içindeki örgülü saçlı kadın başı, solunda güneş ışınlarıyla çevrili sakallı erkek başı kabartması bulunmaktadır. Yapıda çift başlı kartal ve kuş motifleri de tespit edilmiştir.",
+              "links": []
+            },
+            {
+              "text": "Türbenin avluya bakan yüzünde mavi, lacivert, firuze ve beyaz renkli çinilerle yıldızlar, geometrik desenler ve kûfi yazılar oluşturulmuştur. Türbe içinde üzerleri çinilerle kaplanmış 13 sanduka bulunmaktadır.",
+              "links": []
+            }
+          ]
+        },
+        "07": {
+          "num": "07",
+          "title": "Kitabeleri ve Tarihî Yazıtları",
+          "text": "Taç kapıdaki yapım kitabesi Selçuklu sülüsü adı verilen yazı biçimiyle yazılmıştır. Kitabede I. İzzeddin Keykâvus’un hastanenin yapımını Hicri 614 yılında emrettiği belirtilmiştir. Türbenin çini kitabesi Hicri 4 Şevval 617 (2 Aralık 1220) tarihini taşımaktadır. Refet Yinanç bu tarihin sultanın ölüm tarihini değil, kitabenin yazıldığı tarihi gösterdiğini belirtmiştir.\n\nBüyük eyvandaki kadın ve erkek kabartmalarının çevresinde kelime-i tevhid, altlarında “Sûret-i Kamer” ve “Sûret-i Şems” ifadeleri yer almaktadır. Bu ifadeler ay ve güneş tasvirlerini belirtmektedir. Türbe kapısının üstünde Farsça dizeler, kapı ve pencere kemerlerinde Rahman suresinden bir ayet bulunmaktadır. Mihrap kemerine Tevbe suresinin 18. ayeti işlenmiştir. Türbenin pencere üstündeki sanatçı kitabesinde Merendli Ahmed’in adı yer almaktadır.",
+          "paragraphs": [
+            {
+              "text": "Taç kapıdaki yapım kitabesi Selçuklu sülüsü adı verilen yazı biçimiyle yazılmıştır. Kitabede I. İzzeddin Keykâvus’un hastanenin yapımını Hicri 614 yılında emrettiği belirtilmiştir. Türbenin çini kitabesi Hicri 4 Şevval 617 (2 Aralık 1220) tarihini taşımaktadır. Refet Yinanç bu tarihin sultanın ölüm tarihini değil, kitabenin yazıldığı tarihi gösterdiğini belirtmiştir.",
+              "links": []
+            },
+            {
+              "text": "Büyük eyvandaki kadın ve erkek kabartmalarının çevresinde kelime-i tevhid, altlarında “Sûret-i Kamer” ve “Sûret-i Şems” ifadeleri yer almaktadır. Bu ifadeler ay ve güneş tasvirlerini belirtmektedir. Türbe kapısının üstünde Farsça dizeler, kapı ve pencere kemerlerinde Rahman suresinden bir ayet bulunmaktadır. Mihrap kemerine Tevbe suresinin 18. ayeti işlenmiştir. Türbenin pencere üstündeki sanatçı kitabesinde Merendli Ahmed’in adı yer almaktadır.",
+              "links": []
+            }
+          ]
+        },
+        "08": {
+          "num": "08",
+          "title": "Tarihsel Olaylar ve Kişiler",
+          "text": "I. İzzeddin Keykâvus, vasiyeti üzerine 1220 yılında yaptırdığı darüşşifanın içindeki türbeye defnedilmiştir. Sultanın sandukası mihrap önünde bulunmaktadır. Hanedanına ait 12 sanduka daha yer almaktadır.\n\nOsmanlı arşiv kayıtlarına göre 1900 yılında türbenin çini kitabesi yerinden sökülmüştür. Müze-i Hümayun Müdürü Osman Hamdi Bey, 3 Haziran 1901 tarihli yazısında kitabenin tarihî değerine ve korunmasına dikkat çekmiştir.",
+          "paragraphs": [
+            {
+              "text": "I. İzzeddin Keykâvus, vasiyeti üzerine 1220 yılında yaptırdığı darüşşifanın içindeki türbeye defnedilmiştir. Sultanın sandukası mihrap önünde bulunmaktadır. Hanedanına ait 12 sanduka daha yer almaktadır.",
+              "links": []
+            },
+            {
+              "text": "Osmanlı arşiv kayıtlarına göre 1900 yılında türbenin çini kitabesi yerinden sökülmüştür. Müze-i Hümayun Müdürü Osman Hamdi Bey, 3 Haziran 1901 tarihli yazısında kitabenin tarihî değerine ve korunmasına dikkat çekmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "09": {
+          "num": "09",
+          "title": "Toplumsal ve Kültürel Önemi",
+          "text": "Şifaiye Medresesi, Anadolu Selçuklularının önemli tıp merkezlerinden biridir. Hastalıkların tedavisi ve tıp eğitimi açısından hizmet vermiştir. Günümüze ulaşan Selçuklu hastaneleri arasında büyüklüğüyle dikkat çekmektedir. 1220 tarihli vakfiyesi, yapının tarihine ve vakıf düzenine ilişkin bilgi veren önemli bir belgedir.",
+          "paragraphs": [
+            {
+              "text": "Şifaiye Medresesi, Anadolu Selçuklularının önemli tıp merkezlerinden biridir. Hastalıkların tedavisi ve tıp eğitimi açısından hizmet vermiştir. Günümüze ulaşan Selçuklu hastaneleri arasında büyüklüğüyle dikkat çekmektedir. 1220 tarihli vakfiyesi, yapının tarihine ve vakıf düzenine ilişkin bilgi veren önemli bir belgedir.",
+              "links": []
+            }
+          ]
+        },
+        "10": {
+          "num": "10",
+          "title": "Tarihsel Değişimleri ve Restorasyonları",
+          "text": "1220 yılında güney eyvan türbe haline getirilmiştir. Medreseye dönüşüm bazı araştırmalarda 16. yüzyıla, bazı kaynaklarda 1768 tarihli fermana bağlanmıştır. 1779 tarihli onarım belgesinde yapının işlev değişikliği de kaydedilmiştir.\n\n1938 yılında kazı çalışmaları yapılmıştır. Resmî envanterde 1939, 1962 ve 2008–2011 yıllarında onarım gördüğü belirtilmiştir. 2023 tarihli restorasyon araştırmasına göre 1960–1970 yıllarında sağlamlaştırma ve eksik bölümleri tamamlama çalışmaları yapılmış, yapı 2009–2012 yıllarındaki restorasyonlarla bugünkü görünümünü kazanmıştır. Bir başka araştırmada son restorasyon dönemi 2006–2012 olarak verilmiştir.",
+          "paragraphs": [
+            {
+              "text": "1220 yılında güney eyvan türbe haline getirilmiştir. Medreseye dönüşüm bazı araştırmalarda 16. yüzyıla, bazı kaynaklarda 1768 tarihli fermana bağlanmıştır. 1779 tarihli onarım belgesinde yapının işlev değişikliği de kaydedilmiştir.",
+              "links": []
+            },
+            {
+              "text": "1938 yılında kazı çalışmaları yapılmıştır. Resmî envanterde 1939, 1962 ve 2008–2011 yıllarında onarım gördüğü belirtilmiştir. 2023 tarihli restorasyon araştırmasına göre 1960–1970 yıllarında sağlamlaştırma ve eksik bölümleri tamamlama çalışmaları yapılmış, yapı 2009–2012 yıllarındaki restorasyonlarla bugünkü görünümünü kazanmıştır. Bir başka araştırmada son restorasyon dönemi 2006–2012 olarak verilmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "11": {
+          "num": "11",
+          "title": "Kültürel Miras Statüsü ve Korunması",
+          "text": "8 Temmuz 1977 tarihinde A-646 sayılı kararla tescil edilmiştir. Mülkiyeti Vakıflar Genel Müdürlüğüne aittir. Kültür ve Turizm Bakanlığının 2014 tarihli “Anadolu Selçuklu Medreseleri” UNESCO Dünya Mirası Geçici Liste adaylık dosyasında Şifaiye Medresesi yer almamaktadır.",
+          "paragraphs": [
+            {
+              "text": "8 Temmuz 1977 tarihinde A-646 sayılı kararla tescil edilmiştir. Mülkiyeti Vakıflar Genel Müdürlüğüne aittir. Kültür ve Turizm Bakanlığının 2014 tarihli “Anadolu Selçuklu Medreseleri” UNESCO Dünya Mirası Geçici Liste adaylık dosyasında Şifaiye Medresesi yer almamaktadır.",
+              "links": []
+            }
+          ]
+        },
+        "12": {
+          "num": "12",
+          "title": "Eserin Özgün ve Dikkat Çekici Özellikleri",
+          "text": "Hastane ve hükümdar türbesi aynı yapı içinde bir araya getirilmiştir. Güney revaktaki üç kenarlı tuğla tonozun ortasında dört kollu yıldız biçimi oluşturulmuştur. Türbenin mozaik çini işçiliği ve ana eyvandaki ay ve güneşle ilişkilendirilen insan başı kabartmaları, yapının dikkat çekici sanat özelliklerindendir.",
+          "paragraphs": [
+            {
+              "text": "Hastane ve hükümdar türbesi aynı yapı içinde bir araya getirilmiştir. Güney revaktaki üç kenarlı tuğla tonozun ortasında dört kollu yıldız biçimi oluşturulmuştur. Türbenin mozaik çini işçiliği ve ana eyvandaki ay ve güneşle ilişkilendirilen insan başı kabartmaları, yapının dikkat çekici sanat özelliklerindendir.",
+              "links": []
+            }
+          ]
+        },
+        "13": {
+          "num": "13",
+          "title": "Kaynakça ve Tarihsel Kanıtlar",
+          "text": "Üç araştırma belgesindeki Şifaiye Medresesi verileri, erişilebilen asıl kaynaklarla karşılaştırılmıştır. PDF sayfası, görüntüleyicide 1’den başlayan sayfa sırasıdır. Bağlantılar tıklanabilir. Erişim: 2 Ocak 2027.\n\n1. Sivas İl Kültür ve Turizm Müdürlüğü. Şifaiye Medresesi (Daruşifa). Sivas Kültür Envanteri.\n\nResmî envanter ve tescil kaydı\n\n2. Semerci, F. (2017). Anadolu Selçuklu Medreselerinin Cephesel ve Mekânsal Kalite Analizi: Sivas Kenti Örneği. İslam Medeniyeti Araştırmaları Dergisi, 2(3), 295–328. DOI: 10.20486/imad.348058.\n\nPDF tam metin; kullanılan s. 312–314\n\n3. Yinanç, R. (1991). Sivas Abideleri ve Vakıfları. Vakıflar Dergisi, 22.\n\nMakalenin üniversite açık erişim kopyası; kullanılan s. 17–18\n\n4. Cantay, G. Keykâvus I Dârüşşifâsı. TDV İslâm Ansiklopedisi.\n\nAnsiklopedi maddesi\n\n5. Pürlü, K. (2020). Şifâiye Medresesi (Sivas Dârüssıhhası). Türkiye Turizm Ansiklopedisi.\n\nMimari ve kitabe açıklamaları\n\n6. Benian, E. ve Mısırlı, A. (2022). Tarihi Yapıların Yeniden İşlevlendirilmesi: Edirne II. Bayezid Külliyesi Tıp Medresesi Örneği. Mimarlık ve Yaşam, 7(1), 95–122. DOI: 10.26835/my.959746.\n\nPDF tam metin; Şifaiye bölümü s. 101\n\n7. Taşkın, Y. (2023). Selçuklu Çini Mozaik Sanatının Çağdaş Sanat Uygulamalarına Yansıması. Korkut Ata Türkiyat Araştırmaları Dergisi, 13, 1740–1755. DOI: 10.51531/korkutataturkiyat.1395587.\n\nPDF tam metin; kullanılan s. 1742\n\n8. Atak, S. (2022). Divriği Kompleksi’nin Taş Kenar Tonozları. Vakıflar Dergisi, 58, 107–130. DOI: 10.16971/vakiflar.1011647.\n\nPDF tam metin; Şifaiye tonozu s. 119\n\n9. Aydın, R. (2019). Koruma ve Yağma: Başbakanlık Osmanlı Arşivi Belgelerine Göre Sivas’taki Selçuklu Eserlerinin Durumu. Akdeniz Sanat, 13, özel ek sayı, 663–678.\n\nPDF tam metin; kullanılan s. 666\n\n10. Yiğiter, E. ve Kunduracı, O. (2023). Sivas İzzeddin Keykavus Darüşşifası Restorasyon Müdahaleleri. Selçuk Üniversitesi Edebiyat Fakültesi Dergisi, 49, 111–140. DOI: 10.21497/sefad.1313273.\n\nMakale sayfası; Türkçe öz bölümü\n\n11. Kültür ve Turizm Bakanlığı. Anadolu Selçuklu Medreseleri (Erzurum, Sivas, Kayseri, Konya ve Kırşehir) [2014].\n\nUNESCO Geçici Liste adaylık dosyası\n\n12. Millî Eğitim Bakanlığı. Şifaiye Medresesi ve Darüşşifası. Okul Dışı Öğrenme Ortamları.\n\nMekân tanıtımı\n\n13. Kültür ve Turizm Bakanlığı. Şifaiye Medresesi – Sivas. Türkiye Kültür Portalı.\n\nEser tanıtımı",
+          "paragraphs": [
+            {
+              "text": "Üç araştırma belgesindeki Şifaiye Medresesi verileri, erişilebilen asıl kaynaklarla karşılaştırılmıştır. PDF sayfası, görüntüleyicide 1’den başlayan sayfa sırasıdır. Bağlantılar tıklanabilir. Erişim: 2 Ocak 2027.",
+              "links": []
+            },
+            {
+              "text": "1. Sivas İl Kültür ve Turizm Müdürlüğü. Şifaiye Medresesi (Daruşifa). Sivas Kültür Envanteri.",
+              "links": []
+            },
+            {
+              "text": "Resmî envanter ve tescil kaydı",
+              "links": [
+                {
+                  "text": "Resmî envanter ve tescil kaydı",
+                  "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+                  "relId": "rId33"
+                }
+              ]
+            },
+            {
+              "text": "2. Semerci, F. (2017). Anadolu Selçuklu Medreselerinin Cephesel ve Mekânsal Kalite Analizi: Sivas Kenti Örneği. İslam Medeniyeti Araştırmaları Dergisi, 2(3), 295–328. DOI: 10.20486/imad.348058.",
+              "links": []
+            },
+            {
+              "text": "PDF tam metin; kullanılan s. 312–314",
+              "links": [
+                {
+                  "text": "PDF tam metin; kullanılan s. 312–314",
+                  "url": "https://dergipark.org.tr/tr/download/article-file/388118",
+                  "relId": "rId34"
+                }
+              ]
+            },
+            {
+              "text": "3. Yinanç, R. (1991). Sivas Abideleri ve Vakıfları. Vakıflar Dergisi, 22.",
+              "links": []
+            },
+            {
+              "text": "Makalenin üniversite açık erişim kopyası; kullanılan s. 17–18",
+              "links": [
+                {
+                  "text": "Makalenin üniversite açık erişim kopyası; kullanılan s. 17–18",
+                  "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content",
+                  "relId": "rId35"
+                }
+              ]
+            },
+            {
+              "text": "4. Cantay, G. Keykâvus I Dârüşşifâsı. TDV İslâm Ansiklopedisi.",
+              "links": []
+            },
+            {
+              "text": "Ansiklopedi maddesi",
+              "links": [
+                {
+                  "text": "Ansiklopedi maddesi",
+                  "url": "https://islamansiklopedisi.org.tr/keykavus-i-darussifasi",
+                  "relId": "rId36"
+                }
+              ]
+            },
+            {
+              "text": "5. Pürlü, K. (2020). Şifâiye Medresesi (Sivas Dârüssıhhası). Türkiye Turizm Ansiklopedisi.",
+              "links": []
+            },
+            {
+              "text": "Mimari ve kitabe açıklamaları",
+              "links": [
+                {
+                  "text": "Mimari ve kitabe açıklamaları",
+                  "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+                  "relId": "rId37"
+                }
+              ]
+            },
+            {
+              "text": "6. Benian, E. ve Mısırlı, A. (2022). Tarihi Yapıların Yeniden İşlevlendirilmesi: Edirne II. Bayezid Külliyesi Tıp Medresesi Örneği. Mimarlık ve Yaşam, 7(1), 95–122. DOI: 10.26835/my.959746.",
+              "links": []
+            },
+            {
+              "text": "PDF tam metin; Şifaiye bölümü s. 101",
+              "links": [
+                {
+                  "text": "PDF tam metin; Şifaiye bölümü s. 101",
+                  "url": "https://dergipark.org.tr/tr/download/article-file/1851021",
+                  "relId": "rId38"
+                }
+              ]
+            },
+            {
+              "text": "7. Taşkın, Y. (2023). Selçuklu Çini Mozaik Sanatının Çağdaş Sanat Uygulamalarına Yansıması. Korkut Ata Türkiyat Araştırmaları Dergisi, 13, 1740–1755. DOI: 10.51531/korkutataturkiyat.1395587.",
+              "links": []
+            },
+            {
+              "text": "PDF tam metin; kullanılan s. 1742",
+              "links": [
+                {
+                  "text": "PDF tam metin; kullanılan s. 1742",
+                  "url": "https://dergipark.org.tr/tr/download/article-file/3557855",
+                  "relId": "rId39"
+                }
+              ]
+            },
+            {
+              "text": "8. Atak, S. (2022). Divriği Kompleksi’nin Taş Kenar Tonozları. Vakıflar Dergisi, 58, 107–130. DOI: 10.16971/vakiflar.1011647.",
+              "links": []
+            },
+            {
+              "text": "PDF tam metin; Şifaiye tonozu s. 119",
+              "links": [
+                {
+                  "text": "PDF tam metin; Şifaiye tonozu s. 119",
+                  "url": "https://dergipark.org.tr/tr/download/article-file/2034166",
+                  "relId": "rId40"
+                }
+              ]
+            },
+            {
+              "text": "9. Aydın, R. (2019). Koruma ve Yağma: Başbakanlık Osmanlı Arşivi Belgelerine Göre Sivas’taki Selçuklu Eserlerinin Durumu. Akdeniz Sanat, 13, özel ek sayı, 663–678.",
+              "links": []
+            },
+            {
+              "text": "PDF tam metin; kullanılan s. 666",
+              "links": [
+                {
+                  "text": "PDF tam metin; kullanılan s. 666",
+                  "url": "https://dergipark.org.tr/tr/download/article-file/810742",
+                  "relId": "rId41"
+                }
+              ]
+            },
+            {
+              "text": "10. Yiğiter, E. ve Kunduracı, O. (2023). Sivas İzzeddin Keykavus Darüşşifası Restorasyon Müdahaleleri. Selçuk Üniversitesi Edebiyat Fakültesi Dergisi, 49, 111–140. DOI: 10.21497/sefad.1313273.",
+              "links": []
+            },
+            {
+              "text": "Makale sayfası; Türkçe öz bölümü",
+              "links": [
+                {
+                  "text": "Makale sayfası; Türkçe öz bölümü",
+                  "url": "https://dergipark.org.tr/tr/pub/sefad/article/1313273",
+                  "relId": "rId42"
+                }
+              ]
+            },
+            {
+              "text": "11. Kültür ve Turizm Bakanlığı. Anadolu Selçuklu Medreseleri (Erzurum, Sivas, Kayseri, Konya ve Kırşehir) [2014].",
+              "links": []
+            },
+            {
+              "text": "UNESCO Geçici Liste adaylık dosyası",
+              "links": [
+                {
+                  "text": "UNESCO Geçici Liste adaylık dosyası",
+                  "url": "https://kvmgm.ktb.gov.tr/TR-93772/anadolu-selcuklu-medreseleri-erzurum-sivas-kayseri-konya-ve-kirsehir-2014.html",
+                  "relId": "rId43"
+                }
+              ]
+            },
+            {
+              "text": "12. Millî Eğitim Bakanlığı. Şifaiye Medresesi ve Darüşşifası. Okul Dışı Öğrenme Ortamları.",
+              "links": []
+            },
+            {
+              "text": "Mekân tanıtımı",
+              "links": [
+                {
+                  "text": "Mekân tanıtımı",
+                  "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/sifaiye-medresesi-ve-darussifasi-357",
+                  "relId": "rId44"
+                }
+              ]
+            },
+            {
+              "text": "13. Kültür ve Turizm Bakanlığı. Şifaiye Medresesi – Sivas. Türkiye Kültür Portalı.",
+              "links": []
+            },
+            {
+              "text": "Eser tanıtımı",
+              "links": [
+                {
+                  "text": "Eser tanıtımı",
+                  "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/sfaye-medreses-ve-darussfasi",
+                  "relId": "rId45"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "ogrenciIcerigi": {
+      "bolum1_taniyalim": {
+        "baslik": "Eseri Tanıyalım",
+        "metin": "Şifaiye Medresesi, I. İzzeddin Keykâvus Darüşşifası ve Sivas Dârüssıhhası adlarıyla da bilinmektedir. Anadolu Selçuklu Sultanı I. İzzeddin Keykâvus tarafından 13. yüzyılda hastane olarak yaptırılmıştır. Yapım kitabesinde Hicri 614 (Miladi 1217) tarihi yer almaktadır. Bazı kaynaklarda yapım tarihi 1218 veya 1217–1218 olarak belirtilmiştir.\n\nYapının mimarı kesin olarak belirlenememiştir. Bir araştırmada Ahmed b. Ebû Bekir el-Marendî ve Mimar Bedreddin mimar olarak gösterilmiştir. Başka bir araştırmada Ahmed’in türbenin çini ustası olduğu, Bedreddin Ali’nin ise mimar olabileceği belirtilmiştir.\n\nSivas’ın Merkez ilçesinde, Eskikale Mahallesi, Çifte Minare Sokak üzerinde, Tarihî Kent Meydanı’nda ve Çifte Minareli Medrese’nin karşısında bulunmaktadır."
+      },
+      "bolum2_mimari": {
+        "baslik": "Mimarisini Keşfedelim",
+        "metin": "Tek katlı, dikdörtgen planlı ve açık avlulu olarak inşa edilmiştir. Resmî envanterde dört eyvanlı olarak tanımlanan yapı, TDV İslâm Ansiklopedisi’nde giriş bölümü dışında üç eyvanlı olarak anlatılmıştır. Eyvan, bir tarafı avluya açılan üstü örtülü mekândır. Avlunun çevresinde revak adı verilen kemerli geçitler ile yaklaşık 30 oda bulunmaktadır. Avlunun ortasında bir havuz yer almaktadır.\n\nYapının ölçüleri resmî envanterde 48 × 68 metre, Refet Yinanç’ın çalışmasında 48 × 69 metre, Türkiye Turizm Ansiklopedisi’nde ise 54,65 × 61,91 metre olarak verilmiştir. Avlu alanı bazı kaynaklarda 690, bazılarında 704 metrekare olarak belirtilmiştir. Batıdaki büyük giriş kapısından koridor yoluyla avluya ulaşılmaktadır. Ana eyvanın iki yanında büyük salonlar bulunmaktadır. Odaların üstü beşik tonozlarla örtülmüştür. Güney eyvandaki türbe, ongen kasnaklı kubbeye ve dıştan sivri külaha sahiptir.\n\nYapıda kesme taş ve tuğla kullanılmıştır. Ana duvarlar ve revaklar kesme taşla, revakların üst örtüleri, oda duvarları ve türbe tuğlayla yapılmıştır. Türbenin süslemelerinde mozaik çini tekniği uygulanmıştır. Güney revakta tuğlayla yapılan üç kenarlı bir tonoz bulunmaktadır.\n\nTaç kapıda dokuz sıra mukarnas (basamaklı taş süsleme), geometrik geçmeler ve yıldız desenleri kullanılmıştır. Kapı kemerindeki iki yıpranmış hayvan kabartması bazı kaynaklarda gücü temsil eden aslan ve sağlığı temsil eden boğa, bazı kaynaklarda ise iki aslan olarak açıklanmıştır. Ana eyvanın sağında hilal içindeki örgülü saçlı kadın başı, solunda güneş ışınlarıyla çevrili sakallı erkek başı kabartması bulunmaktadır. Yapıda çift başlı kartal ve kuş motifleri de tespit edilmiştir.\n\nTürbenin avluya bakan yüzünde mavi, lacivert, firuze ve beyaz renkli çinilerle yıldızlar, geometrik desenler ve kûfi yazılar oluşturulmuştur. Türbe içinde üzerleri çinilerle kaplanmış 13 sanduka bulunmaktadır."
+      },
+      "bolum3_gecmis": {
+        "baslik": "Geçmişe Yolculuk",
+        "metin": "Hastaların tedavi edilmesi için darüşşifa (hastane) olarak inşa edilmiştir. Tıp eğitimi de verilmiştir. Göz, cilt, iç hastalıkları ve ruh hastalıklarının tedavi edildiği, hastaların başında ders yapıldığı ve müzikle tedaviden yararlanıldığı araştırmalarda aktarılmıştır. Ana eyvanın hekimlerin muayene alanı olarak kullanıldığı düşünülmektedir.\n\nOsmanlı döneminde medreseye dönüştürülmüştür. I. Dünya Savaşı sırasında askerî malzeme deposu olarak kullanılmıştır. Bir süre el sanatları sergi ve satış merkezi olarak hizmet vermiştir. 2022 tarihli bir araştırmada ticaret alanı ve kafe olarak kullanıldığı belirtilmiştir.\n\nI. İzzeddin Keykâvus, vasiyeti üzerine 1220 yılında yaptırdığı darüşşifanın içindeki türbeye defnedilmiştir. Sultanın sandukası mihrap önünde bulunmaktadır. Hanedanına ait 12 sanduka daha yer almaktadır.\n\nOsmanlı arşiv kayıtlarına göre 1900 yılında türbenin çini kitabesi yerinden sökülmüştür. Müze-i Hümayun Müdürü Osman Hamdi Bey, 3 Haziran 1901 tarihli yazısında kitabenin tarihî değerine ve korunmasına dikkat çekmiştir.\n\n1220 yılında güney eyvan türbe haline getirilmiştir. Medreseye dönüşüm bazı araştırmalarda 16. yüzyıla, bazı kaynaklarda 1768 tarihli fermana bağlanmıştır. 1779 tarihli onarım belgesinde yapının işlev değişikliği de kaydedilmiştir.\n\n1938 yılında kazı çalışmaları yapılmıştır. Resmî envanterde 1939, 1962 ve 2008–2011 yıllarında onarım gördüğü belirtilmiştir. 2023 tarihli restorasyon araştırmasına göre 1960–1970 yıllarında sağlamlaştırma ve eksik bölümleri tamamlama çalışmaları yapılmış, yapı 2009–2012 yıllarındaki restorasyonlarla bugünkü görünümünü kazanmıştır. Bir başka araştırmada son restorasyon dönemi 2006–2012 olarak verilmiştir."
+      },
+      "bolum4_biliyorMuydun": {
+        "baslik": "Bunları Biliyor musun?",
+        "maddeler": [
+          "Hastane ve hükümdar türbesi aynı yapı içinde bir araya getirilmiştir. Güney revaktaki üç kenarlı tuğla tonozun ortasında dört kollu yıldız biçimi oluşturulmuştur. Türbenin mozaik çini işçiliği ve ana eyvandaki ay ve güneşle ilişkilendirilen insan başı kabartmaları, yapının dikkat çekici sanat özelliklerindendir.",
+          "Şifaiye Medresesi, Anadolu Selçuklularının önemli tıp merkezlerinden biridir. Hastalıkların tedavisi ve tıp eğitimi açısından hizmet vermiştir. Günümüze ulaşan Selçuklu hastaneleri arasında büyüklüğüyle dikkat çekmektedir. 1220 tarihli vakfiyesi, yapının tarihine ve vakıf düzenine ilişkin bilgi veren önemli bir belgedir."
+        ]
+      },
+      "bolum5_koruyalim": {
+        "baslik": "Mirasımızı Koruyalım",
+        "metin": "8 Temmuz 1977 tarihinde A-646 sayılı kararla tescil edilmiştir. Mülkiyeti Vakıflar Genel Müdürlüğüne aittir. Kültür ve Turizm Bakanlığının 2014 tarihli “Anadolu Selçuklu Medreseleri” UNESCO Dünya Mirası Geçici Liste adaylık dosyasında Şifaiye Medresesi yer almamaktadır."
+      }
+    },
+    "kisaTanitim": "Şifaiye Medresesi, I. İzzeddin Keykâvus Darüşşifası ve Sivas Dârüssıhhası adlarıyla da bilinmektedir. Anadolu Selçuklu Sultanı I. İzzeddin Keykâvus tarafından 13. yüzyılda hastane olarak yaptırılmıştır. Yapım kitabesinde Hicri 614.",
+    "hizliKesif": {
+      "tanitim": "Şifaiye Medresesi, I. İzzeddin Keykâvus Darüşşifası ve Sivas Dârüssıhhası adlarıyla da bilinmektedir. Anadolu Selçuklu Sultanı I. İzzeddin Keykâvus tarafından 13. yüzyılda hastane olarak yaptırılmıştır. Yapım kitabesinde Hicri 614.",
+      "ucOzellik": [],
+      "ilgincBilgi": "Hastane ve hükümdar türbesi aynı yapı içinde bir araya getirilmiştir. Güney revaktaki üç kenarlı tuğla tonozun ortasında dört kollu yıldız biçimi oluşturulmuştur. Türbenin mozaik çini işçiliği ve ana eyvandaki ay ve güneşle.",
+      "gozlemGorevi": "",
+      "korumaMesaji": ""
+    },
+    "dikkatCekiciBilgiler": [
+      "Hastane ve hükümdar türbesi aynı yapı içinde bir araya getirilmiştir. Güney revaktaki üç kenarlı tuğla tonozun ortasında dört kollu yıldız biçimi oluşturulmuştur. Türbenin mozaik çini işçiliği ve ana eyvandaki ay ve güneşle ilişkilendirilen insan başı kabartmaları, yapının dikkat çekici sanat özelliklerindendir."
+    ],
+    "kulturelMirasMesajlari": [],
+    "gozlemGorevleri": [],
+    "kesifEtkinlikleri": [],
+    "sorular": [],
+    "kaynakca": [
+      {
+        "kaynakNo": 1,
+        "kunye": "Sivas İl Kültür ve Turizm Müdürlüğü. Şifaiye Medresesi (Daruşifa). Sivas Kültür Envanteri.",
+        "yazar": "Sivas İl Kültür ve Turizm Müdürlüğü. Şifaiye Medresesi",
+        "yil": "",
+        "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Resmî envanter ve tescil kaydı",
+            "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+            "relId": "rId33"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "Tek kat, dört eyvan, 48 × 68 m; odalar ve salonlar",
+            "bolumSayfa": "ilgili web sayfası",
+            "aramaIfadesi": "48 x68",
+            "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html"
+          },
+          {
+            "anaBaslik": "06. Süsleme",
+            "bilgi": "Aslan–boğa veya iki aslan görüşleri; kuvvet ve sağlık",
+            "bolumSayfa": "ilgili web sayfası",
+            "aramaIfadesi": "her ikisinin de",
+            "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html"
+          },
+          {
+            "anaBaslik": "07. Kitabeler",
+            "bilgi": "Tevbe 18; Merendli çini ustası",
+            "bolumSayfa": "ilgili web sayfası",
+            "aramaIfadesi": "Tevbe suresi",
+            "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html"
+          },
+          {
+            "anaBaslik": "08. Olaylar ve kişiler",
+            "bilgi": "1220’de defin, hanedan sandukaları ve mihrap önü",
+            "bolumSayfa": "ilgili web sayfası",
+            "aramaIfadesi": "on iki mezar",
+            "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html"
+          },
+          {
+            "anaBaslik": "09. Kültürel önem",
+            "bilgi": "Selçuklu tıp merkezi ve 1220 tarihli vakfiye",
+            "bolumSayfa": "ilgili web sayfası",
+            "aramaIfadesi": "1220 tarihli",
+            "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html"
+          },
+          {
+            "anaBaslik": "11. Miras statüsü",
+            "bilgi": "08.07.1977, A-646; Vakıflar Genel Müdürlüğü",
+            "bolumSayfa": "ilgili web sayfası",
+            "aramaIfadesi": "TESCİL TARİHİ",
+            "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 2,
+        "kunye": "Semerci, F. (2017). Anadolu Selçuklu Medreselerinin Cephesel ve Mekânsal Kalite Analizi: Sivas Kenti Örneği. İslam Medeniyeti Araştırmaları Dergisi, 2(3), 295–328. DOI: 10.20486/imad.348058.",
+        "yazar": "Semerci, F",
+        "yil": "2017",
+        "url": "",
+        "pdfUrl": "https://dergipark.org.tr/tr/download/article-file/388118",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "PDF tam metin; kullanılan s. 312–314",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118",
+            "relId": "rId34"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "Adı, yaptıran, 1217 ve hastane türü",
+            "bolumSayfa": "PDF s. 18",
+            "aramaIfadesi": "1217 yılında",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=18"
+          },
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "Ahmed ve Bedreddin mimar olarak gösterilmiştir.",
+            "bolumSayfa": "PDF s. 18",
+            "aramaIfadesi": "Yapının mimarları",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=18"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "Avluda havuz ve 30 oda",
+            "bolumSayfa": "PDF s. 20",
+            "aramaIfadesi": "otuz oda",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=20"
+          },
+          {
+            "anaBaslik": "06. Süsleme",
+            "bilgi": "Dokuz sıra mukarnas, yıldız ve hayvan figürleri",
+            "bolumSayfa": "PDF s. 19",
+            "aramaIfadesi": "dokuz sıralı",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=19"
+          },
+          {
+            "anaBaslik": "06. Süsleme",
+            "bilgi": "Ay ve güneş, kadın ve erkek kabartmaları",
+            "bolumSayfa": "PDF s. 20",
+            "aramaIfadesi": "hilâl",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=20"
+          },
+          {
+            "anaBaslik": "06. Süsleme",
+            "bilgi": "Çift başlı kartal ve kuş motifleri",
+            "bolumSayfa": "PDF s. 19",
+            "aramaIfadesi": "çift başlı",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=19"
+          },
+          {
+            "anaBaslik": "06. Süsleme",
+            "bilgi": "Çini renkleri, desenler ve 13 sanduka",
+            "bolumSayfa": "PDF s. 20",
+            "aramaIfadesi": "firuze",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=20"
+          },
+          {
+            "anaBaslik": "10. Restorasyon",
+            "bilgi": "1220’de güney eyvanın türbeye çevrilmesi",
+            "bolumSayfa": "PDF s. 19",
+            "aramaIfadesi": "1220’de",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=19"
+          },
+          {
+            "anaBaslik": "10. Restorasyon",
+            "bilgi": "1768 fermanı; 1939, 1962, 2008–2011 onarımları",
+            "bolumSayfa": "PDF s. 18",
+            "aramaIfadesi": "1768",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=18"
+          },
+          {
+            "anaBaslik": "12. Özgün özellikler",
+            "bilgi": "Darüşşifa ile türbe; çini ve insan başı kabartmaları",
+            "bolumSayfa": "PDF s. 20",
+            "aramaIfadesi": "belirgin özgünlüğünü",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=20"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 3,
+        "kunye": "Yinanç, R. (1991). Sivas Abideleri ve Vakıfları. Vakıflar Dergisi, 22.",
+        "yazar": "Yinanç, R",
+        "yil": "1991",
+        "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Makalenin üniversite açık erişim kopyası; kullanılan s. 17–18",
+            "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content",
+            "relId": "rId35"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "Mimar bilinmiyor; Ahmed çini ustası, Bedreddin Ali olasılığı",
+            "bolumSayfa": "PDF s. 4",
+            "aramaIfadesi": "Bedreddin",
+            "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=4"
+          },
+          {
+            "anaBaslik": "03. Kullanım",
+            "bilgi": "Muayene alanı olduğu düşüncesi",
+            "bolumSayfa": "PDF s. 4",
+            "aramaIfadesi": "muayenehane",
+            "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=4"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "48 × 69 m, 704 m²; batı giriş koridoru",
+            "bolumSayfa": "PDF s. 3",
+            "aramaIfadesi": "704",
+            "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=3"
+          },
+          {
+            "anaBaslik": "07. Kitabeler",
+            "bilgi": "2 Aralık 1220, kitabenin yazıldığı tarih",
+            "bolumSayfa": "PDF s. 4",
+            "aramaIfadesi": "4 Şevval",
+            "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=4"
+          },
+          {
+            "anaBaslik": "07. Kitabeler",
+            "bilgi": "Farsça dizeler ve Rahman suresi",
+            "bolumSayfa": "PDF s. 4",
+            "aramaIfadesi": "Farsça",
+            "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=4"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 4,
+        "kunye": "Cantay, G. Keykâvus I Dârüşşifâsı. TDV İslâm Ansiklopedisi.",
+        "yazar": "",
+        "yil": "",
+        "url": "https://islamansiklopedisi.org.tr/keykavus-i-darussifasi",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Ansiklopedi maddesi",
+            "url": "https://islamansiklopedisi.org.tr/keykavus-i-darussifasi",
+            "relId": "rId36"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "Giriş hariç üç eyvan; türbenin kubbesi ve külahı",
+            "bolumSayfa": "ilgili web sayfası",
+            "aramaIfadesi": "Giriş hariç",
+            "url": "https://islamansiklopedisi.org.tr/keykavus-i-darussifasi"
+          },
+          {
+            "anaBaslik": "07. Kitabeler",
+            "bilgi": "Selçuklu sülüsü, Hicri 614",
+            "bolumSayfa": "ilgili web sayfası",
+            "aramaIfadesi": "kapı kitâbesinden",
+            "url": "https://islamansiklopedisi.org.tr/keykavus-i-darussifasi"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 5,
+        "kunye": "Pürlü, K. (2020). Şifâiye Medresesi (Sivas Dârüssıhhası). Türkiye Turizm Ansiklopedisi.",
+        "yazar": "Pürlü, K",
+        "yil": "2020",
+        "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Mimari ve kitabe açıklamaları",
+            "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+            "relId": "rId37"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "Dârüssıhha adı; Hicri 614",
+            "bolumSayfa": "ilgili web sayfası",
+            "aramaIfadesi": "dârüssıhha",
+            "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi"
+          },
+          {
+            "anaBaslik": "02. Konum",
+            "bilgi": "Eskikale, Çifte Minare Sokak ve medrese karşısı",
+            "bolumSayfa": "ilgili web sayfası",
+            "aramaIfadesi": "Çifte Minare Sokağı",
+            "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "54,65 × 61,91 m; 690 m² ve havuz",
+            "bolumSayfa": "ilgili web sayfası",
+            "aramaIfadesi": "54,65",
+            "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi"
+          },
+          {
+            "anaBaslik": "05. Malzeme",
+            "bilgi": "Kesme taş, tuğla; bölümlere göre kullanım",
+            "bolumSayfa": "ilgili web sayfası",
+            "aramaIfadesi": "Beden duvarları",
+            "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi"
+          },
+          {
+            "anaBaslik": "07. Kitabeler",
+            "bilgi": "Yapım kitabesinde hastanenin yapılması emri",
+            "bolumSayfa": "ilgili web sayfası",
+            "aramaIfadesi": "614 (M. 1217)",
+            "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi"
+          },
+          {
+            "anaBaslik": "07. Kitabeler",
+            "bilgi": "Sûret-i Kamer, Sûret-i Şems ve kelime-i tevhid",
+            "bolumSayfa": "ilgili web sayfası",
+            "aramaIfadesi": "suret-i kamer",
+            "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 6,
+        "kunye": "Benian, E. ve Mısırlı, A. (2022). Tarihi Yapıların Yeniden İşlevlendirilmesi: Edirne II. Bayezid Külliyesi Tıp Medresesi Örneği. Mimarlık ve Yaşam, 7(1), 95–122. DOI: 10.26835/my.959746.",
+        "yazar": "Benian, E. ve Mısırlı, A",
+        "yil": "2022",
+        "url": "",
+        "pdfUrl": "https://dergipark.org.tr/tr/download/article-file/1851021",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "PDF tam metin; Şifaiye bölümü s. 101",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1851021",
+            "relId": "rId38"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "03. Kullanım",
+            "bilgi": "Tedavi, tıp eğitimi, müzik ve hasta başında ders",
+            "bolumSayfa": "PDF s. 7",
+            "aramaIfadesi": "Göz, cilt",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1851021#page=7"
+          },
+          {
+            "anaBaslik": "03. Kullanım",
+            "bilgi": "Medrese, askerî ambar, el sanatları ve kafe",
+            "bolumSayfa": "PDF s. 7",
+            "aramaIfadesi": "ticarethane ve kafe",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1851021#page=7"
+          },
+          {
+            "anaBaslik": "10. Restorasyon",
+            "bilgi": "2006–2012 restorasyon dönemi",
+            "bolumSayfa": "PDF s. 7",
+            "aramaIfadesi": "2006-2012",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1851021#page=7"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 7,
+        "kunye": "Taşkın, Y. (2023). Selçuklu Çini Mozaik Sanatının Çağdaş Sanat Uygulamalarına Yansıması. Korkut Ata Türkiyat Araştırmaları Dergisi, 13, 1740–1755. DOI: 10.51531/korkutataturkiyat.1395587.",
+        "yazar": "Taşkın, Y",
+        "yil": "2023",
+        "url": "",
+        "pdfUrl": "https://dergipark.org.tr/tr/download/article-file/3557855",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "PDF tam metin; kullanılan s. 1742",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3557855",
+            "relId": "rId39"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "1218 / 1217–1218 tarihleri",
+            "bolumSayfa": "PDF s. 3",
+            "aramaIfadesi": "1218’de",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3557855#page=3"
+          },
+          {
+            "anaBaslik": "05. Malzeme",
+            "bilgi": "Mozaik çini işçiliği",
+            "bolumSayfa": "PDF s. 3",
+            "aramaIfadesi": "mozaik çini",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3557855#page=3"
+          },
+          {
+            "anaBaslik": "10. Restorasyon",
+            "bilgi": "16. yüzyılda medreseye dönüşüm görüşü",
+            "bolumSayfa": "PDF s. 3",
+            "aramaIfadesi": "16. yüzyılda",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3557855#page=3"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 8,
+        "kunye": "Atak, S. (2022). Divriği Kompleksi’nin Taş Kenar Tonozları. Vakıflar Dergisi, 58, 107–130. DOI: 10.16971/vakiflar.1011647.",
+        "yazar": "Atak, S",
+        "yil": "2022",
+        "url": "",
+        "pdfUrl": "https://dergipark.org.tr/tr/download/article-file/2034166",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "PDF tam metin; Şifaiye tonozu s. 119",
+            "url": "https://dergipark.org.tr/tr/download/article-file/2034166",
+            "relId": "rId40"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "12. Özgün özellikler",
+            "bilgi": "Üç kenarlı tuğla tonoz ve dört kollu yıldız",
+            "bolumSayfa": "PDF s. 13",
+            "aramaIfadesi": "dört kollu",
+            "url": "https://dergipark.org.tr/tr/download/article-file/2034166#page=13"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 9,
+        "kunye": "Aydın, R. (2019). Koruma ve Yağma: Başbakanlık Osmanlı Arşivi Belgelerine Göre Sivas’taki Selçuklu Eserlerinin Durumu. Akdeniz Sanat, 13, özel ek sayı, 663–678.",
+        "yazar": "Aydın, R",
+        "yil": "2019",
+        "url": "",
+        "pdfUrl": "https://dergipark.org.tr/tr/download/article-file/810742",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "PDF tam metin; kullanılan s. 666",
+            "url": "https://dergipark.org.tr/tr/download/article-file/810742",
+            "relId": "rId41"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "08. Olaylar ve kişiler",
+            "bilgi": "1900 kitabe sökümü; Osman Hamdi Bey, 3 Haziran 1901",
+            "bolumSayfa": "PDF s. 4",
+            "aramaIfadesi": "3 Haziran 1901",
+            "url": "https://dergipark.org.tr/tr/download/article-file/810742#page=4"
+          },
+          {
+            "anaBaslik": "10. Restorasyon",
+            "bilgi": "1779 onarım evrakı, işlev değişimi",
+            "bolumSayfa": "PDF s. 4",
+            "aramaIfadesi": "1779",
+            "url": "https://dergipark.org.tr/tr/download/article-file/810742#page=4"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 10,
+        "kunye": "Yiğiter, E. ve Kunduracı, O. (2023). Sivas İzzeddin Keykavus Darüşşifası Restorasyon Müdahaleleri. Selçuk Üniversitesi Edebiyat Fakültesi Dergisi, 49, 111–140. DOI: 10.21497/sefad.1313273.",
+        "yazar": "Yiğiter, E. ve Kunduracı, O",
+        "yil": "2023",
+        "url": "https://dergipark.org.tr/tr/pub/sefad/article/1313273",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Makale sayfası; Türkçe öz bölümü",
+            "url": "https://dergipark.org.tr/tr/pub/sefad/article/1313273",
+            "relId": "rId42"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "10. Restorasyon",
+            "bilgi": "1938 kazısı; 1960–1970 ve 2009–2012",
+            "bolumSayfa": "ilgili web sayfası",
+            "aramaIfadesi": "1938 yılı",
+            "url": "https://dergipark.org.tr/tr/pub/sefad/article/1313273"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 11,
+        "kunye": "Kültür ve Turizm Bakanlığı. Anadolu Selçuklu Medreseleri (Erzurum, Sivas, Kayseri, Konya ve Kırşehir) [2014].",
+        "yazar": "Kültür ve Turizm Bakanlığı. Anadolu Selçuklu Medreseleri",
+        "yil": "",
+        "url": "https://kvmgm.ktb.gov.tr/TR-93772/anadolu-selcuklu-medreseleri-erzurum-sivas-kayseri-konya-ve-kirsehir-2014.html",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "UNESCO Geçici Liste adaylık dosyası",
+            "url": "https://kvmgm.ktb.gov.tr/TR-93772/anadolu-selcuklu-medreseleri-erzurum-sivas-kayseri-konya-ve-kirsehir-2014.html",
+            "relId": "rId43"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "11. Miras statüsü",
+            "bilgi": "2014 adaylık dosyasında Şifaiye bulunmuyor",
+            "bolumSayfa": "ilgili web sayfası",
+            "aramaIfadesi": "Buruciye Medresesi",
+            "url": "https://kvmgm.ktb.gov.tr/TR-93772/anadolu-selcuklu-medreseleri-erzurum-sivas-kayseri-konya-ve-kirsehir-2014.html"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 12,
+        "kunye": "Millî Eğitim Bakanlığı. Şifaiye Medresesi ve Darüşşifası. Okul Dışı Öğrenme Ortamları.",
+        "yazar": "",
+        "yil": "",
+        "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/sifaiye-medresesi-ve-darussifasi-357",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Mekân tanıtımı",
+            "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/sifaiye-medresesi-ve-darussifasi-357",
+            "relId": "rId44"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "1217–1218 tarih aralığı",
+            "bolumSayfa": "ilgili web sayfası",
+            "aramaIfadesi": "1217–1218",
+            "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/sifaiye-medresesi-ve-darussifasi-357"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 13,
+        "kunye": "Kültür ve Turizm Bakanlığı. Şifaiye Medresesi – Sivas. Türkiye Kültür Portalı.",
+        "yazar": "",
+        "yil": "",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/sfaye-medreses-ve-darussfasi",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Eser tanıtımı",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/sfaye-medreses-ve-darussfasi",
+            "relId": "rId45"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "02. Konum",
+            "bilgi": "Tarihî Kent Meydanı",
+            "bolumSayfa": "ilgili web sayfası",
+            "aramaIfadesi": "Tarihi Kent Meydanı",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/sfaye-medreses-ve-darussfasi"
+          }
+        ]
+      }
+    ],
+    "kaynakEslestirmeleri": [
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "Adı, yaptıran, 1217 ve hastane türü",
+        "kaynakMetni": "Kaynak 2 • PDF s. 18Ara: 1217 yılında",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 18",
+            "sayfaNo": "18",
+            "pdfSayfaNo": "18",
+            "aramaIfadesi": "1217 yılında",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=18",
+            "linkText": "Kaynak 2 • PDF s. 18"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 18",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=18",
+            "relId": "rId46"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "Dârüssıhha adı; Hicri 614",
+        "kaynakMetni": "Kaynak 5 • ilgili web sayfasıAra: dârüssıhha",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "ilgili web sayfası",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "dârüssıhha",
+            "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+            "linkText": "Kaynak 5 • ilgili web sayfası"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 5 • ilgili web sayfası",
+            "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+            "relId": "rId37"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "1218 / 1217–1218 tarihleri",
+        "kaynakMetni": "Kaynak 7 • PDF s. 3Ara: 1218’de",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 7,
+            "bolumSayfa": "PDF s. 3",
+            "sayfaNo": "3",
+            "pdfSayfaNo": "3",
+            "aramaIfadesi": "1218’de",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3557855#page=3",
+            "linkText": "Kaynak 7 • PDF s. 3"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 7 • PDF s. 3",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3557855#page=3",
+            "relId": "rId47"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "1217–1218 tarih aralığı",
+        "kaynakMetni": "Kaynak 12 • ilgili web sayfasıAra: 1217–1218",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 12,
+            "bolumSayfa": "ilgili web sayfası",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "1217–1218",
+            "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/sifaiye-medresesi-ve-darussifasi-357",
+            "linkText": "Kaynak 12 • ilgili web sayfası"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 12 • ilgili web sayfası",
+            "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/sifaiye-medresesi-ve-darussifasi-357",
+            "relId": "rId44"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "Ahmed ve Bedreddin mimar olarak gösterilmiştir.",
+        "kaynakMetni": "Kaynak 2 • PDF s. 18Ara: Yapının mimarları",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 18",
+            "sayfaNo": "18",
+            "pdfSayfaNo": "18",
+            "aramaIfadesi": "Yapının mimarları",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=18",
+            "linkText": "Kaynak 2 • PDF s. 18"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 18",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=18",
+            "relId": "rId46"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "Mimar bilinmiyor; Ahmed çini ustası, Bedreddin Ali olasılığı",
+        "kaynakMetni": "Kaynak 3 • PDF s. 4Ara: Bedreddin",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 4",
+            "sayfaNo": "4",
+            "pdfSayfaNo": "4",
+            "aramaIfadesi": "Bedreddin",
+            "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=4",
+            "linkText": "Kaynak 3 • PDF s. 4"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 4",
+            "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=4",
+            "relId": "rId48"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "02. Konum",
+        "bilgi": "Eskikale, Çifte Minare Sokak ve medrese karşısı",
+        "kaynakMetni": "Kaynak 5 • ilgili web sayfasıAra: Çifte Minare Sokağı",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "ilgili web sayfası",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Çifte Minare Sokağı",
+            "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+            "linkText": "Kaynak 5 • ilgili web sayfası"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 5 • ilgili web sayfası",
+            "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+            "relId": "rId37"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "02. Konum",
+        "bilgi": "Tarihî Kent Meydanı",
+        "kaynakMetni": "Kaynak 13 • ilgili web sayfasıAra: Tarihi Kent Meydanı",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 13,
+            "bolumSayfa": "ilgili web sayfası",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Tarihi Kent Meydanı",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/sfaye-medreses-ve-darussfasi",
+            "linkText": "Kaynak 13 • ilgili web sayfası"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 13 • ilgili web sayfası",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/sfaye-medreses-ve-darussfasi",
+            "relId": "rId45"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Kullanım",
+        "bilgi": "Tedavi, tıp eğitimi, müzik ve hasta başında ders",
+        "kaynakMetni": "Kaynak 6 • PDF s. 7Ara: Göz, cilt",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 6,
+            "bolumSayfa": "PDF s. 7",
+            "sayfaNo": "7",
+            "pdfSayfaNo": "7",
+            "aramaIfadesi": "Göz, cilt",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1851021#page=7",
+            "linkText": "Kaynak 6 • PDF s. 7"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 6 • PDF s. 7",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1851021#page=7",
+            "relId": "rId49"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Kullanım",
+        "bilgi": "Muayene alanı olduğu düşüncesi",
+        "kaynakMetni": "Kaynak 3 • PDF s. 4Ara: muayenehane",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 4",
+            "sayfaNo": "4",
+            "pdfSayfaNo": "4",
+            "aramaIfadesi": "muayenehane",
+            "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=4",
+            "linkText": "Kaynak 3 • PDF s. 4"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 4",
+            "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=4",
+            "relId": "rId48"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Kullanım",
+        "bilgi": "Medrese, askerî ambar, el sanatları ve kafe",
+        "kaynakMetni": "Kaynak 6 • PDF s. 7Ara: ticarethane ve kafe",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 6,
+            "bolumSayfa": "PDF s. 7",
+            "sayfaNo": "7",
+            "pdfSayfaNo": "7",
+            "aramaIfadesi": "ticarethane ve kafe",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1851021#page=7",
+            "linkText": "Kaynak 6 • PDF s. 7"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 6 • PDF s. 7",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1851021#page=7",
+            "relId": "rId49"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "Tek kat, dört eyvan, 48 × 68 m; odalar ve salonlar",
+        "kaynakMetni": "Kaynak 1 • ilgili web sayfasıAra: 48 x68",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "ilgili web sayfası",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "48 x68",
+            "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+            "linkText": "Kaynak 1 • ilgili web sayfası"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • ilgili web sayfası",
+            "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+            "relId": "rId33"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "Giriş hariç üç eyvan; türbenin kubbesi ve külahı",
+        "kaynakMetni": "Kaynak 4 • ilgili web sayfasıAra: Giriş hariç",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 4,
+            "bolumSayfa": "ilgili web sayfası",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Giriş hariç",
+            "url": "https://islamansiklopedisi.org.tr/keykavus-i-darussifasi",
+            "linkText": "Kaynak 4 • ilgili web sayfası"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 4 • ilgili web sayfası",
+            "url": "https://islamansiklopedisi.org.tr/keykavus-i-darussifasi",
+            "relId": "rId36"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "48 × 69 m, 704 m²; batı giriş koridoru",
+        "kaynakMetni": "Kaynak 3 • PDF s. 3Ara: 704",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 3",
+            "sayfaNo": "3",
+            "pdfSayfaNo": "3",
+            "aramaIfadesi": "704",
+            "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=3",
+            "linkText": "Kaynak 3 • PDF s. 3"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 3",
+            "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=3",
+            "relId": "rId50"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "54,65 × 61,91 m; 690 m² ve havuz",
+        "kaynakMetni": "Kaynak 5 • ilgili web sayfasıAra: 54,65",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "ilgili web sayfası",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "54,65",
+            "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+            "linkText": "Kaynak 5 • ilgili web sayfası"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 5 • ilgili web sayfası",
+            "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+            "relId": "rId37"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "Avluda havuz ve 30 oda",
+        "kaynakMetni": "Kaynak 2 • PDF s. 20Ara: otuz oda",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 20",
+            "sayfaNo": "20",
+            "pdfSayfaNo": "20",
+            "aramaIfadesi": "otuz oda",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=20",
+            "linkText": "Kaynak 2 • PDF s. 20"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 20",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=20",
+            "relId": "rId51"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "05. Malzeme",
+        "bilgi": "Kesme taş, tuğla; bölümlere göre kullanım",
+        "kaynakMetni": "Kaynak 5 • ilgili web sayfasıAra: Beden duvarları",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "ilgili web sayfası",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Beden duvarları",
+            "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+            "linkText": "Kaynak 5 • ilgili web sayfası"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 5 • ilgili web sayfası",
+            "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+            "relId": "rId37"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "05. Malzeme",
+        "bilgi": "Mozaik çini işçiliği",
+        "kaynakMetni": "Kaynak 7 • PDF s. 3Ara: mozaik çini",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 7,
+            "bolumSayfa": "PDF s. 3",
+            "sayfaNo": "3",
+            "pdfSayfaNo": "3",
+            "aramaIfadesi": "mozaik çini",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3557855#page=3",
+            "linkText": "Kaynak 7 • PDF s. 3"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 7 • PDF s. 3",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3557855#page=3",
+            "relId": "rId47"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "06. Süsleme",
+        "bilgi": "Dokuz sıra mukarnas, yıldız ve hayvan figürleri",
+        "kaynakMetni": "Kaynak 2 • PDF s. 19Ara: dokuz sıralı",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 19",
+            "sayfaNo": "19",
+            "pdfSayfaNo": "19",
+            "aramaIfadesi": "dokuz sıralı",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=19",
+            "linkText": "Kaynak 2 • PDF s. 19"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 19",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=19",
+            "relId": "rId52"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "06. Süsleme",
+        "bilgi": "Aslan–boğa veya iki aslan görüşleri; kuvvet ve sağlık",
+        "kaynakMetni": "Kaynak 1 • ilgili web sayfasıAra: her ikisinin de",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "ilgili web sayfası",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "her ikisinin de",
+            "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+            "linkText": "Kaynak 1 • ilgili web sayfası"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • ilgili web sayfası",
+            "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+            "relId": "rId33"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "06. Süsleme",
+        "bilgi": "Ay ve güneş, kadın ve erkek kabartmaları",
+        "kaynakMetni": "Kaynak 2 • PDF s. 20Ara: hilâl",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 20",
+            "sayfaNo": "20",
+            "pdfSayfaNo": "20",
+            "aramaIfadesi": "hilâl",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=20",
+            "linkText": "Kaynak 2 • PDF s. 20"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 20",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=20",
+            "relId": "rId51"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "06. Süsleme",
+        "bilgi": "Çift başlı kartal ve kuş motifleri",
+        "kaynakMetni": "Kaynak 2 • PDF s. 19Ara: çift başlı",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 19",
+            "sayfaNo": "19",
+            "pdfSayfaNo": "19",
+            "aramaIfadesi": "çift başlı",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=19",
+            "linkText": "Kaynak 2 • PDF s. 19"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 19",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=19",
+            "relId": "rId52"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "06. Süsleme",
+        "bilgi": "Çini renkleri, desenler ve 13 sanduka",
+        "kaynakMetni": "Kaynak 2 • PDF s. 20Ara: firuze",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 20",
+            "sayfaNo": "20",
+            "pdfSayfaNo": "20",
+            "aramaIfadesi": "firuze",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=20",
+            "linkText": "Kaynak 2 • PDF s. 20"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 20",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=20",
+            "relId": "rId51"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "07. Kitabeler",
+        "bilgi": "Selçuklu sülüsü, Hicri 614",
+        "kaynakMetni": "Kaynak 4 • ilgili web sayfasıAra: kapı kitâbesinden",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 4,
+            "bolumSayfa": "ilgili web sayfası",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "kapı kitâbesinden",
+            "url": "https://islamansiklopedisi.org.tr/keykavus-i-darussifasi",
+            "linkText": "Kaynak 4 • ilgili web sayfası"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 4 • ilgili web sayfası",
+            "url": "https://islamansiklopedisi.org.tr/keykavus-i-darussifasi",
+            "relId": "rId36"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "07. Kitabeler",
+        "bilgi": "Yapım kitabesinde hastanenin yapılması emri",
+        "kaynakMetni": "Kaynak 5 • ilgili web sayfasıAra: 614 (M. 1217)",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "ilgili web sayfası",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "614 (M. 1217)",
+            "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+            "linkText": "Kaynak 5 • ilgili web sayfası"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 5 • ilgili web sayfası",
+            "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+            "relId": "rId37"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "07. Kitabeler",
+        "bilgi": "2 Aralık 1220, kitabenin yazıldığı tarih",
+        "kaynakMetni": "Kaynak 3 • PDF s. 4Ara: 4 Şevval",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 4",
+            "sayfaNo": "4",
+            "pdfSayfaNo": "4",
+            "aramaIfadesi": "4 Şevval",
+            "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=4",
+            "linkText": "Kaynak 3 • PDF s. 4"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 4",
+            "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=4",
+            "relId": "rId48"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "07. Kitabeler",
+        "bilgi": "Sûret-i Kamer, Sûret-i Şems ve kelime-i tevhid",
+        "kaynakMetni": "Kaynak 5 • ilgili web sayfasıAra: suret-i kamer",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "ilgili web sayfası",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "suret-i kamer",
+            "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+            "linkText": "Kaynak 5 • ilgili web sayfası"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 5 • ilgili web sayfası",
+            "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+            "relId": "rId37"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "07. Kitabeler",
+        "bilgi": "Farsça dizeler ve Rahman suresi",
+        "kaynakMetni": "Kaynak 3 • PDF s. 4Ara: Farsça",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 4",
+            "sayfaNo": "4",
+            "pdfSayfaNo": "4",
+            "aramaIfadesi": "Farsça",
+            "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=4",
+            "linkText": "Kaynak 3 • PDF s. 4"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 4",
+            "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=4",
+            "relId": "rId48"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "07. Kitabeler",
+        "bilgi": "Tevbe 18; Merendli çini ustası",
+        "kaynakMetni": "Kaynak 1 • ilgili web sayfasıAra: Tevbe suresi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "ilgili web sayfası",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Tevbe suresi",
+            "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+            "linkText": "Kaynak 1 • ilgili web sayfası"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • ilgili web sayfası",
+            "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+            "relId": "rId33"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "08. Olaylar ve kişiler",
+        "bilgi": "1220’de defin, hanedan sandukaları ve mihrap önü",
+        "kaynakMetni": "Kaynak 1 • ilgili web sayfasıAra: on iki mezar",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "ilgili web sayfası",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "on iki mezar",
+            "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+            "linkText": "Kaynak 1 • ilgili web sayfası"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • ilgili web sayfası",
+            "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+            "relId": "rId33"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "08. Olaylar ve kişiler",
+        "bilgi": "1900 kitabe sökümü; Osman Hamdi Bey, 3 Haziran 1901",
+        "kaynakMetni": "Kaynak 9 • PDF s. 4Ara: 3 Haziran 1901",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 9,
+            "bolumSayfa": "PDF s. 4",
+            "sayfaNo": "4",
+            "pdfSayfaNo": "4",
+            "aramaIfadesi": "3 Haziran 1901",
+            "url": "https://dergipark.org.tr/tr/download/article-file/810742#page=4",
+            "linkText": "Kaynak 9 • PDF s. 4"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 9 • PDF s. 4",
+            "url": "https://dergipark.org.tr/tr/download/article-file/810742#page=4",
+            "relId": "rId53"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "09. Kültürel önem",
+        "bilgi": "Selçuklu tıp merkezi ve 1220 tarihli vakfiye",
+        "kaynakMetni": "Kaynak 1 • ilgili web sayfasıAra: 1220 tarihli",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "ilgili web sayfası",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "1220 tarihli",
+            "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+            "linkText": "Kaynak 1 • ilgili web sayfası"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • ilgili web sayfası",
+            "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+            "relId": "rId33"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Restorasyon",
+        "bilgi": "1220’de güney eyvanın türbeye çevrilmesi",
+        "kaynakMetni": "Kaynak 2 • PDF s. 19Ara: 1220’de",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 19",
+            "sayfaNo": "19",
+            "pdfSayfaNo": "19",
+            "aramaIfadesi": "1220’de",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=19",
+            "linkText": "Kaynak 2 • PDF s. 19"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 19",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=19",
+            "relId": "rId52"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Restorasyon",
+        "bilgi": "16. yüzyılda medreseye dönüşüm görüşü",
+        "kaynakMetni": "Kaynak 7 • PDF s. 3Ara: 16. yüzyılda",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 7,
+            "bolumSayfa": "PDF s. 3",
+            "sayfaNo": "3",
+            "pdfSayfaNo": "3",
+            "aramaIfadesi": "16. yüzyılda",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3557855#page=3",
+            "linkText": "Kaynak 7 • PDF s. 3"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 7 • PDF s. 3",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3557855#page=3",
+            "relId": "rId47"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Restorasyon",
+        "bilgi": "1768 fermanı; 1939, 1962, 2008–2011 onarımları",
+        "kaynakMetni": "Kaynak 2 • PDF s. 18Ara: 1768",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 18",
+            "sayfaNo": "18",
+            "pdfSayfaNo": "18",
+            "aramaIfadesi": "1768",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=18",
+            "linkText": "Kaynak 2 • PDF s. 18"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 18",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=18",
+            "relId": "rId46"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Restorasyon",
+        "bilgi": "1779 onarım evrakı, işlev değişimi",
+        "kaynakMetni": "Kaynak 9 • PDF s. 4Ara: 1779",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 9,
+            "bolumSayfa": "PDF s. 4",
+            "sayfaNo": "4",
+            "pdfSayfaNo": "4",
+            "aramaIfadesi": "1779",
+            "url": "https://dergipark.org.tr/tr/download/article-file/810742#page=4",
+            "linkText": "Kaynak 9 • PDF s. 4"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 9 • PDF s. 4",
+            "url": "https://dergipark.org.tr/tr/download/article-file/810742#page=4",
+            "relId": "rId53"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Restorasyon",
+        "bilgi": "1938 kazısı; 1960–1970 ve 2009–2012",
+        "kaynakMetni": "Kaynak 10 • ilgili web sayfasıAra: 1938 yılı",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 10,
+            "bolumSayfa": "ilgili web sayfası",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "1938 yılı",
+            "url": "https://dergipark.org.tr/tr/pub/sefad/article/1313273",
+            "linkText": "Kaynak 10 • ilgili web sayfası"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 10 • ilgili web sayfası",
+            "url": "https://dergipark.org.tr/tr/pub/sefad/article/1313273",
+            "relId": "rId42"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Restorasyon",
+        "bilgi": "2006–2012 restorasyon dönemi",
+        "kaynakMetni": "Kaynak 6 • PDF s. 7Ara: 2006-2012",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 6,
+            "bolumSayfa": "PDF s. 7",
+            "sayfaNo": "7",
+            "pdfSayfaNo": "7",
+            "aramaIfadesi": "2006-2012",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1851021#page=7",
+            "linkText": "Kaynak 6 • PDF s. 7"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 6 • PDF s. 7",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1851021#page=7",
+            "relId": "rId49"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "11. Miras statüsü",
+        "bilgi": "08.07.1977, A-646; Vakıflar Genel Müdürlüğü",
+        "kaynakMetni": "Kaynak 1 • ilgili web sayfasıAra: TESCİL TARİHİ",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "ilgili web sayfası",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "TESCİL TARİHİ",
+            "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+            "linkText": "Kaynak 1 • ilgili web sayfası"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • ilgili web sayfası",
+            "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+            "relId": "rId33"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "11. Miras statüsü",
+        "bilgi": "2014 adaylık dosyasında Şifaiye bulunmuyor",
+        "kaynakMetni": "Kaynak 11 • ilgili web sayfasıAra: Buruciye Medresesi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 11,
+            "bolumSayfa": "ilgili web sayfası",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Buruciye Medresesi",
+            "url": "https://kvmgm.ktb.gov.tr/TR-93772/anadolu-selcuklu-medreseleri-erzurum-sivas-kayseri-konya-ve-kirsehir-2014.html",
+            "linkText": "Kaynak 11 • ilgili web sayfası"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 11 • ilgili web sayfası",
+            "url": "https://kvmgm.ktb.gov.tr/TR-93772/anadolu-selcuklu-medreseleri-erzurum-sivas-kayseri-konya-ve-kirsehir-2014.html",
+            "relId": "rId43"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "12. Özgün özellikler",
+        "bilgi": "Üç kenarlı tuğla tonoz ve dört kollu yıldız",
+        "kaynakMetni": "Kaynak 8 • PDF s. 13Ara: dört kollu",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 8,
+            "bolumSayfa": "PDF s. 13",
+            "sayfaNo": "13",
+            "pdfSayfaNo": "13",
+            "aramaIfadesi": "dört kollu",
+            "url": "https://dergipark.org.tr/tr/download/article-file/2034166#page=13",
+            "linkText": "Kaynak 8 • PDF s. 13"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 8 • PDF s. 13",
+            "url": "https://dergipark.org.tr/tr/download/article-file/2034166#page=13",
+            "relId": "rId54"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "12. Özgün özellikler",
+        "bilgi": "Darüşşifa ile türbe; çini ve insan başı kabartmaları",
+        "kaynakMetni": "Kaynak 2 • PDF s. 20Ara: belirgin özgünlüğünü",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 20",
+            "sayfaNo": "20",
+            "pdfSayfaNo": "20",
+            "aramaIfadesi": "belirgin özgünlüğünü",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=20",
+            "linkText": "Kaynak 2 • PDF s. 20"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 20",
+            "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=20",
+            "relId": "rId51"
+          }
+        ]
+      }
+    ],
+    "kaynakKontrolNotlari": [
+      {
+        "text": "Kaynak tarama dosyalarındaki 512499.pdf, 774436.pdf, 565a691c-2a63-4086-99aa-8d233ee54c76.pdf ve Ataseven.pdf için özgün yayınlar bu incelemede kesin olarak belirlenememiştir. Bu kaynaklara özgü tam kitabe okunuşu ve çevirisi, kitabe sayısı ve farklı yapım/ölçü iddiaları ana metne alınmamıştır. Belediye rota sayfası ile 964417 numaralı PDF açılamamıştır. 2023 restorasyon makalesinin öz bölümü kullanılmıştır. Bazı kaynaklarda medreseye dönüşüm, ölçüler ve mimar konusunda farklı görüşler bulunması nedeniyle kesin bir görüş tercih edilmemiştir. Tıp eğitimi ve müzikle tedavi bilgileri akademik aktarım olarak verilmiştir. 2022 tarihli kullanım açıklaması güncel işletme veya ziyaret durumunun doğrulaması değildir. Adaylık dosyasının kapsamı, UNESCO’nun tüm kayıtlarına ilişkin bir hüküm değildir.",
+        "links": []
+      }
+    ],
+    "tumBaglantilar": [
+      {
+        "text": "Resmî envanter ve tescil kaydı",
+        "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+        "relId": "rId33"
+      },
+      {
+        "text": "PDF tam metin; kullanılan s. 312–314",
+        "url": "https://dergipark.org.tr/tr/download/article-file/388118",
+        "relId": "rId34"
+      },
+      {
+        "text": "Makalenin üniversite açık erişim kopyası; kullanılan s. 17–18",
+        "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content",
+        "relId": "rId35"
+      },
+      {
+        "text": "Ansiklopedi maddesi",
+        "url": "https://islamansiklopedisi.org.tr/keykavus-i-darussifasi",
+        "relId": "rId36"
+      },
+      {
+        "text": "Mimari ve kitabe açıklamaları",
+        "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+        "relId": "rId37"
+      },
+      {
+        "text": "PDF tam metin; Şifaiye bölümü s. 101",
+        "url": "https://dergipark.org.tr/tr/download/article-file/1851021",
+        "relId": "rId38"
+      },
+      {
+        "text": "PDF tam metin; kullanılan s. 1742",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3557855",
+        "relId": "rId39"
+      },
+      {
+        "text": "PDF tam metin; Şifaiye tonozu s. 119",
+        "url": "https://dergipark.org.tr/tr/download/article-file/2034166",
+        "relId": "rId40"
+      },
+      {
+        "text": "PDF tam metin; kullanılan s. 666",
+        "url": "https://dergipark.org.tr/tr/download/article-file/810742",
+        "relId": "rId41"
+      },
+      {
+        "text": "Makale sayfası; Türkçe öz bölümü",
+        "url": "https://dergipark.org.tr/tr/pub/sefad/article/1313273",
+        "relId": "rId42"
+      },
+      {
+        "text": "UNESCO Geçici Liste adaylık dosyası",
+        "url": "https://kvmgm.ktb.gov.tr/TR-93772/anadolu-selcuklu-medreseleri-erzurum-sivas-kayseri-konya-ve-kirsehir-2014.html",
+        "relId": "rId43"
+      },
+      {
+        "text": "Mekân tanıtımı",
+        "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/sifaiye-medresesi-ve-darussifasi-357",
+        "relId": "rId44"
+      },
+      {
+        "text": "Eser tanıtımı",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/sfaye-medreses-ve-darussfasi",
+        "relId": "rId45"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 18",
+        "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=18",
+        "relId": "rId46"
+      },
+      {
+        "text": "Kaynak 5 • ilgili web sayfası",
+        "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+        "relId": "rId37"
+      },
+      {
+        "text": "Kaynak 7 • PDF s. 3",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3557855#page=3",
+        "relId": "rId47"
+      },
+      {
+        "text": "Kaynak 12 • ilgili web sayfası",
+        "url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/sifaiye-medresesi-ve-darussifasi-357",
+        "relId": "rId44"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 18",
+        "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=18",
+        "relId": "rId46"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 4",
+        "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=4",
+        "relId": "rId48"
+      },
+      {
+        "text": "Kaynak 5 • ilgili web sayfası",
+        "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+        "relId": "rId37"
+      },
+      {
+        "text": "Kaynak 13 • ilgili web sayfası",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/sfaye-medreses-ve-darussfasi",
+        "relId": "rId45"
+      },
+      {
+        "text": "Kaynak 6 • PDF s. 7",
+        "url": "https://dergipark.org.tr/tr/download/article-file/1851021#page=7",
+        "relId": "rId49"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 4",
+        "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=4",
+        "relId": "rId48"
+      },
+      {
+        "text": "Kaynak 6 • PDF s. 7",
+        "url": "https://dergipark.org.tr/tr/download/article-file/1851021#page=7",
+        "relId": "rId49"
+      },
+      {
+        "text": "Kaynak 1 • ilgili web sayfası",
+        "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+        "relId": "rId33"
+      },
+      {
+        "text": "Kaynak 4 • ilgili web sayfası",
+        "url": "https://islamansiklopedisi.org.tr/keykavus-i-darussifasi",
+        "relId": "rId36"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 3",
+        "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=3",
+        "relId": "rId50"
+      },
+      {
+        "text": "Kaynak 5 • ilgili web sayfası",
+        "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+        "relId": "rId37"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 20",
+        "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=20",
+        "relId": "rId51"
+      },
+      {
+        "text": "Kaynak 5 • ilgili web sayfası",
+        "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+        "relId": "rId37"
+      },
+      {
+        "text": "Kaynak 7 • PDF s. 3",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3557855#page=3",
+        "relId": "rId47"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 19",
+        "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=19",
+        "relId": "rId52"
+      },
+      {
+        "text": "Kaynak 1 • ilgili web sayfası",
+        "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+        "relId": "rId33"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 20",
+        "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=20",
+        "relId": "rId51"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 19",
+        "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=19",
+        "relId": "rId52"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 20",
+        "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=20",
+        "relId": "rId51"
+      },
+      {
+        "text": "Kaynak 4 • ilgili web sayfası",
+        "url": "https://islamansiklopedisi.org.tr/keykavus-i-darussifasi",
+        "relId": "rId36"
+      },
+      {
+        "text": "Kaynak 5 • ilgili web sayfası",
+        "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+        "relId": "rId37"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 4",
+        "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=4",
+        "relId": "rId48"
+      },
+      {
+        "text": "Kaynak 5 • ilgili web sayfası",
+        "url": "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+        "relId": "rId37"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 4",
+        "url": "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=4",
+        "relId": "rId48"
+      },
+      {
+        "text": "Kaynak 1 • ilgili web sayfası",
+        "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+        "relId": "rId33"
+      },
+      {
+        "text": "Kaynak 1 • ilgili web sayfası",
+        "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+        "relId": "rId33"
+      },
+      {
+        "text": "Kaynak 9 • PDF s. 4",
+        "url": "https://dergipark.org.tr/tr/download/article-file/810742#page=4",
+        "relId": "rId53"
+      },
+      {
+        "text": "Kaynak 1 • ilgili web sayfası",
+        "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+        "relId": "rId33"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 19",
+        "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=19",
+        "relId": "rId52"
+      },
+      {
+        "text": "Kaynak 7 • PDF s. 3",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3557855#page=3",
+        "relId": "rId47"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 18",
+        "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=18",
+        "relId": "rId46"
+      },
+      {
+        "text": "Kaynak 9 • PDF s. 4",
+        "url": "https://dergipark.org.tr/tr/download/article-file/810742#page=4",
+        "relId": "rId53"
+      },
+      {
+        "text": "Kaynak 10 • ilgili web sayfası",
+        "url": "https://dergipark.org.tr/tr/pub/sefad/article/1313273",
+        "relId": "rId42"
+      },
+      {
+        "text": "Kaynak 6 • PDF s. 7",
+        "url": "https://dergipark.org.tr/tr/download/article-file/1851021#page=7",
+        "relId": "rId49"
+      },
+      {
+        "text": "Kaynak 1 • ilgili web sayfası",
+        "url": "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+        "relId": "rId33"
+      },
+      {
+        "text": "Kaynak 11 • ilgili web sayfası",
+        "url": "https://kvmgm.ktb.gov.tr/TR-93772/anadolu-selcuklu-medreseleri-erzurum-sivas-kayseri-konya-ve-kirsehir-2014.html",
+        "relId": "rId43"
+      },
+      {
+        "text": "Kaynak 8 • PDF s. 13",
+        "url": "https://dergipark.org.tr/tr/download/article-file/2034166#page=13",
+        "relId": "rId54"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 20",
+        "url": "https://dergipark.org.tr/tr/download/article-file/388118#page=20",
+        "relId": "rId51"
+      }
+    ],
+    "benzersizUrller": [
+      "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content",
+      "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=3",
+      "https://acikerisim.fsm.edu.tr/server/api/core/bitstreams/2ddb59ca-a445-40e7-837b-426e09322443/content#page=4",
+      "https://dergipark.org.tr/tr/download/article-file/1851021",
+      "https://dergipark.org.tr/tr/download/article-file/1851021#page=7",
+      "https://dergipark.org.tr/tr/download/article-file/2034166",
+      "https://dergipark.org.tr/tr/download/article-file/2034166#page=13",
+      "https://dergipark.org.tr/tr/download/article-file/3557855",
+      "https://dergipark.org.tr/tr/download/article-file/3557855#page=3",
+      "https://dergipark.org.tr/tr/download/article-file/388118",
+      "https://dergipark.org.tr/tr/download/article-file/388118#page=18",
+      "https://dergipark.org.tr/tr/download/article-file/388118#page=19",
+      "https://dergipark.org.tr/tr/download/article-file/388118#page=20",
+      "https://dergipark.org.tr/tr/download/article-file/810742",
+      "https://dergipark.org.tr/tr/download/article-file/810742#page=4",
+      "https://dergipark.org.tr/tr/pub/sefad/article/1313273",
+      "https://islamansiklopedisi.org.tr/keykavus-i-darussifasi",
+      "https://kvmgm.ktb.gov.tr/TR-93772/anadolu-selcuklu-medreseleri-erzurum-sivas-kayseri-konya-ve-kirsehir-2014.html",
+      "https://okuldisiogrenme.eba.gov.tr/mekan-detay/sifaiye-medresesi-ve-darussifasi-357",
+      "https://sivas.ktb.gov.tr/TR-272607/sifaiye-medresesidarusifa.html",
+      "https://turkiyeturizmansiklopedisi.com/sifaiye-medresesi-sivas-darussihhasi",
+      "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/sfaye-medreses-ve-darussfasi"
+    ],
+    "kisaSesMetni": "",
+    "detayliSesMetni": "",
+    "kisaSesDosyasi": null,
+    "detayliSesDosyasi": null,
+    "kisaSesSuresi": null,
+    "detayliSesSuresi": null,
+    "sesUretimDurumu": "beklemede",
+    "modelBilgiNoktalari": [],
+    "kaynakDosyaAdi": "08_Sifaiye_Medresesi.docx",
+    "kaynakDosyaSurumu": 1,
+    "sonGuncellemeTarihi": "2027-01-02T14:39:17",
+    "icerikKontrolDurumu": "dogrulandi_dokuman_aktarildi_ses_bekliyor"
+  },
+  "sivas-kalesi": {
+    "id": "sivas-kalesi",
+    "eserNo": "09",
+    "belgeSiraNo": "09",
+    "eserAdi": "Sivas Kalesi (Topraktepe)",
+    "belgeBasligi": "09. Sivas Kalesi (Topraktepe)",
+    "alternatifAdlar": [
+      "Topraktepe",
+      "Yukarı Kale",
+      "Kale-i Cedid (Yeni Kale)"
+    ],
+    "eserTuru": "Kale (Belge Kaydı — 38 aktif eser listesi dışı)",
+    "il": "Sivas",
+    "ilce": "Merkez",
+    "donem": "Roma, Bizans, Anadolu Selçuklu ve Osmanlı dönemlerinde kullanılmıştır (ilk yapım tarihi belirlenememiştir)",
+    "yapimTarihi": "İlk yapım tarihi kesin olarak belirlenememiştir (sur yenileme: 1221 / 1224)",
+    "alternatifYapimTarihleri": [
+      "1221 (Ömer Demirel — I. Alaeddin Keykubad sur yenileme)",
+      "1224 (Hasan Geyikoğlu — sur inşasının tamamlanma tarihi)"
+    ],
+    "yaptiranlar": [],
+    "mimarlar": [],
+    "ustalar": [],
+    "merkeziVeriEslesmesi": false,
+    "kimlikKarti": {
+      "tamAd": "Sivas Kalesi (Topraktepe)",
+      "alternatifAdlar": [
+        "Topraktepe",
+        "Yukarı Kale",
+        "Kale-i Cedid (Yeni Kale)"
+      ],
+      "eserTuru": "Kale (Belge Kaydı — 38 aktif eser listesi dışı)",
+      "donem": "Roma, Bizans, Anadolu Selçuklu ve Osmanlı dönemlerinde kullanılmıştır (ilk yapım tarihi belirlenememiştir)",
+      "yapimTarihiGorusleri": "İlk yapım tarihi kesin olarak belirlenememiştir (sur yenileme: 1221 / 1224)",
+      "yaptiranlar": "",
+      "mimar": "",
+      "ozgunMetin": "Sivas Kalesi, Topraktepe, Yukarı Kale ve Kale-i Cedid (Yeni Kale) adlarıyla da bilinmektedir. Roma ve Bizans dönemlerinde var olduğu bilinmektedir. Anadolu Selçuklu ve Osmanlı dönemlerinde de kullanılmıştır. Kalenin ilk yapım tarihi, ilk yaptıran kişi ve mimarı kesin olarak belirlenememiştir.\n\nAnadolu Selçuklu Sultanı I. Alaeddin Keykubad tarafından Moğol tehlikesine karşı şehir surları yeniden yaptırılmış ve güçlendirilmiştir. Ömer Demirel’in çalışmasında 1221 yılı, Hasan Geyikoğlu’nun araştırmasında ise inşanın tamamlanma tarihi olarak 1224 yılı belirtilmiştir. Bu tarihler kalenin ilk kuruluş tarihi değildir."
+    },
+    "konumBilgileri": {
+      "il": "Sivas",
+      "ilce": "Merkez",
+      "acikAdres": "Kaleardı Mahallesi, 58070 Sivas (Topraktepe doğal kayalık tepe)",
+      "ozgunMetin": "Sivas’ın Merkez ilçesinde, Kaleardı Mahallesi, 58070 Sivas adresinde bulunmaktadır. Topraktepe adı verilen doğal kayalık tepe üzerinde yer almaktadır. Tarihî kaynaklara göre tepe, çevresindeki zeminden yaklaşık 40 metre yüksekliktedir."
+    },
+    "yapilisAmaci": {
+      "ozgunMetin": "Şehrin savunulması amacıyla kullanılmıştır. Yukarı Kale’de geçmişte yiyecek deposu, su sarnıcı, askerî malzeme deposu ve cami bulunmuştur. 25 Aralık 1749 tarihli Osmanlı kayıtlarında kalede askerî malzemelerin bulunduğu belirtilmiştir. 2021 tarihli araştırmada kalenin eteklerinde Kale Projesi kapsamında inşaat çalışmaları yapıldığı kaydedilmiştir."
+    },
+    "mimariOzellikler": {
+      "ozgunMetin": "Tarihî Sivas’ın savunma yapıları, Yukarı Kale, Aşağı Kale ve şehri çevreleyen dış surlardan oluşmuştur. Yukarı Kale’nin iki kapısı bulunduğu aktarılmıştır. Aşağı Kale ise günümüze ulaşmamıştır; medreselerin ve Kale Camii’nin bulunduğu bölgede yer almıştır.\n\nDış surların çevresi tarihî kaynaklarda 10.500 adım olarak belirtilmiştir. Şehrin dış surlarının beş veya yedi kapısı olduğu aktarılmıştır. Kayseri, Dolap, Tokmak, Cancun, Şalpur, Bağdat ve Tokat kapıları kaynaklarda geçen kapı adlarıdır. Bu kapıların tamamı aynı anda mevcut kabul edilmemelidir."
+    },
+    "yapimMalzemeleri": {
+      "ozgunMetin": "Şehri çevreleyen surlar büyük kesme taşlarla inşa edilmiştir. Şehri korumak amacıyla surların çevresine su dolu hendekler yapılmıştır."
+    },
+    "sanatsalOzellikler": {
+      "ozgunMetin": "Mevcut araştırma belgelerinde kalenin özgün süslemelerine ilişkin doğrulanabilir ayrıntılı bilgi bulunmamaktadır."
+    },
+    "kitabeler": {
+      "ozgunMetin": "Hicri 821 (Miladi 1418) tarihli iç kale kitabesinde, Çelebi Mehmed dönemindeki onarım hakkında bilgi verilmiştir. Ömer Demirel bu kitabeyi Topraktepe’deki Yukarı Kale ile ilişkilendirmiştir. Kültür Portalı’nda kale onarımını anlatan bir kitabenin Sivas Müzesi’nde korunduğu belirtilmiştir. Kitabelerin aynı eser olup olmadığı kesinleştirilememiştir."
+    },
+    "tarihselOlaylar": {
+      "ozgunMetin": "Dânişmendnâme’de Dânişmend Gazi’nin harap durumdaki Sivas Kalesi’ni onarttığı ve seferlerde merkez olarak kullandığı anlatılmıştır. Bu anlatı tarihî bir menkıbe niteliğindedir. 1243 yılındaki Kösedağ Savaşı sonrasında Moğollar tarafından şehir surlarının bir bölümü tahrip edilmiştir. 1400 yılında Timur’un Sivas’ı ele geçirmesi sırasında kale ve surlar büyük zarar görmüştür."
+    },
+    "kulturelOnemi": {
+      "ozgunMetin": "Sivas şehri Topraktepe çevresinde gelişmiştir. Kalenin ve surların savunma amacıyla kullanılması, şehrin yerleşim düzenini şekillendirmiştir."
+    },
+    "restorasyonlar": {
+      "ozgunMetin": "1388 yılında Kadı Burhaneddin tarafından surlar ve kapılar onartılmış ve güçlendirilmiştir. 1418 yılında Osmanlı Sultanı Çelebi Mehmed döneminde Ak Bey tarafından kale onarılmıştır.\n\n1946 yılında Prof. Dr. Tahsin Özgüç tarafından Topraktepe’de arkeolojik kazılar yapılmıştır. Kazılarda Selçuklu döneminde inşa edilen ve Osmanlı döneminde de kullanılan yapı kalıntıları ortaya çıkarılmıştır. Buluntular, bölgede MÖ II. bin yılın başlarından itibaren yerleşim bulunduğunu göstermiştir. Bu tarih kalenin yapım tarihi değildir."
+    },
+    "korumaStatusu": {
+      "ozgunMetin": "Topraktepe, 28 Şubat 1992 tarihinde 1765 sayılı kararla tescil edilmiştir. Resmî kültür envanterine göre bakımından Sivas Belediyesi sorumludur. Kalenin eteğindeki alanın bir bölümü III. derece arkeolojik sit alanıdır.",
+      "tescilTarihi": "28 Şubat 1992",
+      "tescilKararNo": "1765",
+      "koruyucuKurumlar": [
+        "Sivas Belediyesi (bakımından sorumlu kurum)"
+      ]
+    },
+    "ozgunOzellikler": {
+      "ozgunMetin": "Topraktepe, Roma ve Orta Çağ’da kale olarak kullanılan doğal bir tepe yerleşmesidir. Ömer Demirel’in araştırmasında kale ve surlardan kazılarda çıkarılan büyük taşların ve bazı eski yapıların temellerindeki sur taşlarının kaldığı belirtilmiştir."
+    },
+    "akademikIcerik": {
+      "baslik": "09. Sivas Kalesi (Topraktepe)",
+      "bolumler": {
+        "01": {
+          "num": "01",
+          "title": "Eserin Kimlik Kartı",
+          "text": "Sivas Kalesi, Topraktepe, Yukarı Kale ve Kale-i Cedid (Yeni Kale) adlarıyla da bilinmektedir. Roma ve Bizans dönemlerinde var olduğu bilinmektedir. Anadolu Selçuklu ve Osmanlı dönemlerinde de kullanılmıştır. Kalenin ilk yapım tarihi, ilk yaptıran kişi ve mimarı kesin olarak belirlenememiştir.\n\nAnadolu Selçuklu Sultanı I. Alaeddin Keykubad tarafından Moğol tehlikesine karşı şehir surları yeniden yaptırılmış ve güçlendirilmiştir. Ömer Demirel’in çalışmasında 1221 yılı, Hasan Geyikoğlu’nun araştırmasında ise inşanın tamamlanma tarihi olarak 1224 yılı belirtilmiştir. Bu tarihler kalenin ilk kuruluş tarihi değildir.",
+          "paragraphs": [
+            {
+              "text": "Sivas Kalesi, Topraktepe, Yukarı Kale ve Kale-i Cedid (Yeni Kale) adlarıyla da bilinmektedir. Roma ve Bizans dönemlerinde var olduğu bilinmektedir. Anadolu Selçuklu ve Osmanlı dönemlerinde de kullanılmıştır. Kalenin ilk yapım tarihi, ilk yaptıran kişi ve mimarı kesin olarak belirlenememiştir.",
+              "links": []
+            },
+            {
+              "text": "Anadolu Selçuklu Sultanı I. Alaeddin Keykubad tarafından Moğol tehlikesine karşı şehir surları yeniden yaptırılmış ve güçlendirilmiştir. Ömer Demirel’in çalışmasında 1221 yılı, Hasan Geyikoğlu’nun araştırmasında ise inşanın tamamlanma tarihi olarak 1224 yılı belirtilmiştir. Bu tarihler kalenin ilk kuruluş tarihi değildir.",
+              "links": []
+            }
+          ]
+        },
+        "02": {
+          "num": "02",
+          "title": "Konumu ve Coğrafi Bilgileri",
+          "text": "Sivas’ın Merkez ilçesinde, Kaleardı Mahallesi, 58070 Sivas adresinde bulunmaktadır. Topraktepe adı verilen doğal kayalık tepe üzerinde yer almaktadır. Tarihî kaynaklara göre tepe, çevresindeki zeminden yaklaşık 40 metre yüksekliktedir.",
+          "paragraphs": [
+            {
+              "text": "Sivas’ın Merkez ilçesinde, Kaleardı Mahallesi, 58070 Sivas adresinde bulunmaktadır. Topraktepe adı verilen doğal kayalık tepe üzerinde yer almaktadır. Tarihî kaynaklara göre tepe, çevresindeki zeminden yaklaşık 40 metre yüksekliktedir.",
+              "links": []
+            }
+          ]
+        },
+        "03": {
+          "num": "03",
+          "title": "Yapılış Amacı ve Kullanımı",
+          "text": "Şehrin savunulması amacıyla kullanılmıştır. Yukarı Kale’de geçmişte yiyecek deposu, su sarnıcı, askerî malzeme deposu ve cami bulunmuştur. 25 Aralık 1749 tarihli Osmanlı kayıtlarında kalede askerî malzemelerin bulunduğu belirtilmiştir. 2021 tarihli araştırmada kalenin eteklerinde Kale Projesi kapsamında inşaat çalışmaları yapıldığı kaydedilmiştir.",
+          "paragraphs": [
+            {
+              "text": "Şehrin savunulması amacıyla kullanılmıştır. Yukarı Kale’de geçmişte yiyecek deposu, su sarnıcı, askerî malzeme deposu ve cami bulunmuştur. 25 Aralık 1749 tarihli Osmanlı kayıtlarında kalede askerî malzemelerin bulunduğu belirtilmiştir. 2021 tarihli araştırmada kalenin eteklerinde Kale Projesi kapsamında inşaat çalışmaları yapıldığı kaydedilmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "04": {
+          "num": "04",
+          "title": "Mimari Özellikleri",
+          "text": "Tarihî Sivas’ın savunma yapıları, Yukarı Kale, Aşağı Kale ve şehri çevreleyen dış surlardan oluşmuştur. Yukarı Kale’nin iki kapısı bulunduğu aktarılmıştır. Aşağı Kale ise günümüze ulaşmamıştır; medreselerin ve Kale Camii’nin bulunduğu bölgede yer almıştır.\n\nDış surların çevresi tarihî kaynaklarda 10.500 adım olarak belirtilmiştir. Şehrin dış surlarının beş veya yedi kapısı olduğu aktarılmıştır. Kayseri, Dolap, Tokmak, Cancun, Şalpur, Bağdat ve Tokat kapıları kaynaklarda geçen kapı adlarıdır. Bu kapıların tamamı aynı anda mevcut kabul edilmemelidir.",
+          "paragraphs": [
+            {
+              "text": "Tarihî Sivas’ın savunma yapıları, Yukarı Kale, Aşağı Kale ve şehri çevreleyen dış surlardan oluşmuştur. Yukarı Kale’nin iki kapısı bulunduğu aktarılmıştır. Aşağı Kale ise günümüze ulaşmamıştır; medreselerin ve Kale Camii’nin bulunduğu bölgede yer almıştır.",
+              "links": []
+            },
+            {
+              "text": "Dış surların çevresi tarihî kaynaklarda 10.500 adım olarak belirtilmiştir. Şehrin dış surlarının beş veya yedi kapısı olduğu aktarılmıştır. Kayseri, Dolap, Tokmak, Cancun, Şalpur, Bağdat ve Tokat kapıları kaynaklarda geçen kapı adlarıdır. Bu kapıların tamamı aynı anda mevcut kabul edilmemelidir.",
+              "links": []
+            }
+          ]
+        },
+        "05": {
+          "num": "05",
+          "title": "Yapım Malzemeleri ve Teknikleri",
+          "text": "Şehri çevreleyen surlar büyük kesme taşlarla inşa edilmiştir. Şehri korumak amacıyla surların çevresine su dolu hendekler yapılmıştır.",
+          "paragraphs": [
+            {
+              "text": "Şehri çevreleyen surlar büyük kesme taşlarla inşa edilmiştir. Şehri korumak amacıyla surların çevresine su dolu hendekler yapılmıştır.",
+              "links": []
+            }
+          ]
+        },
+        "06": {
+          "num": "06",
+          "title": "Sanatsal Özellikleri ve Süslemeleri",
+          "text": "Mevcut araştırma belgelerinde kalenin özgün süslemelerine ilişkin doğrulanabilir ayrıntılı bilgi bulunmamaktadır.",
+          "paragraphs": [
+            {
+              "text": "Mevcut araştırma belgelerinde kalenin özgün süslemelerine ilişkin doğrulanabilir ayrıntılı bilgi bulunmamaktadır.",
+              "links": []
+            }
+          ]
+        },
+        "07": {
+          "num": "07",
+          "title": "Kitabeleri ve Tarihî Yazıtları",
+          "text": "Hicri 821 (Miladi 1418) tarihli iç kale kitabesinde, Çelebi Mehmed dönemindeki onarım hakkında bilgi verilmiştir. Ömer Demirel bu kitabeyi Topraktepe’deki Yukarı Kale ile ilişkilendirmiştir. Kültür Portalı’nda kale onarımını anlatan bir kitabenin Sivas Müzesi’nde korunduğu belirtilmiştir. Kitabelerin aynı eser olup olmadığı kesinleştirilememiştir.",
+          "paragraphs": [
+            {
+              "text": "Hicri 821 (Miladi 1418) tarihli iç kale kitabesinde, Çelebi Mehmed dönemindeki onarım hakkında bilgi verilmiştir. Ömer Demirel bu kitabeyi Topraktepe’deki Yukarı Kale ile ilişkilendirmiştir. Kültür Portalı’nda kale onarımını anlatan bir kitabenin Sivas Müzesi’nde korunduğu belirtilmiştir. Kitabelerin aynı eser olup olmadığı kesinleştirilememiştir.",
+              "links": []
+            }
+          ]
+        },
+        "08": {
+          "num": "08",
+          "title": "Tarihsel Olaylar ve Kişiler",
+          "text": "Dânişmendnâme’de Dânişmend Gazi’nin harap durumdaki Sivas Kalesi’ni onarttığı ve seferlerde merkez olarak kullandığı anlatılmıştır. Bu anlatı tarihî bir menkıbe niteliğindedir. 1243 yılındaki Kösedağ Savaşı sonrasında Moğollar tarafından şehir surlarının bir bölümü tahrip edilmiştir. 1400 yılında Timur’un Sivas’ı ele geçirmesi sırasında kale ve surlar büyük zarar görmüştür.",
+          "paragraphs": [
+            {
+              "text": "Dânişmendnâme’de Dânişmend Gazi’nin harap durumdaki Sivas Kalesi’ni onarttığı ve seferlerde merkez olarak kullandığı anlatılmıştır. Bu anlatı tarihî bir menkıbe niteliğindedir. 1243 yılındaki Kösedağ Savaşı sonrasında Moğollar tarafından şehir surlarının bir bölümü tahrip edilmiştir. 1400 yılında Timur’un Sivas’ı ele geçirmesi sırasında kale ve surlar büyük zarar görmüştür.",
+              "links": []
+            }
+          ]
+        },
+        "09": {
+          "num": "09",
+          "title": "Toplumsal ve Kültürel Önemi",
+          "text": "Sivas şehri Topraktepe çevresinde gelişmiştir. Kalenin ve surların savunma amacıyla kullanılması, şehrin yerleşim düzenini şekillendirmiştir.",
+          "paragraphs": [
+            {
+              "text": "Sivas şehri Topraktepe çevresinde gelişmiştir. Kalenin ve surların savunma amacıyla kullanılması, şehrin yerleşim düzenini şekillendirmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "10": {
+          "num": "10",
+          "title": "Tarihsel Değişimleri ve Restorasyonları",
+          "text": "1388 yılında Kadı Burhaneddin tarafından surlar ve kapılar onartılmış ve güçlendirilmiştir. 1418 yılında Osmanlı Sultanı Çelebi Mehmed döneminde Ak Bey tarafından kale onarılmıştır.\n\n1946 yılında Prof. Dr. Tahsin Özgüç tarafından Topraktepe’de arkeolojik kazılar yapılmıştır. Kazılarda Selçuklu döneminde inşa edilen ve Osmanlı döneminde de kullanılan yapı kalıntıları ortaya çıkarılmıştır. Buluntular, bölgede MÖ II. bin yılın başlarından itibaren yerleşim bulunduğunu göstermiştir. Bu tarih kalenin yapım tarihi değildir.",
+          "paragraphs": [
+            {
+              "text": "1388 yılında Kadı Burhaneddin tarafından surlar ve kapılar onartılmış ve güçlendirilmiştir. 1418 yılında Osmanlı Sultanı Çelebi Mehmed döneminde Ak Bey tarafından kale onarılmıştır.",
+              "links": []
+            },
+            {
+              "text": "1946 yılında Prof. Dr. Tahsin Özgüç tarafından Topraktepe’de arkeolojik kazılar yapılmıştır. Kazılarda Selçuklu döneminde inşa edilen ve Osmanlı döneminde de kullanılan yapı kalıntıları ortaya çıkarılmıştır. Buluntular, bölgede MÖ II. bin yılın başlarından itibaren yerleşim bulunduğunu göstermiştir. Bu tarih kalenin yapım tarihi değildir.",
+              "links": []
+            }
+          ]
+        },
+        "11": {
+          "num": "11",
+          "title": "Kültürel Miras Statüsü ve Korunması",
+          "text": "Topraktepe, 28 Şubat 1992 tarihinde 1765 sayılı kararla tescil edilmiştir. Resmî kültür envanterine göre bakımından Sivas Belediyesi sorumludur. Kalenin eteğindeki alanın bir bölümü III. derece arkeolojik sit alanıdır.",
+          "paragraphs": [
+            {
+              "text": "Topraktepe, 28 Şubat 1992 tarihinde 1765 sayılı kararla tescil edilmiştir. Resmî kültür envanterine göre bakımından Sivas Belediyesi sorumludur. Kalenin eteğindeki alanın bir bölümü III. derece arkeolojik sit alanıdır.",
+              "links": []
+            }
+          ]
+        },
+        "12": {
+          "num": "12",
+          "title": "Eserin Özgün ve Dikkat Çekici Özellikleri",
+          "text": "Topraktepe, Roma ve Orta Çağ’da kale olarak kullanılan doğal bir tepe yerleşmesidir. Ömer Demirel’in araştırmasında kale ve surlardan kazılarda çıkarılan büyük taşların ve bazı eski yapıların temellerindeki sur taşlarının kaldığı belirtilmiştir.",
+          "paragraphs": [
+            {
+              "text": "Topraktepe, Roma ve Orta Çağ’da kale olarak kullanılan doğal bir tepe yerleşmesidir. Ömer Demirel’in araştırmasında kale ve surlardan kazılarda çıkarılan büyük taşların ve bazı eski yapıların temellerindeki sur taşlarının kaldığı belirtilmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "13": {
+          "num": "13",
+          "title": "Kaynakça ve Tarihsel Kanıtlar",
+          "text": "Üç araştırma belgesindeki Sivas Kalesi verileri, erişilebilen özgün kaynaklarla karşılaştırılmıştır. PDF sayfası, dosya görüntüleyicisindeki sırayı; basılı sayfa, yayının üzerindeki sayfa numarasını belirtir.\n\n1. Kültür ve Turizm Bakanlığı. Sivas Kalesi – Sivas. Türkiye Kültür Portalı. Güncelleme: 23 Ocak 2026.\n\nEser tanıtımı, adres, kazı ve şehir kapıları\n\n2. Kültür ve Turizm Bakanlığı. Sivas Kalesi (Topraktepe). Kültür Envanteri Anıt, envanter no. 58.00.0.0.2.\n\nGenel tanım ve tescil kaydı\n\n3. Geyikoğlu, H. (2018). Sivas’ın Maruz Kaldığı Saldırı ve İşgaller (1232–1402). Türkiyat Araştırmaları Enstitüsü Dergisi, 61, 243–268. DOI: 10.14222/Turkiyat3836.\n\nTam metin PDF; kullanılan basılı s. 247, 250, 256, 261–262\n\n4. Kılcı, G. ve Urak, Z. G. (2021). Sivas Geleneksel Konut Mimarisinin Özellikleri ve Korunma Sorunları. Mimarlık ve Yaşam, 6(2), 371–392. DOI: 10.26835/my.790194.\n\nTam metin PDF; kullanılan basılı s. 373, 375\n\n5. Demirel, Ö. (1998). Osmanlı Dönemi Sivas Şehri ve Esnaf Teşkilatı. Sivas. ISBN: 975-96450-1-7.\n\nKitabın web metni; “Sivas Kalesi” bölümü, basılı s. 17–19\n\n6. Uysal, B. (2024). Sivas İlinde Yapılan Arkeolojik Çalışmalar Hakkında Genel Bir Değerlendirme. CUJOSS, 48(1), 93–104.\n\nTam metin PDF; kullanılan basılı s. 96\n\n7. Demlikoğlu, U. (2014). Osmanlı Devleti’nin 18. Yüzyılda Bazı Şark Kalelerinde Bulundurduğu Harp Malzemeleri. Fırat Üniversitesi Sosyal Bilimler Dergisi, 24(2), 277–294.\n\nTam metin PDF; kullanılan basılı s. 288\n\n8. Özaydın, A. (1993). Dânişmend Gazi. TDV İslâm Ansiklopedisi.\n\nDânişmendnâme anlatısı; menkıbe niteliği belirtilmiştir.",
+          "paragraphs": [
+            {
+              "text": "Üç araştırma belgesindeki Sivas Kalesi verileri, erişilebilen özgün kaynaklarla karşılaştırılmıştır. PDF sayfası, dosya görüntüleyicisindeki sırayı; basılı sayfa, yayının üzerindeki sayfa numarasını belirtir.",
+              "links": []
+            },
+            {
+              "text": "1. Kültür ve Turizm Bakanlığı. Sivas Kalesi – Sivas. Türkiye Kültür Portalı. Güncelleme: 23 Ocak 2026.",
+              "links": []
+            },
+            {
+              "text": "Eser tanıtımı, adres, kazı ve şehir kapıları",
+              "links": [
+                {
+                  "text": "Eser tanıtımı, adres, kazı ve şehir kapıları",
+                  "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales",
+                  "relId": "rId11"
+                }
+              ]
+            },
+            {
+              "text": "2. Kültür ve Turizm Bakanlığı. Sivas Kalesi (Topraktepe). Kültür Envanteri Anıt, envanter no. 58.00.0.0.2.",
+              "links": []
+            },
+            {
+              "text": "Genel tanım ve tescil kaydı",
+              "links": [
+                {
+                  "text": "Genel tanım ve tescil kaydı",
+                  "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe",
+                  "relId": "rId12"
+                }
+              ]
+            },
+            {
+              "text": "3. Geyikoğlu, H. (2018). Sivas’ın Maruz Kaldığı Saldırı ve İşgaller (1232–1402). Türkiyat Araştırmaları Enstitüsü Dergisi, 61, 243–268. DOI: 10.14222/Turkiyat3836.",
+              "links": []
+            },
+            {
+              "text": "Tam metin PDF; kullanılan basılı s. 247, 250, 256, 261–262",
+              "links": [
+                {
+                  "text": "Tam metin PDF; kullanılan basılı s. 247, 250, 256, 261–262",
+                  "url": "https://dergipark.org.tr/tr/download/article-file/908427",
+                  "relId": "rId13"
+                }
+              ]
+            },
+            {
+              "text": "4. Kılcı, G. ve Urak, Z. G. (2021). Sivas Geleneksel Konut Mimarisinin Özellikleri ve Korunma Sorunları. Mimarlık ve Yaşam, 6(2), 371–392. DOI: 10.26835/my.790194.",
+              "links": []
+            },
+            {
+              "text": "Tam metin PDF; kullanılan basılı s. 373, 375",
+              "links": [
+                {
+                  "text": "Tam metin PDF; kullanılan basılı s. 373, 375",
+                  "url": "https://dergipark.org.tr/tr/download/article-file/1273112",
+                  "relId": "rId14"
+                }
+              ]
+            },
+            {
+              "text": "5. Demirel, Ö. (1998). Osmanlı Dönemi Sivas Şehri ve Esnaf Teşkilatı. Sivas. ISBN: 975-96450-1-7.",
+              "links": []
+            },
+            {
+              "text": "Kitabın web metni; “Sivas Kalesi” bölümü, basılı s. 17–19",
+              "links": [
+                {
+                  "text": "Kitabın web metni; “Sivas Kalesi” bölümü, basılı s. 17–19",
+                  "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+                  "relId": "rId15"
+                }
+              ]
+            },
+            {
+              "text": "6. Uysal, B. (2024). Sivas İlinde Yapılan Arkeolojik Çalışmalar Hakkında Genel Bir Değerlendirme. CUJOSS, 48(1), 93–104.",
+              "links": []
+            },
+            {
+              "text": "Tam metin PDF; kullanılan basılı s. 96",
+              "links": [
+                {
+                  "text": "Tam metin PDF; kullanılan basılı s. 96",
+                  "url": "https://dergipark.org.tr/en/download/article-file/3776210",
+                  "relId": "rId16"
+                }
+              ]
+            },
+            {
+              "text": "7. Demlikoğlu, U. (2014). Osmanlı Devleti’nin 18. Yüzyılda Bazı Şark Kalelerinde Bulundurduğu Harp Malzemeleri. Fırat Üniversitesi Sosyal Bilimler Dergisi, 24(2), 277–294.",
+              "links": []
+            },
+            {
+              "text": "Tam metin PDF; kullanılan basılı s. 288",
+              "links": [
+                {
+                  "text": "Tam metin PDF; kullanılan basılı s. 288",
+                  "url": "https://dergipark.org.tr/tr/download/article-file/157392",
+                  "relId": "rId17"
+                }
+              ]
+            },
+            {
+              "text": "8. Özaydın, A. (1993). Dânişmend Gazi. TDV İslâm Ansiklopedisi.",
+              "links": []
+            },
+            {
+              "text": "Dânişmendnâme anlatısı; menkıbe niteliği belirtilmiştir.",
+              "links": [
+                {
+                  "text": "Dânişmendnâme anlatısı; menkıbe niteliği belirtilmiştir.",
+                  "url": "https://islamansiklopedisi.org.tr/danismend-gazi",
+                  "relId": "rId18"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "ogrenciIcerigi": {
+      "bolum1_taniyalim": {
+        "baslik": "Eseri Tanıyalım",
+        "metin": "Sivas Kalesi, Topraktepe, Yukarı Kale ve Kale-i Cedid (Yeni Kale) adlarıyla da bilinmektedir. Roma ve Bizans dönemlerinde var olduğu bilinmektedir. Anadolu Selçuklu ve Osmanlı dönemlerinde de kullanılmıştır. Kalenin ilk yapım tarihi, ilk yaptıran kişi ve mimarı kesin olarak belirlenememiştir.\n\nAnadolu Selçuklu Sultanı I. Alaeddin Keykubad tarafından Moğol tehlikesine karşı şehir surları yeniden yaptırılmış ve güçlendirilmiştir. Ömer Demirel’in çalışmasında 1221 yılı, Hasan Geyikoğlu’nun araştırmasında ise inşanın tamamlanma tarihi olarak 1224 yılı belirtilmiştir. Bu tarihler kalenin ilk kuruluş tarihi değildir.\n\nSivas’ın Merkez ilçesinde, Kaleardı Mahallesi, 58070 Sivas adresinde bulunmaktadır. Topraktepe adı verilen doğal kayalık tepe üzerinde yer almaktadır. Tarihî kaynaklara göre tepe, çevresindeki zeminden yaklaşık 40 metre yüksekliktedir."
+      },
+      "bolum2_mimari": {
+        "baslik": "Mimarisini Keşfedelim",
+        "metin": "Tarihî Sivas’ın savunma yapıları, Yukarı Kale, Aşağı Kale ve şehri çevreleyen dış surlardan oluşmuştur. Yukarı Kale’nin iki kapısı bulunduğu aktarılmıştır. Aşağı Kale ise günümüze ulaşmamıştır; medreselerin ve Kale Camii’nin bulunduğu bölgede yer almıştır.\n\nDış surların çevresi tarihî kaynaklarda 10.500 adım olarak belirtilmiştir. Şehrin dış surlarının beş veya yedi kapısı olduğu aktarılmıştır. Kayseri, Dolap, Tokmak, Cancun, Şalpur, Bağdat ve Tokat kapıları kaynaklarda geçen kapı adlarıdır. Bu kapıların tamamı aynı anda mevcut kabul edilmemelidir.\n\nŞehri çevreleyen surlar büyük kesme taşlarla inşa edilmiştir. Şehri korumak amacıyla surların çevresine su dolu hendekler yapılmıştır.\n\nMevcut araştırma belgelerinde kalenin özgün süslemelerine ilişkin doğrulanabilir ayrıntılı bilgi bulunmamaktadır."
+      },
+      "bolum3_gecmis": {
+        "baslik": "Geçmişe Yolculuk",
+        "metin": "Şehrin savunulması amacıyla kullanılmıştır. Yukarı Kale’de geçmişte yiyecek deposu, su sarnıcı, askerî malzeme deposu ve cami bulunmuştur. 25 Aralık 1749 tarihli Osmanlı kayıtlarında kalede askerî malzemelerin bulunduğu belirtilmiştir. 2021 tarihli araştırmada kalenin eteklerinde Kale Projesi kapsamında inşaat çalışmaları yapıldığı kaydedilmiştir.\n\nDânişmendnâme’de Dânişmend Gazi’nin harap durumdaki Sivas Kalesi’ni onarttığı ve seferlerde merkez olarak kullandığı anlatılmıştır. Bu anlatı tarihî bir menkıbe niteliğindedir. 1243 yılındaki Kösedağ Savaşı sonrasında Moğollar tarafından şehir surlarının bir bölümü tahrip edilmiştir. 1400 yılında Timur’un Sivas’ı ele geçirmesi sırasında kale ve surlar büyük zarar görmüştür.\n\n1388 yılında Kadı Burhaneddin tarafından surlar ve kapılar onartılmış ve güçlendirilmiştir. 1418 yılında Osmanlı Sultanı Çelebi Mehmed döneminde Ak Bey tarafından kale onarılmıştır.\n\n1946 yılında Prof. Dr. Tahsin Özgüç tarafından Topraktepe’de arkeolojik kazılar yapılmıştır. Kazılarda Selçuklu döneminde inşa edilen ve Osmanlı döneminde de kullanılan yapı kalıntıları ortaya çıkarılmıştır. Buluntular, bölgede MÖ II. bin yılın başlarından itibaren yerleşim bulunduğunu göstermiştir. Bu tarih kalenin yapım tarihi değildir."
+      },
+      "bolum4_biliyorMuydun": {
+        "baslik": "Bunları Biliyor musun?",
+        "maddeler": [
+          "Topraktepe, Roma ve Orta Çağ’da kale olarak kullanılan doğal bir tepe yerleşmesidir. Ömer Demirel’in araştırmasında kale ve surlardan kazılarda çıkarılan büyük taşların ve bazı eski yapıların temellerindeki sur taşlarının kaldığı belirtilmiştir.",
+          "Sivas şehri Topraktepe çevresinde gelişmiştir. Kalenin ve surların savunma amacıyla kullanılması, şehrin yerleşim düzenini şekillendirmiştir."
+        ]
+      },
+      "bolum5_koruyalim": {
+        "baslik": "Mirasımızı Koruyalım",
+        "metin": "Topraktepe, 28 Şubat 1992 tarihinde 1765 sayılı kararla tescil edilmiştir. Resmî kültür envanterine göre bakımından Sivas Belediyesi sorumludur. Kalenin eteğindeki alanın bir bölümü III. derece arkeolojik sit alanıdır."
+      }
+    },
+    "kisaTanitim": "Sivas Kalesi, Topraktepe, Yukarı Kale ve Kale-i Cedid (Yeni Kale) adlarıyla da bilinmektedir. Roma ve Bizans dönemlerinde var olduğu bilinmektedir. Anadolu Selçuklu ve Osmanlı dönemlerinde de kullanılmıştır. Kalenin.",
+    "hizliKesif": {
+      "tanitim": "Sivas Kalesi, Topraktepe, Yukarı Kale ve Kale-i Cedid (Yeni Kale) adlarıyla da bilinmektedir. Roma ve Bizans dönemlerinde var olduğu bilinmektedir. Anadolu Selçuklu ve Osmanlı dönemlerinde de kullanılmıştır. Kalenin.",
+      "ucOzellik": [],
+      "ilgincBilgi": "Topraktepe, Roma ve Orta Çağ’da kale olarak kullanılan doğal bir tepe yerleşmesidir. Ömer Demirel’in araştırmasında kale ve surlardan kazılarda çıkarılan büyük taşların ve bazı eski yapıların temellerindeki sur taşlarının kaldığı belirtilmiştir.",
+      "gozlemGorevi": "",
+      "korumaMesaji": ""
+    },
+    "dikkatCekiciBilgiler": [
+      "Topraktepe, Roma ve Orta Çağ’da kale olarak kullanılan doğal bir tepe yerleşmesidir. Ömer Demirel’in araştırmasında kale ve surlardan kazılarda çıkarılan büyük taşların ve bazı eski yapıların temellerindeki sur taşlarının kaldığı belirtilmiştir."
+    ],
+    "kulturelMirasMesajlari": [],
+    "gozlemGorevleri": [],
+    "kesifEtkinlikleri": [],
+    "sorular": [],
+    "kaynakca": [
+      {
+        "kaynakNo": 1,
+        "kunye": "Kültür ve Turizm Bakanlığı. Sivas Kalesi – Sivas. Türkiye Kültür Portalı. Güncelleme: 23 Ocak 2026.",
+        "yazar": "",
+        "yil": "",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Eser tanıtımı, adres, kazı ve şehir kapıları",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales",
+            "relId": "rId11"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "02. Konum",
+            "bilgi": "Kaleardı, 58070 Sivas",
+            "bolumSayfa": "web metni",
+            "aramaIfadesi": "Adres",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "Dış surların kapı sayısı, adları ve değişiklikleri",
+            "bolumSayfa": "web metni",
+            "aramaIfadesi": "Kayseri Kapısı",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales"
+          },
+          {
+            "anaBaslik": "07. Kitabeler",
+            "bilgi": "Sivas Müzesi’nde korunan onarım kitabesi",
+            "bolumSayfa": "web metni",
+            "aramaIfadesi": "kale kitabesi",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales"
+          },
+          {
+            "anaBaslik": "10. Değişimler",
+            "bilgi": "MÖ II. bin başlarından itibaren yerleşim",
+            "bolumSayfa": "web metni",
+            "aramaIfadesi": "MÖ II. bin",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 2,
+        "kunye": "Kültür ve Turizm Bakanlığı. Sivas Kalesi (Topraktepe). Kültür Envanteri Anıt, envanter no. 58.00.0.0.2.",
+        "yazar": "Kültür ve Turizm Bakanlığı. Sivas Kalesi",
+        "yil": "",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Genel tanım ve tescil kaydı",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe",
+            "relId": "rId12"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "İlk yapım tarihi ve yapan bilgisi envanterde boş",
+            "bolumSayfa": "web metni",
+            "aramaIfadesi": "Yapım Tarihi",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe"
+          },
+          {
+            "anaBaslik": "02. Konum",
+            "bilgi": "Doğal kayalık tepe",
+            "bolumSayfa": "web metni",
+            "aramaIfadesi": "Doğal kayalık tepe",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe"
+          },
+          {
+            "anaBaslik": "11. Koruma",
+            "bilgi": "28.02.1992–1765 tescil kararı",
+            "bolumSayfa": "web metni",
+            "aramaIfadesi": "Tescil Kararı",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe"
+          },
+          {
+            "anaBaslik": "11. Koruma",
+            "bilgi": "Bakımdan sorumlu kurum",
+            "bolumSayfa": "web metni",
+            "aramaIfadesi": "Bakımından Sorumlu",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe"
+          },
+          {
+            "anaBaslik": "12. Özgün özellikler",
+            "bilgi": "Doğal tepe yerleşmesi ve kale kullanımı",
+            "bolumSayfa": "web metni",
+            "aramaIfadesi": "tepe yerleşmesidir",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 3,
+        "kunye": "Geyikoğlu, H. (2018). Sivas’ın Maruz Kaldığı Saldırı ve İşgaller (1232–1402). Türkiyat Araştırmaları Enstitüsü Dergisi, 61, 243–268. DOI: 10.14222/Turkiyat3836.",
+        "yazar": "Geyikoğlu, H",
+        "yil": "2018",
+        "url": "",
+        "pdfUrl": "https://dergipark.org.tr/tr/download/article-file/908427",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Tam metin PDF; kullanılan basılı s. 247, 250, 256, 261–262",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427",
+            "relId": "rId13"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "Roma-Bizans dönemindeki varlığı",
+            "bolumSayfa": "PDF s. 21 / basılı s. 261",
+            "aramaIfadesi": "Roma-Bizans",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=21"
+          },
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "I. Alaeddin Keykubad ve Moğol tehlikesi",
+            "bolumSayfa": "PDF s. 7 / basılı s. 247",
+            "aramaIfadesi": "Moğol tehlikesine karşı",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=7"
+          },
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "1224 yılında tamamlanma",
+            "bolumSayfa": "PDF s. 22 / basılı s. 262",
+            "aramaIfadesi": "621/1224",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=22"
+          },
+          {
+            "anaBaslik": "05. Malzeme ve teknik",
+            "bilgi": "Kesme taşlar ve su dolu hendekler",
+            "bolumSayfa": "PDF s. 22 / basılı s. 262",
+            "aramaIfadesi": "kesme taşlardan",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=22"
+          },
+          {
+            "anaBaslik": "07. Kitabeler",
+            "bilgi": "1418 tarihli iç kale onarım kitabesi",
+            "bolumSayfa": "PDF s. 22 / basılı s. 262",
+            "aramaIfadesi": "821/1418",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=22"
+          },
+          {
+            "anaBaslik": "08. Tarihsel olaylar",
+            "bilgi": "1243 sonrasında surların zarar görmesi",
+            "bolumSayfa": "PDF s. 10 / basılı s. 250",
+            "aramaIfadesi": "surların bir kısmını",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=10"
+          },
+          {
+            "anaBaslik": "08. Tarihsel olaylar",
+            "bilgi": "1400’de Timur’un Sivas’ı alması",
+            "bolumSayfa": "PDF s. 16 / basılı s. 256",
+            "aramaIfadesi": "Timur’un Sivas’ı Ele Geçirmesi",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=16"
+          },
+          {
+            "anaBaslik": "10. Değişimler",
+            "bilgi": "1388’de Kadı Burhaneddin’in onarımı",
+            "bolumSayfa": "PDF s. 22 / basılı s. 262",
+            "aramaIfadesi": "1388",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=22"
+          },
+          {
+            "anaBaslik": "10. Değişimler",
+            "bilgi": "1418’de Çelebi Mehmed ve Ak Bey",
+            "bolumSayfa": "PDF s. 21 / basılı s. 261",
+            "aramaIfadesi": "Ak Bey",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=21"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 4,
+        "kunye": "Kılcı, G. ve Urak, Z. G. (2021). Sivas Geleneksel Konut Mimarisinin Özellikleri ve Korunma Sorunları. Mimarlık ve Yaşam, 6(2), 371–392. DOI: 10.26835/my.790194.",
+        "yazar": "Kılcı, G. ve Urak, Z. G",
+        "yil": "2021",
+        "url": "",
+        "pdfUrl": "https://dergipark.org.tr/tr/download/article-file/1273112",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Tam metin PDF; kullanılan basılı s. 373, 375",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1273112",
+            "relId": "rId14"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "Topraktepe ve Yukarı Kale adı",
+            "bolumSayfa": "PDF s. 3 / basılı s. 373",
+            "aramaIfadesi": "Yukarı Kale",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1273112#page=3"
+          },
+          {
+            "anaBaslik": "03. Kullanım",
+            "bilgi": "2021 araştırmasında Kale Projesi çalışmaları",
+            "bolumSayfa": "PDF s. 5 / basılı s. 375",
+            "aramaIfadesi": "Sivas Kale Projesi",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1273112#page=5"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "Aşağı Kale’nin konumu ve günümüze ulaşmaması",
+            "bolumSayfa": "PDF s. 3 / basılı s. 373",
+            "aramaIfadesi": "Aşağı Kale",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1273112#page=3"
+          },
+          {
+            "anaBaslik": "09. Kültürel önem",
+            "bilgi": "Kale çevresinde kent gelişimi, savunmanın etkisi",
+            "bolumSayfa": "PDF s. 3 / basılı s. 373",
+            "aramaIfadesi": "Topraktepe (Sivas Kalesi)",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1273112#page=3"
+          },
+          {
+            "anaBaslik": "11. Koruma",
+            "bilgi": "Kale eteğinde III. derece arkeolojik sit",
+            "bolumSayfa": "PDF s. 5 / basılı s. 375",
+            "aramaIfadesi": "III. Derece",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1273112#page=5"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 5,
+        "kunye": "Demirel, Ö. (1998). Osmanlı Dönemi Sivas Şehri ve Esnaf Teşkilatı. Sivas. ISBN: 975-96450-1-7.",
+        "yazar": "Demirel, Ö",
+        "yil": "1998",
+        "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Kitabın web metni; “Sivas Kalesi” bölümü, basılı s. 17–19",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "relId": "rId15"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "Kale-i Cedid adı",
+            "bolumSayfa": "web metni / basılı s. 18",
+            "aramaIfadesi": "Kale-i Cedîd",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1"
+          },
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "1221 yılına ilişkin kayıt",
+            "bolumSayfa": "web metni / basılı s. 17",
+            "aramaIfadesi": "1221 tarihinde",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1"
+          },
+          {
+            "anaBaslik": "02. Konum",
+            "bilgi": "Yaklaşık 40 metre yükseklik",
+            "bolumSayfa": "web metni / basılı s. 18",
+            "aramaIfadesi": "40 metre",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1"
+          },
+          {
+            "anaBaslik": "03. Kullanım",
+            "bilgi": "Savunma; yiyecek, su ve askerî malzeme depoları, cami",
+            "bolumSayfa": "web metni / basılı s. 18",
+            "aramaIfadesi": "zahire anbarı",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "İki iç kale ve dış surlar",
+            "bolumSayfa": "web metni / basılı s. 17–18",
+            "aramaIfadesi": "iki iç kale",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "Yukarı Kale’nin iki kapısı",
+            "bolumSayfa": "web metni / basılı s. 18",
+            "aramaIfadesi": "İki kapısı",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "Dış surların 10.500 adım çevresi",
+            "bolumSayfa": "web metni / basılı s. 18",
+            "aramaIfadesi": "10500 adım",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1"
+          },
+          {
+            "anaBaslik": "07. Kitabeler",
+            "bilgi": "Kitabenin Topraktepe ile ilişkisi",
+            "bolumSayfa": "web metni / basılı s. 18",
+            "aramaIfadesi": "Kitabesinin 821",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1"
+          },
+          {
+            "anaBaslik": "08. Tarihsel olaylar",
+            "bilgi": "Timur istilasında sur ve hisarların zarar görmesi",
+            "bolumSayfa": "web metni / basılı s. 19",
+            "aramaIfadesi": "Timur istilâsı",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1"
+          },
+          {
+            "anaBaslik": "12. Özgün özellikler",
+            "bilgi": "Toprak altından çıkarılan taşlar ve temel kalıntıları",
+            "bolumSayfa": "web metni / basılı s. 19",
+            "aramaIfadesi": "blok sur taşlan",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 6,
+        "kunye": "Uysal, B. (2024). Sivas İlinde Yapılan Arkeolojik Çalışmalar Hakkında Genel Bir Değerlendirme. CUJOSS, 48(1), 93–104.",
+        "yazar": "Uysal, B",
+        "yil": "2024",
+        "url": "",
+        "pdfUrl": "https://dergipark.org.tr/en/download/article-file/3776210",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Tam metin PDF; kullanılan basılı s. 96",
+            "url": "https://dergipark.org.tr/en/download/article-file/3776210",
+            "relId": "rId16"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "Selçuklu ve Osmanlı dönemlerinde kullanım",
+            "bolumSayfa": "PDF s. 4 / basılı s. 96",
+            "aramaIfadesi": "Topraktepe",
+            "url": "https://dergipark.org.tr/en/download/article-file/3776210#page=4"
+          },
+          {
+            "anaBaslik": "10. Değişimler",
+            "bilgi": "1946 kazısı ve Selçuklu-Osmanlı kalıntıları",
+            "bolumSayfa": "PDF s. 4 / basılı s. 96",
+            "aramaIfadesi": "Tahsin Özgüç",
+            "url": "https://dergipark.org.tr/en/download/article-file/3776210#page=4"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 7,
+        "kunye": "Demlikoğlu, U. (2014). Osmanlı Devleti’nin 18. Yüzyılda Bazı Şark Kalelerinde Bulundurduğu Harp Malzemeleri. Fırat Üniversitesi Sosyal Bilimler Dergisi, 24(2), 277–294.",
+        "yazar": "Demlikoğlu, U",
+        "yil": "2014",
+        "url": "",
+        "pdfUrl": "https://dergipark.org.tr/tr/download/article-file/157392",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Tam metin PDF; kullanılan basılı s. 288",
+            "url": "https://dergipark.org.tr/tr/download/article-file/157392",
+            "relId": "rId17"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "03. Kullanım",
+            "bilgi": "1749 tarihli askerî malzeme kaydı",
+            "bolumSayfa": "PDF s. 12 / basılı s. 288",
+            "aramaIfadesi": "25 Aralık 1749",
+            "url": "https://dergipark.org.tr/tr/download/article-file/157392#page=12"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 8,
+        "kunye": "Özaydın, A. (1993). Dânişmend Gazi. TDV İslâm Ansiklopedisi.",
+        "yazar": "Özaydın, A",
+        "yil": "1993",
+        "url": "https://islamansiklopedisi.org.tr/danismend-gazi",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Dânişmendnâme anlatısı; menkıbe niteliği belirtilmiştir.",
+            "url": "https://islamansiklopedisi.org.tr/danismend-gazi",
+            "relId": "rId18"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "08. Tarihsel olaylar",
+            "bilgi": "Dânişmendnâme’deki kale onarımı anlatısı",
+            "bolumSayfa": "web metni",
+            "aramaIfadesi": "Sivas Kalesi",
+            "url": "https://islamansiklopedisi.org.tr/danismend-gazi"
+          }
+        ]
+      }
+    ],
+    "kaynakEslestirmeleri": [
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "Topraktepe ve Yukarı Kale adı",
+        "kaynakMetni": "Kaynak 4 • PDF s. 3 / basılı s. 373Ara: Yukarı Kale",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 4,
+            "bolumSayfa": "PDF s. 3 / basılı s. 373",
+            "sayfaNo": "3",
+            "pdfSayfaNo": "3",
+            "aramaIfadesi": "Yukarı Kale",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1273112#page=3",
+            "linkText": "Kaynak 4 • PDF s. 3 / basılı s. 373"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 4 • PDF s. 3 / basılı s. 373",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1273112#page=3",
+            "relId": "rId19"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "Kale-i Cedid adı",
+        "kaynakMetni": "Kaynak 5 • web metni / basılı s. 18Ara: Kale-i Cedîd",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "web metni / basılı s. 18",
+            "sayfaNo": "18",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Kale-i Cedîd",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "linkText": "Kaynak 5 • web metni / basılı s. 18"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 5 • web metni / basılı s. 18",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "relId": "rId15"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "Roma-Bizans dönemindeki varlığı",
+        "kaynakMetni": "Kaynak 3 • PDF s. 21 / basılı s. 261Ara: Roma-Bizans",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 21 / basılı s. 261",
+            "sayfaNo": "21",
+            "pdfSayfaNo": "21",
+            "aramaIfadesi": "Roma-Bizans",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=21",
+            "linkText": "Kaynak 3 • PDF s. 21 / basılı s. 261"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 21 / basılı s. 261",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=21",
+            "relId": "rId20"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "Selçuklu ve Osmanlı dönemlerinde kullanım",
+        "kaynakMetni": "Kaynak 6 • PDF s. 4 / basılı s. 96Ara: Topraktepe",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 6,
+            "bolumSayfa": "PDF s. 4 / basılı s. 96",
+            "sayfaNo": "4",
+            "pdfSayfaNo": "4",
+            "aramaIfadesi": "Topraktepe",
+            "url": "https://dergipark.org.tr/en/download/article-file/3776210#page=4",
+            "linkText": "Kaynak 6 • PDF s. 4 / basılı s. 96"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 6 • PDF s. 4 / basılı s. 96",
+            "url": "https://dergipark.org.tr/en/download/article-file/3776210#page=4",
+            "relId": "rId21"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "İlk yapım tarihi ve yapan bilgisi envanterde boş",
+        "kaynakMetni": "Kaynak 2 • web metniAra: Yapım Tarihi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "web metni",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Yapım Tarihi",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe",
+            "linkText": "Kaynak 2 • web metni"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • web metni",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe",
+            "relId": "rId12"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "I. Alaeddin Keykubad ve Moğol tehlikesi",
+        "kaynakMetni": "Kaynak 3 • PDF s. 7 / basılı s. 247Ara: Moğol tehlikesine karşı",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 7 / basılı s. 247",
+            "sayfaNo": "7",
+            "pdfSayfaNo": "7",
+            "aramaIfadesi": "Moğol tehlikesine karşı",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=7",
+            "linkText": "Kaynak 3 • PDF s. 7 / basılı s. 247"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 7 / basılı s. 247",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=7",
+            "relId": "rId22"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "1221 yılına ilişkin kayıt",
+        "kaynakMetni": "Kaynak 5 • web metni / basılı s. 17Ara: 1221 tarihinde",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "web metni / basılı s. 17",
+            "sayfaNo": "17",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "1221 tarihinde",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "linkText": "Kaynak 5 • web metni / basılı s. 17"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 5 • web metni / basılı s. 17",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "relId": "rId15"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "1224 yılında tamamlanma",
+        "kaynakMetni": "Kaynak 3 • PDF s. 22 / basılı s. 262Ara: 621/1224",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 22 / basılı s. 262",
+            "sayfaNo": "22",
+            "pdfSayfaNo": "22",
+            "aramaIfadesi": "621/1224",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=22",
+            "linkText": "Kaynak 3 • PDF s. 22 / basılı s. 262"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 22 / basılı s. 262",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=22",
+            "relId": "rId23"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "02. Konum",
+        "bilgi": "Kaleardı, 58070 Sivas",
+        "kaynakMetni": "Kaynak 1 • web metniAra: Adres",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "web metni",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Adres",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales",
+            "linkText": "Kaynak 1 • web metni"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • web metni",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales",
+            "relId": "rId11"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "02. Konum",
+        "bilgi": "Doğal kayalık tepe",
+        "kaynakMetni": "Kaynak 2 • web metniAra: Doğal kayalık tepe",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "web metni",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Doğal kayalık tepe",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe",
+            "linkText": "Kaynak 2 • web metni"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • web metni",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe",
+            "relId": "rId12"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "02. Konum",
+        "bilgi": "Yaklaşık 40 metre yükseklik",
+        "kaynakMetni": "Kaynak 5 • web metni / basılı s. 18Ara: 40 metre",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "web metni / basılı s. 18",
+            "sayfaNo": "18",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "40 metre",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "linkText": "Kaynak 5 • web metni / basılı s. 18"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 5 • web metni / basılı s. 18",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "relId": "rId15"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Kullanım",
+        "bilgi": "Savunma; yiyecek, su ve askerî malzeme depoları, cami",
+        "kaynakMetni": "Kaynak 5 • web metni / basılı s. 18Ara: zahire anbarı",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "web metni / basılı s. 18",
+            "sayfaNo": "18",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "zahire anbarı",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "linkText": "Kaynak 5 • web metni / basılı s. 18"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 5 • web metni / basılı s. 18",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "relId": "rId15"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Kullanım",
+        "bilgi": "1749 tarihli askerî malzeme kaydı",
+        "kaynakMetni": "Kaynak 7 • PDF s. 12 / basılı s. 288Ara: 25 Aralık 1749",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 7,
+            "bolumSayfa": "PDF s. 12 / basılı s. 288",
+            "sayfaNo": "12",
+            "pdfSayfaNo": "12",
+            "aramaIfadesi": "25 Aralık 1749",
+            "url": "https://dergipark.org.tr/tr/download/article-file/157392#page=12",
+            "linkText": "Kaynak 7 • PDF s. 12 / basılı s. 288"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 7 • PDF s. 12 / basılı s. 288",
+            "url": "https://dergipark.org.tr/tr/download/article-file/157392#page=12",
+            "relId": "rId24"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "03. Kullanım",
+        "bilgi": "2021 araştırmasında Kale Projesi çalışmaları",
+        "kaynakMetni": "Kaynak 4 • PDF s. 5 / basılı s. 375Ara: Sivas Kale Projesi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 4,
+            "bolumSayfa": "PDF s. 5 / basılı s. 375",
+            "sayfaNo": "5",
+            "pdfSayfaNo": "5",
+            "aramaIfadesi": "Sivas Kale Projesi",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1273112#page=5",
+            "linkText": "Kaynak 4 • PDF s. 5 / basılı s. 375"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 4 • PDF s. 5 / basılı s. 375",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1273112#page=5",
+            "relId": "rId25"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "İki iç kale ve dış surlar",
+        "kaynakMetni": "Kaynak 5 • web metni / basılı s. 17–18Ara: iki iç kale",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "web metni / basılı s. 17–18",
+            "sayfaNo": "17–18",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "iki iç kale",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "linkText": "Kaynak 5 • web metni / basılı s. 17–18"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 5 • web metni / basılı s. 17–18",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "relId": "rId15"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "Yukarı Kale’nin iki kapısı",
+        "kaynakMetni": "Kaynak 5 • web metni / basılı s. 18Ara: İki kapısı",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "web metni / basılı s. 18",
+            "sayfaNo": "18",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "İki kapısı",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "linkText": "Kaynak 5 • web metni / basılı s. 18"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 5 • web metni / basılı s. 18",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "relId": "rId15"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "Aşağı Kale’nin konumu ve günümüze ulaşmaması",
+        "kaynakMetni": "Kaynak 4 • PDF s. 3 / basılı s. 373Ara: Aşağı Kale",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 4,
+            "bolumSayfa": "PDF s. 3 / basılı s. 373",
+            "sayfaNo": "3",
+            "pdfSayfaNo": "3",
+            "aramaIfadesi": "Aşağı Kale",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1273112#page=3",
+            "linkText": "Kaynak 4 • PDF s. 3 / basılı s. 373"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 4 • PDF s. 3 / basılı s. 373",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1273112#page=3",
+            "relId": "rId19"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "Dış surların 10.500 adım çevresi",
+        "kaynakMetni": "Kaynak 5 • web metni / basılı s. 18Ara: 10500 adım",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "web metni / basılı s. 18",
+            "sayfaNo": "18",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "10500 adım",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "linkText": "Kaynak 5 • web metni / basılı s. 18"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 5 • web metni / basılı s. 18",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "relId": "rId15"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "Dış surların kapı sayısı, adları ve değişiklikleri",
+        "kaynakMetni": "Kaynak 1 • web metniAra: Kayseri Kapısı",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "web metni",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Kayseri Kapısı",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales",
+            "linkText": "Kaynak 1 • web metni"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • web metni",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales",
+            "relId": "rId11"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "05. Malzeme ve teknik",
+        "bilgi": "Kesme taşlar ve su dolu hendekler",
+        "kaynakMetni": "Kaynak 3 • PDF s. 22 / basılı s. 262Ara: kesme taşlardan",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 22 / basılı s. 262",
+            "sayfaNo": "22",
+            "pdfSayfaNo": "22",
+            "aramaIfadesi": "kesme taşlardan",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=22",
+            "linkText": "Kaynak 3 • PDF s. 22 / basılı s. 262"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 22 / basılı s. 262",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=22",
+            "relId": "rId23"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "07. Kitabeler",
+        "bilgi": "1418 tarihli iç kale onarım kitabesi",
+        "kaynakMetni": "Kaynak 3 • PDF s. 22 / basılı s. 262Ara: 821/1418",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 22 / basılı s. 262",
+            "sayfaNo": "22",
+            "pdfSayfaNo": "22",
+            "aramaIfadesi": "821/1418",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=22",
+            "linkText": "Kaynak 3 • PDF s. 22 / basılı s. 262"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 22 / basılı s. 262",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=22",
+            "relId": "rId23"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "07. Kitabeler",
+        "bilgi": "Kitabenin Topraktepe ile ilişkisi",
+        "kaynakMetni": "Kaynak 5 • web metni / basılı s. 18Ara: Kitabesinin 821",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "web metni / basılı s. 18",
+            "sayfaNo": "18",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Kitabesinin 821",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "linkText": "Kaynak 5 • web metni / basılı s. 18"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 5 • web metni / basılı s. 18",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "relId": "rId15"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "07. Kitabeler",
+        "bilgi": "Sivas Müzesi’nde korunan onarım kitabesi",
+        "kaynakMetni": "Kaynak 1 • web metniAra: kale kitabesi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "web metni",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "kale kitabesi",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales",
+            "linkText": "Kaynak 1 • web metni"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • web metni",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales",
+            "relId": "rId11"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "08. Tarihsel olaylar",
+        "bilgi": "Dânişmendnâme’deki kale onarımı anlatısı",
+        "kaynakMetni": "Kaynak 8 • web metniAra: Sivas Kalesi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 8,
+            "bolumSayfa": "web metni",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Sivas Kalesi",
+            "url": "https://islamansiklopedisi.org.tr/danismend-gazi",
+            "linkText": "Kaynak 8 • web metni"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 8 • web metni",
+            "url": "https://islamansiklopedisi.org.tr/danismend-gazi",
+            "relId": "rId18"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "08. Tarihsel olaylar",
+        "bilgi": "1243 sonrasında surların zarar görmesi",
+        "kaynakMetni": "Kaynak 3 • PDF s. 10 / basılı s. 250Ara: surların bir kısmını",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 10 / basılı s. 250",
+            "sayfaNo": "10",
+            "pdfSayfaNo": "10",
+            "aramaIfadesi": "surların bir kısmını",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=10",
+            "linkText": "Kaynak 3 • PDF s. 10 / basılı s. 250"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 10 / basılı s. 250",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=10",
+            "relId": "rId26"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "08. Tarihsel olaylar",
+        "bilgi": "1400’de Timur’un Sivas’ı alması",
+        "kaynakMetni": "Kaynak 3 • PDF s. 16 / basılı s. 256Ara: Timur’un Sivas’ı Ele Geçirmesi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 16 / basılı s. 256",
+            "sayfaNo": "16",
+            "pdfSayfaNo": "16",
+            "aramaIfadesi": "Timur’un Sivas’ı Ele Geçirmesi",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=16",
+            "linkText": "Kaynak 3 • PDF s. 16 / basılı s. 256"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 16 / basılı s. 256",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=16",
+            "relId": "rId27"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "08. Tarihsel olaylar",
+        "bilgi": "Timur istilasında sur ve hisarların zarar görmesi",
+        "kaynakMetni": "Kaynak 5 • web metni / basılı s. 19Ara: Timur istilâsı",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "web metni / basılı s. 19",
+            "sayfaNo": "19",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Timur istilâsı",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "linkText": "Kaynak 5 • web metni / basılı s. 19"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 5 • web metni / basılı s. 19",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "relId": "rId15"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "09. Kültürel önem",
+        "bilgi": "Kale çevresinde kent gelişimi, savunmanın etkisi",
+        "kaynakMetni": "Kaynak 4 • PDF s. 3 / basılı s. 373Ara: Topraktepe (Sivas Kalesi)",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 4,
+            "bolumSayfa": "PDF s. 3 / basılı s. 373",
+            "sayfaNo": "3",
+            "pdfSayfaNo": "3",
+            "aramaIfadesi": "Topraktepe (Sivas Kalesi)",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1273112#page=3",
+            "linkText": "Kaynak 4 • PDF s. 3 / basılı s. 373"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 4 • PDF s. 3 / basılı s. 373",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1273112#page=3",
+            "relId": "rId19"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Değişimler",
+        "bilgi": "1388’de Kadı Burhaneddin’in onarımı",
+        "kaynakMetni": "Kaynak 3 • PDF s. 22 / basılı s. 262Ara: 1388",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 22 / basılı s. 262",
+            "sayfaNo": "22",
+            "pdfSayfaNo": "22",
+            "aramaIfadesi": "1388",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=22",
+            "linkText": "Kaynak 3 • PDF s. 22 / basılı s. 262"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 22 / basılı s. 262",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=22",
+            "relId": "rId23"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Değişimler",
+        "bilgi": "1418’de Çelebi Mehmed ve Ak Bey",
+        "kaynakMetni": "Kaynak 3 • PDF s. 21 / basılı s. 261Ara: Ak Bey",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 21 / basılı s. 261",
+            "sayfaNo": "21",
+            "pdfSayfaNo": "21",
+            "aramaIfadesi": "Ak Bey",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=21",
+            "linkText": "Kaynak 3 • PDF s. 21 / basılı s. 261"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 21 / basılı s. 261",
+            "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=21",
+            "relId": "rId20"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Değişimler",
+        "bilgi": "1946 kazısı ve Selçuklu-Osmanlı kalıntıları",
+        "kaynakMetni": "Kaynak 6 • PDF s. 4 / basılı s. 96Ara: Tahsin Özgüç",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 6,
+            "bolumSayfa": "PDF s. 4 / basılı s. 96",
+            "sayfaNo": "4",
+            "pdfSayfaNo": "4",
+            "aramaIfadesi": "Tahsin Özgüç",
+            "url": "https://dergipark.org.tr/en/download/article-file/3776210#page=4",
+            "linkText": "Kaynak 6 • PDF s. 4 / basılı s. 96"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 6 • PDF s. 4 / basılı s. 96",
+            "url": "https://dergipark.org.tr/en/download/article-file/3776210#page=4",
+            "relId": "rId21"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Değişimler",
+        "bilgi": "MÖ II. bin başlarından itibaren yerleşim",
+        "kaynakMetni": "Kaynak 1 • web metniAra: MÖ II. bin",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "web metni",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "MÖ II. bin",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales",
+            "linkText": "Kaynak 1 • web metni"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • web metni",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales",
+            "relId": "rId11"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "11. Koruma",
+        "bilgi": "28.02.1992–1765 tescil kararı",
+        "kaynakMetni": "Kaynak 2 • web metniAra: Tescil Kararı",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "web metni",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Tescil Kararı",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe",
+            "linkText": "Kaynak 2 • web metni"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • web metni",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe",
+            "relId": "rId12"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "11. Koruma",
+        "bilgi": "Bakımdan sorumlu kurum",
+        "kaynakMetni": "Kaynak 2 • web metniAra: Bakımından Sorumlu",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "web metni",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Bakımından Sorumlu",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe",
+            "linkText": "Kaynak 2 • web metni"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • web metni",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe",
+            "relId": "rId12"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "11. Koruma",
+        "bilgi": "Kale eteğinde III. derece arkeolojik sit",
+        "kaynakMetni": "Kaynak 4 • PDF s. 5 / basılı s. 375Ara: III. Derece",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 4,
+            "bolumSayfa": "PDF s. 5 / basılı s. 375",
+            "sayfaNo": "5",
+            "pdfSayfaNo": "5",
+            "aramaIfadesi": "III. Derece",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1273112#page=5",
+            "linkText": "Kaynak 4 • PDF s. 5 / basılı s. 375"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 4 • PDF s. 5 / basılı s. 375",
+            "url": "https://dergipark.org.tr/tr/download/article-file/1273112#page=5",
+            "relId": "rId25"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "12. Özgün özellikler",
+        "bilgi": "Doğal tepe yerleşmesi ve kale kullanımı",
+        "kaynakMetni": "Kaynak 2 • web metniAra: tepe yerleşmesidir",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "web metni",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "tepe yerleşmesidir",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe",
+            "linkText": "Kaynak 2 • web metni"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • web metni",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe",
+            "relId": "rId12"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "12. Özgün özellikler",
+        "bilgi": "Toprak altından çıkarılan taşlar ve temel kalıntıları",
+        "kaynakMetni": "Kaynak 5 • web metni / basılı s. 19Ara: blok sur taşlan",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "web metni / basılı s. 19",
+            "sayfaNo": "19",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "blok sur taşlan",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "linkText": "Kaynak 5 • web metni / basılı s. 19"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 5 • web metni / basılı s. 19",
+            "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+            "relId": "rId15"
+          }
+        ]
+      }
+    ],
+    "kaynakKontrolNotlari": [
+      {
+        "text": "Öğrenci raporundaki MÖ II. bin yapım yılı ve I. Alaeddin Keykubad’ın ilk yaptıran olduğu bilgileri kaynaklarla karşılaştırılarak düzeltilmiştir. Dış surlara ve Aşağı Kale’ye ait ölçüler Yukarı Kale’ye aktarılmamıştır. Demirel’in kitabı web metninden incelenmiştir; PDF sayfası doğrulanmamıştır. 1418 tarihli kitabe ile Kültür Portalı’nda Keykubad onarımına bağlanan kitabenin aynı olup olmadığı kesinleşmemiştir.",
+        "links": []
+      },
+      {
+        "text": "Karatepe, Dönmez, Sarıkaya ve Akça tezlerinin ilgili tam metinlerine ulaşılamadığı için yalnızca bu tezlerde yer alan ayrıntılar kullanılmamıştır. II. derece sit alanı sınırı, özgün süslemeler, kesin ilk inşa tarihi ve UNESCO statüsü doğrulanamamıştır. Belediye Kale Projesi sayfasının tam metni açılmamış, 2028 hedefi yalnızca arama dizininde görülmüştür; bu nedenle güncel tamamlanma durumu belirtilmemiştir.",
+        "links": []
+      },
+      {
+        "text": "Karatepe tez kaydı • Akça tez kaydı • Belediye Kale Projesi",
+        "links": [
+          {
+            "text": "Karatepe tez kaydı",
+            "url": "https://tezara.org/theses/774436",
+            "relId": "rId28"
+          },
+          {
+            "text": "Akça tez kaydı",
+            "url": "https://open.metu.edu.tr/handle/11511/101855",
+            "relId": "rId29"
+          },
+          {
+            "text": "Belediye Kale Projesi",
+            "url": "https://www.sivas.bel.tr/proje/kale-projesi",
+            "relId": "rId30"
+          }
+        ]
+      }
+    ],
+    "tumBaglantilar": [
+      {
+        "text": "Eser tanıtımı, adres, kazı ve şehir kapıları",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales",
+        "relId": "rId11"
+      },
+      {
+        "text": "Genel tanım ve tescil kaydı",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe",
+        "relId": "rId12"
+      },
+      {
+        "text": "Tam metin PDF; kullanılan basılı s. 247, 250, 256, 261–262",
+        "url": "https://dergipark.org.tr/tr/download/article-file/908427",
+        "relId": "rId13"
+      },
+      {
+        "text": "Tam metin PDF; kullanılan basılı s. 373, 375",
+        "url": "https://dergipark.org.tr/tr/download/article-file/1273112",
+        "relId": "rId14"
+      },
+      {
+        "text": "Kitabın web metni; “Sivas Kalesi” bölümü, basılı s. 17–19",
+        "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+        "relId": "rId15"
+      },
+      {
+        "text": "Tam metin PDF; kullanılan basılı s. 96",
+        "url": "https://dergipark.org.tr/en/download/article-file/3776210",
+        "relId": "rId16"
+      },
+      {
+        "text": "Tam metin PDF; kullanılan basılı s. 288",
+        "url": "https://dergipark.org.tr/tr/download/article-file/157392",
+        "relId": "rId17"
+      },
+      {
+        "text": "Dânişmendnâme anlatısı; menkıbe niteliği belirtilmiştir.",
+        "url": "https://islamansiklopedisi.org.tr/danismend-gazi",
+        "relId": "rId18"
+      },
+      {
+        "text": "Kaynak 4 • PDF s. 3 / basılı s. 373",
+        "url": "https://dergipark.org.tr/tr/download/article-file/1273112#page=3",
+        "relId": "rId19"
+      },
+      {
+        "text": "Kaynak 5 • web metni / basılı s. 18",
+        "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+        "relId": "rId15"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 21 / basılı s. 261",
+        "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=21",
+        "relId": "rId20"
+      },
+      {
+        "text": "Kaynak 6 • PDF s. 4 / basılı s. 96",
+        "url": "https://dergipark.org.tr/en/download/article-file/3776210#page=4",
+        "relId": "rId21"
+      },
+      {
+        "text": "Kaynak 2 • web metni",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe",
+        "relId": "rId12"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 7 / basılı s. 247",
+        "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=7",
+        "relId": "rId22"
+      },
+      {
+        "text": "Kaynak 5 • web metni / basılı s. 17",
+        "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+        "relId": "rId15"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 22 / basılı s. 262",
+        "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=22",
+        "relId": "rId23"
+      },
+      {
+        "text": "Kaynak 1 • web metni",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales",
+        "relId": "rId11"
+      },
+      {
+        "text": "Kaynak 2 • web metni",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe",
+        "relId": "rId12"
+      },
+      {
+        "text": "Kaynak 5 • web metni / basılı s. 18",
+        "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+        "relId": "rId15"
+      },
+      {
+        "text": "Kaynak 5 • web metni / basılı s. 18",
+        "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+        "relId": "rId15"
+      },
+      {
+        "text": "Kaynak 7 • PDF s. 12 / basılı s. 288",
+        "url": "https://dergipark.org.tr/tr/download/article-file/157392#page=12",
+        "relId": "rId24"
+      },
+      {
+        "text": "Kaynak 4 • PDF s. 5 / basılı s. 375",
+        "url": "https://dergipark.org.tr/tr/download/article-file/1273112#page=5",
+        "relId": "rId25"
+      },
+      {
+        "text": "Kaynak 5 • web metni / basılı s. 17–18",
+        "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+        "relId": "rId15"
+      },
+      {
+        "text": "Kaynak 5 • web metni / basılı s. 18",
+        "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+        "relId": "rId15"
+      },
+      {
+        "text": "Kaynak 4 • PDF s. 3 / basılı s. 373",
+        "url": "https://dergipark.org.tr/tr/download/article-file/1273112#page=3",
+        "relId": "rId19"
+      },
+      {
+        "text": "Kaynak 5 • web metni / basılı s. 18",
+        "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+        "relId": "rId15"
+      },
+      {
+        "text": "Kaynak 1 • web metni",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales",
+        "relId": "rId11"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 22 / basılı s. 262",
+        "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=22",
+        "relId": "rId23"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 22 / basılı s. 262",
+        "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=22",
+        "relId": "rId23"
+      },
+      {
+        "text": "Kaynak 5 • web metni / basılı s. 18",
+        "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+        "relId": "rId15"
+      },
+      {
+        "text": "Kaynak 1 • web metni",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales",
+        "relId": "rId11"
+      },
+      {
+        "text": "Kaynak 8 • web metni",
+        "url": "https://islamansiklopedisi.org.tr/danismend-gazi",
+        "relId": "rId18"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 10 / basılı s. 250",
+        "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=10",
+        "relId": "rId26"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 16 / basılı s. 256",
+        "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=16",
+        "relId": "rId27"
+      },
+      {
+        "text": "Kaynak 5 • web metni / basılı s. 19",
+        "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+        "relId": "rId15"
+      },
+      {
+        "text": "Kaynak 4 • PDF s. 3 / basılı s. 373",
+        "url": "https://dergipark.org.tr/tr/download/article-file/1273112#page=3",
+        "relId": "rId19"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 22 / basılı s. 262",
+        "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=22",
+        "relId": "rId23"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 21 / basılı s. 261",
+        "url": "https://dergipark.org.tr/tr/download/article-file/908427#page=21",
+        "relId": "rId20"
+      },
+      {
+        "text": "Kaynak 6 • PDF s. 4 / basılı s. 96",
+        "url": "https://dergipark.org.tr/en/download/article-file/3776210#page=4",
+        "relId": "rId21"
+      },
+      {
+        "text": "Kaynak 1 • web metni",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales",
+        "relId": "rId11"
+      },
+      {
+        "text": "Kaynak 2 • web metni",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe",
+        "relId": "rId12"
+      },
+      {
+        "text": "Kaynak 2 • web metni",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe",
+        "relId": "rId12"
+      },
+      {
+        "text": "Kaynak 4 • PDF s. 5 / basılı s. 375",
+        "url": "https://dergipark.org.tr/tr/download/article-file/1273112#page=5",
+        "relId": "rId25"
+      },
+      {
+        "text": "Kaynak 2 • web metni",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe",
+        "relId": "rId12"
+      },
+      {
+        "text": "Kaynak 5 • web metni / basılı s. 19",
+        "url": "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+        "relId": "rId15"
+      },
+      {
+        "text": "Karatepe tez kaydı",
+        "url": "https://tezara.org/theses/774436",
+        "relId": "rId28"
+      },
+      {
+        "text": "Akça tez kaydı",
+        "url": "https://open.metu.edu.tr/handle/11511/101855",
+        "relId": "rId29"
+      },
+      {
+        "text": "Belediye Kale Projesi",
+        "url": "https://www.sivas.bel.tr/proje/kale-projesi",
+        "relId": "rId30"
+      }
+    ],
+    "benzersizUrller": [
+      "https://dergipark.org.tr/en/download/article-file/3776210",
+      "https://dergipark.org.tr/en/download/article-file/3776210#page=4",
+      "https://dergipark.org.tr/tr/download/article-file/1273112",
+      "https://dergipark.org.tr/tr/download/article-file/1273112#page=3",
+      "https://dergipark.org.tr/tr/download/article-file/1273112#page=5",
+      "https://dergipark.org.tr/tr/download/article-file/157392",
+      "https://dergipark.org.tr/tr/download/article-file/157392#page=12",
+      "https://dergipark.org.tr/tr/download/article-file/908427",
+      "https://dergipark.org.tr/tr/download/article-file/908427#page=10",
+      "https://dergipark.org.tr/tr/download/article-file/908427#page=16",
+      "https://dergipark.org.tr/tr/download/article-file/908427#page=21",
+      "https://dergipark.org.tr/tr/download/article-file/908427#page=22",
+      "https://dergipark.org.tr/tr/download/article-file/908427#page=7",
+      "https://islamansiklopedisi.org.tr/danismend-gazi",
+      "https://open.metu.edu.tr/handle/11511/101855",
+      "https://tezara.org/theses/774436",
+      "https://www.academia.edu/43524502/Osmanl%C4%B1_D%C3%B6nemi_Sivas_%C5%9Eehri_ve_Esnaf_Te%C5%9Fkilat%C4%B1",
+      "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/svas-kales",
+      "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/svas-kales-topraktepe",
+      "https://www.sivas.bel.tr/proje/kale-projesi"
+    ],
+    "kisaSesMetni": "",
+    "detayliSesMetni": "",
+    "kisaSesDosyasi": null,
+    "detayliSesDosyasi": null,
+    "kisaSesSuresi": null,
+    "detayliSesSuresi": null,
+    "sesUretimDurumu": "beklemede",
+    "modelBilgiNoktalari": [],
+    "kaynakDosyaAdi": "09_Sivas_Kalesi.docx",
+    "kaynakDosyaSurumu": 1,
+    "sonGuncellemeTarihi": "2027-01-02T14:39:17",
+    "icerikKontrolDurumu": "dogrulandi_dokuman_aktarildi_ses_bekliyor",
+    "notNote": "38 aktif eser / 10 kategori sınırı korunduğundan SIVAS_ALL_MONUMENTS ve harita duraklarına otomatik eklenmedi."
+  },
+  "egri-kopru": {
+    "id": "egri-kopru",
+    "eserNo": "09",
+    "belgeSiraNo": "10",
+    "eserAdi": "Eğri Köprü",
+    "belgeBasligi": "10. Eğri Köprü",
+    "alternatifAdlar": [
+      "Bağdat Köprüsü"
+    ],
+    "eserTuru": "Köprü",
+    "il": "Sivas",
+    "ilce": "Merkez",
+    "donem": "13. yüzyıl (Anadolu Selçuklu dönemi görüşü; Fügen İlter'in geç Osmanlı görüşü de aktarılmıştır)",
+    "yapimTarihi": "Kesin inşa tarihi belirlenememiştir (yapım kitabesi yoktur)",
+    "alternatifYapimTarihleri": [
+      "13. yüzyıl (Anadolu Selçuklu dönemi — TDV ve Muhammet Arslan)",
+      "Geç Osmanlı dönemi görüşü (Fügen İlter aktarımı)"
+    ],
+    "yaptiranlar": [],
+    "mimarlar": [],
+    "ustalar": [],
+    "merkeziVeriEslesmesi": true,
+    "kimlikKarti": {
+      "tamAd": "Eğri Köprü",
+      "alternatifAdlar": [
+        "Bağdat Köprüsü"
+      ],
+      "eserTuru": "Köprü",
+      "donem": "13. yüzyıl (Anadolu Selçuklu dönemi görüşü; Fügen İlter'in geç Osmanlı görüşü de aktarılmıştır)",
+      "yapimTarihiGorusleri": "Kesin inşa tarihi belirlenememiştir (yapım kitabesi yoktur)",
+      "yaptiranlar": "",
+      "mimar": "",
+      "ozgunMetin": "Eğri Köprü, Bağdat Köprüsü adıyla da bilinmektedir. Kızılırmak üzerinde inşa edilmiş tarihî bir taş köprüdür. Yapım kitabesi bulunmadığından kesin inşa tarihi belirlenememiştir. Mimari özelliklerinden hareketle Anadolu Selçuklu dönemine ait olduğu düşünülmektedir. TDV İslâm Ansiklopedisi’nde 13. yüzyıla tarihlendirilmiştir. Muhammet Arslan da köprünün namazgâhıyla birlikte 13. yüzyılda yapılmış olabileceğini belirtmiştir. Aynı araştırmada Fügen İlter’in geç Osmanlı dönemi görüşü de aktarılmıştır. İlk yaptıran kişi ve mimar kesinleştirilememiştir."
+    },
+    "konumBilgileri": {
+      "il": "Sivas",
+      "ilce": "Merkez",
+      "acikAdres": "Kardeşler Mahallesi, Kızılırmak üzerinde, eski Sivas-Malatya yolu (şehir merkezinin yaklaşık 3 km güneyi)",
+      "ozgunMetin": "Sivas’ın Merkez ilçesinde, Kardeşler Mahallesi’nde, Kızılırmak üzerinde bulunmaktadır. Eski Sivas-Malatya yolu üzerinde yer almaktadır. Akademik kaynaklarda şehir merkezinin yaklaşık 3 kilometre güneyinde olduğu belirtilmiştir."
+    },
+    "yapilisAmaci": {
+      "ozgunMetin": "Kızılırmak’ın iki yakası arasında ulaşım sağlamak amacıyla kullanılmıştır. Geçmişte İpek Yolu’nun geçişini sağlamış, daha sonra Sivas-Malatya güzergâhında ve şehir içi ulaşımda kullanılmıştır. 2018 tarihli araştırmada araç trafiği yerine yalnızca yaya geçişine açık olduğu belirtilmiştir. Köprü üzerinde yolcuların namaz kılabilmesi için bir namazgâh da bulunmaktadır."
+    },
+    "mimariOzellikler": {
+      "ozgunMetin": "Köprü toplam 18 kemer açıklığından oluşmaktadır. Bir bölümünde 12, diğer bölümünde 6 kemer bulunmaktadır. İki bölüm yaklaşık 130 derecelik bir açıyla birleşmektedir. 2023 tarihli mimari araştırmada uzunluğu 173,20 metre, genişliği 4,60 metre olarak ölçülmüş; kemerleri sivri biçimli olarak tanımlanmıştır. 2018 tarihli araştırmada ise 179,60 metre uzunluk, 4,55 metre genişlik ve yuvarlak kemer tanımı verilmiştir. Bu araştırmada en büyük kemer açıklığı 7,70 metre olarak aktarılmıştır. Kültür Portalı’nda uzunluk 179 metre, genişlik 4,60 metre olarak belirtilmiştir.\n\nYapının iki bölümünün birleştiği yerde, yarım yuvarlak bir mihrap nişinden oluşan namazgâh bulunmaktadır. Köprünün geçiş yüzeyi taş döşemelidir ve iki yanında taş korkuluklar yer almaktadır."
+    },
+    "yapimMalzemeleri": {
+      "ozgunMetin": "Kesme taş kullanılarak inşa edilmiştir. 2023 tarihli araştırmaya göre suyun geldiği tarafta üçgen biçimli 17 selyaran, suyun aktığı tarafta ise 11 çörten bulunmaktadır. Selyaranlar, akıntının köprü ayaklarına etkisini azaltan çıkıntılardır. Çörtenler, biriken suyun dışarı akmasını sağlayan taş çıkıntılardır."
+    },
+    "sanatsalOzellikler": {
+      "ozgunMetin": "Köprünün yön değiştirdiği bölümde mukarnas adı verilen kademeli süslemeler bulunmaktadır. Doğu girişinden itibaren suyun geldiği taraftaki ikinci kemerin kilit taşında çarkıfelek motifi işlenmiştir. Tarih köşkünün dayandığı yuvarlak desteğin üst kısmına yakın yerde iki sıra taş süsleme bulunmaktadır."
+    },
+    "kitabeler": {
+      "ozgunMetin": "Köprünün yapım kitabesi bulunmamaktadır. Mevcut onarım kitabesi 46 × 83 santimetre boyutlarındadır. Kitabede Erzincanlı Mustafa Paşa’nın adı geçmektedir. Yazıt, Hicri 1217 (Miladi 1802) tarihli onarımı anlatmaktadır. 2001 yılındaki onarım sırasında Sivas Müzesi’nden getirilerek köprü üzerindeki namazgâh bölümüne yerleştirilmiştir."
+    },
+    "tarihselOlaylar": {
+      "ozgunMetin": "Evliya Çelebi, Seyahatnâme’de köprünün ortasındaki namazgâhtan söz etmiştir. Osmanlı döneminde III. Murad, Erzincanlı Mustafa Paşa, Sivas Valisi Halil Rıfat Paşa ve Kangal Ağası Abdurrahman Paşa köprünün onarım geçmişiyle ilişkilendirilmiştir."
+    },
+    "kulturelOnemi": {
+      "ozgunMetin": "Tarihî İpek Yolu üzerinde yer alması nedeniyle geçmişte ticaret yollarının ve bölgeler arasındaki ulaşımın bir parçası olmuştur. Üzerindeki namazgâh sayesinde ulaşımın yanı sıra ibadet amacıyla da kullanılmıştır."
+    },
+    "restorasyonlar": {
+      "ozgunMetin": "III. Murad dönemindeki onarım tarihi bazı araştırmalarda 1583, bazılarında 1585 olarak verilmiştir. 1802 yılında Erzincanlı Mustafa Paşa tarafından onartıldığı, kitabesinden ve akademik araştırmalardan anlaşılmaktadır. 19. yüzyılda Halil Rıfat Paşa’nın isteğiyle Kangal Ağası Abdurrahman Paşa tarafından yeniden onartılmıştır. 2001 yılında Karayolları Genel Müdürlüğü tarafından restorasyon yapılmıştır.\n\nBir araştırmada Halil Rıfat Paşa ve Abdurrahman Paşa’nın onarımı 1802 yılına bağlanmıştır. Ancak Sultan Murat Topçu’nun çalışmasında 1802 onarımı ile 19. yüzyıldaki onarım birbirinden ayrı tutulmuştur."
+    },
+    "korumaStatusu": {
+      "ozgunMetin": "Eğri Köprü, Sivas Kültür Varlıklarını Koruma Bölge Kurulu Müdürlüğünün resmî fotoğraf galerisinde yer almaktadır. Tescil tarihi ve karar numarası, özgün envanter kaydı bu incelemede açılamadığı için kesinleştirilememiştir."
+    },
+    "ozgunOzellikler": {
+      "ozgunMetin": "Köprünün eğri planının akıntının yapıya zarar vermesini azaltmak amacıyla oluşturulmuş olabileceği düşünülmektedir. Halk arasında köprüyü yapan çırağın, ustasına duyduğu saygı nedeniyle köprüyü eğri yaptığı da anlatılmaktadır. Bu anlatı bir rivayettir. 2025 yılında yayımlanan bilimsel bir çalışmada köprüden esinlenilerek yeni bir su akışı düzenleme yapısı tasarlanmıştır. Bu modern araştırma, köprünün ilk inşa amacını kesin olarak kanıtlamamaktadır."
+    },
+    "akademikIcerik": {
+      "baslik": "10. Eğri Köprü",
+      "bolumler": {
+        "01": {
+          "num": "01",
+          "title": "Eserin Kimlik Kartı",
+          "text": "Eğri Köprü, Bağdat Köprüsü adıyla da bilinmektedir. Kızılırmak üzerinde inşa edilmiş tarihî bir taş köprüdür. Yapım kitabesi bulunmadığından kesin inşa tarihi belirlenememiştir. Mimari özelliklerinden hareketle Anadolu Selçuklu dönemine ait olduğu düşünülmektedir. TDV İslâm Ansiklopedisi’nde 13. yüzyıla tarihlendirilmiştir. Muhammet Arslan da köprünün namazgâhıyla birlikte 13. yüzyılda yapılmış olabileceğini belirtmiştir. Aynı araştırmada Fügen İlter’in geç Osmanlı dönemi görüşü de aktarılmıştır. İlk yaptıran kişi ve mimar kesinleştirilememiştir.",
+          "paragraphs": [
+            {
+              "text": "Eğri Köprü, Bağdat Köprüsü adıyla da bilinmektedir. Kızılırmak üzerinde inşa edilmiş tarihî bir taş köprüdür. Yapım kitabesi bulunmadığından kesin inşa tarihi belirlenememiştir. Mimari özelliklerinden hareketle Anadolu Selçuklu dönemine ait olduğu düşünülmektedir. TDV İslâm Ansiklopedisi’nde 13. yüzyıla tarihlendirilmiştir. Muhammet Arslan da köprünün namazgâhıyla birlikte 13. yüzyılda yapılmış olabileceğini belirtmiştir. Aynı araştırmada Fügen İlter’in geç Osmanlı dönemi görüşü de aktarılmıştır. İlk yaptıran kişi ve mimar kesinleştirilememiştir.",
+              "links": []
+            }
+          ]
+        },
+        "02": {
+          "num": "02",
+          "title": "Konumu ve Coğrafi Bilgileri",
+          "text": "Sivas’ın Merkez ilçesinde, Kardeşler Mahallesi’nde, Kızılırmak üzerinde bulunmaktadır. Eski Sivas-Malatya yolu üzerinde yer almaktadır. Akademik kaynaklarda şehir merkezinin yaklaşık 3 kilometre güneyinde olduğu belirtilmiştir.",
+          "paragraphs": [
+            {
+              "text": "Sivas’ın Merkez ilçesinde, Kardeşler Mahallesi’nde, Kızılırmak üzerinde bulunmaktadır. Eski Sivas-Malatya yolu üzerinde yer almaktadır. Akademik kaynaklarda şehir merkezinin yaklaşık 3 kilometre güneyinde olduğu belirtilmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "03": {
+          "num": "03",
+          "title": "Yapılış Amacı ve Kullanımı",
+          "text": "Kızılırmak’ın iki yakası arasında ulaşım sağlamak amacıyla kullanılmıştır. Geçmişte İpek Yolu’nun geçişini sağlamış, daha sonra Sivas-Malatya güzergâhında ve şehir içi ulaşımda kullanılmıştır. 2018 tarihli araştırmada araç trafiği yerine yalnızca yaya geçişine açık olduğu belirtilmiştir. Köprü üzerinde yolcuların namaz kılabilmesi için bir namazgâh da bulunmaktadır.",
+          "paragraphs": [
+            {
+              "text": "Kızılırmak’ın iki yakası arasında ulaşım sağlamak amacıyla kullanılmıştır. Geçmişte İpek Yolu’nun geçişini sağlamış, daha sonra Sivas-Malatya güzergâhında ve şehir içi ulaşımda kullanılmıştır. 2018 tarihli araştırmada araç trafiği yerine yalnızca yaya geçişine açık olduğu belirtilmiştir. Köprü üzerinde yolcuların namaz kılabilmesi için bir namazgâh da bulunmaktadır.",
+              "links": []
+            }
+          ]
+        },
+        "04": {
+          "num": "04",
+          "title": "Mimari Özellikleri",
+          "text": "Köprü toplam 18 kemer açıklığından oluşmaktadır. Bir bölümünde 12, diğer bölümünde 6 kemer bulunmaktadır. İki bölüm yaklaşık 130 derecelik bir açıyla birleşmektedir. 2023 tarihli mimari araştırmada uzunluğu 173,20 metre, genişliği 4,60 metre olarak ölçülmüş; kemerleri sivri biçimli olarak tanımlanmıştır. 2018 tarihli araştırmada ise 179,60 metre uzunluk, 4,55 metre genişlik ve yuvarlak kemer tanımı verilmiştir. Bu araştırmada en büyük kemer açıklığı 7,70 metre olarak aktarılmıştır. Kültür Portalı’nda uzunluk 179 metre, genişlik 4,60 metre olarak belirtilmiştir.\n\nYapının iki bölümünün birleştiği yerde, yarım yuvarlak bir mihrap nişinden oluşan namazgâh bulunmaktadır. Köprünün geçiş yüzeyi taş döşemelidir ve iki yanında taş korkuluklar yer almaktadır.",
+          "paragraphs": [
+            {
+              "text": "Köprü toplam 18 kemer açıklığından oluşmaktadır. Bir bölümünde 12, diğer bölümünde 6 kemer bulunmaktadır. İki bölüm yaklaşık 130 derecelik bir açıyla birleşmektedir. 2023 tarihli mimari araştırmada uzunluğu 173,20 metre, genişliği 4,60 metre olarak ölçülmüş; kemerleri sivri biçimli olarak tanımlanmıştır. 2018 tarihli araştırmada ise 179,60 metre uzunluk, 4,55 metre genişlik ve yuvarlak kemer tanımı verilmiştir. Bu araştırmada en büyük kemer açıklığı 7,70 metre olarak aktarılmıştır. Kültür Portalı’nda uzunluk 179 metre, genişlik 4,60 metre olarak belirtilmiştir.",
+              "links": []
+            },
+            {
+              "text": "Yapının iki bölümünün birleştiği yerde, yarım yuvarlak bir mihrap nişinden oluşan namazgâh bulunmaktadır. Köprünün geçiş yüzeyi taş döşemelidir ve iki yanında taş korkuluklar yer almaktadır.",
+              "links": []
+            }
+          ]
+        },
+        "05": {
+          "num": "05",
+          "title": "Yapım Malzemeleri ve Teknikleri",
+          "text": "Kesme taş kullanılarak inşa edilmiştir. 2023 tarihli araştırmaya göre suyun geldiği tarafta üçgen biçimli 17 selyaran, suyun aktığı tarafta ise 11 çörten bulunmaktadır. Selyaranlar, akıntının köprü ayaklarına etkisini azaltan çıkıntılardır. Çörtenler, biriken suyun dışarı akmasını sağlayan taş çıkıntılardır.",
+          "paragraphs": [
+            {
+              "text": "Kesme taş kullanılarak inşa edilmiştir. 2023 tarihli araştırmaya göre suyun geldiği tarafta üçgen biçimli 17 selyaran, suyun aktığı tarafta ise 11 çörten bulunmaktadır. Selyaranlar, akıntının köprü ayaklarına etkisini azaltan çıkıntılardır. Çörtenler, biriken suyun dışarı akmasını sağlayan taş çıkıntılardır.",
+              "links": []
+            }
+          ]
+        },
+        "06": {
+          "num": "06",
+          "title": "Sanatsal Özellikleri ve Süslemeleri",
+          "text": "Köprünün yön değiştirdiği bölümde mukarnas adı verilen kademeli süslemeler bulunmaktadır. Doğu girişinden itibaren suyun geldiği taraftaki ikinci kemerin kilit taşında çarkıfelek motifi işlenmiştir. Tarih köşkünün dayandığı yuvarlak desteğin üst kısmına yakın yerde iki sıra taş süsleme bulunmaktadır.",
+          "paragraphs": [
+            {
+              "text": "Köprünün yön değiştirdiği bölümde mukarnas adı verilen kademeli süslemeler bulunmaktadır. Doğu girişinden itibaren suyun geldiği taraftaki ikinci kemerin kilit taşında çarkıfelek motifi işlenmiştir. Tarih köşkünün dayandığı yuvarlak desteğin üst kısmına yakın yerde iki sıra taş süsleme bulunmaktadır.",
+              "links": []
+            }
+          ]
+        },
+        "07": {
+          "num": "07",
+          "title": "Kitabeleri ve Tarihî Yazıtları",
+          "text": "Köprünün yapım kitabesi bulunmamaktadır. Mevcut onarım kitabesi 46 × 83 santimetre boyutlarındadır. Kitabede Erzincanlı Mustafa Paşa’nın adı geçmektedir. Yazıt, Hicri 1217 (Miladi 1802) tarihli onarımı anlatmaktadır. 2001 yılındaki onarım sırasında Sivas Müzesi’nden getirilerek köprü üzerindeki namazgâh bölümüne yerleştirilmiştir.",
+          "paragraphs": [
+            {
+              "text": "Köprünün yapım kitabesi bulunmamaktadır. Mevcut onarım kitabesi 46 × 83 santimetre boyutlarındadır. Kitabede Erzincanlı Mustafa Paşa’nın adı geçmektedir. Yazıt, Hicri 1217 (Miladi 1802) tarihli onarımı anlatmaktadır. 2001 yılındaki onarım sırasında Sivas Müzesi’nden getirilerek köprü üzerindeki namazgâh bölümüne yerleştirilmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "08": {
+          "num": "08",
+          "title": "Tarihsel Olaylar ve Kişiler",
+          "text": "Evliya Çelebi, Seyahatnâme’de köprünün ortasındaki namazgâhtan söz etmiştir. Osmanlı döneminde III. Murad, Erzincanlı Mustafa Paşa, Sivas Valisi Halil Rıfat Paşa ve Kangal Ağası Abdurrahman Paşa köprünün onarım geçmişiyle ilişkilendirilmiştir.",
+          "paragraphs": [
+            {
+              "text": "Evliya Çelebi, Seyahatnâme’de köprünün ortasındaki namazgâhtan söz etmiştir. Osmanlı döneminde III. Murad, Erzincanlı Mustafa Paşa, Sivas Valisi Halil Rıfat Paşa ve Kangal Ağası Abdurrahman Paşa köprünün onarım geçmişiyle ilişkilendirilmiştir.",
+              "links": []
+            }
+          ]
+        },
+        "09": {
+          "num": "09",
+          "title": "Toplumsal ve Kültürel Önemi",
+          "text": "Tarihî İpek Yolu üzerinde yer alması nedeniyle geçmişte ticaret yollarının ve bölgeler arasındaki ulaşımın bir parçası olmuştur. Üzerindeki namazgâh sayesinde ulaşımın yanı sıra ibadet amacıyla da kullanılmıştır.",
+          "paragraphs": [
+            {
+              "text": "Tarihî İpek Yolu üzerinde yer alması nedeniyle geçmişte ticaret yollarının ve bölgeler arasındaki ulaşımın bir parçası olmuştur. Üzerindeki namazgâh sayesinde ulaşımın yanı sıra ibadet amacıyla da kullanılmıştır.",
+              "links": []
+            }
+          ]
+        },
+        "10": {
+          "num": "10",
+          "title": "Tarihsel Değişimleri ve Restorasyonları",
+          "text": "III. Murad dönemindeki onarım tarihi bazı araştırmalarda 1583, bazılarında 1585 olarak verilmiştir. 1802 yılında Erzincanlı Mustafa Paşa tarafından onartıldığı, kitabesinden ve akademik araştırmalardan anlaşılmaktadır. 19. yüzyılda Halil Rıfat Paşa’nın isteğiyle Kangal Ağası Abdurrahman Paşa tarafından yeniden onartılmıştır. 2001 yılında Karayolları Genel Müdürlüğü tarafından restorasyon yapılmıştır.\n\nBir araştırmada Halil Rıfat Paşa ve Abdurrahman Paşa’nın onarımı 1802 yılına bağlanmıştır. Ancak Sultan Murat Topçu’nun çalışmasında 1802 onarımı ile 19. yüzyıldaki onarım birbirinden ayrı tutulmuştur.",
+          "paragraphs": [
+            {
+              "text": "III. Murad dönemindeki onarım tarihi bazı araştırmalarda 1583, bazılarında 1585 olarak verilmiştir. 1802 yılında Erzincanlı Mustafa Paşa tarafından onartıldığı, kitabesinden ve akademik araştırmalardan anlaşılmaktadır. 19. yüzyılda Halil Rıfat Paşa’nın isteğiyle Kangal Ağası Abdurrahman Paşa tarafından yeniden onartılmıştır. 2001 yılında Karayolları Genel Müdürlüğü tarafından restorasyon yapılmıştır.",
+              "links": []
+            },
+            {
+              "text": "Bir araştırmada Halil Rıfat Paşa ve Abdurrahman Paşa’nın onarımı 1802 yılına bağlanmıştır. Ancak Sultan Murat Topçu’nun çalışmasında 1802 onarımı ile 19. yüzyıldaki onarım birbirinden ayrı tutulmuştur.",
+              "links": []
+            }
+          ]
+        },
+        "11": {
+          "num": "11",
+          "title": "Kültürel Miras Statüsü ve Korunması",
+          "text": "Eğri Köprü, Sivas Kültür Varlıklarını Koruma Bölge Kurulu Müdürlüğünün resmî fotoğraf galerisinde yer almaktadır. Tescil tarihi ve karar numarası, özgün envanter kaydı bu incelemede açılamadığı için kesinleştirilememiştir.",
+          "paragraphs": [
+            {
+              "text": "Eğri Köprü, Sivas Kültür Varlıklarını Koruma Bölge Kurulu Müdürlüğünün resmî fotoğraf galerisinde yer almaktadır. Tescil tarihi ve karar numarası, özgün envanter kaydı bu incelemede açılamadığı için kesinleştirilememiştir.",
+              "links": []
+            }
+          ]
+        },
+        "12": {
+          "num": "12",
+          "title": "Eserin Özgün ve Dikkat Çekici Özellikleri",
+          "text": "Köprünün eğri planının akıntının yapıya zarar vermesini azaltmak amacıyla oluşturulmuş olabileceği düşünülmektedir. Halk arasında köprüyü yapan çırağın, ustasına duyduğu saygı nedeniyle köprüyü eğri yaptığı da anlatılmaktadır. Bu anlatı bir rivayettir. 2025 yılında yayımlanan bilimsel bir çalışmada köprüden esinlenilerek yeni bir su akışı düzenleme yapısı tasarlanmıştır. Bu modern araştırma, köprünün ilk inşa amacını kesin olarak kanıtlamamaktadır.",
+          "paragraphs": [
+            {
+              "text": "Köprünün eğri planının akıntının yapıya zarar vermesini azaltmak amacıyla oluşturulmuş olabileceği düşünülmektedir. Halk arasında köprüyü yapan çırağın, ustasına duyduğu saygı nedeniyle köprüyü eğri yaptığı da anlatılmaktadır. Bu anlatı bir rivayettir. 2025 yılında yayımlanan bilimsel bir çalışmada köprüden esinlenilerek yeni bir su akışı düzenleme yapısı tasarlanmıştır. Bu modern araştırma, köprünün ilk inşa amacını kesin olarak kanıtlamamaktadır.",
+              "links": []
+            }
+          ]
+        },
+        "13": {
+          "num": "13",
+          "title": "Kaynakça ve Tarihsel Kanıtlar",
+          "text": "Üç araştırma belgesindeki Eğri Köprü verileri, erişilebilen özgün kaynaklarla karşılaştırılmıştır. PDF sayfası, dosya görüntüleyicisindeki sırayı; basılı sayfa, yayının üzerindeki sayfa numarasını belirtir.\n\n1. Kültür ve Turizm Bakanlığı. Eğri Köprü – Sivas. Türkiye Kültür Portalı. Güncelleme: 20 Ocak 2026. Kaynak: Sivas Valiliği, Bir Şehirden Daha Fazlası Sivas (2021).\n\nEser tanıtımı ve adlandırma\n\n2. Şahankaya Polat, E. (2023). Tarihi Sivas Köprüleri. Palmet Dergisi, 4, 130–150.\n\nTam metin PDF; basılı s. 139–140\n\n3. Arslan, M. (2020). Anadolu Selçuklu Namazgâhları. Türkiyat Araştırmaları Enstitüsü Dergisi, 68, 281–311. DOI: 10.14222/Turkiyat4355.\n\nTam metin PDF; basılı s. 297–298\n\n4. Akbulut Özpay, G. ve Ünsal, Ö. (2018). Yukarı Kızılırmak Kültür ve Doğa Yolu I. Etap (Sivas-Zara). Atatürk Üniversitesi Sosyal Bilimler Enstitüsü Dergisi, 22 (Özel Sayı), 2173–2193.\n\nTam metin PDF; basılı s. 2187\n\n5. Topçu, S. M. (2019). Halil Rıfat Paşa’nın Sivas-Hasan Çelebi Yol Güzergâhı Üzerindeki Bayındırlık Faaliyetleri. Akdeniz Sanat, 13 (23, özel ek sayı), 769–780.\n\nTam metin PDF; basılı s. 773, dipnot 1\n\n6. TDV İslâm Ansiklopedisi. Köprü maddesi. Anadolu Selçuklu köprüleri bölümü.\n\nSivas Eğriköprü tarihlendirmesi\n\n7. Sivas Kültür Varlıklarını Koruma Bölge Kurulu Müdürlüğü. Eğri Köprü. Fotoğraf galerisi.\n\nResmî fotoğraf kaydı; tescil kararı içermemektedir\n\n8. Aydogdu, M. (2025). CFD technology in innovative spur dike design inspired by the Eğri (curved) Bridge. Scientific Reports, 15, 21308. DOI: 10.1038/s41598-025-06267-4.\n\nMakale özeti; modern mühendislik araştırması",
+          "paragraphs": [
+            {
+              "text": "Üç araştırma belgesindeki Eğri Köprü verileri, erişilebilen özgün kaynaklarla karşılaştırılmıştır. PDF sayfası, dosya görüntüleyicisindeki sırayı; basılı sayfa, yayının üzerindeki sayfa numarasını belirtir.",
+              "links": []
+            },
+            {
+              "text": "1. Kültür ve Turizm Bakanlığı. Eğri Köprü – Sivas. Türkiye Kültür Portalı. Güncelleme: 20 Ocak 2026. Kaynak: Sivas Valiliği, Bir Şehirden Daha Fazlası Sivas (2021).",
+              "links": []
+            },
+            {
+              "text": "Eser tanıtımı ve adlandırma",
+              "links": [
+                {
+                  "text": "Eser tanıtımı ve adlandırma",
+                  "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+                  "relId": "rId11"
+                }
+              ]
+            },
+            {
+              "text": "2. Şahankaya Polat, E. (2023). Tarihi Sivas Köprüleri. Palmet Dergisi, 4, 130–150.",
+              "links": []
+            },
+            {
+              "text": "Tam metin PDF; basılı s. 139–140",
+              "links": [
+                {
+                  "text": "Tam metin PDF; basılı s. 139–140",
+                  "url": "https://dergipark.org.tr/tr/download/article-file/3407131",
+                  "relId": "rId12"
+                }
+              ]
+            },
+            {
+              "text": "3. Arslan, M. (2020). Anadolu Selçuklu Namazgâhları. Türkiyat Araştırmaları Enstitüsü Dergisi, 68, 281–311. DOI: 10.14222/Turkiyat4355.",
+              "links": []
+            },
+            {
+              "text": "Tam metin PDF; basılı s. 297–298",
+              "links": [
+                {
+                  "text": "Tam metin PDF; basılı s. 297–298",
+                  "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf",
+                  "relId": "rId13"
+                }
+              ]
+            },
+            {
+              "text": "4. Akbulut Özpay, G. ve Ünsal, Ö. (2018). Yukarı Kızılırmak Kültür ve Doğa Yolu I. Etap (Sivas-Zara). Atatürk Üniversitesi Sosyal Bilimler Enstitüsü Dergisi, 22 (Özel Sayı), 2173–2193.",
+              "links": []
+            },
+            {
+              "text": "Tam metin PDF; basılı s. 2187",
+              "links": [
+                {
+                  "text": "Tam metin PDF; basılı s. 2187",
+                  "url": "https://dergipark.org.tr/en/download/article-file/558092",
+                  "relId": "rId14"
+                }
+              ]
+            },
+            {
+              "text": "5. Topçu, S. M. (2019). Halil Rıfat Paşa’nın Sivas-Hasan Çelebi Yol Güzergâhı Üzerindeki Bayındırlık Faaliyetleri. Akdeniz Sanat, 13 (23, özel ek sayı), 769–780.",
+              "links": []
+            },
+            {
+              "text": "Tam metin PDF; basılı s. 773, dipnot 1",
+              "links": [
+                {
+                  "text": "Tam metin PDF; basılı s. 773, dipnot 1",
+                  "url": "https://dergipark.org.tr/tr/download/article-file/810659",
+                  "relId": "rId15"
+                }
+              ]
+            },
+            {
+              "text": "6. TDV İslâm Ansiklopedisi. Köprü maddesi. Anadolu Selçuklu köprüleri bölümü.",
+              "links": []
+            },
+            {
+              "text": "Sivas Eğriköprü tarihlendirmesi",
+              "links": [
+                {
+                  "text": "Sivas Eğriköprü tarihlendirmesi",
+                  "url": "https://islamansiklopedisi.org.tr/kopru",
+                  "relId": "rId16"
+                }
+              ]
+            },
+            {
+              "text": "7. Sivas Kültür Varlıklarını Koruma Bölge Kurulu Müdürlüğü. Eğri Köprü. Fotoğraf galerisi.",
+              "links": []
+            },
+            {
+              "text": "Resmî fotoğraf kaydı; tescil kararı içermemektedir",
+              "links": [
+                {
+                  "text": "Resmî fotoğraf kaydı; tescil kararı içermemektedir",
+                  "url": "https://korumakurullari.ktb.gov.tr/TR-294072/egri-kopru.html",
+                  "relId": "rId17"
+                }
+              ]
+            },
+            {
+              "text": "8. Aydogdu, M. (2025). CFD technology in innovative spur dike design inspired by the Eğri (curved) Bridge. Scientific Reports, 15, 21308. DOI: 10.1038/s41598-025-06267-4.",
+              "links": []
+            },
+            {
+              "text": "Makale özeti; modern mühendislik araştırması",
+              "links": [
+                {
+                  "text": "Makale özeti; modern mühendislik araştırması",
+                  "url": "https://www.nature.com/articles/s41598-025-06267-4",
+                  "relId": "rId18"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "ogrenciIcerigi": {
+      "bolum1_taniyalim": {
+        "baslik": "Eseri Tanıyalım",
+        "metin": "Eğri Köprü, Bağdat Köprüsü adıyla da bilinmektedir. Kızılırmak üzerinde inşa edilmiş tarihî bir taş köprüdür. Yapım kitabesi bulunmadığından kesin inşa tarihi belirlenememiştir. Mimari özelliklerinden hareketle Anadolu Selçuklu dönemine ait olduğu düşünülmektedir. TDV İslâm Ansiklopedisi’nde 13. yüzyıla tarihlendirilmiştir. Muhammet Arslan da köprünün namazgâhıyla birlikte 13. yüzyılda yapılmış olabileceğini belirtmiştir. Aynı araştırmada Fügen İlter’in geç Osmanlı dönemi görüşü de aktarılmıştır. İlk yaptıran kişi ve mimar kesinleştirilememiştir.\n\nSivas’ın Merkez ilçesinde, Kardeşler Mahallesi’nde, Kızılırmak üzerinde bulunmaktadır. Eski Sivas-Malatya yolu üzerinde yer almaktadır. Akademik kaynaklarda şehir merkezinin yaklaşık 3 kilometre güneyinde olduğu belirtilmiştir."
+      },
+      "bolum2_mimari": {
+        "baslik": "Mimarisini Keşfedelim",
+        "metin": "Köprü toplam 18 kemer açıklığından oluşmaktadır. Bir bölümünde 12, diğer bölümünde 6 kemer bulunmaktadır. İki bölüm yaklaşık 130 derecelik bir açıyla birleşmektedir. 2023 tarihli mimari araştırmada uzunluğu 173,20 metre, genişliği 4,60 metre olarak ölçülmüş; kemerleri sivri biçimli olarak tanımlanmıştır. 2018 tarihli araştırmada ise 179,60 metre uzunluk, 4,55 metre genişlik ve yuvarlak kemer tanımı verilmiştir. Bu araştırmada en büyük kemer açıklığı 7,70 metre olarak aktarılmıştır. Kültür Portalı’nda uzunluk 179 metre, genişlik 4,60 metre olarak belirtilmiştir.\n\nYapının iki bölümünün birleştiği yerde, yarım yuvarlak bir mihrap nişinden oluşan namazgâh bulunmaktadır. Köprünün geçiş yüzeyi taş döşemelidir ve iki yanında taş korkuluklar yer almaktadır.\n\nKesme taş kullanılarak inşa edilmiştir. 2023 tarihli araştırmaya göre suyun geldiği tarafta üçgen biçimli 17 selyaran, suyun aktığı tarafta ise 11 çörten bulunmaktadır. Selyaranlar, akıntının köprü ayaklarına etkisini azaltan çıkıntılardır. Çörtenler, biriken suyun dışarı akmasını sağlayan taş çıkıntılardır.\n\nKöprünün yön değiştirdiği bölümde mukarnas adı verilen kademeli süslemeler bulunmaktadır. Doğu girişinden itibaren suyun geldiği taraftaki ikinci kemerin kilit taşında çarkıfelek motifi işlenmiştir. Tarih köşkünün dayandığı yuvarlak desteğin üst kısmına yakın yerde iki sıra taş süsleme bulunmaktadır."
+      },
+      "bolum3_gecmis": {
+        "baslik": "Geçmişe Yolculuk",
+        "metin": "Kızılırmak’ın iki yakası arasında ulaşım sağlamak amacıyla kullanılmıştır. Geçmişte İpek Yolu’nun geçişini sağlamış, daha sonra Sivas-Malatya güzergâhında ve şehir içi ulaşımda kullanılmıştır. 2018 tarihli araştırmada araç trafiği yerine yalnızca yaya geçişine açık olduğu belirtilmiştir. Köprü üzerinde yolcuların namaz kılabilmesi için bir namazgâh da bulunmaktadır.\n\nEvliya Çelebi, Seyahatnâme’de köprünün ortasındaki namazgâhtan söz etmiştir. Osmanlı döneminde III. Murad, Erzincanlı Mustafa Paşa, Sivas Valisi Halil Rıfat Paşa ve Kangal Ağası Abdurrahman Paşa köprünün onarım geçmişiyle ilişkilendirilmiştir.\n\nIII. Murad dönemindeki onarım tarihi bazı araştırmalarda 1583, bazılarında 1585 olarak verilmiştir. 1802 yılında Erzincanlı Mustafa Paşa tarafından onartıldığı, kitabesinden ve akademik araştırmalardan anlaşılmaktadır. 19. yüzyılda Halil Rıfat Paşa’nın isteğiyle Kangal Ağası Abdurrahman Paşa tarafından yeniden onartılmıştır. 2001 yılında Karayolları Genel Müdürlüğü tarafından restorasyon yapılmıştır.\n\nBir araştırmada Halil Rıfat Paşa ve Abdurrahman Paşa’nın onarımı 1802 yılına bağlanmıştır. Ancak Sultan Murat Topçu’nun çalışmasında 1802 onarımı ile 19. yüzyıldaki onarım birbirinden ayrı tutulmuştur."
+      },
+      "bolum4_biliyorMuydun": {
+        "baslik": "Bunları Biliyor musun?",
+        "maddeler": [
+          "Köprünün eğri planının akıntının yapıya zarar vermesini azaltmak amacıyla oluşturulmuş olabileceği düşünülmektedir. Halk arasında köprüyü yapan çırağın, ustasına duyduğu saygı nedeniyle köprüyü eğri yaptığı da anlatılmaktadır. Bu anlatı bir rivayettir. 2025 yılında yayımlanan bilimsel bir çalışmada köprüden esinlenilerek yeni bir su akışı düzenleme yapısı tasarlanmıştır. Bu modern araştırma, köprünün ilk inşa amacını kesin olarak kanıtlamamaktadır.",
+          "Tarihî İpek Yolu üzerinde yer alması nedeniyle geçmişte ticaret yollarının ve bölgeler arasındaki ulaşımın bir parçası olmuştur. Üzerindeki namazgâh sayesinde ulaşımın yanı sıra ibadet amacıyla da kullanılmıştır."
+        ]
+      },
+      "bolum5_koruyalim": {
+        "baslik": "Mirasımızı Koruyalım",
+        "metin": "Eğri Köprü, Sivas Kültür Varlıklarını Koruma Bölge Kurulu Müdürlüğünün resmî fotoğraf galerisinde yer almaktadır. Tescil tarihi ve karar numarası, özgün envanter kaydı bu incelemede açılamadığı için kesinleştirilememiştir."
+      }
+    },
+    "kisaTanitim": "Eğri Köprü, Bağdat Köprüsü adıyla da bilinmektedir. Kızılırmak üzerinde inşa edilmiş tarihî bir taş köprüdür. Yapım kitabesi bulunmadığından kesin inşa tarihi belirlenememiştir. Mimari özelliklerinden hareketle Anadolu Selçuklu dönemine.",
+    "hizliKesif": {
+      "tanitim": "Eğri Köprü, Bağdat Köprüsü adıyla da bilinmektedir. Kızılırmak üzerinde inşa edilmiş tarihî bir taş köprüdür. Yapım kitabesi bulunmadığından kesin inşa tarihi belirlenememiştir. Mimari özelliklerinden hareketle Anadolu Selçuklu dönemine.",
+      "ucOzellik": [],
+      "ilgincBilgi": "Köprünün eğri planının akıntının yapıya zarar vermesini azaltmak amacıyla oluşturulmuş olabileceği düşünülmektedir. Halk arasında köprüyü yapan çırağın, ustasına duyduğu saygı nedeniyle köprüyü eğri yaptığı da anlatılmaktadır. Bu anlatı bir rivayettir. 2025 yılında.",
+      "gozlemGorevi": "",
+      "korumaMesaji": ""
+    },
+    "dikkatCekiciBilgiler": [
+      "Köprünün eğri planının akıntının yapıya zarar vermesini azaltmak amacıyla oluşturulmuş olabileceği düşünülmektedir. Halk arasında köprüyü yapan çırağın, ustasına duyduğu saygı nedeniyle köprüyü eğri yaptığı da anlatılmaktadır. Bu anlatı bir rivayettir. 2025 yılında yayımlanan bilimsel bir çalışmada köprüden esinlenilerek yeni bir su akışı düzenleme yapısı tasarlanmıştır. Bu modern araştırma, köprünün ilk inşa amacını kesin olarak kanıtlamamaktadır."
+    ],
+    "kulturelMirasMesajlari": [],
+    "gozlemGorevleri": [],
+    "kesifEtkinlikleri": [],
+    "sorular": [],
+    "kaynakca": [
+      {
+        "kaynakNo": 1,
+        "kunye": "Kültür ve Turizm Bakanlığı. Eğri Köprü – Sivas. Türkiye Kültür Portalı. Güncelleme: 20 Ocak 2026. Kaynak: Sivas Valiliği, Bir Şehirden Daha Fazlası Sivas (2021).",
+        "yazar": "Kültür ve Turizm Bakanlığı. Eğri Köprü – Sivas. Türkiye Kültür Portalı. Güncelleme: 20 Ocak 2026. Kaynak: Sivas Valiliği, Bir Şehirden Daha Fazlası Sivas",
+        "yil": "2021",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Eser tanıtımı ve adlandırma",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+            "relId": "rId11"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "Bağdat Köprüsü adı ve köprü türü",
+            "bolumSayfa": "web metni",
+            "aramaIfadesi": "Bağdat Köprüsü",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru"
+          },
+          {
+            "anaBaslik": "03. Kullanım",
+            "bilgi": "İpek Yolu üzerindeki konumu",
+            "bolumSayfa": "web metni",
+            "aramaIfadesi": "İpek Yolu",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "130 derece yön değişikliği",
+            "bolumSayfa": "web metni",
+            "aramaIfadesi": "130 derecelik",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "179 m × 4,60 m ölçüleri",
+            "bolumSayfa": "web metni",
+            "aramaIfadesi": "179 metre",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru"
+          },
+          {
+            "anaBaslik": "05. Malzeme ve teknik",
+            "bilgi": "Kesme taş malzeme",
+            "bolumSayfa": "web metni",
+            "aramaIfadesi": "kesme taştan",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru"
+          },
+          {
+            "anaBaslik": "12. Özgün özellikler",
+            "bilgi": "Akıntıya karşı eğri plan düşüncesi ve usta-çırak rivayeti",
+            "bolumSayfa": "web metni",
+            "aramaIfadesi": "dalgakıran",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 2,
+        "kunye": "Şahankaya Polat, E. (2023). Tarihi Sivas Köprüleri. Palmet Dergisi, 4, 130–150.",
+        "yazar": "Şahankaya Polat, E",
+        "yil": "2023",
+        "url": "",
+        "pdfUrl": "https://dergipark.org.tr/tr/download/article-file/3407131",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Tam metin PDF; basılı s. 139–140",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131",
+            "relId": "rId12"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "Kesin inşa tarihi bilinmemektedir",
+            "bolumSayfa": "PDF s. 11 / basılı s. 140",
+            "aramaIfadesi": "kesin bir tarihleme",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=11"
+          },
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "Selçuklu dönemi görüşü",
+            "bolumSayfa": "PDF s. 11 / basılı s. 140",
+            "aramaIfadesi": "Selçuklu dönemine",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=11"
+          },
+          {
+            "anaBaslik": "02. Konum",
+            "bilgi": "Kardeşler Mahallesi ve 3 km güney",
+            "bolumSayfa": "PDF s. 10 / basılı s. 139",
+            "aramaIfadesi": "Kardeşler mahallesinde",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "18 kemer; 12 ve 6 gözlü bölümler",
+            "bolumSayfa": "PDF s. 10 / basılı s. 139",
+            "aramaIfadesi": "on iki gözü",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "173,20 m × 4,60 m ve sivri kemer",
+            "bolumSayfa": "PDF s. 10 / basılı s. 139",
+            "aramaIfadesi": "173,20 m.",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "Taş döşeme ve korkuluklar",
+            "bolumSayfa": "PDF s. 10 / basılı s. 139",
+            "aramaIfadesi": "tabliye",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10"
+          },
+          {
+            "anaBaslik": "05. Malzeme ve teknik",
+            "bilgi": "17 üçgen selyaran ve 11 çörten",
+            "bolumSayfa": "PDF s. 10 / basılı s. 139",
+            "aramaIfadesi": "selyaranları",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10"
+          },
+          {
+            "anaBaslik": "06. Süslemeler",
+            "bilgi": "Mukarnaslar",
+            "bolumSayfa": "PDF s. 10 / basılı s. 139",
+            "aramaIfadesi": "mukarnaslar",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10"
+          },
+          {
+            "anaBaslik": "06. Süslemeler",
+            "bilgi": "Çarkıfelek motifi",
+            "bolumSayfa": "PDF s. 10 / basılı s. 139",
+            "aramaIfadesi": "çarkıfelek",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10"
+          },
+          {
+            "anaBaslik": "06. Süslemeler",
+            "bilgi": "İki sıra taş süsleme",
+            "bolumSayfa": "PDF s. 10 / basılı s. 139",
+            "aramaIfadesi": "iki sıra taş",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10"
+          },
+          {
+            "anaBaslik": "07. Kitabeler",
+            "bilgi": "Yapım kitabesi yok; onarım kitabesi 46 × 83 cm",
+            "bolumSayfa": "PDF s. 11 / basılı s. 140",
+            "aramaIfadesi": "0,46x0,83",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=11"
+          },
+          {
+            "anaBaslik": "09. Kültürel önem",
+            "bilgi": "İpek Yolu ve geçiş işlevi",
+            "bolumSayfa": "PDF s. 10 / basılı s. 139",
+            "aramaIfadesi": "ipek yolunun",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10"
+          },
+          {
+            "anaBaslik": "10. Restorasyon",
+            "bilgi": "III. Murad devrinde 1585 onarımı",
+            "bolumSayfa": "PDF s. 11 / basılı s. 140",
+            "aramaIfadesi": "1585 tarihinde",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=11"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 3,
+        "kunye": "Arslan, M. (2020). Anadolu Selçuklu Namazgâhları. Türkiyat Araştırmaları Enstitüsü Dergisi, 68, 281–311. DOI: 10.14222/Turkiyat4355.",
+        "yazar": "Arslan, M",
+        "yil": "2020",
+        "url": "",
+        "pdfUrl": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Tam metin PDF; basılı s. 297–298",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf",
+            "relId": "rId13"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "13. yüzyıl tahmini ve geç Osmanlı görüşü",
+            "bolumSayfa": "PDF s. 19 / basılı s. 297",
+            "aramaIfadesi": "Fügen İlter",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=19"
+          },
+          {
+            "anaBaslik": "02. Konum",
+            "bilgi": "Eski Sivas-Malatya yolu",
+            "bolumSayfa": "PDF s. 19 / basılı s. 297",
+            "aramaIfadesi": "eski Sivas-Malatya",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=19"
+          },
+          {
+            "anaBaslik": "03. Kullanım",
+            "bilgi": "Köprü üzerindeki namazgâh",
+            "bolumSayfa": "PDF s. 20 / basılı s. 298",
+            "aramaIfadesi": "Namazgâh;",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "Mihrap nişi ve namazgâhın konumu",
+            "bolumSayfa": "PDF s. 20 / basılı s. 298",
+            "aramaIfadesi": "mihrap nişi",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20"
+          },
+          {
+            "anaBaslik": "07. Kitabeler",
+            "bilgi": "2001’de kitabenin müzeden getirilmesi",
+            "bolumSayfa": "PDF s. 20 / basılı s. 298",
+            "aramaIfadesi": "Sivas Müzesi",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20"
+          },
+          {
+            "anaBaslik": "08. Tarihsel kişiler",
+            "bilgi": "Evliya Çelebi’nin namazgâh anlatımı",
+            "bolumSayfa": "PDF s. 20 / basılı s. 298",
+            "aramaIfadesi": "Evliya Çelebi",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20"
+          },
+          {
+            "anaBaslik": "09. Kültürel önem",
+            "bilgi": "Namazgâhın varlığı",
+            "bolumSayfa": "PDF s. 20 / basılı s. 298",
+            "aramaIfadesi": "mihrap nişi",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20"
+          },
+          {
+            "anaBaslik": "10. Restorasyon",
+            "bilgi": "III. Murad devrinde 1583 onarımı",
+            "bolumSayfa": "PDF s. 19 / basılı s. 297",
+            "aramaIfadesi": "1583 yılında",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=19"
+          },
+          {
+            "anaBaslik": "10. Restorasyon",
+            "bilgi": "2001 Karayolları restorasyonu ve çelişkili 1802 aktarımı",
+            "bolumSayfa": "PDF s. 19 / basılı s. 297",
+            "aramaIfadesi": "2001 yılında",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=19"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 4,
+        "kunye": "Akbulut Özpay, G. ve Ünsal, Ö. (2018). Yukarı Kızılırmak Kültür ve Doğa Yolu I. Etap (Sivas-Zara). Atatürk Üniversitesi Sosyal Bilimler Enstitüsü Dergisi, 22 (Özel Sayı), 2173–2193.",
+        "yazar": "Akbulut Özpay, G. ve Ünsal, Ö",
+        "yil": "2018",
+        "url": "",
+        "pdfUrl": "https://dergipark.org.tr/en/download/article-file/558092",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Tam metin PDF; basılı s. 2187",
+            "url": "https://dergipark.org.tr/en/download/article-file/558092",
+            "relId": "rId14"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "03. Kullanım",
+            "bilgi": "İki yaka arasında ulaşım",
+            "bolumSayfa": "PDF s. 15 / basılı s. 2187",
+            "aramaIfadesi": "her iki yakasına",
+            "url": "https://dergipark.org.tr/en/download/article-file/558092#page=15"
+          },
+          {
+            "anaBaslik": "03. Kullanım",
+            "bilgi": "Şehir içi ulaşım, Malatya yolu ve 2018 yaya trafiği",
+            "bolumSayfa": "PDF s. 15 / basılı s. 2187",
+            "aramaIfadesi": "yaya trafiğine",
+            "url": "https://dergipark.org.tr/en/download/article-file/558092#page=15"
+          },
+          {
+            "anaBaslik": "04. Mimari",
+            "bilgi": "179,60 m × 4,55 m; 7,70 m açıklık ve yuvarlak kemer",
+            "bolumSayfa": "PDF s. 15 / basılı s. 2187",
+            "aramaIfadesi": "179.60",
+            "url": "https://dergipark.org.tr/en/download/article-file/558092#page=15"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 5,
+        "kunye": "Topçu, S. M. (2019). Halil Rıfat Paşa’nın Sivas-Hasan Çelebi Yol Güzergâhı Üzerindeki Bayındırlık Faaliyetleri. Akdeniz Sanat, 13 (23, özel ek sayı), 769–780.",
+        "yazar": "Topçu, S. M",
+        "yil": "2019",
+        "url": "",
+        "pdfUrl": "https://dergipark.org.tr/tr/download/article-file/810659",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Tam metin PDF; basılı s. 773, dipnot 1",
+            "url": "https://dergipark.org.tr/tr/download/article-file/810659",
+            "relId": "rId15"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "07. Kitabeler",
+            "bilgi": "Erzincanlı Mustafa Paşa ve H.1217/M.1802",
+            "bolumSayfa": "PDF s. 5 / basılı s. 773",
+            "aramaIfadesi": "Mustafa Paşa Erzincani",
+            "url": "https://dergipark.org.tr/tr/download/article-file/810659#page=5"
+          },
+          {
+            "anaBaslik": "10. Restorasyon",
+            "bilgi": "1802 Mustafa Paşa; Halil Rıfat Paşa ve Abdurrahman Paşa onarımı ayrı",
+            "bolumSayfa": "PDF s. 5 / basılı s. 773",
+            "aramaIfadesi": "Halil Rıfat Paşanın",
+            "url": "https://dergipark.org.tr/tr/download/article-file/810659#page=5"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 6,
+        "kunye": "TDV İslâm Ansiklopedisi. Köprü maddesi. Anadolu Selçuklu köprüleri bölümü.",
+        "yazar": "",
+        "yil": "",
+        "url": "https://islamansiklopedisi.org.tr/kopru",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Sivas Eğriköprü tarihlendirmesi",
+            "url": "https://islamansiklopedisi.org.tr/kopru",
+            "relId": "rId16"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "01. Kimlik kartı",
+            "bilgi": "13. yüzyıl tarihlendirmesi",
+            "bolumSayfa": "web metni",
+            "aramaIfadesi": "Sivas Eğriköprü",
+            "url": "https://islamansiklopedisi.org.tr/kopru"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 7,
+        "kunye": "Sivas Kültür Varlıklarını Koruma Bölge Kurulu Müdürlüğü. Eğri Köprü. Fotoğraf galerisi.",
+        "yazar": "",
+        "yil": "",
+        "url": "https://korumakurullari.ktb.gov.tr/TR-294072/egri-kopru.html",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Resmî fotoğraf kaydı; tescil kararı içermemektedir",
+            "url": "https://korumakurullari.ktb.gov.tr/TR-294072/egri-kopru.html",
+            "relId": "rId17"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "11. Koruma",
+            "bilgi": "Kurulun fotoğraf galerisi kaydı",
+            "bolumSayfa": "web metni",
+            "aramaIfadesi": "Eğri Köprü",
+            "url": "https://korumakurullari.ktb.gov.tr/TR-294072/egri-kopru.html"
+          }
+        ]
+      },
+      {
+        "kaynakNo": 8,
+        "kunye": "Aydogdu, M. (2025). CFD technology in innovative spur dike design inspired by the Eğri (curved) Bridge. Scientific Reports, 15, 21308. DOI: 10.1038/s41598-025-06267-4.",
+        "yazar": "Aydogdu, M",
+        "yil": "2025",
+        "url": "https://www.nature.com/articles/s41598-025-06267-4",
+        "pdfUrl": "",
+        "not": "",
+        "baglantilar": [
+          {
+            "text": "Makale özeti; modern mühendislik araştırması",
+            "url": "https://www.nature.com/articles/s41598-025-06267-4",
+            "relId": "rId18"
+          }
+        ],
+        "dogrulamaDurumu": "belgede_mevcut_yeniden_dogrulanmadi",
+        "destekledigiBilgiler": [
+          {
+            "anaBaslik": "12. Özgün özellikler",
+            "bilgi": "2025’te köprüden esinlenen yeni hidrolik tasarım",
+            "bolumSayfa": "web metni",
+            "aramaIfadesi": "taking inspiration",
+            "url": "https://www.nature.com/articles/s41598-025-06267-4"
+          }
+        ]
+      }
+    ],
+    "kaynakEslestirmeleri": [
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "Bağdat Köprüsü adı ve köprü türü",
+        "kaynakMetni": "Kaynak 1 • web metniAra: Bağdat Köprüsü",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "web metni",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Bağdat Köprüsü",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+            "linkText": "Kaynak 1 • web metni"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • web metni",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+            "relId": "rId11"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "Kesin inşa tarihi bilinmemektedir",
+        "kaynakMetni": "Kaynak 2 • PDF s. 11 / basılı s. 140Ara: kesin bir tarihleme",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 11 / basılı s. 140",
+            "sayfaNo": "11",
+            "pdfSayfaNo": "11",
+            "aramaIfadesi": "kesin bir tarihleme",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=11",
+            "linkText": "Kaynak 2 • PDF s. 11 / basılı s. 140"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 11 / basılı s. 140",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=11",
+            "relId": "rId19"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "Selçuklu dönemi görüşü",
+        "kaynakMetni": "Kaynak 2 • PDF s. 11 / basılı s. 140Ara: Selçuklu dönemine",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 11 / basılı s. 140",
+            "sayfaNo": "11",
+            "pdfSayfaNo": "11",
+            "aramaIfadesi": "Selçuklu dönemine",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=11",
+            "linkText": "Kaynak 2 • PDF s. 11 / basılı s. 140"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 11 / basılı s. 140",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=11",
+            "relId": "rId19"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "13. yüzyıl tarihlendirmesi",
+        "kaynakMetni": "Kaynak 6 • web metniAra: Sivas Eğriköprü",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 6,
+            "bolumSayfa": "web metni",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Sivas Eğriköprü",
+            "url": "https://islamansiklopedisi.org.tr/kopru",
+            "linkText": "Kaynak 6 • web metni"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 6 • web metni",
+            "url": "https://islamansiklopedisi.org.tr/kopru",
+            "relId": "rId16"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "01. Kimlik kartı",
+        "bilgi": "13. yüzyıl tahmini ve geç Osmanlı görüşü",
+        "kaynakMetni": "Kaynak 3 • PDF s. 19 / basılı s. 297Ara: Fügen İlter",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 19 / basılı s. 297",
+            "sayfaNo": "19",
+            "pdfSayfaNo": "19",
+            "aramaIfadesi": "Fügen İlter",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=19",
+            "linkText": "Kaynak 3 • PDF s. 19 / basılı s. 297"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 19 / basılı s. 297",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=19",
+            "relId": "rId20"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "02. Konum",
+        "bilgi": "Kardeşler Mahallesi ve 3 km güney",
+        "kaynakMetni": "Kaynak 2 • PDF s. 10 / basılı s. 139Ara: Kardeşler mahallesinde",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 10 / basılı s. 139",
+            "sayfaNo": "10",
+            "pdfSayfaNo": "10",
+            "aramaIfadesi": "Kardeşler mahallesinde",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+            "linkText": "Kaynak 2 • PDF s. 10 / basılı s. 139"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 10 / basılı s. 139",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+            "relId": "rId21"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "02. Konum",
+        "bilgi": "Eski Sivas-Malatya yolu",
+        "kaynakMetni": "Kaynak 3 • PDF s. 19 / basılı s. 297Ara: eski Sivas-Malatya",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 19 / basılı s. 297",
+            "sayfaNo": "19",
+            "pdfSayfaNo": "19",
+            "aramaIfadesi": "eski Sivas-Malatya",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=19",
+            "linkText": "Kaynak 3 • PDF s. 19 / basılı s. 297"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 19 / basılı s. 297",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=19",
+            "relId": "rId20"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Kullanım",
+        "bilgi": "İki yaka arasında ulaşım",
+        "kaynakMetni": "Kaynak 4 • PDF s. 15 / basılı s. 2187Ara: her iki yakasına",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 4,
+            "bolumSayfa": "PDF s. 15 / basılı s. 2187",
+            "sayfaNo": "15",
+            "pdfSayfaNo": "15",
+            "aramaIfadesi": "her iki yakasına",
+            "url": "https://dergipark.org.tr/en/download/article-file/558092#page=15",
+            "linkText": "Kaynak 4 • PDF s. 15 / basılı s. 2187"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 4 • PDF s. 15 / basılı s. 2187",
+            "url": "https://dergipark.org.tr/en/download/article-file/558092#page=15",
+            "relId": "rId22"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Kullanım",
+        "bilgi": "İpek Yolu üzerindeki konumu",
+        "kaynakMetni": "Kaynak 1 • web metniAra: İpek Yolu",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "web metni",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "İpek Yolu",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+            "linkText": "Kaynak 1 • web metni"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • web metni",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+            "relId": "rId11"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Kullanım",
+        "bilgi": "Şehir içi ulaşım, Malatya yolu ve 2018 yaya trafiği",
+        "kaynakMetni": "Kaynak 4 • PDF s. 15 / basılı s. 2187Ara: yaya trafiğine",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 4,
+            "bolumSayfa": "PDF s. 15 / basılı s. 2187",
+            "sayfaNo": "15",
+            "pdfSayfaNo": "15",
+            "aramaIfadesi": "yaya trafiğine",
+            "url": "https://dergipark.org.tr/en/download/article-file/558092#page=15",
+            "linkText": "Kaynak 4 • PDF s. 15 / basılı s. 2187"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 4 • PDF s. 15 / basılı s. 2187",
+            "url": "https://dergipark.org.tr/en/download/article-file/558092#page=15",
+            "relId": "rId22"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "03. Kullanım",
+        "bilgi": "Köprü üzerindeki namazgâh",
+        "kaynakMetni": "Kaynak 3 • PDF s. 20 / basılı s. 298Ara: Namazgâh;",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 20 / basılı s. 298",
+            "sayfaNo": "20",
+            "pdfSayfaNo": "20",
+            "aramaIfadesi": "Namazgâh;",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20",
+            "linkText": "Kaynak 3 • PDF s. 20 / basılı s. 298"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 20 / basılı s. 298",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20",
+            "relId": "rId23"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "18 kemer; 12 ve 6 gözlü bölümler",
+        "kaynakMetni": "Kaynak 2 • PDF s. 10 / basılı s. 139Ara: on iki gözü",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 10 / basılı s. 139",
+            "sayfaNo": "10",
+            "pdfSayfaNo": "10",
+            "aramaIfadesi": "on iki gözü",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+            "linkText": "Kaynak 2 • PDF s. 10 / basılı s. 139"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 10 / basılı s. 139",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+            "relId": "rId21"
+          }
+        ]
+      },
+      {
+        "tabloNo": 1,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "130 derece yön değişikliği",
+        "kaynakMetni": "Kaynak 1 • web metniAra: 130 derecelik",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "web metni",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "130 derecelik",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+            "linkText": "Kaynak 1 • web metni"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • web metni",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+            "relId": "rId11"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "173,20 m × 4,60 m ve sivri kemer",
+        "kaynakMetni": "Kaynak 2 • PDF s. 10 / basılı s. 139Ara: 173,20 m.",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 10 / basılı s. 139",
+            "sayfaNo": "10",
+            "pdfSayfaNo": "10",
+            "aramaIfadesi": "173,20 m.",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+            "linkText": "Kaynak 2 • PDF s. 10 / basılı s. 139"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 10 / basılı s. 139",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+            "relId": "rId21"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "179,60 m × 4,55 m; 7,70 m açıklık ve yuvarlak kemer",
+        "kaynakMetni": "Kaynak 4 • PDF s. 15 / basılı s. 2187Ara: 179.60",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 4,
+            "bolumSayfa": "PDF s. 15 / basılı s. 2187",
+            "sayfaNo": "15",
+            "pdfSayfaNo": "15",
+            "aramaIfadesi": "179.60",
+            "url": "https://dergipark.org.tr/en/download/article-file/558092#page=15",
+            "linkText": "Kaynak 4 • PDF s. 15 / basılı s. 2187"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 4 • PDF s. 15 / basılı s. 2187",
+            "url": "https://dergipark.org.tr/en/download/article-file/558092#page=15",
+            "relId": "rId22"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "179 m × 4,60 m ölçüleri",
+        "kaynakMetni": "Kaynak 1 • web metniAra: 179 metre",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "web metni",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "179 metre",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+            "linkText": "Kaynak 1 • web metni"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • web metni",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+            "relId": "rId11"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "Mihrap nişi ve namazgâhın konumu",
+        "kaynakMetni": "Kaynak 3 • PDF s. 20 / basılı s. 298Ara: mihrap nişi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 20 / basılı s. 298",
+            "sayfaNo": "20",
+            "pdfSayfaNo": "20",
+            "aramaIfadesi": "mihrap nişi",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20",
+            "linkText": "Kaynak 3 • PDF s. 20 / basılı s. 298"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 20 / basılı s. 298",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20",
+            "relId": "rId23"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "04. Mimari",
+        "bilgi": "Taş döşeme ve korkuluklar",
+        "kaynakMetni": "Kaynak 2 • PDF s. 10 / basılı s. 139Ara: tabliye",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 10 / basılı s. 139",
+            "sayfaNo": "10",
+            "pdfSayfaNo": "10",
+            "aramaIfadesi": "tabliye",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+            "linkText": "Kaynak 2 • PDF s. 10 / basılı s. 139"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 10 / basılı s. 139",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+            "relId": "rId21"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "05. Malzeme ve teknik",
+        "bilgi": "Kesme taş malzeme",
+        "kaynakMetni": "Kaynak 1 • web metniAra: kesme taştan",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "web metni",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "kesme taştan",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+            "linkText": "Kaynak 1 • web metni"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • web metni",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+            "relId": "rId11"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "05. Malzeme ve teknik",
+        "bilgi": "17 üçgen selyaran ve 11 çörten",
+        "kaynakMetni": "Kaynak 2 • PDF s. 10 / basılı s. 139Ara: selyaranları",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 10 / basılı s. 139",
+            "sayfaNo": "10",
+            "pdfSayfaNo": "10",
+            "aramaIfadesi": "selyaranları",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+            "linkText": "Kaynak 2 • PDF s. 10 / basılı s. 139"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 10 / basılı s. 139",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+            "relId": "rId21"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "06. Süslemeler",
+        "bilgi": "Mukarnaslar",
+        "kaynakMetni": "Kaynak 2 • PDF s. 10 / basılı s. 139Ara: mukarnaslar",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 10 / basılı s. 139",
+            "sayfaNo": "10",
+            "pdfSayfaNo": "10",
+            "aramaIfadesi": "mukarnaslar",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+            "linkText": "Kaynak 2 • PDF s. 10 / basılı s. 139"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 10 / basılı s. 139",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+            "relId": "rId21"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "06. Süslemeler",
+        "bilgi": "Çarkıfelek motifi",
+        "kaynakMetni": "Kaynak 2 • PDF s. 10 / basılı s. 139Ara: çarkıfelek",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 10 / basılı s. 139",
+            "sayfaNo": "10",
+            "pdfSayfaNo": "10",
+            "aramaIfadesi": "çarkıfelek",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+            "linkText": "Kaynak 2 • PDF s. 10 / basılı s. 139"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 10 / basılı s. 139",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+            "relId": "rId21"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "06. Süslemeler",
+        "bilgi": "İki sıra taş süsleme",
+        "kaynakMetni": "Kaynak 2 • PDF s. 10 / basılı s. 139Ara: iki sıra taş",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 10 / basılı s. 139",
+            "sayfaNo": "10",
+            "pdfSayfaNo": "10",
+            "aramaIfadesi": "iki sıra taş",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+            "linkText": "Kaynak 2 • PDF s. 10 / basılı s. 139"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 10 / basılı s. 139",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+            "relId": "rId21"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "07. Kitabeler",
+        "bilgi": "Yapım kitabesi yok; onarım kitabesi 46 × 83 cm",
+        "kaynakMetni": "Kaynak 2 • PDF s. 11 / basılı s. 140Ara: 0,46x0,83",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 11 / basılı s. 140",
+            "sayfaNo": "11",
+            "pdfSayfaNo": "11",
+            "aramaIfadesi": "0,46x0,83",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=11",
+            "linkText": "Kaynak 2 • PDF s. 11 / basılı s. 140"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 11 / basılı s. 140",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=11",
+            "relId": "rId19"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "07. Kitabeler",
+        "bilgi": "Erzincanlı Mustafa Paşa ve H.1217/M.1802",
+        "kaynakMetni": "Kaynak 5 • PDF s. 5 / basılı s. 773Ara: Mustafa Paşa Erzincani",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "PDF s. 5 / basılı s. 773",
+            "sayfaNo": "5",
+            "pdfSayfaNo": "5",
+            "aramaIfadesi": "Mustafa Paşa Erzincani",
+            "url": "https://dergipark.org.tr/tr/download/article-file/810659#page=5",
+            "linkText": "Kaynak 5 • PDF s. 5 / basılı s. 773"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 5 • PDF s. 5 / basılı s. 773",
+            "url": "https://dergipark.org.tr/tr/download/article-file/810659#page=5",
+            "relId": "rId24"
+          }
+        ]
+      },
+      {
+        "tabloNo": 2,
+        "anaBaslik": "07. Kitabeler",
+        "bilgi": "2001’de kitabenin müzeden getirilmesi",
+        "kaynakMetni": "Kaynak 3 • PDF s. 20 / basılı s. 298Ara: Sivas Müzesi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 20 / basılı s. 298",
+            "sayfaNo": "20",
+            "pdfSayfaNo": "20",
+            "aramaIfadesi": "Sivas Müzesi",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20",
+            "linkText": "Kaynak 3 • PDF s. 20 / basılı s. 298"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 20 / basılı s. 298",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20",
+            "relId": "rId23"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "08. Tarihsel kişiler",
+        "bilgi": "Evliya Çelebi’nin namazgâh anlatımı",
+        "kaynakMetni": "Kaynak 3 • PDF s. 20 / basılı s. 298Ara: Evliya Çelebi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 20 / basılı s. 298",
+            "sayfaNo": "20",
+            "pdfSayfaNo": "20",
+            "aramaIfadesi": "Evliya Çelebi",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20",
+            "linkText": "Kaynak 3 • PDF s. 20 / basılı s. 298"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 20 / basılı s. 298",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20",
+            "relId": "rId23"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "09. Kültürel önem",
+        "bilgi": "İpek Yolu ve geçiş işlevi",
+        "kaynakMetni": "Kaynak 2 • PDF s. 10 / basılı s. 139Ara: ipek yolunun",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 10 / basılı s. 139",
+            "sayfaNo": "10",
+            "pdfSayfaNo": "10",
+            "aramaIfadesi": "ipek yolunun",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+            "linkText": "Kaynak 2 • PDF s. 10 / basılı s. 139"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 10 / basılı s. 139",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+            "relId": "rId21"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "09. Kültürel önem",
+        "bilgi": "Namazgâhın varlığı",
+        "kaynakMetni": "Kaynak 3 • PDF s. 20 / basılı s. 298Ara: mihrap nişi",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 20 / basılı s. 298",
+            "sayfaNo": "20",
+            "pdfSayfaNo": "20",
+            "aramaIfadesi": "mihrap nişi",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20",
+            "linkText": "Kaynak 3 • PDF s. 20 / basılı s. 298"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 20 / basılı s. 298",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20",
+            "relId": "rId23"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Restorasyon",
+        "bilgi": "III. Murad devrinde 1583 onarımı",
+        "kaynakMetni": "Kaynak 3 • PDF s. 19 / basılı s. 297Ara: 1583 yılında",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 19 / basılı s. 297",
+            "sayfaNo": "19",
+            "pdfSayfaNo": "19",
+            "aramaIfadesi": "1583 yılında",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=19",
+            "linkText": "Kaynak 3 • PDF s. 19 / basılı s. 297"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 19 / basılı s. 297",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=19",
+            "relId": "rId20"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Restorasyon",
+        "bilgi": "III. Murad devrinde 1585 onarımı",
+        "kaynakMetni": "Kaynak 2 • PDF s. 11 / basılı s. 140Ara: 1585 tarihinde",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 2,
+            "bolumSayfa": "PDF s. 11 / basılı s. 140",
+            "sayfaNo": "11",
+            "pdfSayfaNo": "11",
+            "aramaIfadesi": "1585 tarihinde",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=11",
+            "linkText": "Kaynak 2 • PDF s. 11 / basılı s. 140"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 2 • PDF s. 11 / basılı s. 140",
+            "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=11",
+            "relId": "rId19"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Restorasyon",
+        "bilgi": "1802 Mustafa Paşa; Halil Rıfat Paşa ve Abdurrahman Paşa onarımı ayrı",
+        "kaynakMetni": "Kaynak 5 • PDF s. 5 / basılı s. 773Ara: Halil Rıfat Paşanın",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 5,
+            "bolumSayfa": "PDF s. 5 / basılı s. 773",
+            "sayfaNo": "5",
+            "pdfSayfaNo": "5",
+            "aramaIfadesi": "Halil Rıfat Paşanın",
+            "url": "https://dergipark.org.tr/tr/download/article-file/810659#page=5",
+            "linkText": "Kaynak 5 • PDF s. 5 / basılı s. 773"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 5 • PDF s. 5 / basılı s. 773",
+            "url": "https://dergipark.org.tr/tr/download/article-file/810659#page=5",
+            "relId": "rId24"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "10. Restorasyon",
+        "bilgi": "2001 Karayolları restorasyonu ve çelişkili 1802 aktarımı",
+        "kaynakMetni": "Kaynak 3 • PDF s. 19 / basılı s. 297Ara: 2001 yılında",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 3,
+            "bolumSayfa": "PDF s. 19 / basılı s. 297",
+            "sayfaNo": "19",
+            "pdfSayfaNo": "19",
+            "aramaIfadesi": "2001 yılında",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=19",
+            "linkText": "Kaynak 3 • PDF s. 19 / basılı s. 297"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 3 • PDF s. 19 / basılı s. 297",
+            "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=19",
+            "relId": "rId20"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "11. Koruma",
+        "bilgi": "Kurulun fotoğraf galerisi kaydı",
+        "kaynakMetni": "Kaynak 7 • web metniAra: Eğri Köprü",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 7,
+            "bolumSayfa": "web metni",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "Eğri Köprü",
+            "url": "https://korumakurullari.ktb.gov.tr/TR-294072/egri-kopru.html",
+            "linkText": "Kaynak 7 • web metni"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 7 • web metni",
+            "url": "https://korumakurullari.ktb.gov.tr/TR-294072/egri-kopru.html",
+            "relId": "rId17"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "12. Özgün özellikler",
+        "bilgi": "Akıntıya karşı eğri plan düşüncesi ve usta-çırak rivayeti",
+        "kaynakMetni": "Kaynak 1 • web metniAra: dalgakıran",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 1,
+            "bolumSayfa": "web metni",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "dalgakıran",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+            "linkText": "Kaynak 1 • web metni"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 1 • web metni",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+            "relId": "rId11"
+          }
+        ]
+      },
+      {
+        "tabloNo": 3,
+        "anaBaslik": "12. Özgün özellikler",
+        "bilgi": "2025’te köprüden esinlenen yeni hidrolik tasarım",
+        "kaynakMetni": "Kaynak 8 • web metniAra: taking inspiration",
+        "kaynakReferanslari": [
+          {
+            "kaynakNo": 8,
+            "bolumSayfa": "web metni",
+            "sayfaNo": "",
+            "pdfSayfaNo": "",
+            "aramaIfadesi": "taking inspiration",
+            "url": "https://www.nature.com/articles/s41598-025-06267-4",
+            "linkText": "Kaynak 8 • web metni"
+          }
+        ],
+        "baglantilar": [
+          {
+            "text": "Kaynak 8 • web metni",
+            "url": "https://www.nature.com/articles/s41598-025-06267-4",
+            "relId": "rId18"
+          }
+        ]
+      }
+    ],
+    "kaynakKontrolNotlari": [
+      {
+        "text": "Sivas Belediyesi tanıtımının arama dizininde 12. yüzyıl görüşü ve Karayün Bucağı’nın ulaşımına katkısı görülmüştür; özgün sayfa açılmadığı için bu bilgiler ana metne kesin bilgi olarak alınmamıştır. Kültür Portalı envanterinde aktarıldığı bildirilen 21.01.1983 tarihli A-4053 sayılı karar, bakım sorumluluğu ve 1988/2006 onarımları bu oturumda özgün kayıttan doğrulanamamıştır. Fotoğraf galerisi, tescil kararının yerine geçmez. 2018 yaya trafiği kaydı bugünkü durumun kesin teyidi değildir.",
+        "links": []
+      },
+      {
+        "text": "367829 ve 382023 numaralı tezlerin künyeleri bulunmuş, ilgili tam metinleri doğrulanamamıştır. Arslan bin Sanbat bin Gürci ve 1213 öncesi yapım iddiası, Ertokuş kitabesinin aidiyeti, keçi kabartmaları, 16. yüzyıl inşa görüşü, koruma kurulu karar ayrıntıları ve güncel aydınlatma çalışmaları kesin bilgi olarak kullanılmamıştır. Kemer biçimi, ölçüler ve onarım tarihlerindeki farklılıklar korunmuştur.",
+        "links": []
+      },
+      {
+        "text": "Kültür Portalı envanteri (erişilemedi) • Belediye tanıtımı • 367829 tez kaydı • 382023 tez kaydı",
+        "links": [
+          {
+            "text": "Kültür Portalı envanteri (erişilemedi)",
+            "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/egr-kopru",
+            "relId": "rId25"
+          },
+          {
+            "text": "Belediye tanıtımı",
+            "url": "https://www.sivas.bel.tr/yapi/egri-kopru",
+            "relId": "rId26"
+          },
+          {
+            "text": "367829 tez kaydı",
+            "url": "https://tezara.org/theses/367829",
+            "relId": "rId27"
+          },
+          {
+            "text": "382023 tez kaydı",
+            "url": "https://tezara.org/theses/382023",
+            "relId": "rId28"
+          }
+        ]
+      }
+    ],
+    "tumBaglantilar": [
+      {
+        "text": "Eser tanıtımı ve adlandırma",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+        "relId": "rId11"
+      },
+      {
+        "text": "Tam metin PDF; basılı s. 139–140",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3407131",
+        "relId": "rId12"
+      },
+      {
+        "text": "Tam metin PDF; basılı s. 297–298",
+        "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf",
+        "relId": "rId13"
+      },
+      {
+        "text": "Tam metin PDF; basılı s. 2187",
+        "url": "https://dergipark.org.tr/en/download/article-file/558092",
+        "relId": "rId14"
+      },
+      {
+        "text": "Tam metin PDF; basılı s. 773, dipnot 1",
+        "url": "https://dergipark.org.tr/tr/download/article-file/810659",
+        "relId": "rId15"
+      },
+      {
+        "text": "Sivas Eğriköprü tarihlendirmesi",
+        "url": "https://islamansiklopedisi.org.tr/kopru",
+        "relId": "rId16"
+      },
+      {
+        "text": "Resmî fotoğraf kaydı; tescil kararı içermemektedir",
+        "url": "https://korumakurullari.ktb.gov.tr/TR-294072/egri-kopru.html",
+        "relId": "rId17"
+      },
+      {
+        "text": "Makale özeti; modern mühendislik araştırması",
+        "url": "https://www.nature.com/articles/s41598-025-06267-4",
+        "relId": "rId18"
+      },
+      {
+        "text": "Kaynak 1 • web metni",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+        "relId": "rId11"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 11 / basılı s. 140",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=11",
+        "relId": "rId19"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 11 / basılı s. 140",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=11",
+        "relId": "rId19"
+      },
+      {
+        "text": "Kaynak 6 • web metni",
+        "url": "https://islamansiklopedisi.org.tr/kopru",
+        "relId": "rId16"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 19 / basılı s. 297",
+        "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=19",
+        "relId": "rId20"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 10 / basılı s. 139",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+        "relId": "rId21"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 19 / basılı s. 297",
+        "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=19",
+        "relId": "rId20"
+      },
+      {
+        "text": "Kaynak 4 • PDF s. 15 / basılı s. 2187",
+        "url": "https://dergipark.org.tr/en/download/article-file/558092#page=15",
+        "relId": "rId22"
+      },
+      {
+        "text": "Kaynak 1 • web metni",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+        "relId": "rId11"
+      },
+      {
+        "text": "Kaynak 4 • PDF s. 15 / basılı s. 2187",
+        "url": "https://dergipark.org.tr/en/download/article-file/558092#page=15",
+        "relId": "rId22"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 20 / basılı s. 298",
+        "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20",
+        "relId": "rId23"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 10 / basılı s. 139",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+        "relId": "rId21"
+      },
+      {
+        "text": "Kaynak 1 • web metni",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+        "relId": "rId11"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 10 / basılı s. 139",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+        "relId": "rId21"
+      },
+      {
+        "text": "Kaynak 4 • PDF s. 15 / basılı s. 2187",
+        "url": "https://dergipark.org.tr/en/download/article-file/558092#page=15",
+        "relId": "rId22"
+      },
+      {
+        "text": "Kaynak 1 • web metni",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+        "relId": "rId11"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 20 / basılı s. 298",
+        "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20",
+        "relId": "rId23"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 10 / basılı s. 139",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+        "relId": "rId21"
+      },
+      {
+        "text": "Kaynak 1 • web metni",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+        "relId": "rId11"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 10 / basılı s. 139",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+        "relId": "rId21"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 10 / basılı s. 139",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+        "relId": "rId21"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 10 / basılı s. 139",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+        "relId": "rId21"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 10 / basılı s. 139",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+        "relId": "rId21"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 11 / basılı s. 140",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=11",
+        "relId": "rId19"
+      },
+      {
+        "text": "Kaynak 5 • PDF s. 5 / basılı s. 773",
+        "url": "https://dergipark.org.tr/tr/download/article-file/810659#page=5",
+        "relId": "rId24"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 20 / basılı s. 298",
+        "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20",
+        "relId": "rId23"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 20 / basılı s. 298",
+        "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20",
+        "relId": "rId23"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 10 / basılı s. 139",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+        "relId": "rId21"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 20 / basılı s. 298",
+        "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20",
+        "relId": "rId23"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 19 / basılı s. 297",
+        "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=19",
+        "relId": "rId20"
+      },
+      {
+        "text": "Kaynak 2 • PDF s. 11 / basılı s. 140",
+        "url": "https://dergipark.org.tr/tr/download/article-file/3407131#page=11",
+        "relId": "rId19"
+      },
+      {
+        "text": "Kaynak 5 • PDF s. 5 / basılı s. 773",
+        "url": "https://dergipark.org.tr/tr/download/article-file/810659#page=5",
+        "relId": "rId24"
+      },
+      {
+        "text": "Kaynak 3 • PDF s. 19 / basılı s. 297",
+        "url": "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=19",
+        "relId": "rId20"
+      },
+      {
+        "text": "Kaynak 7 • web metni",
+        "url": "https://korumakurullari.ktb.gov.tr/TR-294072/egri-kopru.html",
+        "relId": "rId17"
+      },
+      {
+        "text": "Kaynak 1 • web metni",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+        "relId": "rId11"
+      },
+      {
+        "text": "Kaynak 8 • web metni",
+        "url": "https://www.nature.com/articles/s41598-025-06267-4",
+        "relId": "rId18"
+      },
+      {
+        "text": "Kültür Portalı envanteri (erişilemedi)",
+        "url": "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/egr-kopru",
+        "relId": "rId25"
+      },
+      {
+        "text": "Belediye tanıtımı",
+        "url": "https://www.sivas.bel.tr/yapi/egri-kopru",
+        "relId": "rId26"
+      },
+      {
+        "text": "367829 tez kaydı",
+        "url": "https://tezara.org/theses/367829",
+        "relId": "rId27"
+      },
+      {
+        "text": "382023 tez kaydı",
+        "url": "https://tezara.org/theses/382023",
+        "relId": "rId28"
+      }
+    ],
+    "benzersizUrller": [
+      "https://dergipark.org.tr/en/download/article-file/558092",
+      "https://dergipark.org.tr/en/download/article-file/558092#page=15",
+      "https://dergipark.org.tr/tr/download/article-file/3407131",
+      "https://dergipark.org.tr/tr/download/article-file/3407131#page=10",
+      "https://dergipark.org.tr/tr/download/article-file/3407131#page=11",
+      "https://dergipark.org.tr/tr/download/article-file/810659",
+      "https://dergipark.org.tr/tr/download/article-file/810659#page=5",
+      "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf",
+      "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=19",
+      "https://isamveri.org/pdfdrg/D01645/2020_68/2020_68_ARSLANM.pdf#page=20",
+      "https://islamansiklopedisi.org.tr/kopru",
+      "https://korumakurullari.ktb.gov.tr/TR-294072/egri-kopru.html",
+      "https://tezara.org/theses/367829",
+      "https://tezara.org/theses/382023",
+      "https://www.kulturportali.gov.tr/turkiye/sivas/gezilecekyer/egr-kopru",
+      "https://www.kulturportali.gov.tr/turkiye/sivas/kulturenvanteri/egr-kopru",
+      "https://www.nature.com/articles/s41598-025-06267-4",
+      "https://www.sivas.bel.tr/yapi/egri-kopru"
+    ],
+    "kisaSesMetni": "",
+    "detayliSesMetni": "",
+    "kisaSesDosyasi": null,
+    "detayliSesDosyasi": null,
+    "kisaSesSuresi": null,
+    "detayliSesSuresi": null,
+    "sesUretimDurumu": "beklemede",
+    "modelBilgiNoktalari": [],
+    "kaynakDosyaAdi": "10_Egri_Kopru.docx",
+    "kaynakDosyaSurumu": 1,
+    "sonGuncellemeTarihi": "2027-01-02T14:39:17",
+    "icerikKontrolDurumu": "dogrulandi_dokuman_aktarildi_ses_bekliyor"
   }
 };
 
@@ -10476,11 +23011,11 @@ window.ESER_ILERLEME_TABLOSU = [
     "eserAdi": "Buruciye Medresesi",
     "ilce": "Merkez",
     "tur": "Medrese",
-    "durum": "Belge bekleniyor",
+    "durum": "Belge aktarıldı (ses bekleniyor)",
     "kisaSesSuresi": null,
     "detayliSesSuresi": null,
-    "kaynakSayisi": 0,
-    "eslestirmeSayisi": 0
+    "kaynakSayisi": 9,
+    "eslestirmeSayisi": 34
   },
   {
     "eserNo": "06",
@@ -10488,11 +23023,11 @@ window.ESER_ILERLEME_TABLOSU = [
     "eserAdi": "Kurşunlu Hamam",
     "ilce": "Merkez",
     "tur": "Hamam",
-    "durum": "Belge bekleniyor",
+    "durum": "Belge aktarıldı (ses bekleniyor)",
     "kisaSesSuresi": null,
     "detayliSesSuresi": null,
-    "kaynakSayisi": 0,
-    "eslestirmeSayisi": 0
+    "kaynakSayisi": 10,
+    "eslestirmeSayisi": 36
   },
   {
     "eserNo": "07",
@@ -10500,11 +23035,11 @@ window.ESER_ILERLEME_TABLOSU = [
     "eserAdi": "Sivas Atatürk ve Kongre Müzesi",
     "ilce": "Merkez",
     "tur": "Müze",
-    "durum": "Belge bekleniyor",
+    "durum": "Belge aktarıldı (ses bekleniyor)",
     "kisaSesSuresi": null,
     "detayliSesSuresi": null,
-    "kaynakSayisi": 0,
-    "eslestirmeSayisi": 0
+    "kaynakSayisi": 9,
+    "eslestirmeSayisi": 40
   },
   {
     "eserNo": "08",
@@ -10512,11 +23047,11 @@ window.ESER_ILERLEME_TABLOSU = [
     "eserAdi": "Şifaiye Medresesi",
     "ilce": "Merkez",
     "tur": "Medrese",
-    "durum": "Belge bekleniyor",
+    "durum": "Belge aktarıldı (ses bekleniyor)",
     "kisaSesSuresi": null,
     "detayliSesSuresi": null,
-    "kaynakSayisi": 0,
-    "eslestirmeSayisi": 0
+    "kaynakSayisi": 13,
+    "eslestirmeSayisi": 42
   },
   {
     "eserNo": "09",
@@ -10524,11 +23059,11 @@ window.ESER_ILERLEME_TABLOSU = [
     "eserAdi": "Eğri Köprü",
     "ilce": "Merkez",
     "tur": "Köprü",
-    "durum": "Belge bekleniyor",
+    "durum": "Belge aktarıldı (ses bekleniyor)",
     "kisaSesSuresi": null,
     "detayliSesSuresi": null,
-    "kaynakSayisi": 0,
-    "eslestirmeSayisi": 0
+    "kaynakSayisi": 8,
+    "eslestirmeSayisi": 36
   },
   {
     "eserNo": "10",
